@@ -1898,7 +1898,7 @@
       //   — 팬/줌 때 슬롯이 바뀌거나 시선을 따라오는(러버밴딩) 현상이 없다. 거점 아이콘과 1:1 로 뻣뻣하게 함께 움직인다.
       //   — 넓은 화면에서 겹치면 낮은 우선순위(pri) 이름표를 조용히 숨긴다 (앵커는 절대 옮기지 않음).
       const hudBoxes = hudBlockers.slice(), occupied = [];
-      for (const j of jobs) occupied.push({ x: j.ax - j.s * 0.82, y: j.ay - j.s * 1.6, w: j.s * 1.64, h: j.s * 2.16, icon: true });
+      for (const j of jobs) occupied.push({ x: j.ax - j.s * 0.82, y: j.ay - j.s * 1.35, w: j.s * 1.64, h: j.s * 1.95, icon: true, owner: j.id || null });
       lastLabelRects = []; lastLabelSkipped = 0; lastLabelAnchors = [];
       const compact = W < 1020 || H < 620;
       const ordered = jobs.slice().sort((a, b) => (b.pri || 0) - (a.pri || 0));
@@ -1908,7 +1908,7 @@
         const m = measurePill(text, jfs, !!j.dot);
         const r = labelSlotRect(j.pref || "b", j.ax, j.ay, m.w, m.h, j.s);
         let hudOv = 0; for (const o of hudBoxes) hudOv += overlapArea(r, o);
-        let occOv = 0; for (const o of occupied) occOv += overlapArea(r, o);
+        let occOv = 0; for (const o of occupied) { if (o.icon && o.owner && o.owner === j.id) continue; occOv += overlapArea(r, o); }
         const bOv = outOfBoundsArea(r);
         const cx = Math.round(r.x + r.w / 2), cy = Math.round(r.y + r.h / 2);
         const clean = hudOv <= 0.5 && occOv <= 0.5 && bOv <= 0.5;
