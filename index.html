@@ -991,7 +991,7 @@
     const PEAKS = PEAK_LL.map((p, i) => { const q = ll(p.lon, p.lat); return { n: p.n, x: q[0], y: q[1], r: p.r, seed: 70 + i * 3.7 }; });
 
     const REGION_LABELS = [
-      { t: "요동", lon: 122.1, lat: 41.35, s: 25 }, { t: "만주", lon: 125.4, lat: 43.4, s: 26 },
+      { t: "요동", lon: 124.0, lat: 41.95, s: 25 }, { t: "만주", lon: 125.4, lat: 43.4, s: 26 },
       { t: "옥저", lon: 128.25, lat: 40.55, s: 23 }, { t: "함경", lon: 128.7, lat: 41.35, s: 24 },
       { t: "평안", lon: 126.2, lat: 39.4, s: 24 }, { t: "황해", lon: 125.75, lat: 38.35, s: 23 },
       { t: "강원", lon: 128.15, lat: 38.2, s: 24 }, { t: "경기", lon: 126.75, lat: 37.3, s: 22 },
@@ -1401,10 +1401,10 @@
 
     // ---- 도시·관문 이름표 겹침 회피 레이아웃 ----
     const LABEL_SLOT_ORDER = {
-      b: ["b", "br", "bl", "r", "l", "t", "tr", "tl"],
-      t: ["t", "tr", "tl", "r", "l", "b", "br", "bl"],
-      r: ["r", "tr", "br", "t", "b", "tl", "bl", "l"],
-      l: ["l", "tl", "bl", "t", "b", "tr", "br", "r"]
+      b: ["b", "br", "bl", "r", "l", "t", "tr", "tl", "outB", "outL", "outR", "outT"],
+      t: ["t", "tr", "tl", "r", "l", "b", "br", "bl", "outT", "outL", "outR", "outB"],
+      r: ["r", "tr", "br", "t", "b", "tl", "bl", "l", "outR", "outL", "outT", "outB"],
+      l: ["l", "tl", "bl", "t", "b", "tr", "br", "r", "outL", "outR", "outT", "outB"]
     };
     function measurePill(text, fs, hasDot) {
       mctx.save(); mctx.font = `900 ${fs}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
@@ -1436,26 +1436,32 @@
         case "tl": return { x: xL - hw, y: yT - hh, w, h };
         case "br": return { x: xR - hw, y: yB - hh, w, h };
         case "bl": return { x: xL - hw, y: yB - hh, w, h };
+        case "outT": return { x: ax - hw, y: ay - s * 2.5 - h - 4, w, h };
+        case "outB": return { x: ax - hw, y: ay + s * 1.05 + 4, w, h };
+        case "outL": return { x: ax - w - 6, y: ay - hh, w, h };
+        case "outR": return { x: ax + 6, y: ay - hh, w, h };
         default:   return { x: ax - hw, y: yB - hh, w, h };   // "b"
       }
     }
     function drawLabelJobs(jobs) {
-      const occupied = hudBlockers.slice();
-      // 아이콘·토큰은 이름표가 가리면 안 되는 장애물
-      for (const j of jobs) occupied.push({ x: j.ax - j.s * 0.92, y: j.ay - j.s * 1.95, w: j.s * 1.84, h: j.s * 2.6 });
+      // hudBlockers(상단 바·줌 패드·범례·안내·도시 패널·나침반)는 가중치 5, 다른 이름표·아이콘은 1.5~2
+      const hudBoxes = hudBlockers.slice(), occupied = [];
+      // 아이콘·토큰은 이름표가 가리면 안 되는 장애물 (깃발 끝까지 포함해 조금 넓게)
+      for (const j of jobs) occupied.push({ x: j.ax - j.s * 0.9, y: j.ay - j.s * 1.95, w: j.s * 2.32, h: j.s * 2.6, wt: 2 });
       for (const j of jobs) {
         const m = measurePill(j.text, j.fs, !!j.dot);
         const order = LABEL_SLOT_ORDER[j.pref] || LABEL_SLOT_ORDER.b;
         let best = null;
         for (const slot of order) {
           const r = labelSlotRect(slot, j.ax, j.ay, m.w, m.h, j.s);
-          // 화면 밖으로 잘리는 이름표는 강한 패널티 (HUD 장애물과 겹침도 패널티)
-          let ov = outOfBoundsArea(r) * 6;
-          for (const o of occupied) ov += overlapArea(r, o);
+          // 화면 밖으로 잘리는 이름표는 강한 패널티, HUD 장애물은 높은 가중치
+          let ov = outOfBoundsArea(r) * 20;
+          for (const o of hudBoxes) ov += overlapArea(r, o) * 5;
+          for (const o of occupied) ov += overlapArea(r, o) * (o.wt || 1.5);
           if (!best || ov < best.ov) best = { r, ov, slot };
           if (ov === 0) break;
         }
-        occupied.push({ x: best.r.x - 1, y: best.r.y - 1, w: best.r.w + 2, h: best.r.h + 2 });
+        occupied.push({ x: best.r.x - 1, y: best.r.y - 1, w: best.r.w + 2, h: best.r.h + 2, wt: 1.5 });
         drawPill(best.r.x + best.r.w / 2, best.r.y + best.r.h / 2, j.text, { fs: j.fs, bg: j.bg, border: j.border, fg: j.fg, dot: j.dot, h: m.h, lw: j.lw });
       }
     }
