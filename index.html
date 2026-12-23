@@ -368,7 +368,7 @@
     .sc-picked { font-size: 12px; font-weight: 900; color: #ffe6a4; }
     .sc2-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 12px; min-height: 0; overflow: hidden; }
     .mode-two-col { display: grid; grid-template-columns: 1.08fr 1fr; gap: 12px; min-height: 0; overflow: hidden; }
-    .era-list { display: flex; flex-direction: column; gap: 4px; max-height: 146px; overflow-y: auto; padding-right: 2px; }
+    .era-list { display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; padding-right: 2px; }
     .era-card {
       display: flex; flex-direction: column; gap: 1px; text-align: left; cursor: pointer;
       padding: 5px 8px; border-radius: 8px; border: 1.5px solid var(--line-dim);
@@ -3537,7 +3537,7 @@
       else if(atkSq.type==="cav"&&defSq.type==="archer")atkMul=1.35;
       if(defSq.onWall&&!isBoulder)atkMul*=0.6;
       if(atkSq.onWall&&isRanged)atkMul*=1.25;
-      if(defSq.climbP>0&&defSq.climbP<1)atkMul*=1.5;
+      if(defSq.climbP>0&&defSq.climbP<1)atkMul*=1.15;
 
       const raw = Math.max(3, tA.atk*atkMul - tD.def*0.4);
       defSq.hp -= raw; defSq.men = Math.max(0, Math.ceil((defSq.hp/defSq.maxHp)*defSq.maxMen));
@@ -4898,7 +4898,7 @@
       document.querySelectorAll("#scFactionRow [data-f]").forEach(x => x.classList.toggle("active", x.dataset.f === pickedScenarioFaction));
       if (scStep !== 2) return;
       const sc = SCENARIOS[pickedScenarioFaction]; if (!sc) return;
-      const pn = document.getElementById("scPickedName"); if (pn) pn.textContent = `${sc.name} · ${sc.title}`;
+      const pn = document.getElementById("scPickedName"); if (pn) pn.textContent = sc.title;
       const ib = document.getElementById("scInfoBox"); if (ib) ib.innerHTML = `<b>${sc.title}</b><br/>${sc.desc}`;
       const lb = document.getElementById("scLoreBox"); if (lb) lb.innerHTML = `<b>${sc.subtitle}</b><br/>${sc.tips}`;
       const el = document.getElementById("scEventList"); if (el) el.innerHTML = sc.events.map(e => `<div class="sc-ev"><span class="sc-ev-y">${e.y}년 ${SEASONS[e.s]}</span><span>${e.title}</span></div>`).join("");
@@ -5033,7 +5033,7 @@
       bgm: BGM.mode, quality: settings.quality, dpr: Math.round(DPR * 100) / 100,
       money: camp ? Math.floor(camp.gold) : null, year: camp ? camp.year : null, season: camp ? camp.seasonIdx : null,
       scenario: camp ? camp.scenario : null, scenarioDone: camp ? camp.scenarioDone.slice() : [],
-      selectedCityId, selectedPassId, mapActionMode,
+      selectedCityId, selectedPassId, mapActionMode, selectedIds: [...selectedIds],
       mapCam: mCam ? { x: Math.round(mCam.x), y: Math.round(mCam.y), zoom: Math.round(mCam.zoom * 1000) / 1000 } : null,
       cities: camp ? camp.cities.map(c => ({ id: c.id, name: c.name, short: c.short, owner: c.owner, x: Math.round(c.x), y: Math.round(c.y), links: c.links.slice(), sea: c.links.filter(l => isSeaEdge(c.id, l)), army: totalTroops(c.army) })) : [],
       passes: camp ? camp.passes.map(p => ({ id: p.id, name: p.name, owner: p.owner, a: p.a, b: p.b, army: totalTroops(p.army) })) : [],
