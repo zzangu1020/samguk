@@ -1761,7 +1761,7 @@
         bg: held ? "rgba(30,22,14,0.92)" : "rgba(40,34,24,0.86)",
         border: sel ? "#ffe375" : (held ? rgba(FACTIONS[ps.owner].dot, 0.9) : "rgba(156,136,100,0.8)"),
         fg: held ? "#ffe9b8" : "#e2d6bc", dot: held ? FACTIONS[ps.owner].dot : null, lw: sel ? 1.8 : 1.1,
-        pref: ps.lblPref || "b"
+        pref: ps.lblPref || "b", compactText: ps.name, must: sel
       });
     }
 
@@ -1842,30 +1842,39 @@
         default:   return { x: ax - hw, y: yB - hh, w, h };   // "b"
       }
     }
-    let lastLabelRects = [], lastLabelOverlaps = 0;
+    let lastLabelRects = [], lastLabelOverlaps = 0, lastLabelSkipped = 0;
     function drawLabelJobs(jobs) {
       // hudBlockers(상단 바·줌 패드·범례·안내·도시 패널·나침반)는 가중치 5, 다른 이름표·아이콘은 1.5~4
       const hudBoxes = hudBlockers.slice(), occupied = [];
       for (const j of jobs) occupied.push({ x: j.ax - j.s * 0.9, y: j.ay - j.s * 1.95, w: j.s * 2.32, h: j.s * 2.6, wt: 2 });
-      lastLabelRects = [];
-      for (const j of jobs) {
-        const m = measurePill(j.text, j.fs, !!j.dot);
+      lastLabelRects = []; lastLabelSkipped = 0;
+      const compact = W < 1020 || H < 620;
+      // 선택한 거점 라벨은 최우선 배치
+      const ordered = jobs.slice().sort((a, b) => ((b.must ? 1 : 0) - (a.must ? 1 : 0)));
+      for (const j of ordered) {
+        const text = compact ? (j.compactText || j.text) : j.text;
+        const jfs = compact ? Math.min(j.fs, 8.5) : j.fs;
+        const m = measurePill(text, jfs, !!j.dot);
         const base = LABEL_SLOT_ORDER[j.pref] || LABEL_SLOT_ORDER.b;
         const order = base.concat(["farT", "farB", "farL", "farR", "farTR", "farBR", "farTL", "farBL"]);
         let best = null, bestNoHud = null;
         for (const slot of order) {
           const r = labelSlotRect(slot, j.ax, j.ay, m.w, m.h, j.s);
           let hudOv = 0; for (const o of hudBoxes) hudOv += overlapArea(r, o);
-          let ov = outOfBoundsArea(r) * 20 + hudOv * 5;
-          for (const o of occupied) ov += overlapArea(r, o) * (o.wt || 1.5);
-          if (!best || ov < best.ov) best = { r, ov, slot };
-          if (hudOv === 0 && (!bestNoHud || ov < bestNoHud.ov)) bestNoHud = { r, ov, slot };
+          let occOv = 0; for (const o of occupied) occOv += overlapArea(r, o) * (o.wt || 1.5);
+          const boundsOv = outOfBoundsArea(r);
+          const ov = boundsOv * 20 + hudOv * 5 + occOv;
+          if (!best || ov < best.ov) best = { r, ov, slot, hudOv, occOv, boundsOv };
+          if (hudOv === 0 && (!bestNoHud || ov < bestNoHud.ov)) bestNoHud = { r, ov, slot, hudOv, occOv, boundsOv };
           if (ov === 0) break;
         }
         const pick = bestNoHud || best;
+        const clean = pick.hudOv <= 0.5 && pick.occOv <= 0.5 && pick.boundsOv <= 0.5;
+        // 공간이 부족한 작은 화면에서는 겹치는 이름표를 그리지 않는다 (겹침 0 보장 — 확대하면 다시 나타남)
+        if (!clean && !j.must) { lastLabelSkipped++; continue; }
         occupied.push({ x: pick.r.x - 1, y: pick.r.y - 1, w: pick.r.w + 2, h: pick.r.h + 2, wt: 4 });
-        lastLabelRects.push({ text: j.text, x: pick.r.x, y: pick.r.y, w: pick.r.w, h: pick.r.h, kind: j.kind || "city" });
-        drawPill(pick.r.x + pick.r.w / 2, pick.r.y + pick.r.h / 2, j.text, { fs: j.fs, bg: j.bg, border: j.border, fg: j.fg, dot: j.dot, h: m.h, lw: j.lw });
+        lastLabelRects.push({ text, x: pick.r.x, y: pick.r.y, w: pick.r.w, h: pick.r.h, kind: j.kind || "city" });
+        drawPill(pick.r.x + pick.r.w / 2, pick.r.y + pick.r.h / 2, text, { fs: jfs, bg: j.bg, border: j.border, fg: j.fg, dot: j.dot, h: m.h, lw: j.lw });
       }
       let ovc = 0;
       for (let i = 0; i < lastLabelRects.length; i++) for (let j = i + 1; j < lastLabelRects.length; j++) {
@@ -1985,9 +1994,9 @@
         smoothPathAt(mctx, pts); mctx.strokeStyle = isHl ? "#ffe375" : "rgba(156,218,255,0.88)"; mctx.lineWidth = Math.max(1.5, isHl ? 3.4 * z : 2.4 * z); mctx.stroke();
         mctx.restore();
         const mid = pathMidWorld(worldPath), mp = mProj(mid.x, mid.y);
-        jobs.push({ kind: "sea", ax: mp.sx, ay: mp.sy, s: Math.max(6, 8 * z), text: "⚓ 해로",
+        jobs.push({ kind: "sea", ax: mp.sx, ay: mp.sy, s: Math.max(6, 8 * z), text: "⚓ 해로", compactText: "⚓ 해로",
           fs: Math.max(8, Math.min(10, 7.2 + 3 * z)), bg: "rgba(10,30,48,0.9)", border: isHl ? "#ffe375" : "rgba(143,208,255,0.9)",
-          fg: "#c4e8ff", lw: isHl ? 1.7 : 1.1, pref: "b" });
+          fg: "#c4e8ff", lw: isHl ? 1.7 : 1.1, pref: "b", must: false });
       }
 
       // 5) 같은 세력 도로 회랑 (육로만)
@@ -2046,7 +2055,7 @@
           bg: sel ? "#2f2413" : "rgba(24,19,13,0.92)",
           border: sel ? "#f2c464" : rgba(FACTIONS[c.owner].dot, 0.9),
           fg: sel ? "#ffe9a8" : "#f7eed9", dot: FACTIONS[c.owner].dot, lw: sel ? 2 : 1.3,
-          pref: c.lblPref || "b"
+          pref: c.lblPref || "b", compactText: c.short || c.name, must: sel
         });
       }
       // 8) 행군 중인 군대
@@ -5048,7 +5057,7 @@
       cities: camp ? camp.cities.map(c => ({ id: c.id, name: c.name, short: c.short, owner: c.owner, x: Math.round(c.x), y: Math.round(c.y), links: c.links.slice(), sea: c.links.filter(l => isSeaEdge(c.id, l)), army: totalTroops(c.army) })) : [],
       passes: camp ? camp.passes.map(p => ({ id: p.id, name: p.name, owner: p.owner, a: p.a, b: p.b, army: totalTroops(p.army) })) : [],
       marching: camp ? camp.marching.map(m => ({ id: m.id, fromId: m.fromId, toId: m.toId, owner: m.owner, turnsLeft: m.turnsLeft, ready: !!m.ready, sea: isSeaEdge(m.fromId, m.toId) })) : [],
-      labels: lastLabelRects.slice(), labelOverlaps: lastLabelOverlaps,
+      labels: lastLabelRects.slice(), labelOverlaps: lastLabelOverlaps, labelSkipped: lastLabelSkipped,
       terrain: activeBattle && activeBattle.terrain ? activeBattle.terrain.id : null,
       isSiege: isSiege(), defenderSide: isSiege() ? isDefenderSide("ally") : null,
       gate: gate ? { hp: Math.round(gate.hp), maxHp: gate.maxHp, open: !!gate.open, openAmt: Math.round(gate.openAmt * 100) / 100, broken: !!gate.broken, leaves: gate.leaves ? gate.leaves.length : 0 } : null,
