@@ -1741,6 +1741,7 @@
           <div class="garrison-grid"><div class="g-box">🔱 창<b>${ps.army.spear}</b></div><div class="g-box">🛡️ 방<b>${ps.army.shield}</b></div><div class="g-box">🏹 궁<b>${ps.army.archer}</b></div><div class="g-box">🐎 기<b>${ps.army.cav}</b></div></div>
           <div class="cp-sub">길목에 주둔한 병력은 이 길을 지나는 적 행군을 먼저 막아냅니다.</div>
           ${ctrl}`;
+        layoutMapHud(); // 패널 내용·높이가 확정된 뒤 실측 (이름표가 패널 밑에 깔리지 않게)
         document.getElementById("cpClose").onclick=()=>{selectedPassId=null;p.classList.add("hidden");syncHudPanelState();drawMap();};
         p.querySelectorAll("[data-pass-from]").forEach(b=>b.onclick=()=>{const c=camp.cities.find(x=>x.id===b.dataset.passFrom);if(c)openPassModal(c,ps);});
         const wd=document.getElementById("passWithdraw");
@@ -1763,6 +1764,7 @@
         <div class="garrison-grid"><div class="g-box">🔱 창<b>${c.army.spear}</b></div><div class="g-box">🛡️ 방<b>${c.army.shield}</b></div><div class="g-box">🏹 궁<b>${c.army.archer}</b></div><div class="g-box">🐎 기<b>${c.army.cav}</b></div></div>
         ${isMine?`<div class="cp-row"><button class="sm-btn gold" id="cpRecruit">병력 생산</button><button class="sm-btn" id="cpWallUp">성벽 증축 (${c.wall>=3?"최대":c.wall*90+"금"})</button></div><button class="sm-btn red" id="cpMarch">인접 거점 출진</button>`:`<div style="font-size:10px;color:#ffdca0">인접 아군 거점에서 [출진]하세요.</div>`}
         ${passBtns}`;
+      layoutMapHud(); // 패널 내용·높이가 확정된 뒤 실측 (이름표가 패널 밑에 깔리지 않게)
       document.getElementById("cpClose").onclick=()=>{selectedCityId=null;p.classList.add("hidden");syncHudPanelState();drawMap();};
       p.querySelectorAll("[data-city-pass]").forEach(b=>b.onclick=()=>{const ps=camp.passes.find(x=>x.id===b.dataset.cityPass);if(ps)openPassModal(c,ps);});
       if(isMine){
