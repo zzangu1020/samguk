@@ -1429,11 +1429,11 @@
       const offX = Math.max(6, hw - s * 0.85) * 0.78;
       const xR = ax + offX, xL = ax - offX;
       switch (slot) {
-        case "t":  return { x: ax - hw, y: yT - hh, w, h };
+        case "t":  return { x: ax - hw, y: yT, w, h };
         case "r":  return { x: ax + s * 1.0 + 3, y: ay - s * 0.5 - hh, w, h };
         case "l":  return { x: ax - s * 1.0 - 3 - w, y: ay - s * 0.5 - hh, w, h };
-        case "tr": return { x: xR - hw, y: yT - hh, w, h };
-        case "tl": return { x: xL - hw, y: yT - hh, w, h };
+        case "tr": return { x: xR - hw, y: yT, w, h };
+        case "tl": return { x: xL - hw, y: yT, w, h };
         case "br": return { x: xR - hw, y: yB - hh, w, h };
         case "bl": return { x: xL - hw, y: yB - hh, w, h };
         case "outT": return { x: ax - hw, y: ay - s * 2.5 - h - 4, w, h };
