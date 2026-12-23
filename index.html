@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#141e27" />
-  <title>삼국결전 3D · v0.8 (Three.js 로우폴리 3D)</title>
+  <title>삼국결전 3D · v0.9 (시나리오·외교·내지·BGM·Three.js 로우폴리 3D)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -289,6 +289,38 @@
       max-width: 86vw; text-align: center; line-height: 1.35; border-radius: 12px;
     }
     .status-toast.show { opacity: 1; }
+
+    /* ================= v0.9 additions ================= */
+    .tab-btn.mini { padding: 5px 8px; font-size: 10px; opacity: 0.94; }
+    .tab-btn.gear { border-color: rgba(242,196,100,0.55); }
+    .title-brand h1 .ver { font-size: 11px; color: #ffe6a6; background: rgba(242,196,100,0.18); border: 1px solid rgba(242,196,100,0.5); border-radius: 999px; padding: 1px 7px; vertical-align: middle; margin-left: 4px; }
+    .sc-ev-list { display: flex; flex-direction: column; gap: 3px; }
+    .sc-ev { display: flex; gap: 6px; align-items: center; font-size: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 7px; padding: 4px 7px; color: #e7e2d6; }
+    .sc-ev-y { font-weight: 900; color: var(--gold); min-width: 42px; }
+    .rel-badge { display: inline-block; font-size: 9px; font-weight: 900; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+    .diplo-row { border: 1.5px solid var(--line-dim); border-radius: 10px; padding: 6px 8px; background: rgba(255,255,255,0.045); display: flex; flex-direction: column; gap: 4px; }
+    .diplo-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 900; }
+    .diplo-btns { display: flex; flex-wrap: wrap; gap: 4px; }
+    .diplo-btns .sm-btn { flex: 1 1 30%; padding: 5px 4px; font-size: 10px; }
+    .log-box { max-height: 116px; overflow-y: auto; background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.12); border-radius: 9px; padding: 6px 8px; font-size: 9.5px; line-height: 1.45; color: #dcd6c8; display: flex; flex-direction: column; gap: 2px; }
+    .log-box .lg-y { color: #f2c464; font-weight: 800; margin-right: 4px; }
+    .pol-card { border: 1.5px solid var(--line-dim); border-radius: 10px; padding: 6px 8px; background: rgba(255,255,255,0.045); display: flex; flex-direction: column; gap: 4px; }
+    .pol-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 900; }
+    .pol-lv { letter-spacing: 1px; color: var(--gold); font-size: 10.5px; }
+    .pol-desc { font-size: 9.5px; color: #c8ced8; line-height: 1.4; }
+    .fat-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
+    .fat-bar i { display: block; height: 100%; background: linear-gradient(90deg,#38c98e,#f2c464 55%,#e85d56); }
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1.5px solid var(--line-dim); border-radius: 10px; background: rgba(255,255,255,0.045); font-size: 11.5px; font-weight: 800; }
+    .set-row input[type=range] { flex: 1; max-width: 160px; accent-color: #f2c464; height: 20px; }
+    .set-row .tgl { min-width: 56px; padding: 5px 8px; border-radius: 8px; border: 1.5px solid var(--line); background: rgba(242,196,100,0.2); color: #ffe7a2; font-size: 10.5px; font-weight: 900; cursor: pointer; }
+    .set-row .tgl.off { background: rgba(255,255,255,0.06); border-color: var(--line-dim); color: #b4becc; }
+    .terrain-badge { position: fixed; top: calc(48px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); background: rgba(14,18,24,0.86); border: 1px solid rgba(242,196,100,0.65); color: #ffe7a3; font-size: 10px; font-weight: 800; padding: 2px 10px; border-radius: 999px; white-space: nowrap; pointer-events: none; z-index: 17; }
+    .terrain-badge small { color: #c9c2b0; font-weight: 700; margin-left: 4px; font-size: 9px; }
+    .mini-btn.w-auto { width: auto; padding: 0 8px; font-size: 10px; white-space: nowrap; }
+    .cta.quick { background: linear-gradient(135deg, #ffe08a, #e0a12f); color: #1a1206; border: 1px solid #fff0b8; }
+    .top-ctrl-right { flex-wrap: wrap; justify-content: flex-end; max-width: 62%; }
+    .quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    @media (max-width: 700px) { .terrain-badge small { display: none; } .mini-btn.w-auto { font-size: 9px; padding: 0 5px; } }
   </style>
 </head>
 <body>
@@ -298,22 +330,83 @@
   <div class="status-toast" id="toast"></div>
   <div class="rotate-hint">🔄 폰을 가로로 돌리면 전장이 훨씬 넓게 보여요!</div>
 
-  <!-- ================= 타이틀 화면 ================= -->
+  <!-- ================= 타이틀 화면 (v0.9) ================= -->
   <div class="overlay open" id="startOverlay">
     <div class="title-panel">
       <div class="title-head">
         <div class="title-brand">
-          <h1>삼국결전 3D · v0.8</h1>
-          <div class="sub">진짜 Three.js 로우폴리 3D · 양피지 고지도 16성 · 병종 선택 출진 · AI 출병 · 길목 주둔</div>
+          <h1>삼국결전 3D <span class="ver">v0.9</span></h1>
+          <div class="sub">642년 삼국쟁패 · 시나리오·외교·내치·군량 · 가야금 BGM · 로우폴리 실사풍 병사</div>
         </div>
         <div class="mode-tabs">
-          <button class="tab-btn active" id="tabEvent">📜 주요 사건</button>
-          <button class="tab-btn" id="tabSandbox">🗺️ 자유 모드 (16성)</button>
-          <button class="tab-btn" id="tabSkirmish">⚔ 빠른 야전</button>
+          <button class="tab-btn active" id="tabScenario">📜 시나리오 모드</button>
+          <button class="tab-btn" id="tabFree">🗺️ 자유 모드</button>
+          <button class="tab-btn gear" id="tabSettings">⚙ 설정</button>
+          <button class="tab-btn mini" id="tabEvent">⚔ 역사 전투</button>
+          <button class="tab-btn mini" id="tabSkirmish">🏹 빠른 야전</button>
         </div>
       </div>
 
-      <div class="title-body" id="eventModePane">
+      <!-- 시나리오 모드 -->
+      <div class="title-body" id="scenarioModePane">
+        <div class="pane">
+          <div class="lbl">시나리오 세력 선택 — 642년 봄, 대야성 전운</div>
+          <div class="pill-row" id="scFactionRow">
+            <button class="pill active" data-f="goguryeo">🔴 고구려</button>
+            <button class="pill" data-f="baekje">🟢 백제</button>
+            <button class="pill" data-f="silla">🟣 신라</button>
+          </div>
+          <div class="lore-box" id="scInfoBox"></div>
+          <div class="lbl">계절마다 불어닥치는 역사 사건 (선택지 발생)</div>
+          <div class="sc-ev-list" id="scEventList"></div>
+        </div>
+        <div class="pane">
+          <div class="lore-box" id="scLoreBox"></div>
+          <div class="lbl">난이도</div>
+          <div class="pill-row">
+            <button class="pill" data-diff="easy">초급</button>
+            <button class="pill active" data-diff="normal">중급</button>
+            <button class="pill" data-diff="hard">고급</button>
+          </div>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:5px;">
+            <button class="cta" id="startScenarioBtn">📜 시나리오 시작 → 전략 지도</button>
+            <button class="cta sec hidden" id="resumeCampaignBtn">이어하기 (저장 진행)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 자유 모드 -->
+      <div class="title-body hidden" id="freeModePane">
+        <div class="pane">
+          <div class="lbl">플레이 세력 (642년 정세)</div>
+          <div class="pill-row" id="sbFactionRow">
+            <button class="pill active" data-f="goguryeo">🔴 고구려</button>
+            <button class="pill" data-f="baekje">🟢 백제</button>
+            <button class="pill" data-f="silla">🟣 신라</button>
+          </div>
+          <div class="lore-box">
+            <b>확장된 양피지 고지도 (19성 · 3관문)</b><br/>
+            • 요동 4성 + 중남부 거점 + 강원 <b>우수주(춘천)·하슬라(강릉)</b> + 바다 건너 <b>왜(倭) 원군항</b><br/>
+            • 당나라 내지 3성 <b>영주(조양)·유주(노룡)·등주</b> — 요동을 빼앗아도 당은 무너지지 않는다!<br/>
+            • <b>동맹·우호·중립·적대·전쟁</b> 5단계 외교 — 선전포고하면 동맹국이 자동 참전, 전쟁/적대일수록 AI 출병 급증<br/>
+            • <b>내치(농업·상업·공업)</b> · <b>전쟁 피로도</b> · <b>군량(식량) 보급</b>을 관리하라
+          </div>
+        </div>
+        <div class="pane">
+          <div class="lbl">AI 난이도</div>
+          <div class="pill-row">
+            <button class="pill" data-diff="easy">초급</button>
+            <button class="pill active" data-diff="normal">중급</button>
+            <button class="pill" data-diff="hard">고급</button>
+          </div>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:5px;">
+            <button class="cta" id="startCampaignBtn">🗺 자유 모드 시작 → 전략 지도</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 역사 전투 (구 주요 사건) -->
+      <div class="title-body hidden" id="eventModePane">
         <div class="pane">
           <div class="lbl">주요 역사 사건 (한·중·일 사료 교차)</div>
           <div id="eventList" style="display:flex;flex-direction:column;gap:4px;"></div>
@@ -333,35 +426,7 @@
         </div>
       </div>
 
-      <div class="title-body hidden" id="sandboxModePane">
-        <div class="pane">
-          <div class="lbl">플레이 세력 (642년 정세)</div>
-          <div class="pill-row" id="sbFactionRow">
-            <button class="pill active" data-f="goguryeo">🔴 고구려</button>
-            <button class="pill" data-f="baekje">🟢 백제</button>
-            <button class="pill" data-f="silla">🟣 신라</button>
-          </div>
-          <div class="lore-box">
-            <b>양피지 한반도·요동·왜 고지도 (16성)</b><br/>
-            • 요동 4성 + 중남부 10성 + <b>강원 하슬라(강릉)·우수주(춘천)</b><br/>
-            • 바다 건너 <b>왜(倭) 원군항</b>과 교역·원군 파병<br/>
-            • <b>길목(죽령·탄현·청천강 나루)</b> 주둔으로 적 행군 차단 · AI 세력 자동 출병 · 출진 병종 선택 · 공성무기 동행 시 행군 1턴 지연
-          </div>
-        </div>
-        <div class="pane">
-          <div class="lbl">AI 난이도</div>
-          <div class="pill-row">
-            <button class="pill" data-diff="easy">초급</button>
-            <button class="pill active" data-diff="normal">중급</button>
-            <button class="pill" data-diff="hard">고급</button>
-          </div>
-          <div style="margin-top:auto;display:flex;flex-direction:column;gap:5px;">
-            <button class="cta" id="startCampaignBtn">광역 지도 시작</button>
-            <button class="cta sec hidden" id="resumeCampaignBtn">이어하기 (저장 진행)</button>
-          </div>
-        </div>
-      </div>
-
+      <!-- 빠른 야전 -->
       <div class="title-body hidden" id="skirmishModePane">
         <div class="pane">
           <div class="lbl">아군 세력</div>
@@ -378,7 +443,7 @@
           </div>
         </div>
         <div class="pane">
-          <div class="lore-box"><b>진짜 로우폴리 3D 야전</b><br/>방패병 2부대 × 30명처럼 정하면 <b>실제 입체 3D 병사 60명</b>이 그림자와 함께 대열을 이뤄 싸웁니다.</div>
+          <div class="lore-box"><b>진짜 로우폴리 3D 야전</b><br/>방패병 2부대 × 30명처럼 정하면 <b>실제 입체 3D 병사 60명</b>이 철투구·장방패·각궁·기마 창기병으로 대열을 이뤄 싸웁니다. 매번 <b>5가지 야전 지형</b>(대평원·하천 도하·산악 협곡·구릉 초원·갈대 습지) 중 하나가 무작위로 펼쳐집니다.</div>
           <div style="margin-top:auto;">
             <button class="cta" id="startSkirmishBtn">부대 수·인원 편성 → 3D 야전</button>
           </div>
@@ -396,10 +461,11 @@
         <span>💰 <b id="hudGold">450</b></span>
         <span>🌾 <b id="hudFood">380</b></span>
         <span>😊 민심 <b id="hudOrder">74</b></span>
+        <span>⚔ 피로 <b id="hudFatigue">8</b></span>
       </div>
       <div class="map-actions">
         <button class="hud-btn" id="btnDomestic">🏛 내치</button>
-        <button class="hud-btn" id="btnDiplomacy">🤝 외교(왜)</button>
+        <button class="hud-btn" id="btnDiplomacy">🤝 외교</button>
         <button class="hud-btn gold" id="btnEndTurn">다음 계절 ▸</button>
         <button class="hud-btn" id="btnMapMenu">메뉴</button>
       </div>
@@ -412,7 +478,7 @@
     <div class="map-legend">
       <div><span class="dot" style="background:#b93832"></span>고구려 <span class="dot" style="background:#26855a;margin-left:4px"></span>백제 <span class="dot" style="background:#7446b0;margin-left:4px"></span>신라</div>
       <div><span class="dot" style="background:#2d6ab8"></span>당나라 <span class="dot" style="background:#c47a2b;margin-left:4px"></span>왜(원군) <span class="dot" style="background:#8a5d32;margin-left:4px"></span>반란</div>
-      <div>🏔 길목(관문) 클릭 → 주둔·증원·탈환 · 적 행군 차단 · 🪵 표식은 행군 중인 군대</div>
+      <div>🏔 길목 주둔 · 🪵 행군 군대 · ⚔ 전쟁/적대 시 AI 출병 ↑ · 서쪽으로 끌면 당 내지 3성(영주·유주·등주)</div>
     </div>
     <div class="city-panel hidden" id="cityPanel"></div>
   </div>
@@ -421,8 +487,6 @@
   <div id="battleHud" class="hidden">
     <div class="top-hud">
       <div class="ctrl-pill">
-        <button class="mini-btn" id="pauseBtn">⏸</button>
-        <button class="mini-btn" id="speedBtn">1×</button>
         <button class="mini-btn" id="sfxBtn">🔊</button>
       </div>
       <div class="balance-box">
@@ -436,15 +500,20 @@
           <div class="bal-enemy" id="balEnemy" style="width:50%"></div>
         </div>
       </div>
-      <div class="ctrl-pill">
+      <div class="ctrl-pill top-ctrl-right">
+        <button class="mini-btn" id="pauseBtn">⏸</button>
+        <button class="mini-btn" id="speedBtn">1×</button>
+        <button class="mini-btn w-auto" id="autoResolveBtn">⚡ 자동 결산</button>
         <button class="mini-btn" id="selAllBtn">전군</button>
         <button class="mini-btn" id="stopBtn">대기</button>
         <button class="mini-btn" id="retreatBtn">↩</button>
       </div>
     </div>
+    <div class="terrain-badge" id="terrainBadge" style="display:none"></div>
     <div class="minimap-wrap"><canvas id="minimap" width="106" height="70"></canvas></div>
     <div class="form-bar">
       <button class="form-btn wall-btn hidden" id="wallDeployBtn">🧱 성벽 배치</button>
+      <button class="form-btn wall-btn hidden" id="wallDescendBtn">⬇ 성 안으로 하강</button>
       <button class="form-btn" id="formLineBtn">일진 대형</button>
       <button class="form-btn" id="formWedgeBtn">쐐기 돌격</button>
       <button class="form-btn" id="formWingBtn">학익 포위</button>
@@ -637,13 +706,13 @@
       sfxTone(t, "sine", 110, 40, 0.34, 0.55 * vol, 0.006);
     }
     function playSfx(kind, vol) {
-      if (!sfxOn) return;
+      if (!settings.sfxOn) return;
       try {
         const nowMs = (typeof performance !== "undefined" ? performance.now() : Date.now());
         if (nowMs - (sfxLastAt[kind] || -1e9) < (SFX_MIN_GAP[kind] || 40)) return;   // 연타 스로틀
         sfxLastAt[kind] = nowMs;
         if (!ensureAudio()) return;
-        const t = audioCtx.currentTime + 0.004, v = vol === undefined ? 1 : vol;
+        const t = audioCtx.currentTime + 0.004, v = (vol === undefined ? 1 : vol) * settings.sfxVol;
         if (kind === "drum") sfxDrum(t, v);
         else if (kind === "arrow") sfxArrow(t, v);
         else if (kind === "hit") sfxHit(t, v);
@@ -660,6 +729,19 @@
       tang:     { name: "당나라", color: 0x3270c2, dark: 0x1d4377, hex: "#91c7ff", dot: "#2d6ab8", tint: "rgba(45,106,184,0.22)" },
       wa:       { name: "왜(倭)", color: 0xc97a2c, dark: 0x7a4615, hex: "#ffcf99", dot: "#c47a2b", tint: "rgba(196,122,43,0.20)" },
       rebel:    { name: "반란군", color: 0x946437, dark: 0x57381b, hex: "#e6b98b", dot: "#8a5d32", tint: "rgba(138,93,50,0.22)" }
+    };
+    const FACTIONS_WAR = ["goguryeo", "baekje", "silla", "tang"];   // 지도 위 실체 세력 (왜는 해상 원군 전용)
+    const REL_INFO = {
+      alliance: { name: "동맹",   color: "#7ef0bd", ico: "🤝" },
+      friendly: { name: "우호",   color: "#9fe0ff", ico: "😊" },
+      neutral:  { name: "중립",   color: "#d6d0c2", ico: "😐" },
+      hostile:  { name: "적대",   color: "#ffb37a", ico: "😠" },
+      war:      { name: "전쟁 중", color: "#ff7b74", ico: "⚔" }
+    };
+    const BASE_RELATIONS = {
+      "goguryeo-tang": "hostile", "goguryeo-baekje": "friendly", "goguryeo-silla": "hostile",
+      "baekje-silla": "war", "baekje-tang": "neutral", "silla-tang": "friendly",
+      "baekje-wa": "friendly", "goguryeo-wa": "neutral", "silla-wa": "neutral", "tang-wa": "neutral"
     };
 
     const UNIT_TYPES = {
@@ -746,7 +828,7 @@
     //  pin: [dx, dy] 는 인접 성(요동/백암, 웅진/사비) 아이콘 겹침을 피하기 위한 미세 표시 오프셋(월드 px).
     //  short: 이름표용 짧은 이름, lblPref: 이름표 기본 방향(b/t/l/r).
     const INITIAL_CITIES = [
-      { id: "yodong",     name: "요동성", short: "요동", ll: [123.17, 41.27], pin: [-13, -10], lblPref: "t", owner: "tang",     wall: 2, income: 65, food: 45, army: { spear: 50, shield: 40, archer: 35, cav: 25 }, links: ["baekam", "ansi", "guknae"], note: "요양 · 요하 동쪽 요충지" },
+      { id: "yodong",     name: "요동성", short: "요동", ll: [123.17, 41.27], pin: [-13, -10], lblPref: "t", owner: "tang",     wall: 2, income: 65, food: 45, army: { spear: 50, shield: 40, archer: 35, cav: 25 }, links: ["baekam", "ansi", "guknae", "yeongju"], note: "요양 · 요하 동쪽 요충지" },
       { id: "baekam",     name: "백암성", short: "백암", ll: [123.43, 41.32], pin: [13, 8], lblPref: "r", owner: "goguryeo", wall: 2, income: 45, food: 35, army: { spear: 35, shield: 30, archer: 25, cav: 15 }, links: ["yodong", "ansi", "guknae"], note: "연주성 · 태자하 북안 산성" },
       { id: "ansi",       name: "안시성", short: "안시", ll: [122.90, 40.76], lblPref: "l", owner: "goguryeo", wall: 3, income: 55, food: 45, army: { spear: 40, shield: 50, archer: 45, cav: 20 }, links: ["yodong", "baekam", "geonan"], note: "해성 영성자 · 당군 저지" },
       { id: "geonan",     name: "건안성", short: "건안", ll: [122.36, 40.40], lblPref: "b", owner: "goguryeo", wall: 2, income: 40, food: 30, army: { spear: 30, shield: 25, archer: 20, cav: 15 }, links: ["ansi", "pyeongyang"], note: "요동 남단 관문 · 가주" },
@@ -762,7 +844,11 @@
       { id: "juryu",      name: "주류성", short: "주류", ll: [126.68, 35.72], lblPref: "bl", owner: "baekje",  wall: 2, income: 40, food: 45, army: { spear: 30, shield: 30, archer: 25, cav: 15 }, links: ["sabi"], note: "백강 인근 부흥군 거점 · 부안" },
       { id: "sangju",     name: "상주",   short: "상주", ll: [128.16, 36.41], lblPref: "r", owner: "silla",   wall: 1, income: 45, food: 50, army: { spear: 30, shield: 30, archer: 25, cav: 20 }, links: ["hansan", "haseulla", "ungjin", "daeya", "wolseong"], note: "낙동강 상류 교통 요충" },
       { id: "daeya",      name: "대야성", short: "대야", ll: [128.16, 35.57], lblPref: "b", owner: "silla",   wall: 2, income: 55, food: 50, army: { spear: 35, shield: 35, archer: 30, cav: 20 }, links: ["sabi", "sangju", "wolseong"], note: "합천 · 신라 서부 관문" },
-      { id: "wolseong",   name: "월성(금성)", short: "월성", ll: [129.22, 35.83], lblPref: "r", owner: "silla", wall: 3, income: 95, food: 80, army: { spear: 55, shield: 55, archer: 45, cav: 35 }, links: ["haseulla", "sangju", "daeya"], note: "경주 · 신라 수도" }
+      { id: "wolseong",   name: "월성(금성)", short: "월성", ll: [129.22, 35.83], lblPref: "r", owner: "silla", wall: 3, income: 95, food: 80, army: { spear: 55, shield: 55, archer: 45, cav: 35 }, links: ["haseulla", "sangju", "daeya"], note: "경주 · 신라 수도" },
+      // ★ v0.9: 당나라 내지(요동 너머) 3성 — 요동을 빼앗겨도 당이 무너지지 않는다
+      { id: "yeongju",    name: "영주(營州)", short: "영주", ll: [120.45, 41.57], lblPref: "t", owner: "tang", wall: 2, income: 55, food: 45, army: { spear: 45, shield: 40, archer: 30, cav: 30 }, links: ["yodong", "yuju"], note: "조양 · 요서 회랑 관문" },
+      { id: "yuju",       name: "유주(노룡)", short: "유주", ll: [118.88, 39.88], lblPref: "l", owner: "tang", wall: 3, income: 85, food: 70, army: { spear: 60, shield: 55, archer: 45, cav: 40 }, links: ["yeongju"], note: "하북 노룡 · 당 내지 대군 주둔지" },
+      { id: "deungju",    name: "등주(登州)", short: "등주", ll: [120.62, 37.75], lblPref: "r", owner: "tang", wall: 2, income: 60, food: 45, army: { spear: 35, shield: 30, archer: 30, cav: 15 }, links: [], note: "산둥 · 당 수군 거점 (해로로 백강·건안과 연결)" }
     ];
 
     const CLEAR_KEY = "samguk_clears_v08", SAVE_KEY = "samguk_campaign_v08";
@@ -780,8 +866,17 @@
     function saveCampaign() { try { if (camp) localStorage.setItem(SAVE_KEY, JSON.stringify(camp)); } catch {} }
     function loadCampaign() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { return null; } }
     function totalTroops(a) { return (a.spear||0)+(a.shield||0)+(a.archer||0)+(a.cav||0); }
-    function getTreaty(a, b) { return a===b?"self":(camp.treaties[[a,b].sort().join("-")]||"none"); }
-    function setTreaty(a, b, v) { const k=[a,b].sort().join("-"); if(v==="none")delete camp.treaties[k]; else camp.treaties[k]=v; }
+    // ★ v0.9 외교: 동맹/우호/중립/적대/전쟁 5단계 관계 + 교역 협정
+    function relKey(a, b) { return [a, b].sort().join("-"); }
+    function getRelRaw(st, a, b) { return (st && st.relations && st.relations[relKey(a, b)]) || "neutral"; }
+    function setRelRaw(st, a, b, v) { st.relations = st.relations || {}; const k = relKey(a, b); if (v === "neutral") delete st.relations[k]; else st.relations[k] = v; }
+    function getRelation(a, b) { if (a === b) return "self"; return getRelRaw(camp, a, b); }
+    function setRelation(a, b, v) { if (camp) setRelRaw(camp, a, b, v); }
+    function hasTrade(a, b) { return !!(camp && camp.trades && camp.trades[relKey(a, b)]); }
+    function diploLog(text) { if (!camp) return; camp.diploLog = camp.diploLog || []; camp.diploLog.push({ y: camp.year, s: camp.seasonIdx, t: text }); if (camp.diploLog.length > 48) camp.diploLog.shift(); }
+    function policy() { return (camp && camp.policies) || { agri: 0, commerce: 0, industry: 0 }; }
+    function ramCost() { return Math.round(50 * (1 - 0.12 * policy().industry)); }
+    function wallUpgradeCost(c) { return Math.round(c.wall * 90 * (1 - 0.15 * policy().industry)); }
 
     let appMode = "title", aiDiff = "normal", pickedEventIdx = 1, pickedSandboxFaction = "goguryeo", skAlly = "goguryeo", skEnemy = "tang";
     let camp = null, selectedCityId = null, selectedPassId = null, mapActionMode = null, moveFromId = null, activeBattleMeta = null;
@@ -815,26 +910,52 @@
       // 어느 세력으로 시작해도 한반도·요동·왜 원군항 전체가 한눈에 들어오는 홈 카메라
       return homeCam();
     }
-    function newCampaign(faction, extraAlly = null) {
+    function newCampaign(faction, extraAlly = null, scenarioId = null) {
       const cities = JSON.parse(JSON.stringify(INITIAL_CITIES));
       const passes = JSON.parse(JSON.stringify(INITIAL_PASSES));
-      const treaties = {}; if (extraAlly) treaties[[faction, extraAlly].sort().join("-")] = "ally";
-      camp = { faction, year: 642, seasonIdx: 0, gold: 450, food: 380, taxRate: "normal", order: 74, cities, passes, treaties, marching: [], waCd: 0, marchSeq: 0 };
+      camp = {
+        faction, scenario: scenarioId || null, year: 642, seasonIdx: 0, gold: 450, food: 380, taxRate: "normal", order: 74,
+        cities, passes, relations: Object.assign({}, BASE_RELATIONS), trades: {}, diploLog: [], policies: { agri: 0, commerce: 0, industry: 0 },
+        warFatigue: 8, foughtThisSeason: false, scenarioDone: [], marching: [], waCd: 0, marchSeq: 0
+      };
+      if (extraAlly) setRelation(faction, extraAlly, "alliance");
+      if (scenarioId && SCENARIOS[scenarioId]) SCENARIOS[scenarioId].setup(camp, faction);
       pendingDefenses = []; selectedCityId = null; selectedPassId = null; mapActionMode = null; moveFromId = null;
       mCam = null; // openMapView 에서 HUD 실측 후 startCam(faction)으로 설정
       saveCampaign();
     }
     function normalizeCamp(s) {
-      // v0.9 실좌표 지도: 저장된 옛 좌표는 버리고 도시·관문을 실제 lat/lon 투영 좌표로 다시 고정
-      for (const c of s.cities) { const def = INITIAL_CITIES.find(d => d.id === c.id); if (def) { c.x = def.x; c.y = def.y; if (!c.short) c.short = def.short; if (def.pin) c.pin = def.pin; } }
-      for (const p of (s.passes || [])) { const def = INITIAL_PASSES.find(d => d.id === p.id); if (def) { p.x = def.x; p.y = def.y; } }
+      if (!s) return s;
+      // v0.9 실좌표 지도: 저장된 옛 좌표는 버리고 도시·관문을 실제 lat/lon 투영 좌표로 다시 고정 + 신규 당 내지 3성 보강
+      s.cities = s.cities || [];
+      for (const def of INITIAL_CITIES) if (!s.cities.some(c => c.id === def.id)) s.cities.push(JSON.parse(JSON.stringify(def)));
+      for (const c of s.cities) {
+        const def = INITIAL_CITIES.find(d => d.id === c.id);
+        if (def) { c.x = def.x; c.y = def.y; if (!c.short) c.short = def.short; if (def.pin) c.pin = def.pin; if (!c.links || !c.links.length) c.links = def.links.slice(); if (!c.note) c.note = def.note; }
+        if (!c.army) c.army = { spear: 0, shield: 0, archer: 0, cav: 0 };
+      }
+      for (const p of (s.passes || [])) { const def = INITIAL_PASSES.find(d => d.id === p.id); if (def) { p.x = def.x; p.y = def.y; } if (!p.army) p.army = { spear: 0, shield: 0, archer: 0, cav: 0 }; }
       s.marching = s.marching || [];
-      s.treaties = s.treaties || {};
       s.passes = s.passes || JSON.parse(JSON.stringify(INITIAL_PASSES));
       s.marchSeq = s.marchSeq || 0;
       s.waCd = s.waCd || 0;
-      for (const c of s.cities) if (!c.army) c.army = { spear: 0, shield: 0, archer: 0, cav: 0 };
-      for (const p of s.passes) if (!p.army) p.army = { spear: 0, shield: 0, archer: 0, cav: 0 };
+      s.relations = Object.assign({}, BASE_RELATIONS, s.relations || {});
+      s.trades = s.trades || {};
+      if (s.treaties) {
+        for (const k in s.treaties) {
+          const parts = k.split("-");
+          if (parts.length !== 2) continue;
+          if (s.treaties[k] === "ally") setRelRaw(s, parts[0], parts[1], "alliance");
+          else if (s.treaties[k] === "trade") { s.trades[k] = true; if (getRelRaw(s, parts[0], parts[1]) === "neutral") setRelRaw(s, parts[0], parts[1], "friendly"); }
+        }
+        delete s.treaties;
+      }
+      s.diploLog = s.diploLog || [];
+      s.policies = Object.assign({ agri: 0, commerce: 0, industry: 0 }, s.policies || {});
+      s.warFatigue = (s.warFatigue === undefined) ? 8 : s.warFatigue;
+      s.foughtThisSeason = !!s.foughtThisSeason;
+      s.scenarioDone = s.scenarioDone || [];
+      s.scenario = s.scenario || null;
       return s;
     }
     function openMapView() {
@@ -844,6 +965,7 @@
       document.getElementById("battleHud").classList.add("hidden");
       document.getElementById("mapHud").classList.remove("hidden");
       layoutMapHud(); if (!mCam) mCam = startCam(camp.faction); updateMapHud(); drawMap();
+      if (typeof BGM !== "undefined") BGM.setMode("map");
       if (!selectedCityId && !selectedPassId && camp.cities.length) {
         const own = camp.cities.find(c=>c.owner===camp.faction);
         if (own) selectedCityId=own.id;
@@ -858,6 +980,8 @@
       document.getElementById("hudFood").textContent = Math.floor(camp.food);
       const o = document.getElementById("hudOrder"); o.textContent = Math.round(camp.order);
       o.style.color = camp.order<=30?"#ff736b":camp.order>=70?"#5ce5a8":"#f2c464";
+      const hf = document.getElementById("hudFatigue");
+      if (hf) { const fa = Math.round(camp.warFatigue || 0); hf.textContent = fa; hf.style.color = fa>=60?"#ff736b":fa>=35?"#f2c464":"#5ce5a8"; }
     }
     function mProj(x, y) { return { sx: W*0.5+(x-mCam.x)*mCam.zoom, sy: H*0.5+(y-mCam.y)*mCam.zoom }; }
     function mUnproj(sx, sy) { return { x: mCam.x+(sx-W*0.5)/mCam.zoom, y: mCam.y+(sy-H*0.5)/mCam.zoom }; }
@@ -949,7 +1073,9 @@
       "geonan-pyeongyang": [[123.6,40.62],[124.05,40.4],[124.45,40.12],[124.78,39.86],[125.25,39.72],[125.66,39.62]],
       "hansan-sangju": [[127.55,37.6],[127.95,37.32],[128.25,37.08],[128.45,36.89]],
       "daeya-sabi": [[127.5,36.14]],
-      "juryu-sabi": [[126.82,35.82],[126.95,36.0]]
+      "juryu-sabi": [[126.82,35.82],[126.95,36.0]],
+      "yeongju-yodong": [[122.3,41.32],[121.3,41.5]],
+      "yeongju-yuju": [[119.7,40.78],[119.15,40.45]]
     };
     function roadAidPts(cId, dId) {
       const key = [cId, dId].sort().join("-"), via = ROAD_VIA_LL[key];
@@ -997,7 +1123,8 @@
       { t: "강원", lon: 128.15, lat: 38.2, s: 24 }, { t: "경기", lon: 126.75, lat: 37.3, s: 22 },
       { t: "충청", lon: 127.55, lat: 36.75, s: 23 }, { t: "전라", lon: 126.4, lat: 35.15, s: 24 },
       { t: "경상", lon: 128.75, lat: 36.0, s: 23 }, { t: "왜", lon: 130.8, lat: 33.05, s: 28 },
-      { t: "산둥", lon: 120.0, lat: 36.6, s: 22 }, { t: "탐라", lon: 126.55, lat: 33.02, s: 15 }
+      { t: "산둥", lon: 120.0, lat: 36.6, s: 22 }, { t: "탐라", lon: 126.55, lat: 33.02, s: 15 },
+      { t: "요서", lon: 120.6, lat: 42.35, s: 22 }, { t: "하북", lon: 117.6, lat: 40.75, s: 24 }, { t: "발해", lon: 119.4, lat: 38.7, s: 26 }
     ].map(r => { const q = ll(r.lon, r.lat); return { ...r, x: q[0], y: q[1] }; });
     const SEA_LABELS = [
       { t: "황 해", lon: 124.2, lat: 36.6, rot: -0.36, s: 40 }, { t: "동 해", lon: 131.5, lat: 37.9, rot: 0.22, s: 46 },
@@ -1616,6 +1743,19 @@
       mctx.fillStyle = "#c97a2c"; mctx.strokeStyle = "#3a2410"; mctx.lineWidth = 1.4;
       mctx.beginPath(); mctx.arc(port.sx, port.sy, Math.max(4, 6 * z), 0, Math.PI * 2); mctx.fill(); mctx.stroke();
 
+      // 6b) ★ v0.9: 당 수군 해로 (등주 ↔ 건안성 / 백강) — 푸른 점선
+      const tangSeaLL = [
+        [[120.62,37.75],[121.0,38.6],[121.15,39.4],[121.65,40.05],[122.36,40.40]],
+        [[120.62,37.75],[121.3,37.0],[122.7,36.55],[124.1,36.2],[125.35,36.0],[126.45,35.95]]
+      ];
+      for (const lane of tangSeaLL) {
+        const pts = lane.map(q => { const w = geoPt(q), p = mProj(w[0], w[1]); return [p.sx, p.sy]; });
+        mctx.save(); mctx.setLineDash([Math.max(4, 6 * z), Math.max(4, 6 * z)]); mctx.lineCap = "round"; mctx.lineJoin = "round";
+        smoothPathAt(mctx, pts); mctx.strokeStyle = "rgba(120,200,255,0.20)"; mctx.lineWidth = Math.max(4, 7 * z); mctx.stroke();
+        smoothPathAt(mctx, pts); mctx.strokeStyle = "rgba(150,214,255,0.82)"; mctx.lineWidth = Math.max(1.3, 2.2 * z); mctx.stroke();
+        mctx.restore();
+      }
+
       // 7) 길목(관문)·성곽 도시 아이콘 → 이름표는 겹침 회피 레이아웃으로 뒤에 그린다
       const jobs = [];
       for (const ps of camp.passes) drawPassToken(ps, jobs);
@@ -1658,7 +1798,7 @@
       const prev=mPtrs.get(e.pointerId); mPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(mPtrs.size===2){const a=[...mPtrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(mPinch>0)mCam.zoom=Math.max(0.34,Math.min(1.6,mCam.zoom*(d/mPinch)));mPinch=d;mDrag=true;drawMap();return;}
       if(mDown&&Math.hypot(e.clientX-mDown.x,e.clientY-mDown.y)>8)mDrag=true;
-      if(mDrag){mCam.x=Math.max(160,Math.min(1240,mCam.x-(e.clientX-prev.x)/mCam.zoom));mCam.y=Math.max(260,Math.min(1500,mCam.y-(e.clientY-prev.y)/mCam.zoom));drawMap();}
+      if(mDrag){mCam.x=Math.max(10,Math.min(1240,mCam.x-(e.clientX-prev.x)/mCam.zoom));mCam.y=Math.max(260,Math.min(1500,mCam.y-(e.clientY-prev.y)/mCam.zoom));drawMap();}
     });
     mapCanvas.addEventListener("pointerup",e=>{
       const click=mPtrs.size===1&&!mDrag; mPtrs.delete(e.pointerId);
@@ -1707,7 +1847,7 @@
         document.querySelectorAll(".rec-btn").forEach(b=>b.onclick=()=>{
           const tp=b.dataset.add, cost=20*UNIT_TYPES[tp].cost;
           if(camp.gold<cost)return showToast("금화 부족");
-          camp.gold-=cost; c.army[tp]+=20;
+          camp.gold-=cost; c.army[tp]+=20; camp.warFatigue=Math.min(100,(camp.warFatigue||0)+0.5);   // 대규모 징집은 피로도를 조금 높인다
           saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
           showToast(`${UNIT_TYPES[tp].name} +20명 징집! (−${cost}금)`);
           draw(`✅ ${UNIT_TYPES[tp].ico} ${UNIT_TYPES[tp].name} +20명 징집 완료 (−${cost}금 · 잔여 ${Math.floor(camp.gold)}금)`);
@@ -1762,14 +1902,14 @@
       p.innerHTML=`
         <div class="cp-head"><div><div class="cp-title">${c.name} <span style="font-size:10.5px;color:${f.hex}">(${f.name})</span></div><div class="cp-sub">${c.note} · 성벽 Lv.${c.wall}</div></div><button class="mini-btn" id="cpClose" style="width:24px;height:24px">×</button></div>
         <div class="garrison-grid"><div class="g-box">🔱 창<b>${c.army.spear}</b></div><div class="g-box">🛡️ 방<b>${c.army.shield}</b></div><div class="g-box">🏹 궁<b>${c.army.archer}</b></div><div class="g-box">🐎 기<b>${c.army.cav}</b></div></div>
-        ${isMine?`<div class="cp-row"><button class="sm-btn gold" id="cpRecruit">병력 생산</button><button class="sm-btn" id="cpWallUp">성벽 증축 (${c.wall>=3?"최대":c.wall*90+"금"})</button></div><button class="sm-btn red" id="cpMarch">인접 거점 출진</button>`:`<div style="font-size:10px;color:#ffdca0">인접 아군 거점에서 [출진]하세요.</div>`}
+        ${isMine?`<div class="cp-row"><button class="sm-btn gold" id="cpRecruit">병력 생산</button><button class="sm-btn" id="cpWallUp">성벽 증축 (${c.wall>=3?"최대":wallUpgradeCost(c)+"금"})</button></div><button class="sm-btn red" id="cpMarch">인접 거점 출진</button>`:`<div style="font-size:10px;color:#ffdca0">인접 아군 거점에서 [출진]하세요.</div>`}
         ${passBtns}`;
       layoutMapHud(); // 패널 내용·높이가 확정된 뒤 실측 (이름표가 패널 밑에 깔리지 않게)
       document.getElementById("cpClose").onclick=()=>{selectedCityId=null;p.classList.add("hidden");syncHudPanelState();drawMap();};
       p.querySelectorAll("[data-city-pass]").forEach(b=>b.onclick=()=>{const ps=camp.passes.find(x=>x.id===b.dataset.cityPass);if(ps)openPassModal(c,ps);});
       if(isMine){
         document.getElementById("cpRecruit").onclick=()=>openRecruitModal(c);
-        document.getElementById("cpWallUp").onclick=()=>{if(c.wall>=3)return;const cost=c.wall*90;if(camp.gold<cost)return showToast("금화 부족");camp.gold-=cost;c.wall++;saveCampaign();updateMapHud();drawMap();renderCityPanel();showToast(`성벽 Lv.${c.wall} 증축!`);};
+        document.getElementById("cpWallUp").onclick=()=>{if(c.wall>=3)return;const cost=wallUpgradeCost(c);if(camp.gold<cost)return showToast("금화 부족");camp.gold-=cost;c.wall++;saveCampaign();updateMapHud();drawMap();renderCityPanel();showToast(`성벽 Lv.${c.wall} 증축! (−${cost}금${policy().industry?" · 공업 할인":""})`);};
         document.getElementById("cpMarch").onclick=()=>{if(totalTroops(c.army)<15)return showToast("병력 부족");mapActionMode="move_from";moveFromId=c.id;drawMap();showToast("노란 점선 거점을 클릭하세요!");};
       }
     }
@@ -1780,13 +1920,38 @@
       const draw = () => {
         let totM=0, totS=0;
         const rows=["shield","spear","archer","cav"].map(k=>{const[cnt,sz]=plan[k];totM+=cnt*sz;totS+=cnt;return`<div class="prep-row"><span><b>${UNIT_TYPES[k].ico} ${UNIT_TYPES[k].name}</b></span><div class="stepper"><button class="step-btn" data-k="${k}" data-t="c" data-d="-1">−</button><span class="step-val">${cnt}부대</span><button class="step-btn" data-k="${k}" data-t="c" data-d="1">+</button></div><div class="stepper"><button class="step-btn" data-k="${k}" data-t="s" data-d="-10">−</button><span class="step-val">${sz}명</span><button class="step-btn" data-k="${k}" data-t="s" data-d="10">+</button></div></div>`;}).join("");
-        openModal(`<h2>3D 부대 편성 · ${cfg.title}</h2><p>실제 Three.js <b>입체 로우폴리 병사</b>가 정한 인원 수대로 전장에 섭니다.</p><div style="display:flex;flex-direction:column;gap:4px">${rows}</div><div class="stat-line"><span>총 출전 규모</span><b>${totS}부대 · ${totM}명${cfg.addSiege?" (+충차·투석기)":""}</b></div><div class="cp-row\"><button class="cta sec" id="mCancel">취소</button><button class="cta" id="mGo">⚔ 3D 전투 개시</button></div>`);
+        openModal(`<h2>3D 부대 편성 · ${cfg.title}</h2><p>실제 Three.js <b>입체 로우폴리 병사</b>(철투구·장방패·각궁·기마 창기병)가 정한 인원 수대로 전장에 섭니다. 야전은 5가지 지형 중 무작위로 펼쳐집니다.</p><div style="display:flex;flex-direction:column;gap:4px">${rows}</div><div class="stat-line"><span>총 출전 규모</span><b>${totS}부대 · ${totM}명${cfg.addSiege?" (+충차·투석기)":""}</b></div><div class="cp-row"><button class="cta sec" id="mCancel">취소</button><button class="cta quick" id="mQuick">⚡ 빠른 전투</button></div><button class="cta" id="mGo">⚔ 3D 전투 개시</button>`);
         document.getElementById("mCancel").onclick=closeModal;
         document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=b.dataset.t,d=Number(b.dataset.d);if(t==="c")plan[k][0]=Math.max(0,Math.min(3,plan[k][0]+d));else plan[k][1]=Math.max(10,Math.min(50,plan[k][1]+d));draw();});
-        document.getElementById("mGo").onclick=()=>{if(totS===0)return showToast("최소 1부대");const allySpec=[];["shield","spear","archer","cav"].forEach(k=>{for(let i=0;i<plan[k][0];i++)allySpec.push({t:k,m:plan[k][1]});});if(cfg.addSiege)allySpec.push({t:"ram",m:1},{t:"catapult",m:1});closeModal();activeBattleMeta=null;startBattle({...cfg,allySpec});};
+        const buildSpecs = () => {
+          const allySpec=[];["shield","spear","archer","cav"].forEach(k=>{for(let i=0;i<plan[k][0];i++)allySpec.push({t:k,m:plan[k][1]});});
+          if(cfg.addSiege)allySpec.push({t:"ram",m:1},{t:"catapult",m:1});
+          return { allySpec, enemySpec: cfg.enemySpec || [{t:"shield",m:30},{t:"spear",m:20},{t:"archer",m:20},{t:"cav",m:20}] };
+        };
+        document.getElementById("mQuick").onclick=()=>{
+          if(totS===0)return showToast("최소 1부대");
+          const sp=buildSpecs();
+          const siege=cfg.mode==="siege", defSide=siege&&cfg.siegeSide==="defend";
+          const allyMul=(defSide?1+0.22*(cfg.wallLv||2):1), enemyMul=(siege&&!defSide?1+0.22*(cfg.wallLv||2):1);
+          const ap=armyPowerFull(sp.allySpec)*allyMul*(0.92+Math.random()*0.16), dp=armyPowerFull(sp.enemySpec)*enemyMul*(0.92+Math.random()*0.16);
+          const win=ap>dp, margin=Math.abs(ap-dp)/Math.max(ap,dp,1), keep=Math.max(0.22,Math.min(0.85,0.3+margin*0.75));
+          const specToArmy=(specs)=>{const a={spear:0,shield:0,archer:0,cav:0};for(const x of specs)if(a[x.t]!==undefined)a[x.t]+=x.m;return a;};
+          const rem=scaleArmy(specToArmy(win?sp.allySpec:sp.enemySpec),keep);
+          closeModal();
+          openModal(`<h2>${win?"🎉 빠른 전투 승리!":"💥 빠른 전투 패배"}</h2><p>${cfg.title} · 남은 병력 ${totalTroops(rem)}명${win?"":" · 적 잔병 "+totalTroops(rem)+"명"}</p><div class="cp-row"><button class="cta sec" id="mQRetry">다시 편성</button><button class="cta" id="mQClose">닫기</button></div>`);
+          document.getElementById("mQClose").onclick=closeModal;
+          document.getElementById("mQRetry").onclick=()=>{closeModal();openSquadPrepModal(cfg);};
+        };
+        document.getElementById("mGo").onclick=()=>{
+          if(totS===0)return showToast("최소 1부대");
+          const sp=buildSpecs();
+          closeModal();activeBattleMeta=null;startBattle({...cfg,allySpec:sp.allySpec,enemySpec:sp.enemySpec});
+        };
       };
       draw();
     }
+    function specToArmy(specs){const a={spear:0,shield:0,archer:0,cav:0};for(const sp of (specs||[]))if(a[sp.t]!==undefined)a[sp.t]+=sp.m;return a;}
+    function armyPowerFull(specs){let p=0;for(const sp of (specs||[])){const t=UNIT_TYPES[sp.t];if(!t)continue;if(sp.t==="ram")p+=sp.m*260;else if(sp.t==="catapult")p+=sp.m*180;else p+=sp.m*(t.atk*0.9+t.def*0.5+t.hpPerMan*1.2);}return p;}
 
     function splitArmyToSpec(army, maxSquads=8){
       const kinds=["shield","spear","archer","cav"];
@@ -1802,66 +1967,105 @@
       return spec.slice(0,maxSquads);
     }
 
-    // ★ v0.8: 출진 병종 선택 + 공성무기 동행 시 1턴 지연 행군
+    // ★ v0.9: 출진 병종 선택 + 공성무기(1턴 지연) + ⚡ 빠른 전투 즉시 결산 + 자동 선전포고
     function openMarchModal(src, dst) {
-      if (getTreaty(camp.faction,dst.owner)==="ally") return showToast("동맹국입니다.");
-      const friendly = dst.owner===camp.faction;
-      const owned={}; ARMY_KINDS.forEach(k=>owned[k]=src.army[k]||0);
-      const send={}; ARMY_KINDS.forEach(k=>send[k]=friendly?owned[k]:Math.floor(owned[k]*0.7));
-      let bKind="siege", gear="ram";
-      const totalSend=()=>ARMY_KINDS.reduce((s,k)=>s+send[k],0);
-      const draw=()=>{
-        const rows=ARMY_KINDS.map(k=>{
-          const t=UNIT_TYPES[k];
+      if (getRelation(camp.faction, dst.owner) === "alliance") return showToast("동맹국입니다.");
+      const friendly = dst.owner === camp.faction;
+      const owned = {}; ARMY_KINDS.forEach(k => owned[k] = src.army[k] || 0);
+      const send = {}; ARMY_KINDS.forEach(k => send[k] = friendly ? owned[k] : Math.floor(owned[k] * 0.7));
+      let bKind = "siege", gear = "ram";
+      const totalSend = () => ARMY_KINDS.reduce((s, k) => s + send[k], 0);
+      const ensureWar = () => {
+        if (getRelation(camp.faction, dst.owner) === "war") return "";
+        const prev = getRelation(camp.faction, dst.owner);
+        const ch = declareWar(camp.faction, dst.owner);
+        camp.warFatigue = Math.min(100, (camp.warFatigue || 0) + 4);
+        camp.order = Math.max(0, camp.order - (prev === "alliance" ? 6 : 2));
+        if (ch.length) { showToast(`⚔ 선전포고! ${ch[0]}`); ch.slice(1).forEach(t => diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · ${t}`)); }
+        else showToast(`⚔ ${FACTIONS[dst.owner].name}에 선전포고!`);
+        return ch.join(" ");
+      };
+      const draw = () => {
+        const rows = ARMY_KINDS.map(k => {
+          const t = UNIT_TYPES[k];
           return `<div class="prep-row" style="grid-template-columns:78px 1fr"><span><b>${t.ico} ${t.name}</b> <span style="color:#b4becc;font-size:9px">/ ${owned[k]}</span></span><div class="stepper"><button class="step-btn" data-k="${k}" data-d="-10">−</button><span class="step-val" style="min-width:52px">${send[k]}명</span><button class="step-btn" data-k="${k}" data-d="10">+</button></div></div>`;
         }).join("");
-        const tot=totalSend();
-        const head=friendly
+        const tot = totalSend();
+        const rel = getRelation(camp.faction, dst.owner), ri = REL_INFO[rel] || REL_INFO.neutral;
+        const head = friendly
           ? `<h2>🚩 병력 이동 · ${src.name} → ${dst.name}</h2><p>아군 거점으로 병력을 옮깁니다.</p>`
-          : `<h2>⚔ 출진 · ${src.name} → ${dst.name}</h2><p>적 ${FACTIONS[dst.owner].name} ${totalTroops(dst.army)}명 · 성벽 Lv.${dst.wall}</p><div class="cp-row"><button class="sm-btn ${bKind==='siege'?'gold':''}" id="kS">🏰 공성전</button><button class="sm-btn ${bKind==='field'?'gold':''}" id="kF">🌾 야전</button></div>`;
-        let opts="";
-        if(!friendly&&bKind==="siege"){
-          const canRam=camp.gold>=50;
-          opts=`<div class="opt-card ${gear==='ram'?'picked':''}" id="oR"><b>🪵 공성무기 동행 (${canRam?"50금":"금화 부족"})</b> · 행군 1턴 지연(다음 계절 도착), 충차·투석기 + 성문 파괴↑</div>
-                <div class="opt-card ${gear==='ladder'?'picked':''}" id="oL"><b>🪜 사다리 강습</b> · 즉시 도착, 성벽 등반</div>`;
-        } else if(!friendly&&bKind==="field"){
-          opts=`<div class="opt-card picked"><b>🌾 야전</b> · 즉시 도착, 정면 격돌</div>`;
+          : `<h2>⚔ 출진 · ${src.name} → ${dst.name}</h2><p>적 ${FACTIONS[dst.owner].name} ${totalTroops(dst.army)}명 · 성벽 Lv.${dst.wall} · 관계 <span class="rel-badge" style="color:${ri.color}">${ri.ico} ${ri.name}</span></p><div class="cp-row"><button class="sm-btn ${bKind === 'siege' ? 'gold' : ''}" id="kS">🏰 공성전</button><button class="sm-btn ${bKind === 'field' ? 'gold' : ''}" id="kF">🌾 야전</button></div>`;
+        let opts = "";
+        if (!friendly && bKind === "siege") {
+          const rc = ramCost(), canRam = camp.gold >= rc;
+          opts = `<div class="opt-card ${gear === 'ram' ? 'picked' : ''}" id="oR"><b>🪵 공성무기 동행 (${canRam ? rc + "금" : "금화 부족"})</b> · 행군 1턴 지연(다음 계절 도착), 충차·투석기 + 성문 파괴↑</div>
+                <div class="opt-card ${gear === 'ladder' ? 'picked' : ''}" id="oL"><b>🪜 사다리 강습</b> · 즉시 도착, 성벽 등반</div>`;
+        } else if (!friendly && bKind === "field") {
+          opts = `<div class="opt-card picked"><b>🌾 야전</b> · 즉시 도착, 정면 격돌 (5가지 야전 지형 중 무작위)</div>`;
         }
-        const goLbl=friendly?"🚩 병력 이동":(bKind==="siege"&&gear==="ram"?"🪵 공성무기 동행 출진 (50금 · 1턴)":"⚔ 즉시 전투 시작");
+        const goLbl = friendly ? "🚩 병력 이동" : (bKind === "siege" && gear === "ram" ? `🪵 공성무기 동행 출진 (${ramCost()}금 · 1턴)` : "⚔ 즉시 전투 시작");
         openModal(`${head}<div style="display:flex;flex-direction:column;gap:4px">${rows}</div>
           <div class="stat-line"><span>출진 병력</span><b>${tot}명</b></div>
-          <div class="stat-line"><span>보유 금화</span><b>${Math.floor(camp.gold)} 금</b></div>
+          <div class="stat-line"><span>보유 금화</span><b>${Math.floor(camp.gold)} 금</b>${policy().industry ? ` · 공업 Lv.${policy().industry} 할인` : ""}</div>
           ${opts}
-          <div class="cp-row"><button class="cta sec" id="mC">취소</button><button class="cta" id="mGo">${goLbl}</button></div>`);
-        document.getElementById("mC").onclick=closeModal;
-        document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=Number(b.dataset.d);send[k]=Math.max(0,Math.min(owned[k],send[k]+d));draw();});
-        if(!friendly){
-          document.getElementById("kS").onclick=()=>{bKind="siege";draw();};
-          document.getElementById("kF").onclick=()=>{bKind="field";draw();};
-          if(bKind==="siege"){document.getElementById("oR").onclick=()=>{gear="ram";draw();};document.getElementById("oL").onclick=()=>{gear="ladder";draw();};}
+          <div class="cp-row"><button class="cta sec" id="mC">취소</button><button class="cta" id="mGo">${goLbl}</button></div>
+          ${friendly ? "" : `<button class="cta quick" id="mQuick">⚡ 빠른 전투 (즉시 결산 · 행군 지연 없음)</button>`}`);
+        document.getElementById("mC").onclick = closeModal;
+        document.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { const k = b.dataset.k, d = Number(b.dataset.d); send[k] = Math.max(0, Math.min(owned[k], send[k] + d)); draw(); });
+        if (!friendly) {
+          document.getElementById("kS").onclick = () => { bKind = "siege"; draw(); };
+          document.getElementById("kF").onclick = () => { bKind = "field"; draw(); };
+          if (bKind === "siege") { document.getElementById("oR").onclick = () => { gear = "ram"; draw(); }; document.getElementById("oL").onclick = () => { gear = "ladder"; draw(); }; }
+          document.getElementById("mQuick").onclick = () => {
+            const totNow = totalSend();
+            if (totNow <= 0) return showToast("보낼 병력을 선택하세요.");
+            const army = {}; ARMY_KINDS.forEach(k => army[k] = send[k]);
+            ensureWar();
+            ARMY_KINDS.forEach(k => src.army[k] -= army[k]);
+            const defBonus = (bKind === "siege" ? 1 + 0.22 * dst.wall : 1);
+            const res = autoResolve(army, dst.army, defBonus);
+            camp.foughtThisSeason = true;
+            let title, msg;
+            if (res.atkWins) {
+              dst.owner = camp.faction; dst.army = res.atkRem;
+              diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · ${FACTIONS[camp.faction].name}, ${dst.name} ${bKind === "siege" ? "공략" : "야전"} 승리!`);
+              camp.order = Math.min(100, camp.order + 4);
+              title = `⚡ ${dst.name} ${bKind === "siege" ? "공성" : "야전"} 승리!`;
+              msg = `${dst.name} 점령! 남은 병력 ${totalTroops(dst.army)}명 · 민심 +4`;
+            } else {
+              dst.army = res.defRem;
+              title = "⚡ 빠른 전투 — 후퇴";
+              msg = `${dst.name} 공략 실패… 적 수비병 ${totalTroops(dst.army)}명`;
+            }
+            saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
+            showResultModal(title, msg, () => { });
+          };
         }
-        document.getElementById("mGo").onclick=()=>{
-          const totNow=totalSend();
-          if(totNow<=0)return showToast("보낼 병력을 선택하세요.");
-          const army={}; ARMY_KINDS.forEach(k=>army[k]=send[k]);
-          if(friendly){
-            ARMY_KINDS.forEach(k=>{src.army[k]-=army[k];dst.army[k]+=army[k];});
+        document.getElementById("mGo").onclick = () => {
+          const totNow = totalSend();
+          if (totNow <= 0) return showToast("보낼 병력을 선택하세요.");
+          const army = {}; ARMY_KINDS.forEach(k => army[k] = send[k]);
+          if (friendly) {
+            ARMY_KINDS.forEach(k => { src.army[k] -= army[k]; dst.army[k] += army[k]; });
             saveCampaign(); closeModal(); drawMap(); renderCityPanel();
             return showToast(`${dst.name}로 ${totNow}명 이동 완료`);
           }
-          const delayed=bKind==="siege"&&gear==="ram";
-          if(delayed&&camp.gold<50)return showToast("공성무기 동행에는 50금이 필요합니다.");
-          ARMY_KINDS.forEach(k=>src.army[k]-=army[k]);
-          if(delayed){
-            camp.gold-=50; camp.marchSeq=(camp.marchSeq||0)+1;
-            camp.marching.push({id:"m"+camp.marchSeq,fromId:src.id,toId:dst.id,owner:camp.faction,army,siegeGear:"ram",turnsLeft:1,kind:"siege"});
+          const delayed = bKind === "siege" && gear === "ram";
+          const rc = ramCost();
+          if (delayed && camp.gold < rc) return showToast(`공성무기 동행에는 ${rc}금이 필요합니다.`);
+          ensureWar();
+          ARMY_KINDS.forEach(k => src.army[k] -= army[k]);
+          if (delayed) {
+            camp.gold -= rc; camp.marchSeq = (camp.marchSeq || 0) + 1;
+            camp.marching.push({ id: "m" + camp.marchSeq, fromId: src.id, toId: dst.id, owner: camp.faction, army, siegeGear: "ram", turnsLeft: 1, kind: "siege" });
             saveCampaign(); closeModal(); updateMapHud(); drawMap(); renderCityPanel();
             return showToast(`🪵 공성무기 행군 개시 · 다음 계절 도착 (${totNow}명)`);
           }
           saveCampaign(); closeModal(); drawMap();
-          activeBattleMeta={fromMap:true,srcId:src.id,dstId:dst.id,atkArmy:army,siegeGear:gear,kind:bKind};
-          const allySpec=splitArmyToSpec(army,8); if(bKind==="siege"&&gear==="ram")allySpec.push({t:"ram",m:1},{t:"catapult",m:1});
-          startBattle({title:`${dst.name} ${bKind==="siege"?"공성전":"야전"}`,year:`${camp.year}년`,faction:camp.faction,enemy:dst.owner,mode:bKind,siegeSide:"attack",siegeGear:gear,wallLv:dst.wall,allySpec,enemySpec:splitArmyToSpec(dst.army,8)});
+          activeBattleMeta = { fromMap: true, srcId: src.id, dstId: dst.id, atkArmy: army, siegeGear: gear, kind: bKind };
+          camp.foughtThisSeason = true;
+          const allySpec = splitArmyToSpec(army, 8); if (bKind === "siege" && gear === "ram") allySpec.push({ t: "ram", m: 1 }, { t: "catapult", m: 1 });
+          startBattle({ title: `${dst.name} ${bKind === "siege" ? "공성전" : "야전"}`, year: `${camp.year}년`, faction: camp.faction, enemy: dst.owner, mode: bKind, siegeSide: "attack", siegeGear: gear, wallLv: dst.wall, allySpec, enemySpec: splitArmyToSpec(dst.army, 8) });
         };
       }; draw();
     }
@@ -1885,6 +2089,8 @@
           if(tot<=0)return showToast("보낼 병력을 선택하세요.");
           ARMY_KINDS.forEach(k=>city.army[k]-=army[k]);
           if(hostile){
+            if(getRelation(camp.faction, pass.owner)!=="war"){ const ch=declareWar(camp.faction, pass.owner); camp.warFatigue=Math.min(100,(camp.warFatigue||0)+4); if(ch.length) showToast(`⚔ 선전포고! ${ch[0]}`); }
+            camp.foughtThisSeason=true;
             const res=autoResolve(army, pass.army, 1.25);
             let msg;
             if(res.atkWins){pass.owner=camp.faction;pass.army=res.atkRem;msg=`🎉 ${pass.name} 탈환 성공! 주둔 ${totalTroops(pass.army)}명`;}
@@ -1902,8 +2108,8 @@
       draw();
     }
 
-    document.getElementById("btnDomestic").onclick=()=>{if(!camp)return;openModal(`<h2>🏛 내치·세금</h2><p>민심: <b>${Math.round(camp.order)}</b></p><div class="cp-row"><button class="sm-btn" id="pF">🌾 농업장려 (50금)</button><button class="sm-btn" id="pC">🏮 백성위로 (60금)</button></div><button class="cta sec" id="mC">닫기</button>`);document.getElementById("mC").onclick=closeModal;document.getElementById("pF").onclick=()=>{if(camp.gold<50)return;camp.gold-=50;camp.food+=90;saveCampaign();updateMapHud();};document.getElementById("pC").onclick=()=>{if(camp.gold<60)return;camp.gold-=60;camp.order=Math.min(100,camp.order+14);saveCampaign();updateMapHud();};};
-    document.getElementById("btnDiplomacy").onclick=()=>{if(!camp)return;const wa=getTreaty(camp.faction,"wa");openModal(`<h2>🤝 외교 · 왜(倭) 원군</h2><div class="opt-card"><b style="color:#ffcf99">왜(倭) 해상 교역·파병</b> · ${wa==="trade"?"교역 중":wa==="ally"?"동맹":"비동맹"}<div class="cp-row" style="margin-top:5px"><button class="sm-btn" id="waT">교역 (40금)</button><button class="sm-btn gold" id="waA">원군 요청 (90금→+40명)</button></div></div><button class="cta sec" id="mC">닫기</button>`);document.getElementById("mC").onclick=closeModal;document.getElementById("waT").onclick=()=>{if(camp.gold<40)return;camp.gold-=40;setTreaty(camp.faction,"wa","trade");saveCampaign();updateMapHud();showToast("왜(倭) 교역 체결!");};document.getElementById("waA").onclick=()=>{if(camp.gold<90||camp.waCd>0)return showToast("불가");const own=camp.cities.filter(c=>c.owner===camp.faction);if(!own.length)return;const pt=own[own.length-1];camp.gold-=90;camp.waCd=2;pt.army.spear+=20;pt.army.archer+=20;saveCampaign();updateMapHud();drawMap();renderCityPanel();showToast(`왜 원군 40명 ${pt.name} 상륙!`);};};
+    document.getElementById("btnDomestic").onclick = () => { if (!camp) return; openDomesticModal(); };
+    document.getElementById("btnDiplomacy").onclick = () => { if (!camp) return; openDiplomacyModal(); };
 
     // ================= ★ v0.8 전략 턴 · AI 자동 출병 · 행군/길목 전투 =================
     function scaleArmy(army, r){const out={spear:0,shield:0,archer:0,cav:0};for(const k of ARMY_KINDS)out[k]=Math.round((army[k]||0)*r);return out;}
@@ -1932,72 +2138,110 @@
       }
     }
 
-    function resolveAIMarchArrival(m, dst, notes){
-      const removeMarch=()=>{camp.marching=camp.marching.filter(x=>x.id!==m.id);};
+    function resolveAIMarchArrival(m, dst, notes) {
+      const removeMarch = () => { camp.marching = camp.marching.filter(x => x.id !== m.id); };
       // 길목(관문) 차단 — 적 행군은 주둔군을 먼저 돌파해야 한다
-      const pass=m.viaPassId?camp.passes.find(p=>p.id===m.viaPassId):null;
-      if(pass&&totalTroops(pass.army)>0&&pass.owner&&pass.owner!==m.owner&&getTreaty(pass.owner,m.owner)==="none"){
-        if(pass.owner===camp.faction){pendingDefenses.push({type:"pass",marchId:m.id,passId:pass.id});return;}
-        const res=autoResolve(m.army, pass.army, 1.25);
-        if(res.atkWins){
-          pass.owner=null; pass.army={spear:0,shield:0,archer:0,cav:0};
-          m.army=res.atkRem; m.turnsLeft=1; m.ready=false; m.viaPassId=null;
+      const pass = m.viaPassId ? camp.passes.find(p => p.id === m.viaPassId) : null;
+      if (pass && totalTroops(pass.army) > 0 && pass.owner && pass.owner !== m.owner && getRelation(pass.owner, m.owner) !== "alliance" && getRelation(pass.owner, m.owner) !== "friendly") {
+        if (pass.owner === camp.faction) { pendingDefenses.push({ type: "pass", marchId: m.id, passId: pass.id }); return; }
+        const res = autoResolve(m.army, pass.army, 1.25);
+        if (res.atkWins) {
+          pass.owner = null; pass.army = { spear: 0, shield: 0, archer: 0, cav: 0 };
+          m.army = res.atkRem; m.turnsLeft = 1; m.ready = false; m.viaPassId = null;
           notes.push(`${FACTIONS[m.owner].name}, ${pass.name} 길목 돌파!`);
         } else {
-          pass.army=res.defRem; removeMarch();
+          pass.army = res.defRem; removeMarch();
           notes.push(`${FACTIONS[pass.owner].name}, ${pass.name} 길목 방어 성공`);
         }
         return;
       }
-      if(dst.owner===m.owner){ARMY_KINDS.forEach(k=>dst.army[k]+=m.army[k]||0);removeMarch();return;}
-      if(getTreaty(dst.owner,m.owner)!=="none"){removeMarch();notes.push(`${FACTIONS[m.owner].name} 행군 철수(동맹)`);return;}
-      if(dst.owner===camp.faction){pendingDefenses.push({type:"city",marchId:m.id,dstId:dst.id});return;}
-      const res=autoResolve(m.army, dst.army, 1+0.22*dst.wall);
-      if(res.atkWins){dst.owner=m.owner;dst.army=res.atkRem;notes.push(`${FACTIONS[m.owner].name}, ${dst.name} 점령!`);}
-      else{dst.army=res.defRem;notes.push(`${FACTIONS[dst.owner].name}, ${dst.name} 방어 성공`);}
+      if (dst.owner === m.owner) { ARMY_KINDS.forEach(k => dst.army[k] += m.army[k] || 0); removeMarch(); return; }
+      if (getRelation(dst.owner, m.owner) === "alliance") { removeMarch(); notes.push(`${FACTIONS[m.owner].name} 행군 철수(동맹)`); return; }
+      if (dst.owner === camp.faction) { pendingDefenses.push({ type: "city", marchId: m.id, dstId: dst.id }); return; }
+      const res = autoResolve(m.army, dst.army, 1 + 0.22 * dst.wall);
+      if (res.atkWins) { dst.owner = m.owner; dst.army = res.atkRem; notes.push(`${FACTIONS[m.owner].name}, ${dst.name} 점령!`); }
+      else { dst.army = res.defRem; notes.push(`${FACTIONS[dst.owner].name}, ${dst.name} 방어 성공`); }
       removeMarch();
     }
 
-    // AI 세력: 변경 거점 증원 + 인접 약체 적국에 출병
-    function aiSeason(){
-      const notes=[];
-      const AI=["tang","goguryeo","baekje","silla"].filter(f=>f!==camp.faction&&getTreaty(camp.faction,f)!=="ally");
-      for(const f of AI){
-        for(const c of camp.cities.filter(c=>c.owner===f)){
-          const border=c.links.some(id=>{const d=camp.cities.find(x=>x.id===id);return d&&d.owner!==f&&getTreaty(f,d.owner)==="none";});
-          const cap=60+c.income*2.2;
-          if(totalTroops(c.army)>=cap)continue;
-          if(border){c.army.spear+=4;c.army.shield+=4;c.army.archer+=3;c.army.cav+=2;}
-          else{c.army.spear+=2;c.army.shield+=2;c.army.archer+=1;c.army.cav+=1;}
+    // ★ v0.9: 선전포고 + 동맹 자동 소집 (call-to-arms)
+    function declareWar(a, b) {
+      if (a === b) return [];
+      const prev = getRelation(a, b);
+      if (prev === "war") return [];
+      setRelation(a, b, "war");
+      const stamp = `${camp.year}년 ${SEASONS[camp.seasonIdx]}`;
+      diploLog(`${stamp} · ${FACTIONS[a].name} → ${FACTIONS[b].name} 선전포고!${prev === "alliance" ? " (동맹 파기)" : ""}`);
+      const out = [];
+      for (const f of FACTIONS_WAR) {
+        if (f === a || f === b) continue;
+        if (getRelation(b, f) === "alliance" && getRelation(a, f) !== "war") {
+          setRelation(a, f, "war");
+          const t = `${FACTIONS[f].name}, 동맹 ${FACTIONS[b].name} 편으로 ${FACTIONS[a].name}에 참전!`;
+          out.push(t); diploLog(`${stamp} · ${t}`);
         }
       }
-      const chance=aiDiff==="easy"?0.16:aiDiff==="hard"?0.44:0.29;
-      let dispatched=0;
-      for(const f of AI){
-        if(dispatched>=2)break;
-        if(Math.random()>chance)continue;
-        const cands=[];
-        for(const c of camp.cities.filter(c=>c.owner===f)){
-          const tt=totalTroops(c.army);
-          if(tt<55)continue;
-          for(const id of c.links){
-            const d=camp.cities.find(x=>x.id===id);
-            if(!d||d.owner===f)continue;
-            if(getTreaty(f,d.owner)!=="none")continue;
-            const defEff=totalTroops(d.army)*(1+0.22*d.wall);
-            if(defEff>=tt*0.95)continue;
-            cands.push({from:c,to:d,tt,def:defEff});
+      for (const f of FACTIONS_WAR) {
+        if (f === a || f === b) continue;
+        if (getRelation(a, f) === "alliance" && getRelation(b, f) !== "war") {
+          setRelation(b, f, "war");
+          const t = `${FACTIONS[f].name}, 동맹 ${FACTIONS[a].name} 편으로 ${FACTIONS[b].name}에 참전!`;
+          out.push(t); diploLog(`${stamp} · ${t}`);
+        }
+      }
+      return out;
+    }
+
+    // ★ v0.9 AI 세력: 변경 거점 증원 + 관계(전쟁 52% / 적대 30% / 중립 10%)에 따른 차등 출병 (AI↔AI 포함)
+    function aiSeason() {
+      const notes = [];
+      const AI = ["tang", "goguryeo", "baekje", "silla"].filter(f => f !== camp.faction);
+      for (const f of AI) {
+        for (const c of camp.cities.filter(c => c.owner === f)) {
+          const border = c.links.some(id => { const d = camp.cities.find(x => x.id === id); return d && d.owner !== f && getRelation(f, d.owner) !== "alliance" && getRelation(f, d.owner) !== "friendly"; });
+          const cap = 60 + c.income * 2.2;
+          if (totalTroops(c.army) >= cap) continue;
+          if (border) { c.army.spear += 4; c.army.shield += 4; c.army.archer += 3; c.army.cav += 2; }
+          else { c.army.spear += 2; c.army.shield += 2; c.army.archer += 1; c.army.cav += 1; }
+        }
+      }
+      const diffMul = aiDiff === "easy" ? 0.55 : aiDiff === "hard" ? 1.35 : 1;
+      const maxDispatch = aiDiff === "hard" ? 3 : 2;
+      let dispatched = 0;
+      for (const f of AI) {
+        if (dispatched >= maxDispatch) break;
+        const cands = [];
+        for (const c of camp.cities.filter(c => c.owner === f)) {
+          const tt = totalTroops(c.army);
+          if (tt < 50) continue;
+          for (const id of c.links) {
+            const d = camp.cities.find(x => x.id === id);
+            if (!d || d.owner === f) continue;
+            const rel = getRelation(f, d.owner);
+            if (rel === "alliance" || rel === "friendly") continue;
+            const defEff = totalTroops(d.army) * (1 + 0.22 * d.wall);
+            if (defEff >= tt * (rel === "war" ? 1.3 : 0.95)) continue;
+            cands.push({ from: c, to: d, tt, def: defEff, rel });
           }
         }
-        if(!cands.length)continue;
-        cands.sort((a,b)=>(a.def/a.tt)-(b.def/b.tt));
-        const pick=cands[Math.floor(Math.random()*Math.min(3,cands.length))];
-        const army={}; for(const k of ARMY_KINDS)army[k]=Math.floor((pick.from.army[k]||0)*0.55);
-        if(totalTroops(army)<25)continue;
-        for(const k of ARMY_KINDS)pick.from.army[k]-=army[k];
-        const pass=camp.passes.find(p=>((p.a===pick.from.id&&p.b===pick.to.id)||(p.a===pick.to.id&&p.b===pick.from.id))&&totalTroops(p.army)>0&&p.owner&&getTreaty(p.owner,f)==="none");
-        camp.marchSeq=(camp.marchSeq||0)+1;
-        camp.marching.push({id:"m"+camp.marchSeq,fromId:pick.from.id,toId:pick.to.id,owner:f,army,siegeGear:(Math.random()<0.5?"ram":null),turnsLeft:1,viaPassId:pass?pass.id:null});
+        if (!cands.length) continue;
+        const tier = cands.some(c => c.rel === "war") ? "war" : cands.some(c => c.rel === "hostile") ? "hostile" : "neutral";
+        const baseP = tier === "war" ? 0.52 : tier === "hostile" ? 0.30 : 0.10;
+        if (Math.random() > baseP * diffMul) continue;
+        const pool = cands.filter(c => c.rel === tier);
+        pool.sort((a, b) => (a.def / a.tt) - (b.def / b.tt));
+        const pick = pool[Math.floor(Math.random() * Math.min(3, pool.length))];
+        const army = {}; for (const k of ARMY_KINDS) army[k] = Math.floor((pick.from.army[k] || 0) * 0.55);
+        if (totalTroops(army) < 25) continue;
+        if (tier === "neutral") {
+          const ch = declareWar(f, pick.to.owner);
+          if (pick.to.owner === camp.faction) showToast(`⚔ ${FACTIONS[f].name}이(가) 선전포고 없이 침공합니다!`);
+          ch.forEach(t => notes.push(t));
+        }
+        for (const k of ARMY_KINDS) pick.from.army[k] -= army[k];
+        const pass = camp.passes.find(p => ((p.a === pick.from.id && p.b === pick.to.id) || (p.a === pick.to.id && p.b === pick.from.id)) && totalTroops(p.army) > 0 && p.owner && getRelation(p.owner, f) !== "alliance" && getRelation(p.owner, f) !== "friendly");
+        camp.marchSeq = (camp.marchSeq || 0) + 1;
+        camp.marching.push({ id: "m" + camp.marchSeq, fromId: pick.from.id, toId: pick.to.id, owner: f, army, siegeGear: (Math.random() < 0.5 ? "ram" : null), turnsLeft: 1, viaPassId: pass ? pass.id : null });
         dispatched++;
         notes.push(`${FACTIONS[f].name} ${pick.from.name}→${pick.to.name} 출병`);
       }
@@ -2008,14 +2252,16 @@
       const m=camp.marching.find(x=>x.id===ev.marchId), dst=camp.cities.find(c=>c.id===ev.dstId);
       if(!m||!dst){pendingDefenses.shift();processPendingDefenses();return;}
       const src=camp.cities.find(c=>c.id===m.fromId);
+      const defBonus=1+0.22*dst.wall+0.05*(camp.policies.industry||0);
       openModal(`<h2>🚨 적군 침공! · ${dst.name} 방어전</h2>
         <p><b style="color:${FACTIONS[m.owner].hex}">${FACTIONS[m.owner].name}</b> ${src?src.name+" → ":""}${dst.name}${m.siegeGear==="ram"?" (충차·투석기 동행)":""}</p>
         <div class="stat-line"><span>침공군</span><b>${totalTroops(m.army)}명</b></div>
-        <div class="stat-line"><span>수비군 (성벽 Lv.${dst.wall})</span><b>${totalTroops(dst.army)}명</b></div>
-        <p style="font-size:10px;color:#c9bfae">자동 방어는 성벽 이점을 반영해 즉시 결판냅니다. 직접 지휘하면 3D 성벽 수비전에 들어갑니다.</p>
-        <div class="cp-row"><button class="cta sec" id="dAuto">🛡 자동 방어</button><button class="cta" id="d3d">⚔ 직접 3D 지휘</button></div>`);
+        <div class="stat-line"><span>수비군 (성벽 Lv.${dst.wall}${camp.policies.industry?` · 공업 Lv.${camp.policies.industry}`:""})</span><b>${totalTroops(dst.army)}명</b></div>
+        <p style="font-size:10px;color:#c9bfae">⚡ 빠른 전투는 성벽 이점을 반영해 즉시 결판냅니다. 직접 지휘하면 3D 성벽 수비전에 들어갑니다.</p>
+        <div class="cp-row"><button class="cta" id="dAuto">⚡ 빠른 전투 (자동 결산)</button><button class="cta sec" id="d3d">⚔ 직접 3D 지휘</button></div>`);
       document.getElementById("dAuto").onclick=()=>{
-        const res=autoResolve(m.army, dst.army, 1+0.22*dst.wall);
+        const res=autoResolve(m.army, dst.army, defBonus);
+        camp.foughtThisSeason=true;
         camp.marching=camp.marching.filter(x=>x.id!==m.id);
         pendingDefenses.shift();
         let title, msg;
@@ -2035,9 +2281,10 @@
         <p><b style="color:${FACTIONS[m.owner].hex}">${FACTIONS[m.owner].name}</b> ${src?src.name+" ":""}행군이 <b>${pass.name}</b> 길목에 접근했습니다.</p>
         <div class="stat-line"><span>적 행군</span><b>${totalTroops(m.army)}명</b></div>
         <div class="stat-line"><span>주둔 아군</span><b>${totalTroops(pass.army)}명 (요새 +25%)</b></div>
-        <div class="cp-row"><button class="cta sec" id="dAuto">🏔 자동 방어</button><button class="cta" id="d3d">⚔ 직접 3D 지휘</button></div>`);
+        <div class="cp-row"><button class="cta" id="dAuto">⚡ 빠른 전투 (자동 결산)</button><button class="cta sec" id="d3d">⚔ 직접 3D 지휘</button></div>`);
       document.getElementById("dAuto").onclick=()=>{
         const res=autoResolve(m.army, pass.army, 1.25);
+        camp.foughtThisSeason=true;
         camp.marching=camp.marching.filter(x=>x.id!==m.id);
         pendingDefenses.shift();
         let title, msg;
@@ -2050,6 +2297,8 @@
     }
 
     function startCityDefense(m, dst){
+      camp.foughtThisSeason=true;
+      if(getRelation(camp.faction, m.owner)!=="war") setRelation(camp.faction, m.owner, "war");
       camp.marching=camp.marching.filter(x=>x.id!==m.id);
       activeBattleMeta={fromMap:true,defense:true,dstId:dst.id,enemyOwner:m.owner,atkArmy:{...m.army},wallLv:dst.wall};
       const allySpec=splitArmyToSpec(dst.army,8);
@@ -2060,6 +2309,8 @@
       showToast(`🚨 ${dst.name} 방어전 개전!`);
     }
     function startPassDefense(m, pass){
+      camp.foughtThisSeason=true;
+      if(getRelation(camp.faction, m.owner)!=="war") setRelation(camp.faction, m.owner, "war");
       camp.marching=camp.marching.filter(x=>x.id!==m.id);
       activeBattleMeta={fromMap:true,passDefense:true,passId:pass.id,enemyOwner:m.owner,atkArmy:{...m.army}};
       const allySpec=splitArmyToSpec(pass.army,8);
@@ -2074,7 +2325,8 @@
       camp.marching=camp.marching.filter(x=>x.id!==m.id);
       if(!src||!dst){saveCampaign();drawMap();return;}
       if(dst.owner===camp.faction){ARMY_KINDS.forEach(k=>dst.army[k]+=m.army[k]||0);saveCampaign();updateMapHud();drawMap();renderCityPanel();showToast(`${totalTroops(m.army)}명 ${dst.name} 합류`);return;}
-      if(getTreaty(dst.owner,camp.faction)!=="none"){ARMY_KINDS.forEach(k=>src.army[k]+=m.army[k]||0);saveCampaign();drawMap();renderCityPanel();showToast("동맹국이라 행군을 돌렸습니다.");return;}
+      if(getRelation(dst.owner,camp.faction)==="alliance"){ARMY_KINDS.forEach(k=>src.army[k]+=m.army[k]||0);saveCampaign();drawMap();renderCityPanel();showToast("동맹국이라 행군을 돌렸습니다.");return;}
+      if(getRelation(camp.faction,dst.owner)!=="war"){const ch=declareWar(camp.faction,dst.owner);camp.warFatigue=Math.min(100,(camp.warFatigue||0)+4);if(ch.length)showToast(`⚔ 선전포고! ${ch[0]}`);}
       saveCampaign(); updateMapHud(); drawMap();
       activeBattleMeta={fromMap:true,srcId:src.id,dstId:dst.id,atkArmy:{...m.army},siegeGear:"ram",kind:"siege"};
       const allySpec=splitArmyToSpec(m.army,8); allySpec.push({t:"ram",m:1},{t:"catapult",m:1});
@@ -2096,11 +2348,45 @@
     function endTurn(){
       if(!camp)return;
       const own=camp.cities.filter(c=>c.owner===camp.faction);
-      const gIn=own.reduce((s,c)=>s+c.income,0)+(getTreaty(camp.faction,"wa")==="trade"?35:0);
+      const pol=policy();
+      // --- 상업: 금화 수입 +18%/Lv, 교역 보너스 +20%/Lv ---
+      const commerceMul=1+0.18*pol.commerce;
+      let gIn=Math.round(own.reduce((s,c)=>s+c.income,0)*commerceMul);
+      let tradeIn=0;
+      for(const f of Object.keys(FACTIONS)){
+        if(f===camp.faction||!hasTrade(camp.faction,f))continue;
+        if(getRelation(camp.faction,f)==="war")continue;
+        tradeIn+=Math.round((f==="wa"?28:22)*(1+0.20*pol.commerce));
+      }
+      gIn+=tradeIn;
       camp.gold+=gIn;
       if(camp.waCd>0)camp.waCd--;
+      // --- 농업: 식량 생산 +25%/Lv, 군량 소모 −15%/Lv ---
+      const agriMul=1+0.25*pol.agri;
+      const fIn=Math.round(own.reduce((s,c)=>s+c.food,0)*agriMul);
+      const totalOwn=own.reduce((s,c)=>s+totalTroops(c.army),0)+camp.passes.filter(p=>p.owner===camp.faction).reduce((s,p)=>s+totalTroops(p.army),0);
+      const upkeep=Math.ceil(totalOwn*0.10*(1-0.15*pol.agri));
+      camp.food+=fIn;
+      let foodShort=false;
+      if(camp.food>=upkeep)camp.food-=upkeep; else {foodShort=true;camp.food=0;}
+      // --- 전쟁 피로도: 전쟁·교전 중 상승, 평화 시 냉각 ---
+      const atWar=FACTIONS_WAR.some(f=>f!==camp.faction&&getRelation(camp.faction,f)==="war");
+      const fought=!!camp.foughtThisSeason; camp.foughtThisSeason=false;
+      let fatigue=(camp.warFatigue||0)+((atWar||fought)?(3+(fought?2:0)):-4);
+      fatigue=Math.max(0,Math.min(100,fatigue)); camp.warFatigue=fatigue;
+      // --- 민심: 전쟁 피로 과다 시 하락, 농업 정책·평화 시 회복 ---
+      let orderD=0;
+      if(fatigue>35)orderD-=Math.ceil((fatigue-35)/15);
+      if(pol.agri>0)orderD+=pol.agri;
+      if(!atWar&&!fought)orderD+=1;
+      if(foodShort)orderD-=8;
+      camp.order=Math.max(0,Math.min(100,camp.order+orderD));
+      if(foodShort){for(const c of own)for(const k of ARMY_KINDS)c.army[k]=Math.max(0,Math.round(c.army[k]*0.92));}
       camp.seasonIdx++; if(camp.seasonIdx>=4){camp.seasonIdx=0;camp.year++;}
-      const notes=[`${camp.year}년 ${SEASONS[camp.seasonIdx]} · 금 +${gIn}`];
+      const notes=[`${camp.year}년 ${SEASONS[camp.seasonIdx]} · 금 +${gIn}${tradeIn?`(교역 +${tradeIn})`:""} · 식량 +${fIn}−${upkeep}${foodShort?" ⚠ 고갈!":""}`];
+      if(foodShort)notes.push("🌾 군량 고갈! 민심 −8 · 탈영 8%");
+      if(orderD!==0)notes.push(`민심 ${orderD>0?"+":""}${orderD}`);
+      if(fatigue>50)notes.push(`⚔ 전쟁 피로 ${Math.round(fatigue)}`);
       // 1) 도착한 행군 처리 (플레이어 행군은 ready 표시만)
       tickMarches(notes);
       // 2) AI 증원·출병
@@ -2108,7 +2394,13 @@
       saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
       const all=notes.concat(aiNotes);
       showToast(all.length>3?all.slice(0,3).join(" · ")+" …":all.join(" · "));
-      // 3) 방어 프롬프트 → 플레이어 행군 순으로 처리
+      // 3) 시나리오 역사 사건 → 방어 프롬프트 → 플레이어 행군 순으로 처리
+      const next=()=>afterSeasonContinuation();
+      const ev=nextScenarioEvent();
+      if(ev)showScenarioEvent(ev,next); else next();
+    }
+    function afterSeasonContinuation(){
+      if(!camp)return;
       if(pendingDefenses.length){processPendingDefenses();return;}
       const due=camp.marching.find(m=>m.owner===camp.faction&&m.turnsLeft<=0&&m.ready);
       if(due)launchPlayerMarch(due);
@@ -2127,19 +2419,55 @@
     function wallXPos() { return isSiege() ? (activeBattle.siegeSide === "defend" ? -2.5 : 2.5) : 999; }
     function isDefenderSide(team) { return isSiege() && ((activeBattle.siegeSide==="defend"&&team==="ally")||(activeBattle.siegeSide==="attack"&&team==="enemy")); }
     function riverCenter(z) { return Math.sin(z * 0.14) * 3.0; }
-    function isBridge(x, z) { return !isSiege() && (Math.abs(z - 1) < 1.5 || Math.abs(z + 9) < 1.3) && Math.abs(x - riverCenter(z)) < 2.8; }
-    function isRiver(x, z) { return !isSiege() && !isBridge(x, z) && Math.abs(x - riverCenter(z)) < 1.9; }
+    function curTerrain() { return (!isSiege() && activeBattle && activeBattle.terrain) ? activeBattle.terrain : null; }
+    function isBridge(x, z) { const T = curTerrain(); return !!(T && T.isBridge && T.isBridge(x, z)); }
+    function isRiver(x, z) { const T = curTerrain(); return !!(T && T.isWater && T.isWater(x, z)); }
     function terrainHeight(x, z) {
       if (isSiege()) {
         const wx = wallXPos(), inside = activeBattle.siegeSide==="defend"?(x<wx?1.0:0):(x>wx?1.0:0);
         return inside + Math.sin(x*0.14)*Math.cos(z*0.14)*0.18;
       }
-      const d = Math.abs(x - riverCenter(z));
-      let h = d < 2.4 ? -Math.cos((d/2.4)*(Math.PI/2))*1.1 : 0;
-      h += Math.exp(-((x+13)**2+(z+9)**2)/58)*3.2 + Math.exp(-((x-14)**2+(z-8)**2)/62)*3.0;
-      return h + Math.sin(x*0.12)*Math.cos(z*0.12)*0.24;
+      const T = curTerrain();
+      return T ? T.height(x, z) : 0;
     }
-    function unitY(sq) { return sq.onWall ? 3.5 : (sq.climbP>0&&sq.climbP<1 ? sq.climbP*3.5 : terrainHeight(sq.x, sq.z)); }
+    function groundSpeedMul(sq) { const T = curTerrain(); if (!T) return 1; return T.speedMul ? T.speedMul(sq) : 1; }
+    function interiorSign() { return activeBattle && activeBattle.siegeSide === "defend" ? -1 : 1; }
+    function isInteriorPoint(x) { if (!isSiege()) return false; const wx = wallXPos(); return interiorSign() > 0 ? x > wx + 2.5 : x < wx - 2.5; }
+    function startWallDescent(sq, gx, gz) {
+      if (!isSiege() || !sq.onWall) return false;
+      const sign = interiorSign(), wx = wallXPos();
+      let tx = gx; if (sign > 0) tx = Math.max(wx + 2.8, Math.min(29, gx)); else tx = Math.min(wx - 2.8, Math.max(-29, gx));
+      const tz = Math.max(-18.5, Math.min(18.5, gz));
+      sq.desc = { t: 0, dur: 0.85, sx: sq.x, sz: sq.z, tx, tz };
+      sq.onWall = false; sq.climbP = 0; sq.moveOrder = false; sq.targetEnemyId = null;
+      return true;
+    }
+    function descendSelectedToInterior() {
+      if (!isSiege()) return;
+      const list = [...selectedIds].map(id => squads.find(x => x.id === id && !x.dead && x.onWall && x.type !== "ram" && x.type !== "catapult")).filter(Boolean);
+      if (!list.length) return showToast("성벽 위 병력을 선택하세요.");
+      const sign = interiorSign(), wx = wallXPos();
+      list.forEach((sq, i) => {
+        const tx = wx + sign * (4.2 + (i % 3) * 1.7);
+        const tz = Math.max(-15, Math.min(15, sq.z + (Math.floor(i / 3) - 0.5) * 2.4));
+        startWallDescent(sq, tx, tz);
+      });
+      playSfx("drum", 0.7); showToast("⬇ 성 안으로 하강!");
+    }
+    function updateWallButtons() {
+      const wb = document.getElementById("wallDeployBtn"), wd = document.getElementById("wallDescendBtn");
+      if (!wb || !wd) return;
+      if (!isSiege()) { wb.classList.add("hidden"); wd.classList.add("hidden"); return; }
+      wb.classList.remove("hidden");
+      const anyWallSel = [...selectedIds].some(id => { const x = squads.find(q => q.id === id); return x && x.onWall && !x.dead; });
+      wd.classList.toggle("hidden", !anyWallSel);
+    }
+    function unitY(sq) {
+      if (sq.desc) { const p = Math.min(1, sq.desc.t / sq.desc.dur); const bx = sq.desc.sx + (sq.desc.tx - sq.desc.sx) * p, bz = sq.desc.sz + (sq.desc.tz - sq.desc.sz) * p; return 3.5 * (1 - p) + terrainHeight(bx, bz) * p + Math.sin(p * Math.PI) * 0.3; }
+      if (sq.onWall) return 3.5;
+      if (sq.climbP > 0 && sq.climbP < 1) return sq.climbP * 3.5;
+      return terrainHeight(sq.x, sq.z);
+    }
 
     function clearGroup(g) { while (g.children.length) g.remove(g.children[0]); }
 
@@ -2149,11 +2477,12 @@
       const geo = new THREE.PlaneGeometry(64, 42, 42, 28);
       geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, colors = [];
+      const T = curTerrain();
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), z = pos.getZ(i), h = terrainHeight(x, z);
         pos.setY(i, h);
         const col = new THREE.Color();
-        if (!isSiege() && Math.abs(x - riverCenter(z)) < 2.0) col.setHex(0x9a8c62);
+        if (T && T.colorAt) col.setHex(T.colorAt(x, z, h));
         else if (h > 1.8) col.setHex(0x648347);
         else if (h > 0.7) col.setHex(0x769853);
         else col.setHex(0x88aa62);
@@ -2165,14 +2494,18 @@
       const terr = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92 }));
       terr.receiveShadow = true; worldGroup.add(terr);
 
-      // 2) 야전 강물 & 나무 다리 2개
-      if (!isSiege()) {
-        const water = new THREE.Mesh(new THREE.PlaneGeometry(64, 42), new THREE.MeshStandardMaterial({ color: 0x3f8ec4, transparent: true, opacity: 0.84, roughness: 0.25, metalness: 0.15 }));
-        water.rotation.x = -Math.PI / 2; water.position.y = -0.35; water.receiveShadow = true; worldGroup.add(water);
-        for (const bz of [1, -9]) {
-          const br = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.35, 2.7), new THREE.MeshStandardMaterial({ color: 0x8f6239, flatShading: true, roughness: 0.88 }));
-          br.position.set(riverCenter(bz), 0.18, bz); br.castShadow = true; br.receiveShadow = true; worldGroup.add(br);
+      // 2) ★ v0.9: 야전 지형 프리셋 — 물·다리·장식물
+      if (!isSiege() && T) {
+        if (T.showWater) {
+          const water = new THREE.Mesh(new THREE.PlaneGeometry(64, 42), new THREE.MeshStandardMaterial({ color: T.id === "marsh" ? 0x5d6b52 : 0x3f8ec4, transparent: true, opacity: T.id === "marsh" ? 0.72 : 0.84, roughness: 0.25, metalness: 0.15 }));
+          water.rotation.x = -Math.PI / 2; water.position.y = (T.waterY === undefined ? -0.35 : T.waterY); water.receiveShadow = true; worldGroup.add(water);
         }
+        for (const br of (T.bridges || [])) {
+          const bx = br.x === undefined ? riverCenter(br.z) : br.x;
+          const bm = new THREE.Mesh(new THREE.BoxGeometry(br.w || 5.6, 0.35, br.d || 2.7), new THREE.MeshStandardMaterial({ color: 0x8f6239, flatShading: true, roughness: 0.88 }));
+          bm.position.set(bx, 0.18, br.z); bm.castShadow = true; bm.receiveShadow = true; worldGroup.add(bm);
+        }
+        if (T.decor) T.decor(worldGroup, terrainHeight);
       }
 
       // 3) 원경 로우폴리 산봉우리
@@ -2233,32 +2566,145 @@
       markerRing.rotation.x = -Math.PI/2; markerRing.visible = false; fxGroup.add(markerRing);
     }
 
-    function createSoldierMesh(typeKey, colorHex, darkHex) {
+    // ★ v0.9: 7세기 삼국 병사 리뉴얼 — 철투구·찰갑·견갑·장방패·각궁·기마 창기병 (지오/재질 캐시로 성능 유지)
+    const SGEO = {}, SMAT = {};
+    function sGeo(key, make) { if (!SGEO[key]) SGEO[key] = make(); return SGEO[key]; }
+    function sMat(color, opts) { const k = color + "|" + (opts ? JSON.stringify(opts) : ""); if (!SMAT[k]) SMAT[k] = new THREE.MeshStandardMaterial(Object.assign({ color, flatShading: true, roughness: 0.78 }, opts || {})); return SMAT[k]; }
+    function sAdd(grp, geo, mat, x, y, z, rx, rz) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (rx) m.rotation.x = rx; if (rz) m.rotation.z = rz; m.castShadow = true; grp.add(m); return m; }
+    function createSoldierMesh(typeKey, colorHex, darkHex, officer) {
       const grp = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, flatShading: true, roughness: 0.72 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: darkHex, flatShading: true, roughness: 0.78 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1d1ab, flatShading: true });
-      const steelMat = new THREE.MeshStandardMaterial({ color: 0xd0d6de, flatShading: true, metalness: 0.45, roughness: 0.4 });
-      const woodMat = new THREE.MeshStandardMaterial({ color: 0x6f4b2a, flatShading: true });
+      const body = sMat(colorHex, { roughness: 0.68 });
+      const bodyD = sMat(darkHex, { roughness: 0.8 });
+      const skin = sMat(0xe8c49c, { roughness: 0.9 });
+      const steel = sMat(0xd6dce4, { metalness: 0.55, roughness: 0.34 });
+      const steelD = sMat(0x6f7a88, { metalness: 0.5, roughness: 0.45 });
+      const leather = sMat(0x5b3c22, { roughness: 0.92 });
+      const wood = sMat(0x7c5330, { roughness: 0.9 });
+      const woodL = sMat(0x9c7446, { roughness: 0.88 });
+      const horseC = sMat(0x6d4a2c, { roughness: 0.85 });
+      const horseD = sMat(0x452d1a, { roughness: 0.9 });
+      const cloth = sMat(0xe2d7b8, { roughness: 0.95 });
+
+      const gLegs = sGeo("legs", () => new THREE.BoxGeometry(0.20, 0.30, 0.125));
+      const gSkirt = sGeo("skirt", () => new THREE.ConeGeometry(0.21, 0.17, 8));
+      const gTorso = sGeo("torso", () => new THREE.CylinderGeometry(0.118, 0.148, 0.28, 8));
+      const gArmor = sGeo("armor", () => new THREE.CylinderGeometry(0.138, 0.162, 0.22, 8));
+      const gPlack = sGeo("plack", () => new THREE.BoxGeometry(0.17, 0.14, 0.035));
+      const gBelt = sGeo("belt", () => new THREE.CylinderGeometry(0.152, 0.152, 0.035, 8));
+      const gPauld = sGeo("pauld", () => new THREE.SphereGeometry(0.062, 6, 4));
+      const gArm = sGeo("arm", () => new THREE.BoxGeometry(0.055, 0.22, 0.06));
+      const gNeck = sGeo("neck", () => new THREE.CylinderGeometry(0.045, 0.052, 0.055, 6));
+      const gHead = sGeo("head", () => new THREE.SphereGeometry(0.092, 8, 6));
+      const gHelm = sGeo("helm", () => new THREE.SphereGeometry(0.106, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.62));
+      const gBrim = sGeo("brim", () => new THREE.CylinderGeometry(0.12, 0.128, 0.035, 8));
+      const gGuard = sGeo("guard", () => new THREE.BoxGeometry(0.20, 0.10, 0.035));
+      const gSpike = sGeo("spike", () => new THREE.ConeGeometry(0.026, 0.08, 5));
+      const gPlume = sGeo("plume", () => new THREE.ConeGeometry(0.032, 0.17, 5));
+      const gShaft = sGeo("shaft", () => new THREE.CylinderGeometry(0.014, 0.014, 1.34, 5));
+      const gSpearH = sGeo("spearH", () => new THREE.ConeGeometry(0.034, 0.15, 4));
+      const gScab = sGeo("scab", () => new THREE.BoxGeometry(0.03, 0.30, 0.018));
+      const gShield = sGeo("shield", () => new THREE.BoxGeometry(0.28, 0.56, 0.038));
+      const gShieldRim = sGeo("shieldRim", () => new THREE.BoxGeometry(0.32, 0.60, 0.018));
+      const gBoss = sGeo("boss", () => new THREE.SphereGeometry(0.038, 6, 4));
+      const gSword = sGeo("sword", () => new THREE.BoxGeometry(0.032, 0.30, 0.012));
+      const gHilt = sGeo("hilt", () => new THREE.BoxGeometry(0.07, 0.04, 0.03));
+      const gBow = sGeo("bow", () => { const g = new THREE.TorusGeometry(0.185, 0.015, 4, 10, Math.PI * 0.86); g.rotateZ(-Math.PI / 2); g.rotateY(-Math.PI / 2); return g; });
+      const gString = sGeo("string", () => new THREE.CylinderGeometry(0.005, 0.005, 0.36, 3));
+      const gQuiver = sGeo("quiver", () => new THREE.CylinderGeometry(0.042, 0.05, 0.30, 6));
+      const gArrow = sGeo("arrow", () => new THREE.CylinderGeometry(0.007, 0.007, 0.20, 3));
 
       if (typeKey === "cav") {
-        const horse = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.68), new THREE.MeshStandardMaterial({ color: 0x6f4628, flatShading: true }));
-        horse.position.y = 0.36; horse.castShadow = true; grp.add(horse);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.22), new THREE.MeshStandardMaterial({ color: 0x5c381f, flatShading: true }));
-        head.position.set(0, 0.56, 0.34); grp.add(head);
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.36, 0.22), bodyMat); torso.position.y = 0.70; torso.castShadow = true; grp.add(torso);
-        const helm = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.2, 6), steelMat); helm.position.y = 1.04; grp.add(helm);
-      } else {
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.48, 6), bodyMat); torso.position.y = 0.32; torso.castShadow = true; grp.add(torso);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 5), skinMat); head.position.y = 0.68; grp.add(head);
-        const helm = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.16, 6), darkMat); helm.position.y = 0.79; grp.add(helm);
-        if (typeKey === "shield") {
-          const sh = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.38, 0.05), darkMat); sh.position.set(0.15, 0.36, 0.14); grp.add(sh);
-        } else if (typeKey === "spear") {
-          const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.05, 4), woodMat); sp.position.set(0.16, 0.58, 0.05); grp.add(sp);
-        } else if (typeKey === "archer") {
-          const bow = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.02, 4, 8, Math.PI), woodMat); bow.rotation.z = Math.PI/2; bow.position.set(0.16, 0.45, 0.12); grp.add(bow);
-        }
+        // ---- 기마 창기병: 말 몸통·목·머리·4다리(구보)·안장 + 무장 기수 ----
+        const gHorse = sGeo("horse", () => new THREE.BoxGeometry(0.28, 0.30, 0.72));
+        const gChest = sGeo("chest", () => new THREE.BoxGeometry(0.26, 0.32, 0.24));
+        const gHNeck = sGeo("hneck", () => new THREE.BoxGeometry(0.15, 0.34, 0.20));
+        const gHHead = sGeo("hhead", () => new THREE.BoxGeometry(0.13, 0.16, 0.30));
+        const gEar = sGeo("ear", () => new THREE.ConeGeometry(0.026, 0.075, 4));
+        const gMane = sGeo("mane", () => new THREE.BoxGeometry(0.035, 0.24, 0.14));
+        const gHLeg = sGeo("hleg", () => { const g = new THREE.CylinderGeometry(0.042, 0.028, 0.46, 5); g.translate(0, -0.23, 0); return g; });
+        const gTail = sGeo("tail", () => new THREE.ConeGeometry(0.055, 0.26, 5));
+        const gSaddleC = sGeo("saddleC", () => new THREE.BoxGeometry(0.36, 0.10, 0.42));
+        const gSaddle = sGeo("saddle", () => new THREE.BoxGeometry(0.30, 0.07, 0.30));
+        sAdd(grp, gHorse, horseC, 0, 0.56, 0);
+        sAdd(grp, gChest, horseC, 0, 0.58, 0.27);
+        sAdd(grp, gHorse, horseC, 0, 0.56, -0.24);
+        sAdd(grp, gHNeck, horseC, 0, 0.80, 0.40, -0.42);
+        sAdd(grp, gHHead, horseC, 0, 0.97, 0.55, 0.28);
+        sAdd(grp, gEar, horseD, 0.045, 1.07, 0.48);
+        sAdd(grp, gEar, horseD, -0.045, 1.07, 0.48);
+        sAdd(grp, gMane, horseD, 0, 0.90, 0.35, -0.42);
+        sAdd(grp, gTail, horseD, 0, 0.62, -0.44, 0.7);
+        sAdd(grp, gSaddleC, body, 0, 0.74, 0);
+        sAdd(grp, gSaddle, leather, 0, 0.80, 0);
+        const legs = [];
+        for (const q of [[0.095, 0.27], [-0.095, 0.27], [0.095, -0.26], [-0.095, -0.26]]) legs.push(sAdd(grp, gHLeg, horseD, q[0], 0.46, q[1]));
+        grp.userData.legs = legs;
+        sAdd(grp, gTorso, bodyD, 0, 1.02, 0);
+        sAdd(grp, gArmor, body, 0, 1.05, 0);
+        sAdd(grp, gPlack, steel, 0, 1.08, 0.142);
+        sAdd(grp, gBelt, leather, 0, 0.90, 0);
+        sAdd(grp, gPauld, bodyD, 0.155, 1.14, 0);
+        sAdd(grp, gPauld, bodyD, -0.155, 1.14, 0);
+        sAdd(grp, gArm, bodyD, 0.165, 1.02, 0.05, 0.5);
+        sAdd(grp, gArm, bodyD, -0.165, 1.02, 0.05, 0.4);
+        sAdd(grp, gHead, skin, 0, 1.25, 0);
+        sAdd(grp, gHelm, steel, 0, 1.275, 0);
+        sAdd(grp, gBrim, steelD, 0, 1.235, 0);
+        sAdd(grp, gGuard, steelD, 0, 1.22, -0.09);
+        sAdd(grp, gSpike, steel, 0, 1.39, 0);
+        if (officer) sAdd(grp, gPlume, sMat(0xd9433a), 0, 1.47, 0, 0.18);
+        const lance = new THREE.Group(); lance.position.set(0.19, 0.95, 0.02); lance.rotation.x = 0.62;
+        sAdd(lance, gShaft, wood, 0, 0.72, 0); sAdd(lance, gSpearH, steel, 0, 1.45, 0);
+        grp.add(lance);
+        return grp;
+      }
+
+      // ---- 보병: 다리·힘줄 갑옷·견갑·철투구 ----
+      sAdd(grp, gLegs, bodyD, 0, 0.15, 0);
+      sAdd(grp, gSkirt, bodyD, 0, 0.29, 0);
+      sAdd(grp, gTorso, body, 0, 0.44, 0);
+      sAdd(grp, gArmor, bodyD, 0, 0.48, 0);
+      sAdd(grp, gPlack, steel, 0, 0.50, 0.142);
+      sAdd(grp, gBelt, leather, 0, 0.335, 0);
+      sAdd(grp, gPauld, bodyD, 0.155, 0.575, 0);
+      sAdd(grp, gPauld, bodyD, -0.155, 0.575, 0);
+      sAdd(grp, gArm, body, 0.168, 0.45, 0.02, 0, -0.1);
+      sAdd(grp, gArm, body, -0.168, 0.45, 0.02, 0, 0.1);
+      sAdd(grp, gNeck, skin, 0, 0.615, 0);
+      sAdd(grp, gHead, skin, 0, 0.685, 0);
+      sAdd(grp, gHelm, steel, 0, 0.71, 0);
+      sAdd(grp, gBrim, steelD, 0, 0.665, 0);
+      sAdd(grp, gGuard, steelD, 0, 0.665, -0.085);
+      sAdd(grp, gSpike, steel, 0, 0.825, 0);
+      if (officer) sAdd(grp, gPlume, sMat(0xd9433a), 0, 0.90, 0, 0.16);
+
+      if (typeKey === "spear") {
+        // 창병: 기울인 장창 + 허리 칼집
+        const wp = new THREE.Group(); wp.position.set(0.185, 0, 0.05); wp.rotation.x = 0.30;
+        sAdd(wp, gShaft, wood, 0, 0.62, 0); sAdd(wp, gSpearH, steel, 0, 1.36, 0);
+        grp.add(wp);
+        sAdd(grp, gScab, leather, -0.165, 0.40, 0.02, 0.25, 0.35);
+      } else if (typeKey === "shield") {
+        // 방패병: 전방으로 든 장방패(철테 + 목판 + 세로 보강띠 + 철제 보스) + 단검
+        const sh = new THREE.Group(); sh.position.set(0.03, 0.43, 0.23); sh.rotation.x = -0.06;
+        sAdd(sh, gShieldRim, steelD, 0, 0, 0);
+        sAdd(sh, gShield, woodL, 0, 0, 0.012);
+        sAdd(sh, gShield, body, 0, 0.17, 0.033); sAdd(sh, gShield, body, 0, -0.17, 0.033);
+        sAdd(sh, gBoss, steel, 0, 0.03, 0.055);
+        grp.add(sh);
+        const sw = new THREE.Group(); sw.position.set(0.20, 0.44, 0.12); sw.rotation.x = 0.55;
+        sAdd(sw, gSword, steel, 0, 0.16, 0); sAdd(sw, gHilt, leather, 0, 0, 0);
+        grp.add(sw);
+      } else if (typeKey === "archer") {
+        // 궁병: 각궁(곡궁) + 등 뒤 화살통
+        const bw = new THREE.Group(); bw.position.set(-0.19, 0.47, 0.12);
+        sAdd(bw, gBow, wood, 0, 0, 0);
+        sAdd(bw, gString, cloth, 0.02, 0.02, 0.0);
+        grp.add(bw);
+        const qv = new THREE.Group(); qv.position.set(0.07, 0.50, -0.15); qv.rotation.z = -0.25; qv.rotation.x = 0.2;
+        sAdd(qv, gQuiver, leather, 0, 0, 0);
+        for (const ax of [-0.02, 0.015, 0.0]) sAdd(qv, gArrow, cloth, ax, 0.19, 0.01 * (ax > 0 ? 1 : -1));
+        grp.add(qv);
       }
       return grp;
     }
@@ -2293,11 +2739,12 @@
         const rows = Math.ceil(Math.max(1, cnt) / cols);
         const spc = typeKey==="cav" ? 0.62 : 0.44;
         for (let i = 0; i < cnt; i++) {
-          const s = createSoldierMesh(typeKey, f.color, f.dark);
+          const s = createSoldierMesh(typeKey, f.color, f.dark, i === 0);
           const col = i % cols, row = Math.floor(i / cols);
           s.position.set((col - (cols-1)/2) * spc, 0, (row - (rows-1)/2) * spc);
           group.add(s); soldiers.push(s);
         }
+        group.rotation.y = team === "ally" ? Math.PI / 2 : -Math.PI / 2;   // 아군은 +x(동쪽), 적군은 -x(서쪽)을 바라본다
       }
       group.position.set(x, terrainHeight(x, z), z);
       unitsGroup.add(group);
@@ -2310,12 +2757,17 @@
         id, team, type: typeKey, faction: fk, x, z, men: cnt, maxMen: cnt, hp, maxHp: hp, morale: 100,
         targetX: x, targetZ: z, targetEnemyId: null, moveOrder: false,
         moving: false, cd: Math.random()*0.4, routing: false, dead: false,
-        onWall: false, climbP: 0, animFire: 0, group, soldiers, lblEl
+        onWall: false, climbP: 0, desc: null, animFire: 0, group, soldiers, lblEl
       });
     }
 
     function startBattle(cfg) {
       activeBattle = cfg; appMode = "battle";
+      if (cfg.mode === "field") {
+        let urlT = null; try { urlT = new URLSearchParams(location.search).get("terrain"); } catch (e) {}
+        activeBattle.terrain = (cfg.terrain && FIELD_PRESETS[cfg.terrain]) || (urlT && FIELD_PRESETS[urlT]) || pickRandomTerrain();
+      } else activeBattle.terrain = null;
+      if (typeof BGM !== "undefined") BGM.setMode("battle");
       mapCanvas.style.display = "none"; renderer.domElement.style.display = "block"; labelLayer.style.display = "block";
       document.getElementById("startOverlay").classList.remove("open");
       document.getElementById("mapHud").classList.add("hidden");
@@ -2326,7 +2778,9 @@
       squads = []; arrows = []; particles = []; floats = []; ladders = []; selectedIds = new Set();
       battleTime = 0; totalDmgDealt = 0; markerFade = 0;
       camTarget = { tx: 0, tz: 0, yaw: 0.42, pitch: 0.60, dist: 48 };
-      gate = isSiege() ? { x: wallXPos(), z: 0, hp: 380+(cfg.wallLv||2)*140, maxHp: 380+(cfg.wallLv||2)*140, ownerTeam: cfg.siegeSide==="defend"?"ally":"enemy", lblEl: null } : null;
+      const gateMul = (isSiege() && activeBattleMeta && activeBattleMeta.defense && camp) ? (1 + 0.12 * policy().industry) : 1;   // 공업 정책: 수비 시 성문 내구 ↑
+      const gateHp = Math.round((380 + (cfg.wallLv || 2) * 140) * gateMul);
+      gate = isSiege() ? { x: wallXPos(), z: 0, hp: gateHp, maxHp: gateHp, ownerTeam: cfg.siegeSide==="defend"?"ally":"enemy", lblEl: null } : null;
       if (gate) { gate.lblEl = document.createElement("div"); gate.lblEl.className = "sq-lbl gate"; labelLayer.appendChild(gate.lblEl); }
 
       document.getElementById("allyLabel").style.color = FACTIONS[cfg.faction].hex;
@@ -2347,7 +2801,46 @@
 
       paused = false; gameSpeed = 1; battleRunning = true;
       document.getElementById("pauseBtn").textContent = "⏸"; document.getElementById("speedBtn").textContent = "1×";
-      renderDock(); updateBalanceBar(); playSfx("drum"); showToast(`${cfg.title} 개전!`);
+      document.getElementById("sfxBtn").textContent = settings.sfxOn ? "🔊" : "🔇";
+      const tbEl = document.getElementById("terrainBadge");
+      if (isSiege()) { tbEl.style.display = "none"; tbEl.innerHTML = ""; }
+      else { tbEl.style.display = "block"; tbEl.innerHTML = `${activeBattle.terrain.badge}<small>${activeBattle.terrain.desc}</small>`; }
+      renderDock(); updateBalanceBar(); playSfx("drum");
+      showToast(`${cfg.title}${isSiege() ? "" : " · " + activeBattle.terrain.name} 개전!`);
+    }
+
+    // ★ v0.9: 전장 ⚡ 자동 결산 — 현재 남은 병력·성벽 이점으로 즉시 승부
+    function quickResolveBattle() {
+      if (!battleRunning || !activeBattle) return;
+      if (paused) { paused = false; document.getElementById("pauseBtn").textContent = "⏸"; }
+      const powerOf = (team) => squads.filter(s => s.team === team && !s.dead).reduce((a, s) => {
+        const t = UNIT_TYPES[s.type];
+        let base;
+        if (s.type === "ram") base = 260 * (s.hp / s.maxHp);
+        else if (s.type === "catapult") base = 190 * (s.hp / s.maxHp);
+        else base = s.men * (t.atk * 0.9 + t.def * 0.5 + t.hpPerMan * 1.2) * (s.hp / s.maxHp);
+        return a + (s.routing ? base * 0.35 : base);
+      }, 0);
+      let ap = powerOf("ally"), ep = powerOf("enemy");
+      if (ap <= 0 && ep <= 0) { finishBattle(false); return; }
+      if (isSiege()) {
+        const allyDef = isDefenderSide("ally"); const gateAlive = gate && gate.hp > 0;
+        const bonus = 1.18 * (gateAlive ? 1.08 : 1) * (allyDef ? (1 + 0.05 * (camp ? policy().industry : 0)) : 1);
+        if (allyDef) ap *= bonus; else ep *= bonus;
+      }
+      ap *= (0.92 + Math.random() * 0.16); ep *= (0.92 + Math.random() * 0.16);
+      const win = ap > ep;
+      const margin = Math.abs(ap - ep) / Math.max(ap, ep, 1);
+      const keep = Math.max(0.25, Math.min(0.8, 0.3 + margin * 0.75));
+      for (const s of squads) {
+        if (s.dead) continue;
+        if (s.team === (win ? "ally" : "enemy")) {
+          s.men = (s.type === "ram" || s.type === "catapult") ? 1 : Math.max(1, Math.round(s.men * keep));
+          s.hp = Math.max(1, s.hp * keep);
+        } else { s.men = 0; s.hp = 0; }
+      }
+      showToast(win ? "⚡ 자동 결산 — 아군 승리!" : "⚡ 자동 결산 — 패배…");
+      finishBattle(win);
     }
 
     function applyFormation(kind) {
@@ -2411,6 +2904,7 @@
     }
     function finishBattle(win) {
       if(!battleRunning)return; battleRunning=false; if(win)playSfx("win");
+      if(camp)camp.foughtThisSeason=true;
       if(activeBattleMeta&&activeBattleMeta.fromMap){
         const meta=activeBattleMeta;
         if(meta.defense){
@@ -2457,6 +2951,7 @@
         d.innerHTML=`<div class="u-ico">${t.ico}</div><div class="u-name">${t.name}${seen[s.type]}${s.onWall?"🧱":""}</div><div class="u-cnt">${(s.type==="ram"||s.type==="catapult")?"1대":s.men+"/"+s.maxMen}</div><div class="u-hp"><i style="width:${Math.max(0,s.hp/s.maxHp*100)}%"></i></div>`;
         d.onclick=()=>{selectedIds=new Set([s.id]);renderDock();}; dock.appendChild(d);
       }
+      updateWallButtons();
     }
     function updateBalanceBar(){
       const ah=squads.filter(s=>s.team==="ally"&&!s.dead).reduce((a,s)=>a+s.hp,0), am=squads.filter(s=>s.team==="ally").reduce((a,s)=>a+s.maxHp,0)||1;
@@ -2501,10 +2996,18 @@
           if (sq.dead) continue;
           const t = UNIT_TYPES[sq.type]; sq.cd -= dt; sq.moving = false;
           if (sq.animFire>0) sq.animFire=Math.max(0,sq.animFire-rawDt);
+          if (sq.desc) {
+            sq.desc.t += dt; sq.moving = true;
+            const p = Math.min(1, sq.desc.t / sq.desc.dur);
+            sq.x = sq.desc.sx + (sq.desc.tx - sq.desc.sx) * p;
+            sq.z = sq.desc.sz + (sq.desc.tz - sq.desc.sz) * p;
+            if (p >= 1) { sq.x = sq.desc.tx; sq.z = sq.desc.tz; sq.desc = null; sq.moving = false; }
+            continue;
+          }
           if (sq.climbP>0&&sq.climbP<1){sq.climbP=Math.min(1,sq.climbP+dt*0.36);if(sq.climbP>=1){sq.onWall=true;sq.x=wallXPos();sq.climbP=0;showToast(`${t.name} 성벽 점거!`);}continue;}
           if (sq.routing){sq.x+=(sq.team==="ally"?-1:1)*t.speed*1.15*dt;continue;}
           if (gate&&gate.hp>0&&sq.team!==gate.ownerTeam&&Math.abs(sq.x-gate.x)<2.5&&Math.abs(sq.z)<3.2){
-            if(sq.cd<=0){sq.cd=t.cooldown;sq.animFire=0.45;const gd=sq.type==="ram"?115:sq.type==="catapult"?62:t.atk*0.8;gate.hp=Math.max(0,gate.hp-gd);playSfx("siege");spawnFloat(gate.x,3.5,0,`성문 -${Math.round(gd)}`,"#ffdf88");if(gate.hp<=0){if(gateMesh)gateMesh.visible=false;showToast("성문 돌파!");}}
+            if(sq.cd<=0){sq.cd=t.cooldown;sq.animFire=0.45;const gdMul=(sq.team===gate.ownerTeam)?1:(camp&&!isDefenderSide(sq.team)?1+0.14*policy().industry:1);const gd=(sq.type==="ram"?115:sq.type==="catapult"?62:t.atk*0.8)*gdMul;gate.hp=Math.max(0,gate.hp-gd);playSfx("siege");spawnFloat(gate.x,3.5,0,`성문 -${Math.round(gd)}`,"#ffdf88");if(gate.hp<=0){if(gateMesh)gateMesh.visible=false;showToast("성문 돌파!");}}
             continue;
           }
           if (gate&&gate.hp>0&&sq.type==="catapult"&&sq.team!==gate.ownerTeam&&Math.hypot(gate.x-sq.x,sq.z)<=t.range){
@@ -2512,7 +3015,7 @@
             continue;
           }
           const tryMove=(nx,nz)=>{
-            if(sq.onWall){if(Math.abs(nx-wallXPos())>2.2){sq.onWall=false;sq.x=nx;sq.z=nz;}else{sq.x=wallXPos();sq.z=Math.max(-13.6,Math.min(13.6,nz));}return;}
+            if(sq.onWall){sq.x=wallXPos();sq.z=Math.max(-13.6,Math.min(13.6,nz));return;}   // 성벽 위 이동 — 하강은 전용 애니메이션(버튼/성 안 클릭)으로만
             if(gate&&gate.hp>0&&isDefenderSide(sq.team)){
               // 수비측은 성문이 살아있는 동안 성 안쪽을 지킨다 (밖으로 기어나가지 않음)
               sq.x = activeBattle.siegeSide==="defend" ? Math.min(nx, gate.x-2.2) : Math.max(nx, gate.x+2.2);
@@ -2528,7 +3031,7 @@
           };
           if (sq.moveOrder) {
             const dx=sq.targetX-sq.x, dz=sq.targetZ-sq.z, d=Math.hypot(dx,dz);
-            if(d>0.35){const spd=t.speed*(isRiver(sq.x,sq.z)?0.6:1);tryMove(sq.x+(dx/d)*spd*dt,sq.z+(dz/d)*spd*dt);sq.moving=true;continue;} else sq.moveOrder=false;
+            if(d>0.35){const spd=t.speed*groundSpeedMul(sq);tryMove(sq.x+(dx/d)*spd*dt,sq.z+(dz/d)*spd*dt);sq.moving=true;continue;} else sq.moveOrder=false;
           }
           let tgt = sq.targetEnemyId ? squads.find(s=>s.id===sq.targetEnemyId&&!s.dead) : null;
           if (!tgt) {
@@ -2536,7 +3039,9 @@
             if(near&&Math.hypot(near.x-sq.x,near.z-sq.z)<=(sq.type==="archer"||sq.type==="catapult"?t.range+2:5.5)) tgt=near;
           }
           if (tgt) {
-            const d=Math.hypot(tgt.x-sq.x,tgt.z-sq.z), effR=sq.type==="archer"&&sq.onWall?t.range+4:t.range;
+            const d=Math.hypot(tgt.x-sq.x,tgt.z-sq.z);
+            let effR=sq.type==="archer"&&sq.onWall?t.range+4:t.range;
+            const Tpr=curTerrain(); if(Tpr&&Tpr.archerHighBonus&&sq.type==="archer"&&!sq.onWall&&!sq.desc&&terrainHeight(sq.x,sq.z)>1.5)effR+=2.6;
             if(d<=effR){
               if(sq.cd<=0){
                 sq.cd=t.cooldown;
@@ -2549,7 +3054,7 @@
                 } else applyDamage(sq,tgt,false,false);
               }
             } else if(sq.targetEnemyId&&!sq.onWall){
-              const spd=t.speed*(isRiver(sq.x,sq.z)?0.6:1), ang=Math.atan2(tgt.z-sq.z,tgt.x-sq.x);
+              const spd=t.speed*groundSpeedMul(sq), ang=Math.atan2(tgt.z-sq.z,tgt.x-sq.x);
               tryMove(sq.x+Math.cos(ang)*spd*dt,sq.z+Math.sin(ang)*spd*dt); sq.moving=true;
             }
           }
@@ -2557,7 +3062,7 @@
         for(let i=arrows.length-1;i>=0;i--){
           const a=arrows[i]; a.t+=dt; const p=Math.min(1,a.t/a.dur);
           a.mesh.position.set(a.sx+(a.tx-a.sx)*p, a.sy+(a.ty-a.sy)*p+Math.sin(p*Math.PI)*(a.boulder?7:4), a.sz+(a.tz-a.sz)*p);
-          if(a.t>=a.dur){fxGroup.remove(a.mesh);if(a.hitGate&&gate){gate.hp=Math.max(0,gate.hp-55);spawnFloat(gate.x,3.5,0,"투석 -55","#ffdf88");if(gate.hp<=0&&gateMesh)gateMesh.visible=false;}else if(a.toSq)applyDamage(a.fromSq,a.toSq,true,!!a.boulder);arrows.splice(i,1);}
+          if(a.t>=a.dur){fxGroup.remove(a.mesh);if(a.hitGate&&gate){const cdm=(a.fromSq&&a.fromSq.team===gate.ownerTeam)?1:(camp&&a.fromSq&&!isDefenderSide(a.fromSq.team)?1+0.14*policy().industry:1);const cdv=Math.round(55*cdm);gate.hp=Math.max(0,gate.hp-cdv);spawnFloat(gate.x,3.5,0,`투석 -${cdv}`,"#ffdf88");if(gate.hp<=0&&gateMesh)gateMesh.visible=false;}else if(a.toSq)applyDamage(a.fromSq,a.toSq,true,!!a.boulder);arrows.splice(i,1);}
         }
         dockTick+=dt; if(dockTick>=0.25){dockTick=0;renderDock();updateBalanceBar();}
       }
@@ -2567,7 +3072,16 @@
       for (const sq of squads) {
         if (sq.dead) continue;
         const y = unitY(sq); sq.group.position.set(sq.x, y, sq.z);
-        if (sq.soldiers.length) sq.soldiers.forEach((m,i)=>{ m.position.y = sq.moving ? Math.abs(Math.sin(animT*10+i))*0.12 : 0; });
+        if (sq.soldiers.length) sq.soldiers.forEach((m,i)=>{
+          if (m.userData.legs) {
+            const g = sq.moving ? 0.55 : 0.05, ph = animT * 14 + i * 1.3;
+            m.userData.legs[0].rotation.x = Math.sin(ph) * g; m.userData.legs[1].rotation.x = Math.sin(ph + Math.PI) * g;
+            m.userData.legs[2].rotation.x = Math.sin(ph + Math.PI) * g; m.userData.legs[3].rotation.x = Math.sin(ph) * g;
+            m.position.y = sq.moving ? Math.abs(Math.sin(ph)) * 0.085 : 0;
+          } else {
+            m.position.y = sq.moving ? Math.abs(Math.sin(animT*10+i))*0.12 : 0;
+          }
+        });
         if (sq.group.userData.siege) {
           const s = sq.group.userData.siege;
           if (s.userData.log) s.userData.log.position.x = 0.3 + (sq.animFire>0?Math.sin(sq.animFire*22)*0.45:0);
@@ -2626,7 +3140,12 @@
       if(raycaster.ray.intersectPlane(groundPlane,pt)){
         const gx=Math.max(-30,Math.min(30,pt.x)), gz=Math.max(-19,Math.min(19,pt.z));
         const list=[...selectedIds].map(id=>squads.find(x=>x.id===id)).filter(Boolean);
-        list.forEach((sq,i)=>{sq.targetEnemyId=null;sq.moveOrder=true;sq.targetX=gx;sq.targetZ=gz+(i-(list.length-1)/2)*2.2;});
+        const inside=isInteriorPoint(gx);
+        list.forEach((sq,i)=>{
+          sq.targetEnemyId=null;
+          if(sq.onWall&&inside&&sq.type!=="ram"&&sq.type!=="catapult"){ startWallDescent(sq,gx,gz+(i-(list.length-1)/2)*1.6); return; }
+          sq.moveOrder=true;sq.targetX=gx;sq.targetZ=gz+(i-(list.length-1)/2)*2.2;
+        });
         markerRing.material.color.setHex(0x44eb9f);markerRing.position.set(gx,terrainHeight(gx,gz)+0.1,gz);markerFade=1;
       }
     });
@@ -2640,10 +3159,12 @@
       const wx=wallXPos(); list.forEach((sq,i)=>{sq.onWall=true;sq.x=wx;sq.z=(i%2===0?-6.5:6.5)+Math.floor(i/2)*2;sq.moveOrder=false;sq.targetEnemyId=null;});
       renderDock(); playSfx("drum"); showToast("성벽 위에 배치했습니다!");
     };
+    document.getElementById("wallDescendBtn").onclick=()=>descendSelectedToInterior();
+    document.getElementById("autoResolveBtn").onclick=()=>quickResolveBattle();
     miniCanvas.addEventListener("click",e=>{const r=miniCanvas.getBoundingClientRect();camTarget.tx=((e.clientX-r.left)/r.width)*64-32;camTarget.tz=((e.clientY-r.top)/r.height)*42-21;});
     document.getElementById("pauseBtn").onclick=()=>{paused=!paused;document.getElementById("pauseBtn").textContent=paused?"▶":"⏸";};
-    document.getElementById("speedBtn").onclick=()=>{gameSpeed=gameSpeed===1?2:1;document.getElementById("speedBtn").textContent=gameSpeed+"×";};
-    document.getElementById("sfxBtn").onclick=()=>{sfxOn=!sfxOn;document.getElementById("sfxBtn").textContent=sfxOn?"🔊":"🔇";if(sfxOn){ensureAudio();playSfx("drum",0.6);}};
+    document.getElementById("speedBtn").onclick=()=>{gameSpeed=gameSpeed===0.5?1:gameSpeed===1?2:0.5;document.getElementById("speedBtn").textContent=gameSpeed+"×";};
+    document.getElementById("sfxBtn").onclick=()=>{settings.sfxOn=!settings.sfxOn;saveSettings();document.getElementById("sfxBtn").textContent=settings.sfxOn?"🔊":"🔇";if(settings.sfxOn){ensureAudio();playSfx("drum",0.6);}};
     document.getElementById("selAllBtn").onclick=()=>{selectedIds=new Set(squads.filter(s=>s.team==="ally"&&!s.dead).map(s=>s.id));renderDock();};
     document.getElementById("stopBtn").onclick=()=>{for(const id of selectedIds){const s=squads.find(x=>x.id===id);if(s){s.moveOrder=false;s.targetEnemyId=null;}}};
     document.getElementById("retreatBtn").onclick=()=>{if(activeBattleMeta&&activeBattleMeta.fromMap&&(activeBattleMeta.defense||activeBattleMeta.passDefense)){finishBattle(false);}else if(activeBattleMeta&&activeBattleMeta.fromMap){battleRunning=false;activeBattleMeta=null;openMapView();}else goTitle();};
@@ -2655,6 +3176,770 @@
     document.getElementById("zoomInBtn").onclick=()=>camTarget.dist=Math.max(16,camTarget.dist-6);
     document.getElementById("zoomOutBtn").onclick=()=>camTarget.dist=Math.min(74,camTarget.dist+6);
     document.getElementById("resetCamBtn").onclick=()=>{camTarget={tx:0,tz:0,yaw:0.42,pitch:0.60,dist:48};};
+
+    // ================= ★ v0.9: 설정 (배경음악·효과음·저장 초기화) =================
+    const SETTINGS_KEY = "samguk_settings_v09";
+    const settings = (() => {
+      let st = { bgmOn: true, bgmVol: 0.35, sfxOn: true, sfxVol: 0.85 };
+      try { const j = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"); if (j && typeof j === "object") st = Object.assign(st, j); } catch (e) {}
+      st.bgmOn = !!st.bgmOn; st.sfxOn = !!st.sfxOn;
+      st.bgmVol = Math.max(0, Math.min(1, Number(st.bgmVol))); if (isNaN(st.bgmVol)) st.bgmVol = 0.35;
+      st.sfxVol = Math.max(0, Math.min(1, Number(st.sfxVol))); if (isNaN(st.sfxVol)) st.sfxVol = 0.85;
+      return st;
+    })();
+    function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
+
+    // ================= ★ v0.9: 절차적 배경음악 (Web Audio 전용 · 외부 파일 0) =================
+    //  · 지도/평화: 평조(D-E-G-A-B) 가야금 아르페지오 + 대금/패드 드론
+    //  · 전투: 장단 북 펄스 + 저음 현악 오스티나토 + 금관/대금 모티프
+    const BGM = (() => {
+      const PENTA = [293.66, 329.63, 392.0, 440.0, 493.88, 587.33, 659.25, 783.99, 880.0, 987.77];
+      const MAP_BEAT = 60 / 66, WAR_BEAT = 60 / 108;
+      let bus = null, lp = null, delay = null, delayGain = null, timer = null, mode = null, nextT = 0, step = 0, active = false, hidden = false;
+      function init() {
+        if (bus) return true;
+        if (!ensureAudio()) return false;
+        bus = audioCtx.createGain(); bus.gain.value = 0;
+        lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2400; lp.Q.value = 0.4;
+        delay = audioCtx.createDelay(0.7); delay.delayTime.value = 0.33;
+        delayGain = audioCtx.createGain(); delayGain.gain.value = 0.2;
+        lp.connect(bus); lp.connect(delay); delay.connect(delayGain); delayGain.connect(bus); delayGain.connect(delay);
+        bus.connect(audioCtx.destination);
+        return true;
+      }
+      function targetGain() { return settings.bgmOn ? settings.bgmVol * 0.55 : 0; }
+      function applyGain(t) { if (!bus) return; bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(targetGain(), t, 0.12); }
+      function pluck(t, f, dur, vol) {   // 가야금 뜯김: 살짝 미끄러지는 피치 + 배음
+        const o = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain(), g2 = audioCtx.createGain();
+        o.type = "triangle"; o2.type = "sine";
+        o.frequency.setValueAtTime(f * 1.012, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05);
+        o2.frequency.setValueAtTime(f * 2, t);
+        g2.gain.value = 0.18;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp); g.connect(delay);
+        o.start(t); o.stop(t + dur + 0.05); o2.start(t); o2.stop(t + dur + 0.05);
+      }
+      function pad(t, f, dur, vol) {     // 대금/현악 드론 패드
+        const o = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain(), g2 = audioCtx.createGain();
+        o.type = "sine"; o2.type = "triangle"; o.frequency.value = f; o2.frequency.value = f * 0.999;
+        const lfo = audioCtx.createOscillator(), lg = audioCtx.createGain(); lfo.frequency.value = 4.4; lg.gain.value = f * 0.006;
+        lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+        g2.gain.value = 0.45;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp);
+        o.start(t); o2.start(t); lfo.start(t); o.stop(t + dur + 0.1); o2.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
+      }
+      function flute(t, f, dur, vol) {   // 대금 풍 멜로디
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f, t);
+        const lfo = audioCtx.createOscillator(), lg = audioCtx.createGain(); lfo.frequency.value = 5.0; lg.gain.value = f * 0.008;
+        lfo.connect(lg); lg.connect(o.frequency);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.09); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(lp); g.connect(delay);
+        o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+      }
+      function drum(t, vol) {            // 전장 북 펄스
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = "sine";
+        o.frequency.setValueAtTime(98, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.16);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+        o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.28);
+      }
+      function stringOst(t, f, dur, vol) { // 저음 현악 오스티나토
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = "sawtooth"; o.frequency.value = f;
+        const f2 = audioCtx.createBiquadFilter(); f2.type = "lowpass"; f2.frequency.value = 520; f2.Q.value = 0.8;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.025); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(f2); f2.connect(g); g.connect(lp); o.start(t); o.stop(t + dur + 0.03);
+      }
+      function horn(t, f, dur, vol) {    // 금관/호각 모티프
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = "sawtooth";
+        o.frequency.setValueAtTime(f * 0.98, t); o.frequency.linearRampToValueAtTime(f, t + 0.08);
+        const f2 = audioCtx.createBiquadFilter(); f2.type = "lowpass"; f2.frequency.value = f * 3.2; f2.Q.value = 1.2;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(f2); f2.connect(g); g.connect(lp); g.connect(delay); o.start(t); o.stop(t + dur + 0.05);
+      }
+      function scheduleMap(t) {
+        const pat = [0, 2, 3, 2, 4, 3, 2, 0, 1, 3, 4, 5, 4, 2, 1, 0];
+        const idx = pat[step % pat.length];
+        if (step % 2 === 0 || Math.random() < 0.5) pluck(t, PENTA[idx], 0.95, 0.16 + (step % 4 === 0 ? 0.03 : 0));
+        if (step % 8 === 0) pad(t, PENTA[0] / 2, MAP_BEAT * 4.2, 0.075);
+        if (step % 16 === 8) pad(t, PENTA[3] / 2, MAP_BEAT * 4.0, 0.055);
+        if (step % 32 === 16) flute(t, PENTA[4], MAP_BEAT * 2.4, 0.05);
+        if (step % 32 === 24) flute(t, PENTA[2], MAP_BEAT * 2.0, 0.04);
+        step++;
+      }
+      function scheduleBattle(t) {
+        const bar = Math.floor(step / 16), b = step % 16;
+        if (b === 0 || b === 6 || b === 8 || b === 12 || b === 14) drum(t, (b === 0 || b === 8) ? 0.5 : 0.3);
+        const ost = [73.42, 73.42, 110.0, 73.42, 87.31, 73.42, 98.0, 110.0];
+        stringOst(t, ost[step % ost.length], WAR_BEAT * 0.25 * 1.8, 0.12);
+        const motif = [440, 0, 493.88, 587.33, 0, 440, 392, 0, 440, 587.33, 659.25, 0, 587.33, 493.88, 440, 0];
+        const m = motif[(step + bar * 3) % motif.length];
+        if (m && b % 4 === 0) horn(t, m, WAR_BEAT * 0.25 * 3.4, 0.11);
+        if (b === 0 && bar % 4 === 0) horn(t, 293.66, WAR_BEAT * 0.25 * 8, 0.07);
+        step++;
+      }
+      function tick() {
+        if (!active || hidden || !audioCtx || !settings.bgmOn) return;
+        if (audioCtx.state !== "running") return;
+        const now = audioCtx.currentTime;
+        if (nextT < now + 0.05) nextT = now + 0.08;
+        while (nextT < now + 0.28) {
+          if (mode === "battle") { scheduleBattle(nextT); nextT += WAR_BEAT * 0.25; }
+          else { scheduleMap(nextT); nextT += MAP_BEAT * 0.5; }
+        }
+      }
+      function startTimer() { if (!timer) timer = setInterval(tick, 90); }
+      function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+      function setMode(m) {
+        const want = m === "battle" ? "battle" : "map";
+        if (mode === want && active && timer && settings.bgmOn && !hidden) return;
+        mode = want;
+        if (!settings.bgmOn || hidden) { stopTimer(); active = false; if (bus && audioCtx) applyGain(audioCtx.currentTime); return; }
+        if (!init()) return;
+        step = 0; nextT = audioCtx.currentTime + 0.12; active = true; startTimer(); applyGain(audioCtx.currentTime);
+      }
+      function refresh() {
+        if (!audioCtx) { if (settings.bgmOn && mode && !hidden) setMode(mode); return; }
+        if (settings.bgmOn) { if (mode) setMode(mode); else applyGain(audioCtx.currentTime); }
+        else { stopTimer(); active = false; applyGain(audioCtx.currentTime); }
+      }
+      function onHidden(h) {
+        hidden = h;
+        if (!audioCtx || !bus) return;
+        if (h) { stopTimer(); active = false; bus.gain.cancelScheduledValues(audioCtx.currentTime); bus.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04); }
+        else if (settings.bgmOn && mode) { nextT = audioCtx.currentTime + 0.1; active = true; startTimer(); applyGain(audioCtx.currentTime); }
+      }
+      return { setMode, refresh, onHidden, get mode() { return mode; } };
+    })();
+
+    // ================= ★ v0.9: 무작위 야전 지형 5종 =================
+    const FIELD_PRESETS = {
+      plains: {
+        id: "plains", name: "대평원", badge: "🌾 대평원", desc: "탁 트인 평원 — 기병 돌파력 ↑",
+        height(x, z) { return Math.sin(x * 0.08) * Math.cos(z * 0.08) * 0.2 + Math.sin(x * 0.19 + z * 0.13) * 0.07; },
+        colorAt(x, z, h) { return h > 0.22 ? 0x86a95f : (h < -0.12 ? 0x7d9c58 : 0x8fb267); },
+        showWater: false, bridges: [],
+        speedMul(sq) { return sq.type === "cav" ? 1.14 : 1; },
+        decor(worldGroup, gh) {
+          const grassMat = new THREE.MeshStandardMaterial({ color: 0x6f9148, flatShading: true, roughness: 0.95 });
+          const rockMat = new THREE.MeshStandardMaterial({ color: 0x8b8a80, flatShading: true, roughness: 0.95 });
+          const gGeo = new THREE.ConeGeometry(0.16, 0.5, 4);
+          for (let i = 0; i < 46; i++) {
+            const x = (seededRand(i * 3.1 + 11) - 0.5) * 56, z = (seededRand(i * 5.7 + 13) - 0.5) * 36;
+            if (Math.abs(x) < 17 || Math.abs(z) < 8) continue;
+            const m = new THREE.Mesh(gGeo, grassMat); m.position.set(x, gh(x, z) + 0.22, z); worldGroup.add(m);
+          }
+          for (const q of [[-6, -11, 0.5], [8, 12, 0.6], [-12, 13, 0.4], [15, -12, 0.45]]) {
+            const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(q[2], 0), rockMat); rk.position.set(q[0], gh(q[0], q[1]) + q[2] * 0.4, q[1]); rk.castShadow = true; worldGroup.add(rk);
+          }
+        }
+      },
+      river: {
+        id: "river", name: "하천 도하", badge: "🌊 하천 도하", desc: "중앙 하천 + 나무다리 2곳 — 길목 사수에 유리",
+        height(x, z) { const d = Math.abs(x - riverCenter(z)); let h = d < 2.4 ? -Math.cos((d / 2.4) * (Math.PI / 2)) * 1.1 : 0; h += Math.sin(x * 0.12) * Math.cos(z * 0.12) * 0.22; return h; },
+        colorAt(x, z, h) { if (Math.abs(x - riverCenter(z)) < 2.0) return 0x9a8c62; if (h > 0.2) return 0x769853; return 0x88aa62; },
+        showWater: true, bridges: [{ z: 1, w: 5.6, d: 2.7 }, { z: -9, w: 5.6, d: 2.7 }],
+        isBridge(x, z) { return (Math.abs(z - 1) < 1.5 || Math.abs(z + 9) < 1.3) && Math.abs(x - riverCenter(z)) < 2.8; },
+        isWater(x, z) { return !this.isBridge(x, z) && Math.abs(x - riverCenter(z)) < 1.9; },
+        speedMul(sq) { return this.isWater(sq.x, sq.z) ? 0.6 : 1; },
+        decor(worldGroup, gh) {
+          const reeds = new THREE.MeshStandardMaterial({ color: 0x5c7d3a, flatShading: true });
+          const g = new THREE.ConeGeometry(0.09, 0.6, 3);
+          for (let i = 0; i < 26; i++) {
+            const z = (seededRand(i * 2.3 + 5) - 0.5) * 36; const x = riverCenter(z) + (i % 2 ? 1 : -1) * (2.4 + seededRand(i + 3) * 0.9);
+            if (this.isBridge(x, z)) continue;
+            const m = new THREE.Mesh(g, reeds); m.position.set(x, gh(x, z) + 0.3, z); worldGroup.add(m);
+          }
+        }
+      },
+      valley: {
+        id: "valley", name: "산악 협곡", badge: "⛰ 산악 협곡", desc: "양쪽 높은 능선 + 좁은 계곡 — 궁병 고지 사거리 ↑",
+        height(x, z) { const sz = Math.abs(z); let h = sz > 4.6 ? Math.min(4.6, Math.pow((sz - 4.6) / 8.5, 1.25) * 5.2) : 0; h += Math.exp(-((x + 13) ** 2 + (z + 9) ** 2) / 58) * 0.3 + Math.sin(x * 0.13) * Math.cos(z * 0.17) * 0.16; return h; },
+        colorAt(x, z, h) { return h > 2.6 ? 0x5d7a44 : h > 1.1 ? 0x6c8c4b : 0x88aa62; },
+        showWater: false, bridges: [], archerHighBonus: true,
+        speedMul(sq) { return terrainHeight(sq.x, sq.z) > 2.2 && sq.type === "cav" ? 0.72 : 1; },
+        decor(worldGroup, gh) {
+          const pineMat = new THREE.MeshStandardMaterial({ color: 0x39613a, flatShading: true });
+          const trunk = new THREE.MeshStandardMaterial({ color: 0x63442a, flatShading: true });
+          for (const q of [[-22, -12], [-14, -13], [-4, -13], [6, -12], [15, -13], [22, -11], [-20, 12], [-10, 13], [2, 12], [12, 13], [21, 12]]) {
+            const y = gh(q[0], q[1]), g = new THREE.Group();
+            const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.9, 5), trunk); t.position.y = 0.45; g.add(t);
+            const c = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.9, 6), pineMat); c.position.y = 1.6; c.castShadow = true; g.add(c);
+            g.position.set(q[0], y, q[1]); worldGroup.add(g);
+          }
+          const rockMat = new THREE.MeshStandardMaterial({ color: 0x86857c, flatShading: true });
+          for (const q of [[-18, -8], [16, 8], [-6, 10], [10, -11]]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), rockMat); r.position.set(q[0], gh(q[0], q[1]) + 0.25, q[1]); worldGroup.add(r); }
+        }
+      },
+      hills: {
+        id: "hills", name: "구릉 초원", badge: "⛰ 구릉 초원", desc: "완만한 두 구릉 — 고지 점령이 승부처",
+        height(x, z) { let h = Math.exp(-((x + 13) ** 2 + (z + 9) ** 2) / 58) * 3.2 + Math.exp(-((x - 14) ** 2 + (z - 8) ** 2) / 62) * 3.0; h += Math.sin(x * 0.12) * Math.cos(z * 0.12) * 0.24; return h; },
+        colorAt(x, z, h) { return h > 1.8 ? 0x648347 : h > 0.7 ? 0x769853 : 0x88aa62; },
+        showWater: false, bridges: [], archerHighBonus: true,
+        decor(worldGroup, gh) {
+          const leafMat = new THREE.MeshStandardMaterial({ color: 0x396b3b, flatShading: true });
+          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x69472c, flatShading: true });
+          for (const q of [[-4, -12], [4, -13], [-2, 12], [5, 12]]) {
+            const y = gh(q[0], q[1]), g = new THREE.Group();
+            const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.1, 5), trunkMat); tr.position.y = 0.55; g.add(tr);
+            const l1 = new THREE.Mesh(new THREE.ConeGeometry(1.0, 1.9, 6), leafMat); l1.position.y = 1.7; l1.castShadow = true; g.add(l1);
+            g.position.set(q[0], y, q[1]); worldGroup.add(g);
+          }
+        }
+      },
+      marsh: {
+        id: "marsh", name: "갈대 습지", badge: "🌿 갈대 습지", desc: "얕은 진흙 연못 + 갈대 — 보병·기병 이동 둔화",
+        pools: [[-8, 3, 5.2, 3.2], [7, -5, 4.6, 3.0], [15, 7, 4.0, 2.6], [-17, -7, 4.4, 2.8]],
+        poolAt(x, z) { for (const p of this.pools) { const d = ((x - p[0]) / p[2]) ** 2 + ((z - p[1]) / p[3]) ** 2; if (d < 1) return 1 - d; } return 0; },
+        height(x, z) { const p = this.poolAt(x, z); return -Math.min(1, p * 1.8) * 1.15 + Math.sin(x * 0.15) * Math.cos(z * 0.15) * 0.14; },
+        colorAt(x, z, h) { return h < -0.35 ? 0x6a7446 : h < 0.02 ? 0x7b8c52 : 0x869c5c; },
+        showWater: true, waterY: -0.55, bridges: [],
+        isWater() { return false; },
+        speedMul(sq) { if (sq.type === "ram" || sq.type === "catapult") return 1; const p = this.poolAt(sq.x, sq.z); if (p > 0.25) return sq.type === "archer" ? 0.78 : 0.55; return 1; },
+        decor(worldGroup, gh) {
+          const reedMat = new THREE.MeshStandardMaterial({ color: 0x7d8f4c, flatShading: true });
+          const tipMat = new THREE.MeshStandardMaterial({ color: 0xc9b47a, flatShading: true });
+          const rg = new THREE.ConeGeometry(0.05, 1.0, 3);
+          for (let i = 0; i < 70; i++) {
+            const x = (seededRand(i * 2.9 + 3) - 0.5) * 58, z = (seededRand(i * 4.3 + 7) - 0.5) * 36;
+            const p = this.poolAt(x, z); if (p < 0.05 || p > 0.68) continue;
+            const m = new THREE.Mesh(rg, reedMat); m.position.set(x, gh(x, z) + 0.5, z); m.rotation.z = (seededRand(i) - 0.5) * 0.25; worldGroup.add(m);
+            if (i % 4 === 0) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 4), tipMat); t.position.set(x, gh(x, z) + 1.05, z); worldGroup.add(t); }
+          }
+        }
+      }
+    };
+    function pickRandomTerrain() { const keys = Object.keys(FIELD_PRESETS); return FIELD_PRESETS[keys[Math.floor(Math.random() * keys.length)]]; }
+
+    // ================= ★ v0.9: 시나리오 모드 (세력별 시작 정세 + 계절 역사 사건) =================
+    function scCity(id) { return camp.cities.find(c => c.id === id); }
+    function scPass(id) { return camp.passes.find(p => p.id === id); }
+    function scArmyAdd(id, a) { const c = scCity(id); if (c) for (const k of ARMY_KINDS) c.army[k] += (a[k] || 0); }
+    function scArmyScale(id, r) { const c = scCity(id); if (c) for (const k of ARMY_KINDS) c.army[k] = Math.round(c.army[k] * r); }
+    function scTake(id, r) { const c = scCity(id); const out = { spear: 0, shield: 0, archer: 0, cav: 0 }; if (!c) return out; for (const k of ARMY_KINDS) { out[k] = Math.floor(c.army[k] * r); c.army[k] -= out[k]; } return out; }
+    function scCapture(id, owner, army) { const c = scCity(id); if (!c) return; c.owner = owner; c.army = Object.assign({ spear: 0, shield: 0, archer: 0, cav: 0 }, army || {}); }
+    function scLog(t) { diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · ${t}`); }
+    function scEnemySpec(army, n) { const sp = splitArmyToSpec(army || {}, n || 8); if (!sp.length) return [{ t: "spear", m: 20 }, { t: "shield", m: 20 }, { t: "archer", m: 15 }]; return sp; }
+    function scAllySpec(army, fallback) { const sp = splitArmyToSpec(army || {}, 8); if (!sp.length) return fallback || [{ t: "shield", m: 25 }, { t: "spear", m: 25 }, { t: "archer", m: 20 }]; return sp; }
+
+    const SCENARIOS = {
+      goguryeo: {
+        name: "고구려", title: "고구려 · 642년 봄 — 연개소문 집권, 당 태종과의 대치",
+        subtitle: "642년 봄 시작 · 난이도 중",
+        desc: "연개소문이 정권을 잡은 고구려. 요동과 압록강을 지키며 당 태종의 친정(안시성)·신라의 외교전·백제의 남진이 얽힙니다.",
+        tips: "642년 여름 <b>김춘추의 고구려 방문</b>, 겨울 <b>대야성 함락</b>, 645년 봄 <b>안시성 전투</b>, 660년 <b>황산벌</b>, 675년 <b>매소성</b>이 계절 사건으로 불어닥칩니다. 사건 결과 화면의 <b>⏩ 세월 보내기</b>로 다음 역사 사건까지 건너뛸 수 있습니다.",
+        setup() {
+          scCity("yodong").owner = "goguryeo";
+          scArmyAdd("yodong", { spear: 20, shield: 20, archer: 15, cav: 10 });
+          scArmyAdd("ansi", { spear: 10, shield: 15, archer: 15, cav: 5 });
+          scArmyAdd("pyeongyang", { spear: 10, shield: 10, archer: 10, cav: 10 });
+          setRelation("goguryeo", "tang", "hostile"); setRelation("goguryeo", "silla", "hostile"); setRelation("goguryeo", "baekje", "friendly");
+          camp.gold = 430; camp.food = 420; camp.order = 76;
+          scLog("연개소문 집권 — 당 태종과의 긴장이 높아집니다.");
+        },
+        events: [
+          { id: "go_chunchu", y: 642, s: 1, title: "김춘추의 고구려 방문",
+            lore: "대야성 위기에 빠진 신라의 김춘추가 평양으로 와, 죽령 이북 땅을 돌려주면 원군을 보내겠다는 고구려의 요구를 받습니다.",
+            build() { return { choices: [
+              { label: "① 죽령 이북 반환을 요구 (정사)", res: "김춘추는 이를 거절하고 별관에 억류됩니다. 신라는 당나라에 손을 내밀게 됩니다.", log: "김춘추 방문 결렬",
+                apply() { setRelation("silla", "tang", "friendly"); scLog("김춘추 방문 결렬 — 신라가 당에 접근"); return "신라–당 우호가 깊어졌습니다."; } },
+              { label: "② 죽령 이북을 넘기고 고구려–신라 동맹 (대체역사)", res: "고구려와 신라가 손을 잡습니다. 백제의 남진이 주춤합니다.", log: "고신 동맹",
+                apply() { setRelation("goguryeo", "silla", "alliance"); setRelation("baekje", "goguryeo", "neutral"); scLog("고구려–신라 동맹 체결 (대체역사)"); return "고구려–신라 동맹 체결!"; } },
+              { label: "③ 조건 없이 후하게 돌려보낸다", res: "신라 조정의 호의를 얻어 양국이 우호 관계로 돌아섭니다.", log: "김춘추 후대",
+                apply() { setRelation("goguryeo", "silla", "friendly"); scLog("고구려, 김춘추를 후대 — 신라와 우호"); return "신라와 우호 관계."; } }
+            ] }; }
+          },
+          { id: "go_daeya", y: 642, s: 3, title: "대야성 함락",
+            before() { if (scCity("daeya").owner === "silla") { scCapture("daeya", "baekje", { spear: 30, shield: 25, archer: 15, cav: 10 }); scLog("백제 윤충, 대야성 함락"); return { fell: true }; } return { fell: false }; },
+            lore: "백제 윤충이 사다리로 대야성 성벽을 넘었습니다. 항복한 군민을 모두 죽였다는 소식에 신라가 크게 흔들립니다.",
+            build() { return { choices: [
+              { label: "① 백제의 승리에 편승해 신라 한강 북방을 압박", res: "고구려 군이 한강 북쪽을 노립니다. 신라 한산성 병력 일부가 이탈했습니다.",
+                apply() { scArmyScale("hansan", 0.72); setRelation("goguryeo", "silla", "hostile"); camp.warFatigue = Math.min(100, (camp.warFatigue || 0) + 3); scLog("고구려, 신라 한산 방면 압박"); return "한산성 병력 이탈 · 신라와 적대 관계 · 전쟁 피로 +3"; } },
+              { label: "② 국내 정비에 집중 (식량 +40, 민심 +3)", res: "농사를 장려하고 성벽을 보수했습니다.",
+                apply() { camp.food += 40; camp.order = Math.min(100, camp.order + 3); return "식량 +40 · 민심 +3"; } }
+            ] }; }
+          },
+          { id: "go_ansi", y: 645, s: 0, title: "안시성 전투 — 당 태종의 친정",
+            before() {
+              if (getRelation("goguryeo", "tang") !== "war") setRelation("goguryeo", "tang", "war");
+              const target = scCity("ansi").owner === "goguryeo" ? "ansi" : "guknae";
+              const from = scCity("yodong").owner === "tang" ? "yodong" : "yeongju";
+              const atk = { spear: 70, shield: 65, archer: 45, cav: 35 };
+              camp.marchSeq++; camp.marching.push({ id: "m" + camp.marchSeq, fromId: from, toId: target, owner: "tang", army: atk, siegeGear: "ram", kind: "siege", turnsLeft: 0, ready: true });
+              scLog("당 태종의 대군이 요동을 넘어 안시성으로 향합니다!");
+              return { target, from, atk, marchId: "m" + camp.marchSeq };
+            },
+            build(ctx) {
+              const tn = scCity(ctx.target).name;
+              return { lore: `당 태종의 친정군이 요동을 넘어 ${tn}으로 향합니다. 견고한 성벽에서 궁병과 방패병으로 막아내야 합니다.`, choices: [
+                { label: "① ⚔ 성벽에서 결사 방어 — 3D 성벽 수비 직접 지휘", res: `${tn} 성벽 위에서 당군의 충차·투석기를 막아섭니다!`, log: "안시성 수비",
+                  launch() {
+                    camp.marching = camp.marching.filter(x => x.id !== ctx.marchId);
+                    const tc = scCity(ctx.target);
+                    return { meta: { fromMap: true, defense: true, dstId: ctx.target, enemyOwner: "tang", atkArmy: ctx.atk, wallLv: tc.wall },
+                      battle: { id: "sc_ansi", title: "645년 안시성 전투", year: "645년", faction: "goguryeo", enemy: "tang", mode: "siege", siegeSide: "defend", siegeGear: "ram", wallLv: tc.wall,
+                        allySpec: scAllySpec(tc.army), enemySpec: [{ t: "shield", m: 30 }, { t: "spear", m: 20 }, { t: "archer", m: 20 }, { t: "ram", m: 1 }, { t: "catapult", m: 1 }] } };
+                  } },
+                { label: "⚡ 빠른 전투로 즉시 결산", res: `${tn} 공방을 즉시 결산합니다.`, log: "안시성 빠른 결산",
+                  apply() {
+                    camp.marching = camp.marching.filter(x => x.id !== ctx.marchId);
+                    const tc = scCity(ctx.target); camp.foughtThisSeason = true;
+                    const res = autoResolve(ctx.atk, tc.army, 1 + 0.22 * tc.wall + 0.05 * policy().industry);
+                    if (res.atkWins) { tc.owner = "tang"; tc.army = res.atkRem; scLog(`${tn} 함락 — 당군이 차지했습니다.`); return `💥 ${tn}이(가) 당나라에 함락되었습니다.`; }
+                    tc.army = res.defRem; scLog(`${tn} 방어 성공!`); camp.order = Math.min(100, camp.order + 6);
+                    return `🛡 ${tn} 방어 성공! 남은 수비병 ${totalTroops(tc.army)}명 · 민심 +6`;
+                  } },
+                { label: "② 병력을 빼고 국내성 방어선으로 후퇴", res: "요동 방어선을 줄이고 국내성으로 병력을 모았습니다.", log: "국내성 후퇴",
+                  apply() {
+                    camp.marching = camp.marching.filter(x => x.id !== ctx.marchId);
+                    const tc = scCity(ctx.target);
+                    if (tc.owner === "goguryeo" && ctx.target !== "guknae") { const g = scCity("guknae"); ARMY_KINDS.forEach(k => { g.army[k] += tc.army[k]; tc.army[k] = 0; }); }
+                    if (ctx.target !== "guknae") { tc.owner = "tang"; tc.army = { spear: 50, shield: 40, archer: 25, cav: 20 }; }
+                    return "국내성 방어선 재편.";
+                  } }
+              ] }; }
+          },
+          { id: "go_hwangsan", y: 660, s: 2, title: "660년 황산벌 — 백제의 위기",
+            before() {
+              const sb = scCity("sabi");
+              if (sb.owner === "baekje" && totalTroops(sb.army) > 0) {
+                const res = autoResolve({ spear: 60, shield: 55, archer: 45, cav: 35 }, sb.army, 1 + 0.22 * sb.wall);
+                if (res.atkWins) { scCapture("sabi", "silla", res.atkRem); scLog("나당연합군이 사비성을 함락했습니다."); return { fell: true }; }
+                sb.army = res.defRem; scLog("백제 사비성 방어 성공!"); return { fell: false };
+              }
+              return { fell: false };
+            },
+            lore: "나당연합군이 황산벌을 넘어 백제 사비성으로 쇄도합니다. 고구려 조정은 구원군을 보낼지 고민합니다.",
+            build() { return { choices: [
+              { label: "① 백제를 구원해 왜(倭)와 함께 나당군을 견제 (60금)", res: "고구려 원군과 왜 수군이 백제로 향합니다. 당과의 전운이 깃듭니다.", log: "백제 구원군 파견",
+                apply() { if (camp.gold < 60) return "금화가 부족해 구원군을 보내지 못했습니다."; camp.gold -= 60; if (getRelation("goguryeo", "tang") !== "war") setRelation("goguryeo", "tang", "war"); camp.warFatigue = Math.min(100, (camp.warFatigue || 0) + 5); const sb = scCity("sabi"), jr = scCity("juryu"); if (sb.owner === "baekje") scArmyAdd("sabi", { spear: 30, shield: 25, archer: 15, cav: 10 }); else if (jr.owner === "baekje") scArmyAdd("juryu", { spear: 30, shield: 20, archer: 15, cav: 10 }); scLog("고구려–왜 연합, 백제 구원군 파견"); return "백제에 원군 도착 · 당과 전쟁 상태 · 전쟁 피로 +5"; } },
+              { label: "② 국내성·평양 성벽을 보수하고 내치 강화 (식량 +50)", res: "당의 침공에 대비해 성벽과 군량을 정비했습니다.",
+                apply() { camp.food += 50; camp.order = Math.min(100, camp.order + 2); scLog("고구려, 국내 정비"); return "식량 +50 · 민심 +2"; } }
+            ] }; }
+          },
+          { id: "go_maeso", y: 675, s: 2, title: "675년 매소성 대격돌",
+            before() { return { target: scCity("maeso").owner === "tang" ? "maeso" : null }; },
+            lore: "나당전쟁이 불붙었습니다. 신라군이 매소성에서 당 이근행 군을 격파했다는 전령이 고구려 부흥 세력을 자극합니다.",
+            build(ctx) { return { choices: [
+              { label: "① 고구려 부흥 세력과 함께 당군을 압박", res: ctx.target ? "부흥군이 매소성을 되찾고 당군을 북쪽으로 몰아냈습니다!" : "나당전쟁의 혼란을 틈타 국력을 회복했습니다.", log: "매소성 봉기",
+                apply() { if (ctx.target) { scCapture(ctx.target, "goguryeo", { spear: 40, shield: 35, archer: 25, cav: 20 }); scLog("고구려 부흥군, 매소성 탈환!"); camp.food += 60; camp.order = Math.min(100, camp.order + 5); return "매소성 탈환 · 식량 +60 · 민심 +5"; } camp.food += 60; camp.order = Math.min(100, camp.order + 5); return "식량 +60 · 민심 +5"; } },
+              { label: "② 내치에 집중한다 (금 +40, 민심 +3)", res: "농지와 상로를 정비해 국력을 축적했습니다.",
+                apply() { camp.gold += 40; camp.order = Math.min(100, camp.order + 3); return "금 +40 · 민심 +3"; } }
+            ] }; }
+          }
+        ]
+      },
+      baekje: {
+        name: "백제", title: "백제 · 642년 봄 — 의자왕, 대야성 공세 직전",
+        subtitle: "642년 봄 시작 · 난이도 중",
+        desc: "의자왕의 백제가 남진의 칼끝을 세웠습니다. 윤충의 대야성 공략이 시작되고, 고구려·왜와 손을 잡아 신라·당을 견제합니다.",
+        tips: "642년 여름 <b>대야성 공략전</b>, 겨울 <b>김춘추의 고구려 방문</b>, 645년 <b>안시성</b>, 660년 <b>황산벌</b>, 663년 <b>백강 전투</b>가 기다립니다. 사건 결과 화면의 <b>⏩ 세월 보내기</b>를 활용하세요.",
+        setup() {
+          const th = scPass("tanhyeon"); th.owner = "baekje"; th.army = { spear: 30, shield: 25, archer: 12, cav: 8 };
+          scArmyAdd("sabi", { spear: 20, shield: 10, archer: 5, cav: 5 });
+          scArmyAdd("ungjin", { spear: 10, shield: 10, archer: 5, cav: 0 });
+          setRelation("baekje", "silla", "war"); setRelation("baekje", "goguryeo", "friendly"); setRelation("baekje", "wa", "friendly");
+          camp.gold = 430; camp.food = 420; camp.order = 75;
+          scLog("의자왕의 남진 — 윤충 군이 대야성 앞에 집결했습니다.");
+        },
+        events: [
+          { id: "bk_daeya", y: 642, s: 1, title: "대야성 공략전",
+            lore: "윤충이 이끄는 백제군이 대야성 성벽 앞에 섰습니다. 성주 김품석의 방비는 허술합니다.",
+            build() { return { choices: [
+              { label: "① ⚔ 대야성 공성전 직접 지휘 (3D)", res: "충차·사다리로 대야성 성벽을 넘으세요!", log: "대야성 공략",
+                launch() { const src = scCity("sabi"), dst = scCity("daeya"); const army = scTake("sabi", 0.6); if (!totalTroops(army)) { army.spear = 40; army.shield = 30; }
+                  return { meta: { fromMap: true, srcId: "sabi", dstId: "daeya", atkArmy: army, siegeGear: "ram", kind: "siege" },
+                    battle: { id: "sc_daeya", title: "642년 대야성 공략전", year: "642년", faction: "baekje", enemy: dst.owner, mode: "siege", siegeSide: "attack", siegeGear: "ram", wallLv: dst.wall, allySpec: splitArmyToSpec(army, 7).concat([{ t: "ram", m: 1 }, { t: "catapult", m: 1 }]), enemySpec: scEnemySpec(dst.army) } }; } },
+              { label: "⚡ 빠른 전투로 즉시 결산", res: "대야성 공방을 즉시 결산합니다.", log: "대야성 빠른 결산",
+                apply() { const src = scCity("sabi"), dst = scCity("daeya"); const army = scTake("sabi", 0.6); camp.foughtThisSeason = true; const res = autoResolve(army, dst.army, 1 + 0.22 * dst.wall); if (res.atkWins) { dst.owner = "baekje"; dst.army = res.atkRem; scLog("백제, 대야성 함락!"); camp.order = Math.min(100, camp.order + 6); return "💥 대야성 함락! 민심 +6"; } dst.army = res.defRem; scLog("대야성 공략 실패"); return "후퇴… 대야성 방어군이 버텼습니다."; } },
+              { label: "② 공세를 늦추고 탄현에 병력 주둔", res: "탄현에 군사를 주둔시켜 신라의 길목을 틀어막았습니다.",
+                apply() { const ps = scPass("tanhyeon"); if (ps) { ps.owner = "baekje"; ps.army = { spear: 30, shield: 20, archer: 12, cav: 8 }; } scArmyScale("sabi", 0.85); return "탄현 주둔 완료."; } }
+            ] }; }
+          },
+          { id: "bk_chunchu", y: 642, s: 3, title: "김춘추의 고구려 방문",
+            lore: "대야성을 잃은 신라의 김춘추가 고구려로 향했습니다. 고구려가 신라 편에 서면 전세가 기울 수 있습니다.",
+            build() { return { choices: [
+              { label: "① 외교전으로 고구려의 참전을 막는다 (40금)", res: "고구려 조정에 선물을 보내 중립을 약속받았습니다.", log: "고구려 중립 확보",
+                apply() { if (camp.gold < 40) return "금화 부족!"; camp.gold -= 40; setRelation("goguryeo", "silla", "hostile"); setRelation("goguryeo", "baekje", "friendly"); scLog("고구려, 신라 원군 요청 거절"); return "고구려 중립 확보 (−40금)."; } },
+              { label: "② 와(倭)에 원군을 청해 남해를 지킨다 (60금)", res: "왜의 수군이 백제 남해 연안에 상륙해 방비를 강화했습니다.", log: "왜 원군 상륙",
+                apply() { if (camp.gold < 60) return "금화 부족!"; camp.gold -= 60; camp.waCd = 2; const pt = scCity("juryu").owner === "baekje" ? scCity("juryu") : scCity("sabi"); scArmyAdd(pt.id, { spear: 20, archer: 20 }); scLog("왜(倭) 원군 40명 상륙"); return `왜 원군 40명 ${pt.name} 상륙! (−60금)`; } },
+              { label: "③ 내치 정비 (민심 +4, 식량 +40)", res: "전열을 가다듬고 군량을 비축했습니다.",
+                apply() { camp.order = Math.min(100, camp.order + 4); camp.food += 40; return "민심 +4 · 식량 +40"; } }
+            ] }; }
+          },
+          { id: "bk_ansi", y: 645, s: 0, title: "645년 안시성 — 당 태종의 고구려 침공",
+            lore: "당 태종이 고구려를 침공했습니다. 강대한 당군이 요동에서 발이 묶였습니다.",
+            build() { return { choices: [
+              { label: "① 이 틈에 신라 한강 방면을 압박 (선전포고)", res: "백제군이 웅진에서 북진해 신라 한산성을 압박합니다.", log: "신라 압박",
+                apply() { if (getRelation("baekje", "silla") !== "war") { declareWar("baekje", "silla"); } scArmyAdd("ungjin", { spear: 25, shield: 20, archer: 10, cav: 10 }); scLog("백제, 신라 압박 — 웅진 병력 증강"); return "웅진 병력 증강."; } },
+              { label: "② 당과 교역 협정을 맺어 견제 (30금)", res: "당과의 교역로가 열리며 해상 교류가 시작되었습니다.", log: "당 교역",
+                apply() { if (camp.gold < 30) return "금화 부족!"; camp.gold -= 30; setRelation("baekje", "tang", "friendly"); camp.trades[relKey("baekje", "tang")] = true; scLog("백제–당 교역 협정 체결"); return "당과 우호·교역 체결 (매 계절 금 수입 +)."; } },
+              { label: "③ 군량 비축 (식량 +60)", res: "전쟁 장기화에 대비해 군량을 모았습니다.", apply() { camp.food += 60; return "식량 +60"; } }
+            ] }; }
+          },
+          { id: "bk_hwangsan", y: 660, s: 2, title: "660년 황산벌 — 계백의 결사대",
+            skip() { return scCity("sabi").owner !== "baekje"; },
+            before() {
+              const from = scCity("daeya").owner === "silla" ? "daeya" : (scCity("sangju").owner === "silla" ? "sangju" : "hansan");
+              const atk = { spear: 60, shield: 55, archer: 45, cav: 35 };
+              camp.marchSeq++; camp.marching.push({ id: "m" + camp.marchSeq, fromId: from, toId: "sabi", owner: "silla", army: atk, siegeGear: "ram", kind: "siege", turnsLeft: 0, ready: true });
+              scLog("나당연합군이 황산벌을 넘어 사비성으로 향합니다!");
+              return { from, atk, marchId: "m" + camp.marchSeq };
+            },
+            lore: "나당연합군이 황산벌을 넘어 사비성으로 쇄도합니다. 계백의 결사대가 최후의 결전에 나섭니다.",
+            build(ctx) { return { choices: [
+              { label: "① ⚔ 황산벌에서 결사 항전 (3D 야전)", res: "계백의 결사대가 황산벌에서 나당군을 맞이합니다!", log: "황산벌 결전",
+                launch() { const dst = scCity("sabi"); const allyArmy = scTake("sabi", 0.75); if (!totalTroops(allyArmy)) { allyArmy.shield = 40; allyArmy.spear = 40; }
+                  return { meta: { fromMap: true, defense: true, dstId: "sabi", enemyOwner: "silla", atkArmy: ctx.atk, scenarioField: true },
+                    battle: { id: "sc_hwangsan", title: "660년 황산벌 전투", year: "660년", faction: "baekje", enemy: "silla", mode: "field", allySpec: scAllySpec(allyArmy), enemySpec: [{ t: "shield", m: 30 }, { t: "spear", m: 30 }, { t: "archer", m: 20 }, { t: "cav", m: 20 }] } }; } },
+              { label: "⚡ 빠른 전투로 즉시 결산", res: "황산벌의 승부를 즉시 결산합니다.", log: "황산벌 빠른 결산",
+                apply() { camp.marching = camp.marching.filter(x => x.id !== ctx.marchId); camp.foughtThisSeason = true; const dst = scCity("sabi"); const res = autoResolve(ctx.atk, dst.army, 1 + 0.22 * dst.wall); if (res.atkWins) { dst.owner = "silla"; dst.army = res.atkRem; scLog("사비성 함락… 백제의 수도가 무너졌습니다."); return "💥 사비성이 함락되었습니다…"; } dst.army = res.defRem; camp.order = Math.min(100, camp.order + 8); scLog("황산벌 방어 성공!"); return "🛡 황산벌 방어 성공! 민심 +8"; } },
+              { label: "② 사비를 버리고 웅진·주류로 후퇴", res: "수도를 버리고 남쪽 거점으로 철수했습니다. 사비성이 함락됩니다.", log: "사비 후퇴",
+                apply() { camp.marching = camp.marching.filter(x => x.id !== ctx.marchId); const dst = scCity("sabi"), jr = scCity("juryu"); ARMY_KINDS.forEach(k => { const mv = Math.floor(dst.army[k] * 0.6); dst.army[k] -= mv; jr.army[k] += mv; }); dst.owner = "silla"; dst.army = { spear: 30, shield: 25, archer: 15, cav: 10 }; scLog("사비성 함락, 백제 남부로 후퇴"); return "사비성 함락 · 주류성으로 병력 이동."; } }
+            ] }; }
+          },
+          { id: "bk_baekgang", y: 663, s: 1, title: "663년 백강 전투",
+            skip() { return !camp.cities.some(c => c.owner === "baekje"); },
+            lore: "백제 부흥군과 왜(倭)의 원군이 백강에서 나당 연합군과 격돌합니다. 동아시아 최대의 해전입니다.",
+            build() { return { choices: [
+              { label: "① ⚔ 백강에서 역전을 노린다 (3D 야전)", res: "왜군과 백제 부흥군이 백강 하구에서 나당군을 맞이합니다!", log: "백강 결전",
+                launch() { const own = camp.cities.filter(c => c.owner === "baekje"); const pt = own.find(c => c.id === "juryu") || own[0]; const allyArmy = pt ? scTake(pt.id, 0.8) : { shield: 30, spear: 40, archer: 20, cav: 10 };
+                  return { meta: { fromMap: true, defense: true, dstId: pt ? pt.id : "juryu", enemyOwner: "tang", atkArmy: { spear: 50, shield: 45, archer: 35, cav: 30 } },
+                    battle: { id: "sc_baekgang", title: "663년 백강 전투", year: "663년", faction: "baekje", enemy: "tang", mode: "field", allySpec: scAllySpec(allyArmy), enemySpec: [{ t: "shield", m: 30 }, { t: "spear", m: 20 }, { t: "archer", m: 20 }, { t: "cav", m: 20 }] } }; } },
+              { label: "⚡ 빠른 전투로 즉시 결산", res: "백강의 승부를 즉시 결산합니다.", log: "백강 빠른 결산",
+                apply() { camp.foughtThisSeason = true; const ally = camp.cities.filter(c => c.owner === "baekje").reduce((acc, c) => { ARMY_KINDS.forEach(k => acc[k] += Math.floor(c.army[k] * 0.8)); return acc; }, { spear: 0, shield: 0, archer: 0, cav: 0 }); const res = autoResolve(ally, { spear: 50, shield: 45, archer: 35, cav: 30 }, 1.0); if (res.atkWins) { camp.gold += 180; camp.order = Math.min(100, camp.order + 8); scLog("백강 전투 승리! 백제 부흥군의 기세가 오릅니다."); return "🎉 백강 전투 승리! 금 +180 · 민심 +8"; } scLog("백강 전투 패배…"); return "💥 백강에서 패했습니다."; } }
+            ] }; }
+          }
+        ]
+      },
+      silla: {
+        name: "신라", title: "신라 · 642년 봄 — 대야성 위기, 김춘추의 외교",
+        subtitle: "642년 봄 시작 · 난이도 상",
+        desc: "대야성이 백제의 칼날 앞에 섰고, 고구려는 죽령 이북을 요구합니다. 김춘추의 외교와 김유신의 칼로 나당동맹의 길을 열어야 합니다.",
+        tips: "642년 여름 <b>대야성 위기</b>, 가을 <b>김춘추의 고구려 방문</b>, 645년 <b>안시성</b>, 648년 <b>나당동맹</b>, 660년 <b>황산벌</b>, 675년 <b>매소성</b>이 이어집니다. 사건 결과 화면의 <b>⏩ 세월 보내기</b>를 활용하세요.",
+        setup() {
+          const th = scPass("tanhyeon"); th.owner = "baekje"; th.army = { spear: 25, shield: 20, archer: 10, cav: 5 };
+          scArmyAdd("daeya", { spear: 10, shield: 10, archer: 5 });
+          scArmyAdd("wolseong", { spear: 5, shield: 5, archer: 5, cav: 5 });
+          setRelation("silla", "baekje", "war"); setRelation("silla", "tang", "friendly"); setRelation("silla", "goguryeo", "hostile"); setRelation("goguryeo", "baekje", "friendly");
+          camp.gold = 400; camp.food = 400; camp.order = 72;
+          scLog("백제 윤충 군이 탄현을 넘어 대야성을 노립니다.");
+        },
+        events: [
+          { id: "si_daeya", y: 642, s: 1, title: "대야성 위기",
+            skip() { return scCity("daeya").owner !== "silla"; },
+            lore: "백제 윤충 군이 대야성으로 향합니다. 성주 김품석의 방비는 허술하고, 조정은 원군을 보낼지 고민합니다.",
+            build() { return { choices: [
+              { label: "① ⚔ 대야성에 원군을 보내 결사 방어 (3D 성벽 수비)", res: "대야성 성벽 위에서 백제군의 사다리·충차를 막아선다!", log: "대야성 수비",
+                launch() { scArmyAdd("daeya", { spear: 20, shield: 20, archer: 15, cav: 10 }); const dst = scCity("daeya"); const atk = { spear: 55, shield: 45, archer: 35, cav: 20 };
+                  return { meta: { fromMap: true, defense: true, dstId: "daeya", enemyOwner: "baekje", atkArmy: atk, wallLv: dst.wall },
+                    battle: { id: "sc_daeya_def", title: "642년 대야성 방어전", year: "642년", faction: "silla", enemy: "baekje", mode: "siege", siegeSide: "defend", siegeGear: "ram", wallLv: dst.wall, allySpec: scAllySpec(dst.army), enemySpec: [{ t: "shield", m: 30 }, { t: "spear", m: 20 }, { t: "archer", m: 20 }, { t: "ram", m: 1 }, { t: "catapult", m: 1 }] } }; } },
+              { label: "⚡ 빠른 전투로 즉시 결산", res: "대야성 공방을 즉시 결산합니다.", log: "대야성 빠른 결산",
+                apply() { scArmyAdd("daeya", { spear: 20, shield: 20, archer: 15, cav: 10 }); const dst = scCity("daeya"); camp.foughtThisSeason = true; const res = autoResolve({ spear: 55, shield: 45, archer: 35, cav: 20 }, dst.army, 1 + 0.22 * dst.wall); if (res.atkWins) { dst.owner = "baekje"; dst.army = res.atkRem; scLog("대야성 함락…"); return "💥 대야성이 백제에 함락되었습니다."; } dst.army = res.defRem; camp.order = Math.min(100, camp.order + 8); scLog("대야성 방어 성공!"); return "🛡 대야성 방어 성공! 민심 +8"; } },
+              { label: "② 대야성을 포기하고 죽령 방어선으로 철수", res: "대야성 병력을 상주로 뽑아 죽령을 지켰습니다. 대야성은 백제에 넘어갑니다.", log: "대야성 철수",
+                apply() { const dst = scCity("daeya"), sj = scCity("sangju"); ARMY_KINDS.forEach(k => { const mv = Math.floor(dst.army[k] * 0.7); dst.army[k] -= mv; sj.army[k] += mv; }); dst.owner = "baekje"; dst.army = { spear: 25, shield: 20, archer: 10, cav: 5 }; scLog("대야성 함락, 신라군 상주로 철수"); return "상주 병력 증강."; } }
+            ] }; }
+          },
+          { id: "si_chunchu", y: 642, s: 2, title: "김춘추의 고구려 방문",
+            lore: "신라의 김춘추가 고구려 평양으로 향합니다. 고구려는 죽령 이북 반환을 조건으로 내걸었습니다.",
+            build() { return { choices: [
+              { label: "① 영토 요구를 거절하고 당으로 향한다 (정사)", res: "김춘추가 고구려를 탈출해 당나라에 도착했습니다. 나당동맹의 길이 열립니다.", log: "김춘추 탈출·당 접근",
+                apply() { setRelation("silla", "tang", "friendly"); camp.trades[relKey("silla", "tang")] = true; scLog("김춘추 탈출, 당에 접근 — 신라–당 교역 시작"); return "당과 교역 시작 (매 계절 금 수입 +)."; } },
+              { label: "② 죽령 이북을 넘기고 고구려와 동맹 (대체역사)", res: "신라와 고구려가 동맹을 맺습니다! 백제의 남진을 함께 막아냅니다.", log: "고신 동맹",
+                apply() { setRelation("silla", "goguryeo", "alliance"); setRelation("baekje", "goguryeo", "neutral"); scLog("신라–고구려 동맹 체결 (대체역사)"); return "신라–고구려 동맹 체결!"; } },
+              { label: "③ 고구려에 선물을 보내 적대를 완화 (40금)", res: "고구려가 신라에 대한 적대를 풀고 중립을 선언했습니다.", log: "고구려 중립화",
+                apply() { if (camp.gold < 40) return "금화 부족!"; camp.gold -= 40; setRelation("silla", "goguryeo", "neutral"); scLog("신라, 고구려에 선물 — 중립 관계"); return "고구려와 중립 (−40금)."; } }
+            ] }; }
+          },
+          { id: "si_ansi", y: 645, s: 0, title: "645년 안시성 — 당 태종의 고구려 침공",
+            lore: "당 태종이 고구려를 침공했습니다. 신라 조정은 당군에 원군을 보낼지 고민합니다.",
+            build() { return { choices: [
+              { label: "① 당군에 원정 지원군을 파견 (40금)", res: "신라 지원군이 요동으로 향합니다. 당의 신뢰를 얻었습니다.", log: "당 원군 파견",
+                apply() { if (camp.gold < 40) return "금화 부족!"; camp.gold -= 40; setRelation("silla", "tang", "friendly"); camp.trades[relKey("silla", "tang")] = true; if (getRelation("silla", "goguryeo") !== "war") setRelation("silla", "goguryeo", "war"); scLog("신라, 당에 원군 파견 — 고구려와 전쟁"); return "당과 우호·교역 · 고구려와 전쟁 상태."; } },
+              { label: "② 이 틈에 한강 북쪽으로 진출 (한산성 증원)", res: "한산성에 병력을 보내 북방 거점을 강화했습니다.", apply() { scArmyAdd("hansan", { spear: 20, shield: 20, archer: 15, cav: 10 }); return "한산성 병력 증강."; } },
+              { label: "③ 내치 강화 (민심 +4, 식량 +40)", res: "농사를 장려하고 백성을 위로했습니다.", apply() { camp.order = Math.min(100, camp.order + 4); camp.food += 40; return "민심 +4 · 식량 +40"; } }
+            ] }; }
+          },
+          { id: "si_ally", y: 648, s: 0, title: "648년 나당동맹",
+            lore: "김춘추가 당 태종을 알현하고 나당동맹을 청했습니다. 당은 백제 정벌을 약속합니다.",
+            build() { return { choices: [
+              { label: "① 나당동맹을 체결한다 (정사)", res: "나당동맹 성립! 당군과 함께 백제를 칠 수 있습니다.", log: "나당동맹 체결",
+                apply() { setRelation("silla", "tang", "alliance"); camp.trades[relKey("silla", "tang")] = true; scLog("나당동맹 체결!"); return "당나라와 동맹 체결!"; } },
+              { label: "② 자주 노선 — 당의 간섭을 거절한다", res: "신라는 당과의 동맹을 보류하고 자력 국방을 택했습니다.", log: "나당동맹 보류",
+                apply() { camp.order = Math.min(100, camp.order + 6); setRelation("silla", "tang", "friendly"); scLog("신라, 나당동맹 보류 — 자주 노선"); return "민심 +6."; } }
+            ] }; }
+          },
+          { id: "si_hwangsan", y: 660, s: 2, title: "660년 황산벌 전투",
+            lore: "계백의 5천 결사대가 황산벌에서 길을 막아섭니다. 김유신의 신라군이 총공격을 준비합니다.",
+            build() { return { choices: [
+              { label: "① ⚔ 황산벌을 돌파한다 (3D 야전)", res: "김유신의 신라군이 황산벌의 계백 결사대와 격돌합니다!", log: "황산벌 돌파",
+                launch() { const own = camp.cities.filter(c => c.owner === "silla"); const pt = scCity("daeya").owner === "silla" ? scCity("daeya") : (own[0] || scCity("wolseong")); const army = scTake(pt.id, 0.6); if (!totalTroops(army)) { army.spear = 40; army.shield = 40; }
+                  return { meta: { fromMap: true, srcId: pt.id, dstId: "sabi", atkArmy: army, siegeGear: "ram", kind: "siege" },
+                    battle: { id: "sc_hwangsan", title: "660년 황산벌 전투", year: "660년", faction: "silla", enemy: "baekje", mode: "field", allySpec: scAllySpec(army), enemySpec: [{ t: "shield", m: 20 }, { t: "spear", m: 30 }, { t: "archer", m: 20 }, { t: "cav", m: 20 }] } }; } },
+              { label: "⚡ 빠른 전투로 즉시 결산", res: "황산벌의 승부를 즉시 결산합니다.", log: "황산벌 빠른 결산",
+                apply() { camp.foughtThisSeason = true; const res = autoResolve({ spear: 60, shield: 50, archer: 40, cav: 35 }, { spear: 40, shield: 30, archer: 25, cav: 20 }, 1.0); if (res.atkWins) { const sb = scCity("sabi"); if (sb.owner === "baekje" && totalTroops(sb.army) < 40) scCapture("sabi", "silla", { spear: 30, shield: 25, archer: 15, cav: 10 }); camp.order = Math.min(100, camp.order + 8); camp.gold += 80; scLog("황산벌 돌파! 신라군이 승리했습니다."); return "🎉 황산벌 돌파 성공! 금 +80 · 민심 +8"; } scLog("황산벌 공격 실패"); return "💥 황산벌에서 막혔습니다…"; } },
+              { label: "② 황산벌을 우회해 사비로 직행", res: "신라군이 황산벌을 우회했습니다. 사비성의 방비가 헐거워졌습니다.",
+                apply() { if (scCity("sabi").owner === "baekje") scArmyScale("sabi", 0.6); camp.warFatigue = Math.min(100, (camp.warFatigue || 0) + 4); return "사비성 병력 40% 이탈 · 전쟁 피로 +4"; } }
+            ] }; }
+          },
+          { id: "si_maeso", y: 675, s: 2, title: "675년 매소성 대격돌",
+            skip() { return scCity("maeso").owner !== "tang"; },
+            lore: "나당전쟁의 결정적 순간. 당 이근행 군이 매소성에 주둔했습니다. 신라군이 총공격을 준비합니다.",
+            build() { return { choices: [
+              { label: "① ⚔ 매소성에서 당군을 격파한다 (3D 야전)", res: "신라군이 매소성에서 당군 주력을 맞이합니다. 전마 3만 필을 노려라!", log: "매소성 격파",
+                launch() { const own = camp.cities.filter(c => c.owner === "silla"); const pt = scCity("hansan").owner === "silla" ? scCity("hansan") : (own[0] || scCity("wolseong")); const army = scTake(pt.id, 0.6); if (!totalTroops(army)) { army.cav = 30; army.spear = 40; }
+                  return { meta: { fromMap: true, srcId: pt.id, dstId: "maeso", atkArmy: army, siegeGear: "ladder", kind: "field" },
+                    battle: { id: "sc_maeso", title: "675년 매소성 전투", year: "675년", faction: "silla", enemy: "tang", mode: "field", allySpec: scAllySpec(army), enemySpec: [{ t: "shield", m: 30 }, { t: "cav", m: 20 }, { t: "cav", m: 20 }, { t: "archer", m: 20 }] } }; } },
+              { label: "⚡ 빠른 전투로 즉시 결산", res: "매소성의 승부를 즉시 결산합니다.", log: "매소성 빠른 결산",
+                apply() { camp.foughtThisSeason = true; const mc = scCity("maeso"); const res = autoResolve({ spear: 60, shield: 50, archer: 40, cav: 50 }, mc.owner === "tang" ? mc.army : { spear: 40, shield: 30, archer: 20, cav: 30 }, 1 + 0.22 * mc.wall); if (res.atkWins) { if (mc.owner === "tang") { mc.owner = "silla"; mc.army = res.atkRem; } camp.gold += 200; camp.order = Math.min(100, camp.order + 8); scLog("매소성 대첩! 당군 격파, 전마 3만 필 노획"); return "🎉 매소성 대첩! 금 +200 · 민심 +8 · 매소성 점령"; } scLog("매소성 공격 실패…"); return "💥 매소성에서 패했습니다…"; } },
+              { label: "② 수세를 굳히고 국력을 비축 (민심 +4, 식량 +50)", res: "성벽을 보수하고 군량을 비축했습니다.", apply() { camp.order = Math.min(100, camp.order + 4); camp.food += 50; return "민심 +4 · 식량 +50"; } }
+            ] }; }
+          }
+        ]
+      }
+    };
+    let pickedScenarioFaction = "goguryeo";
+
+    function nextScenarioEvent() {
+      if (!camp || !camp.scenario) return null;
+      const sc = SCENARIOS[camp.scenario]; if (!sc) return null;
+      const now = camp.year * 4 + camp.seasonIdx;
+      for (const ev of sc.events) {
+        if (camp.scenarioDone.indexOf(ev.id) >= 0) continue;
+        if (now < ev.y * 4 + ev.s) continue;
+        if (ev.skip && ev.skip()) { camp.scenarioDone.push(ev.id); continue; }
+        return ev;
+      }
+      return null;
+    }
+    function upcomingScenarioEvent() {
+      if (!camp || !camp.scenario) return null;
+      const sc = SCENARIOS[camp.scenario]; if (!sc) return null;
+      const now = camp.year * 4 + camp.seasonIdx;
+      for (const ev of sc.events) {
+        if (camp.scenarioDone.indexOf(ev.id) >= 0) continue;
+        if (now >= ev.y * 4 + ev.s) continue;
+        if (ev.skip && ev.skip()) continue;
+        return ev;
+      }
+      return null;
+    }
+    function fastForwardToSeason(y, s) {
+      const cur = camp.year * 4 + camp.seasonIdx, tgt = y * 4 + s;
+      if (tgt <= cur) return;
+      const skipped = tgt - cur;
+      const own = camp.cities.filter(c => c.owner === camp.faction), pol = policy();
+      const gPer = Math.round(own.reduce((a, c) => a + c.income, 0) * (1 + 0.18 * pol.commerce));
+      const fPer = Math.round(own.reduce((a, c) => a + c.food, 0) * (1 + 0.25 * pol.agri));
+      const sold = own.reduce((a, c) => a + totalTroops(c.army), 0);
+      const uPer = Math.ceil(sold * 0.10 * (1 - 0.15 * pol.agri));
+      camp.gold += gPer * skipped;
+      camp.food = Math.max(0, camp.food + (fPer - uPer) * skipped);
+      camp.order = Math.min(100, camp.order + Math.floor(skipped / 2));
+      camp.warFatigue = Math.max(0, (camp.warFatigue || 0) - 2 * skipped);
+      camp.year = y; camp.seasonIdx = s;
+      diploLog(`${y}년 ${SEASONS[s]} · ${skipped}계절이 흘렀다 (금 +${gPer * skipped} · 식량 ${(fPer - uPer) >= 0 ? "+" : ""}${(fPer - uPer) * skipped})`);
+      saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
+      showToast(`⏩ ${skipped}계절 경과 — ${y}년 ${SEASONS[s]}`);
+    }
+    function showScenarioEvent(ev, next) {
+      const ctx = ev.before ? (ev.before() || {}) : {};
+      const built = ev.build ? ev.build(ctx) : ev;
+      const lore = built.lore || ev.lore || "";
+      const choicesHtml = built.choices.map((c, i) => `<button class="sm-btn gold" style="text-align:left;padding:8px" data-sc="${i}">${c.label}</button>`).join("");
+      saveCampaign();
+      openModal(`<h2>📜 ${ev.y}년 · ${ev.title}</h2><p>${lore}</p>${choicesHtml}`);
+      document.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => {
+        const ch = built.choices[Number(b.dataset.sc)];
+        if (camp.scenarioDone.indexOf(ev.id) < 0) camp.scenarioDone.push(ev.id);
+        diploLog(`${ev.y}년 ${SEASONS[ev.s]} · ${ev.title} — ${ch.log || ch.label.replace(/^[①②③④⚡]\s*/, "").slice(0, 24)}`);
+        const extra = ch.apply ? (ch.apply(ctx) || "") : "";
+        saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
+        if (ch.launch) {
+          const lc = ch.launch(ctx);
+          closeModal();
+          if (lc && lc.battle) { activeBattleMeta = lc.meta || null; startBattle(lc.battle); }
+          else if (next) next();
+          return;
+        }
+        const up = upcomingScenarioEvent();
+        const ffHtml = (up && (up.y * 4 + up.s) - (camp.year * 4 + camp.seasonIdx) > 4) ? `<button class="cta quick" id="mScFF">⏩ ${up.y}년 ${SEASONS[up.s]}까지 세월 보내기 (${up.title})</button>` : "";
+        openModal(`<h2>📜 ${ev.title} — 결과</h2><p>${ch.res}${extra ? `<br/><b style="color:#ffe7a2">${extra}</b>` : ""}</p>${ffHtml}<button class="cta" id="mScNext">확인</button>`);
+        document.getElementById("mScNext").onclick = () => { closeModal(); saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); if (next) next(); };
+        const ff = document.getElementById("mScFF");
+        if (ff) ff.onclick = () => {
+          closeModal();
+          fastForwardToSeason(up.y, up.s);
+          const ev2 = nextScenarioEvent();
+          if (ev2) showScenarioEvent(ev2, next); else if (next) next();
+        };
+      });
+    }
+
+    // ================= ★ v0.9: 내치 모달 (정책 3트랙 · 전쟁 피로도 · 군량 보급) =================
+    function openDomesticModal() {
+      if (!camp) return;
+      const draw = (msg) => {
+        const pol = policy();
+        const own = camp.cities.filter(c => c.owner === camp.faction);
+        const soldiers = own.reduce((s, c) => s + totalTroops(c.army), 0) + camp.passes.filter(p => p.owner === camp.faction).reduce((s, p) => s + totalTroops(p.army), 0);
+        const fIn = Math.round(own.reduce((s, c) => s + c.food, 0) * (1 + 0.25 * pol.agri));
+        const upkeep = Math.ceil(soldiers * 0.10 * (1 - 0.15 * pol.agri));
+        const fat = Math.round(camp.warFatigue || 0);
+        const cost = (lv) => Math.round(70 + lv * 80);
+        const lvStr = (lv) => "●".repeat(lv) + "○".repeat(3 - lv);
+        const track = (key, ico, name, desc, extra) => {
+          const lv = pol[key], c = cost(lv);
+          return `<div class="pol-card">
+            <div class="pol-head"><span>${ico} ${name} <span class="pol-lv">${lvStr(lv)} Lv.${lv}</span></span>
+              ${lv >= 3 ? `<span style="font-size:10px;color:#7ef0bd;font-weight:900">최고 단계</span>` : `<button class="sm-btn gold" data-pol="${key}" ${camp.gold >= c ? "" : "disabled"}>승격 (${c}금)</button>`}
+            </div>
+            <div class="pol-desc">${desc}${extra ? `<br/><span style="color:#ffe7a2">현재: ${extra}</span>` : ""}</div>
+          </div>`;
+        };
+        openModal(`<h2>🏛 내치 · 정책과 민심</h2>
+          <div class="stat-line"><span>😊 민심</span><b style="color:${camp.order <= 30 ? "#ff736b" : camp.order >= 70 ? "#5ce5a8" : "#f2c464"}">${Math.round(camp.order)}</b></div>
+          <div class="stat-line"><span>⚔ 전쟁 피로도</span><b style="color:${fat >= 60 ? "#ff736b" : fat >= 35 ? "#f2c464" : "#5ce5a8"}">${fat} / 100</b></div>
+          <div class="fat-bar"><i style="width:${Math.min(100, fat)}%"></i></div>
+          <p style="font-size:10px;color:#c9bfae">전쟁·교전이 이어지면 피로도가 쌓여 민심이 서서히 떨어집니다(피로 35 초과 시 매 계절 −). 평화로운 계절엔 −4씩 냉각됩니다.</p>
+          <div class="stat-line"><span>🌾 군량 보급 (병력 ${soldiers}명)</span><b>${Math.floor(camp.food)} <span style="font-size:9.5px;color:#c9bfae">(+${fIn} / −${upkeep} 예상)</span></b></div>
+          <p style="font-size:10px;color:#c9bfae">병력이 매 계절 군량을 소모합니다. 군량이 바닥나면 민심 −8과 탈영 8%가 발생합니다. 농업 정책으로 생산↑·소모↓.</p>
+          ${track("agri", "🌾", "농업", "식량 생산 +25%/Lv · 군량 소모 −15%/Lv · 민심 안정 +1/Lv", `식량 +${25 * pol.agri}% · 소모 −${15 * pol.agri}% · 민심 +${pol.agri}`)}
+          ${track("commerce", "💰", "상업", "금화 수입 +18%/Lv · 교역 협정 수입 +20%/Lv", `금 +${18 * pol.commerce}% · 교역 +${20 * pol.commerce}%`)}
+          ${track("industry", "🔨", "공업", "성벽 증축 −15%/Lv · 공성무기 동행 −12%/Lv · 수비 성문 내구 +12%/Lv · 공성력 +14%/Lv", `성벽비 −${15 * pol.industry}% · 공성무기 ${ramCost()}금 · 성문/공성력 +${12 * pol.industry}%`)}
+          <div class="cp-row"><button class="sm-btn" id="pF">🌾 비상 농업장려 (50금 → 식량+90)</button><button class="sm-btn" id="pC">🏮 백성위로 (60금 → 민심+14)</button></div>
+          <div style="min-height:15px;font-size:10.5px;font-weight:800;color:#7ef0bd">${msg || ""}</div>
+          <button class="cta sec" id="mC">닫기</button>`);
+        document.getElementById("mC").onclick = closeModal;
+        document.querySelectorAll("[data-pol]").forEach(b => b.onclick = () => {
+          const key = b.dataset.pol, lv = policy()[key], c = cost(lv);
+          if (lv >= 3) return;
+          if (camp.gold < c) return showToast("금화 부족");
+          camp.gold -= c; camp.policies[key] = lv + 1;
+          const nm = key === "agri" ? "농업" : key === "commerce" ? "상업" : "공업";
+          diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · 내치: ${nm} 정책 Lv.${lv + 1} 승격`);
+          saveCampaign(); updateMapHud(); drawMap();
+          draw(`✅ ${nm} Lv.${lv + 1} 승격 완료! (−${c}금 · 잔여 ${Math.floor(camp.gold)}금)`);
+        });
+        document.getElementById("pF").onclick = () => { if (camp.gold < 50) return showToast("금화 부족"); camp.gold -= 50; camp.food += 90; saveCampaign(); updateMapHud(); draw("✅ 비상 농업장려: 식량 +90"); };
+        document.getElementById("pC").onclick = () => { if (camp.gold < 60) return showToast("금화 부족"); camp.gold -= 60; camp.order = Math.min(100, camp.order + 14); saveCampaign(); updateMapHud(); draw("✅ 백성위로: 민심 +14"); };
+      };
+      draw("");
+    }
+
+    // ================= ★ v0.9: 외교 모달 (관계 5단계 · 선전포고 · 강화 · 교역 · 동맹 · 왜 원군 · 연표) =================
+    function openDiplomacyModal() {
+      if (!camp) return;
+      const draw = (msg) => {
+        const others = ["goguryeo", "baekje", "silla", "tang", "wa"].filter(f => f !== camp.faction);
+        const rows = others.map(f => {
+          const rel = getRelation(camp.faction, f), ri = REL_INFO[rel] || REL_INFO.neutral;
+          const tr = hasTrade(camp.faction, f), fname = FACTIONS[f].name, isWa = f === "wa";
+          const btns = [];
+          if (!isWa) {
+            btns.push(`<button class="sm-btn red" data-act="war" data-f="${f}" ${rel === "war" ? "disabled" : ""}>⚔ 선전포고</button>`);
+            btns.push(`<button class="sm-btn" data-act="peace" data-f="${f}" ${!(rel === "war" || rel === "hostile") ? "disabled" : ""}>🕊 강화(휴전)</button>`);
+            btns.push(`<button class="sm-btn ${tr ? "gold" : ""}" data-act="trade" data-f="${f}" ${tr || rel === "war" || rel === "hostile" ? "disabled" : ""}>📜 교역${tr ? " ✓" : " (30금)"}</button>`);
+            btns.push(`<button class="sm-btn gold" data-act="ally" data-f="${f}" ${rel === "alliance" ? "disabled" : ""}>🤝 동맹${rel === "neutral" ? " (80금)" : ""}</button>`);
+          } else {
+            btns.push(`<button class="sm-btn ${tr ? "gold" : ""}" data-act="trade" data-f="wa" ${tr ? "disabled" : ""}>📜 왜 교역${tr ? " ✓" : " (40금)"}</button>`);
+            btns.push(`<button class="sm-btn gold" data-act="warein" data-f="wa" ${camp.waCd > 0 ? "disabled" : ""}>⛵ 왜 원군 요청 (90금 → +40명)${camp.waCd > 0 ? ` · 대기 ${camp.waCd}계절` : ""}</button>`);
+          }
+          return `<div class="diplo-row">
+            <div class="diplo-head"><span><span class="dot" style="background:${FACTIONS[f].dot}"></span>${fname}${tr ? ` <span style="font-size:9px;color:#9fe0ff">교역 협정 중</span>` : ""}</span><span class="rel-badge" style="color:${ri.color}">${ri.ico} ${ri.name}</span></div>
+            <div class="diplo-btns">${btns.join("")}</div>
+          </div>`;
+        }).join("");
+        const logs = (camp.diploLog || []).slice(-14).reverse().map(l => `<div><span class="lg-y">${l.y}년 ${SEASONS[l.s] || ""}</span>${l.t.replace(/^\d+년\s*\S+\s*·\s*/, "")}</div>`).join("") || `<div style="color:#9aa4b2">아직 외교 소식이 없습니다.</div>`;
+        openModal(`<h2>🤝 외교 · 동맹과 전쟁</h2>
+          <p style="font-size:10px;color:#c9bfae">관계가 <b>전쟁 중</b>이면 AI가 매 계절 52%, <b>적대</b> 30%, <b>중립</b> 10% 확률로 출병합니다. 선전포고하면 상대의 동맹국이 자동으로 참전합니다.</p>
+          <div style="display:flex;flex-direction:column;gap:5px">${rows}</div>
+          <div class="lbl">📜 외교 연표 · 소식 로그</div>
+          <div class="log-box">${logs}</div>
+          <div style="min-height:14px;font-size:10.5px;font-weight:800;color:#7ef0bd">${msg || ""}</div>
+          <button class="cta sec" id="mC">닫기</button>`);
+        document.getElementById("mC").onclick = closeModal;
+        document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
+          const act = b.dataset.act, f = b.dataset.f, fname = FACTIONS[f].name;
+          let m = "";
+          if (act === "war") {
+            const prev = getRelation(camp.faction, f);
+            const ch = declareWar(camp.faction, f);
+            camp.warFatigue = Math.min(100, (camp.warFatigue || 0) + 4);
+            camp.order = Math.max(0, camp.order - (prev === "alliance" ? 6 : 2));
+            m = `⚔ ${fname}에 선전포고!` + (ch.length ? ` ${ch.join(" ")}` : "");
+            showToast(`⚔ 선전포고! ${ch[0] || fname + "와 전쟁"}${ch.length > 1 ? " …" : ""}`);
+          } else if (act === "peace") {
+            const rel = getRelation(camp.faction, f), cost = rel === "war" ? 60 : 30;
+            if (camp.gold < cost) return showToast(`강화에는 ${cost}금이 필요합니다.`);
+            camp.gold -= cost; setRelation(camp.faction, f, "neutral");
+            scLog(`${FACTIONS[camp.faction].name}–${fname} 강화(휴전) 체결 (−${cost}금)`);
+            m = `🕊 ${fname}와 강화(휴전) 체결 (−${cost}금)`;
+          } else if (act === "trade") {
+            const isWa = f === "wa", cost = isWa ? 40 : 30;
+            if (camp.gold < cost) return showToast(`금화 부족 (${cost}금 필요)`);
+            camp.gold -= cost; camp.trades[relKey(camp.faction, f)] = true;
+            if (getRelation(camp.faction, f) === "neutral") setRelation(camp.faction, f, "friendly");
+            scLog(`${FACTIONS[camp.faction].name}–${fname} 교역 협정 체결 (−${cost}금)`);
+            m = `📜 ${fname}와 교역 협정 체결! 매 계절 금 수입 +${isWa ? 28 : 22}${policy().commerce ? ` (상업 보너스 +${20 * policy().commerce}%)` : ""}`;
+          } else if (act === "ally") {
+            const rel = getRelation(camp.faction, f);
+            if (rel === "war" || rel === "hostile") return showToast("적대 관계에서는 동맹을 거부합니다. 먼저 강화·교역으로 관계를 개선하세요.");
+            if (rel === "neutral") { if (camp.gold < 80) return showToast("중립국과의 동맹에는 선물 80금이 필요합니다."); camp.gold -= 80; }
+            setRelation(camp.faction, f, "alliance");
+            scLog(`${FACTIONS[camp.faction].name}–${fname} 동맹 체결!`);
+            m = `🤝 ${fname}와 동맹 체결! 이제 어느 쪽이 선전포고를 받으면 자동으로 참전합니다.`;
+          } else if (act === "warein") {
+            if (getRelation(camp.faction, "wa") === "war" || getRelation(camp.faction, "wa") === "hostile") return showToast("왜(倭)와 적대 관계입니다.");
+            if (camp.gold < 90 || camp.waCd > 0) return showToast("금화 부족 또는 재요청 대기 중");
+            const own = camp.cities.filter(c => c.owner === camp.faction);
+            if (!own.length) return;
+            const pt = own.find(c => c.id === "juryu" || c.id === "sabi" || c.id === "haseulla") || own[own.length - 1];
+            camp.gold -= 90; camp.waCd = 2;
+            pt.army.spear += 20; pt.army.archer += 20;
+            if (getRelation(camp.faction, "wa") === "neutral") setRelation(camp.faction, "wa", "friendly");
+            scLog(`왜(倭) 원군 40명 ${pt.name} 상륙 (−90금)`);
+            m = `⛵ 왜(倭) 원군 40명 ${pt.name} 상륙!`;
+          }
+          saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); draw(m);
+        });
+      };
+      draw("");
+    }
+
+    // ================= ★ v0.9: 설정 모달 (BGM·SFX 토글/볼륨 · 저장 초기화) =================
+    function openSettingsModal() {
+      const draw = () => {
+        openModal(`<h2>⚙ 설정</h2>
+          <div class="set-row"><span>🎵 배경음악 (BGM)</span><button class="tgl ${settings.bgmOn ? "" : "off"}" id="setBgmOn">${settings.bgmOn ? "ON" : "OFF"}</button><input type="range" id="setBgmVol" min="0" max="100" value="${Math.round(settings.bgmVol * 100)}" /></div>
+          <div class="set-row"><span>🔊 효과음 (SFX)</span><button class="tgl ${settings.sfxOn ? "" : "off"}" id="setSfxOn">${settings.sfxOn ? "ON" : "OFF"}</button><input type="range" id="setSfxVol" min="0" max="100" value="${Math.round(settings.sfxVol * 100)}" /></div>
+          <p style="font-size:10px;color:#c9bfae">배경음악은 지도(평화)와 전투에서 자동으로 바뀌며, 다른 탭으로 가면 정지됩니다. 기본 BGM 볼륨은 35%로 효과음을 방해하지 않게 맞춰져 있습니다.</p>
+          <div class="set-row"><span>🗑 저장 데이터 초기화<br/><span style="font-size:9px;color:#c9bfae;font-weight:600">진행 중 캠페인·완료 기록·설정을 모두 삭제</span></span><button class="sm-btn red" id="setReset" style="min-width:76px">초기화</button></div>
+          <div id="setMsg" style="min-height:15px;font-size:10.5px;font-weight:800;color:#7ef0bd"></div>
+          <button class="cta sec" id="mC">닫기</button>`);
+        document.getElementById("mC").onclick = closeModal;
+        document.getElementById("setBgmOn").onclick = () => { settings.bgmOn = !settings.bgmOn; saveSettings(); BGM.refresh(); if (settings.bgmOn) { ensureAudio(); BGM.setMode(appMode === "battle" ? "battle" : "map"); } draw(); };
+        document.getElementById("setSfxOn").onclick = () => { settings.sfxOn = !settings.sfxOn; saveSettings(); const sb = document.getElementById("sfxBtn"); if (sb) sb.textContent = settings.sfxOn ? "🔊" : "🔇"; if (settings.sfxOn) { ensureAudio(); playSfx("drum", 0.6); } draw(); };
+        document.getElementById("setBgmVol").oninput = (e) => { settings.bgmVol = Math.max(0, Math.min(1, Number(e.target.value) / 100)); saveSettings(); BGM.refresh(); };
+        document.getElementById("setSfxVol").oninput = (e) => { settings.sfxVol = Math.max(0, Math.min(1, Number(e.target.value) / 100)); saveSettings(); };
+        document.getElementById("setSfxVol").onchange = () => { playSfx("hit", 0.8); };
+        document.getElementById("setReset").onclick = () => {
+          openModal(`<h2>⚠ 저장 데이터 초기화</h2><p>진행 중인 캠페인, 역사 전투 완료 기록, 설정이 모두 삭제됩니다. 되돌릴 수 없습니다.</p><div class="cp-row"><button class="cta sec" id="rstNo">취소</button><button class="cta danger" id="rstYes">정말 초기화</button></div>`);
+          document.getElementById("rstNo").onclick = () => openSettingsModal();
+          document.getElementById("rstYes").onclick = () => {
+            try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(CLEAR_KEY); localStorage.removeItem(SETTINGS_KEY); } catch (e) {}
+            settings.bgmOn = true; settings.bgmVol = 0.35; settings.sfxOn = true; settings.sfxVol = 0.85;
+            camp = null; pendingDefenses = []; selectedCityId = null; selectedPassId = null;
+            BGM.refresh();
+            if (appMode !== "title") goTitle();
+            document.getElementById("resumeCampaignBtn").classList.toggle("hidden", true);
+            openSettingsModal();
+            const mm = document.getElementById("setMsg"); if (mm) mm.textContent = "✅ 저장 데이터가 모두 초기화되었습니다.";
+            showToast("🗑 저장 데이터 초기화 완료");
+          };
+        };
+      };
+      draw();
+    }
 
     // ================= 타이틀 바인딩 =================
     function renderEventList() {
@@ -2669,34 +3954,74 @@
       document.getElementById("evLoreBox").innerHTML=`<b>${ev.year} ${ev.title}</b><br/>${ev.lore}<div class="lore-src">출처: ${ev.src}</div>`;
     }
     function goTitle() {
-      appMode="title"; battleRunning=false; activeBattle=EVENTS[1]; pendingDefenses=[]; activeBattleMeta=null;
-      buildLowPolyWorld(); clearGroup(unitsGroup); labelLayer.innerHTML="";
-      mapCanvas.style.display="none"; renderer.domElement.style.display="block"; labelLayer.style.display="none";
+      appMode = "title"; battleRunning = false; activeBattle = EVENTS[1]; pendingDefenses = []; activeBattleMeta = null;
+      buildLowPolyWorld(); clearGroup(unitsGroup); labelLayer.innerHTML = ""; labelLayer.style.display = "none";
+      mapCanvas.style.display = "none"; renderer.domElement.style.display = "block";
       document.getElementById("mapHud").classList.add("hidden");
       document.getElementById("battleHud").classList.add("hidden");
+      document.getElementById("terrainBadge").style.display = "none";
       document.getElementById("startOverlay").classList.add("open");
-      document.getElementById("resumeCampaignBtn").classList.toggle("hidden",!loadCampaign());
-      renderEventList();
+      document.getElementById("resumeCampaignBtn").classList.toggle("hidden", !loadCampaign());
+      const sb = document.getElementById("sfxBtn"); if (sb) sb.textContent = settings.sfxOn ? "🔊" : "🔇";
+      renderEventList(); renderScenarioInfo();
+      BGM.setMode("map");
     }
-    const setTab=w=>["Event","Sandbox","Skirmish"].forEach(k=>{document.getElementById("tab"+k).classList.toggle("active",k.toLowerCase()===w);document.getElementById(k.toLowerCase()+"ModePane").classList.toggle("hidden",k.toLowerCase()!==w);});
-    document.getElementById("tabEvent").onclick=()=>setTab("event");
-    document.getElementById("tabSandbox").onclick=()=>setTab("sandbox");
-    document.getElementById("tabSkirmish").onclick=()=>setTab("skirmish");
-    document.querySelectorAll("[data-diff]").forEach(p=>p.onclick=()=>{aiDiff=p.dataset.diff;document.querySelectorAll("[data-diff]").forEach(x=>x.classList.toggle("active",x.dataset.diff===aiDiff));});
-    document.querySelectorAll("#sbFactionRow .pill").forEach(p=>p.onclick=()=>{pickedSandboxFaction=p.dataset.f;document.querySelectorAll("#sbFactionRow .pill").forEach(x=>x.classList.toggle("active",x===p));});
-    document.querySelectorAll("#skAllyRow .pill").forEach(p=>p.onclick=()=>{skAlly=p.dataset.f;document.querySelectorAll("#skAllyRow .pill").forEach(x=>x.classList.toggle("active",x===p));});
-    document.querySelectorAll("#skEnemyRow .pill").forEach(p=>p.onclick=()=>{skEnemy=p.dataset.e;document.querySelectorAll("#skEnemyRow .pill").forEach(x=>x.classList.toggle("active",x===p));});
-    document.getElementById("startEventBtn").onclick=()=>{
-      const ev=EVENTS[pickedEventIdx];
-      if(ev.kind==="diplomacy"){
-        openModal(`<h2>${ev.year} ${ev.title}</h2><p>${ev.lore}</p>${ev.choices.map((c,i)=>`<button class="sm-btn gold" style="text-align:left;padding:8px" data-ch="${i}">${c.label}</button>`).join("")}<button class="cta sec" id="mC">닫기</button>`);
-        document.getElementById("mC").onclick=closeModal;
-        document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{const ch=ev.choices[Number(b.dataset.ch)];saveClear(ev.id);openModal(`<h2>결과</h2><p>${ch.res}</p><button class="cta" id="mN">${ch.follow==="battle"?"부대 편성 → 3D 전투":"16성 지도로"}</button>`);document.getElementById("mN").onclick=()=>{closeModal();if(ch.follow==="battle")openSquadPrepModal({id:ev.id,title:ch.title,year:ev.year,faction:ch.faction,enemy:ch.enemy,mode:ch.mode,siegeSide:ch.siegeSide,siegeGear:ch.siegeGear,wallLv:2,addSiege:true,defaultPrep:{shield:[2,30],spear:[1,20],archer:[1,20],cav:[1,20]},enemySpec:[{t:"shield",m:20},{t:"spear",m:20},{t:"archer",m:20},{t:"archer",m:20}]});else{newCampaign(ch.faction,ch.ally||null);openMapView();}};});
-      } else openSquadPrepModal({...ev,wallLv:3});
+    function renderScenarioInfo() {
+      const sc = SCENARIOS[pickedScenarioFaction]; if (!sc) return;
+      document.querySelectorAll("#scFactionRow .pill").forEach(x => x.classList.toggle("active", x.dataset.f === pickedScenarioFaction));
+      document.getElementById("scInfoBox").innerHTML = `<b>${sc.title}</b><br/>${sc.desc}`;
+      document.getElementById("scLoreBox").innerHTML = `<b>${sc.subtitle}</b><br/>${sc.tips}`;
+      document.getElementById("scEventList").innerHTML = sc.events.map(e => `<div class="sc-ev"><span class="sc-ev-y">${e.y}년 ${SEASONS[e.s]}</span><span>${e.title}</span></div>`).join("");
+    }
+    const TABS = ["Scenario", "Free", "Event", "Skirmish"];
+    const setTab = (w) => TABS.forEach(k => {
+      const tab = document.getElementById("tab" + k), pane = document.getElementById(k.toLowerCase() + "ModePane");
+      if (tab) tab.classList.toggle("active", k.toLowerCase() === w);
+      if (pane) pane.classList.toggle("hidden", k.toLowerCase() !== w);
+    });
+    document.getElementById("tabScenario").onclick = () => setTab("scenario");
+    document.getElementById("tabFree").onclick = () => setTab("free");
+    document.getElementById("tabEvent").onclick = () => setTab("event");
+    document.getElementById("tabSkirmish").onclick = () => setTab("skirmish");
+    document.getElementById("tabSettings").onclick = () => openSettingsModal();
+    document.querySelectorAll("[data-diff]").forEach(p => p.onclick = () => { aiDiff = p.dataset.diff; document.querySelectorAll("[data-diff]").forEach(x => x.classList.toggle("active", x.dataset.diff === aiDiff)); });
+    document.querySelectorAll("#scFactionRow .pill").forEach(p => p.onclick = () => { pickedScenarioFaction = p.dataset.f; renderScenarioInfo(); });
+    document.querySelectorAll("#sbFactionRow .pill").forEach(p => p.onclick = () => { pickedSandboxFaction = p.dataset.f; document.querySelectorAll("#sbFactionRow .pill").forEach(x => x.classList.toggle("active", x === p)); });
+    document.querySelectorAll("#skAllyRow .pill").forEach(p => p.onclick = () => { skAlly = p.dataset.f; document.querySelectorAll("#skAllyRow .pill").forEach(x => x.classList.toggle("active", x === p)); });
+    document.querySelectorAll("#skEnemyRow .pill").forEach(p => p.onclick = () => { skEnemy = p.dataset.e; document.querySelectorAll("#skEnemyRow .pill").forEach(x => x.classList.toggle("active", x === p)); });
+    document.getElementById("startScenarioBtn").onclick = () => { unlockAudio(); newCampaign(pickedScenarioFaction, null, pickedScenarioFaction); openMapView(); };
+    document.getElementById("startEventBtn").onclick = () => {
+      const ev = EVENTS[pickedEventIdx];
+      if (ev.kind === "diplomacy") {
+        openModal(`<h2>${ev.year} ${ev.title}</h2><p>${ev.lore}</p>${ev.choices.map((c, i) => `<button class="sm-btn gold" style="text-align:left;padding:8px" data-ch="${i}">${c.label}</button>`).join("")}<button class="cta sec" id="mC">닫기</button>`);
+        document.getElementById("mC").onclick = closeModal;
+        document.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => { const ch = ev.choices[Number(b.dataset.ch)]; saveClear(ev.id); openModal(`<h2>결과</h2><p>${ch.res}</p><button class="cta" id="mN">${ch.follow === "battle" ? "부대 편성 → 3D 전투" : "전략 지도로"}</button>`); document.getElementById("mN").onclick = () => { closeModal(); if (ch.follow === "battle") openSquadPrepModal({ id: ev.id, title: ch.title, year: ev.year, faction: ch.faction, enemy: ch.enemy, mode: ch.mode, siegeSide: ch.siegeSide, siegeGear: ch.siegeGear, wallLv: 2, addSiege: true, defaultPrep: { shield: [2, 30], spear: [1, 20], archer: [1, 20], cav: [1, 20] }, enemySpec: [{ t: "shield", m: 20 }, { t: "spear", m: 20 }, { t: "archer", m: 20 }, { t: "archer", m: 20 }] }); else { newCampaign(ch.faction, ch.ally || null); openMapView(); } }; });
+      } else openSquadPrepModal({ ...ev, wallLv: 3 });
     };
-    document.getElementById("startCampaignBtn").onclick=()=>{newCampaign(pickedSandboxFaction);openMapView();};
-    document.getElementById("resumeCampaignBtn").onclick=()=>{const s=loadCampaign();if(s){camp=normalizeCamp(s);openMapView();}};
-    document.getElementById("startSkirmishBtn").onclick=()=>{openSquadPrepModal({title:`${FACTIONS[skAlly].name} vs ${FACTIONS[skEnemy].name} 3D 야전`,year:"연습전",faction:skAlly,enemy:skEnemy,mode:"field",defaultPrep:{shield:[2,30],spear:[1,20],archer:[1,20],cav:[1,20]},enemySpec:[{t:"shield",m:30},{t:"spear",m:20},{t:"archer",m:20},{t:"cav",m:20}]});};
+    document.getElementById("startCampaignBtn").onclick = () => { unlockAudio(); newCampaign(pickedSandboxFaction); openMapView(); };
+    document.getElementById("resumeCampaignBtn").onclick = () => { unlockAudio(); const sv = loadCampaign(); if (sv) { camp = normalizeCamp(sv); openMapView(); } };
+    document.getElementById("startSkirmishBtn").onclick = () => { unlockAudio(); openSquadPrepModal({ title: `${FACTIONS[skAlly].name} vs ${FACTIONS[skEnemy].name} 3D 야전`, year: "연습전", faction: skAlly, enemy: skEnemy, mode: "field", defaultPrep: { shield: [2, 30], spear: [1, 20], archer: [1, 20], cav: [1, 20] }, enemySpec: [{ t: "shield", m: 30 }, { t: "spear", m: 20 }, { t: "archer", m: 20 }, { t: "cav", m: 20 }] }); };
+
+    // ★ v0.9: 첫 사용자 제스처에서 오디오(BGM·SFX) 잠금 해제 · 탭 숨김 시 BGM/오디오 정지
+    let audioUnlocked = false;
+    function unlockAudio() {
+      if (audioUnlocked) return; audioUnlocked = true;
+      ensureAudio();
+      BGM.setMode(appMode === "battle" ? "battle" : "map");
+    }
+    document.addEventListener("pointerdown", unlockAudio, { passive: true });
+    document.addEventListener("keydown", unlockAudio);
+    document.addEventListener("visibilitychange", () => {
+      const hid = document.hidden;
+      if (hid) {
+        if (audioCtx && audioCtx.state === "running") { try { audioCtx.suspend(); } catch (e) {} }
+        BGM.onHidden(true);
+        if (appMode === "battle" && battleRunning && !paused) { paused = true; const pb = document.getElementById("pauseBtn"); if (pb) pb.textContent = "▶"; }
+      } else {
+        if (audioCtx && audioCtx.state === "suspended" && audioUnlocked) { try { audioCtx.resume(); } catch (e) {} }
+        BGM.onHidden(false);
+      }
+    });
 
     resize(); goTitle(); requestAnimationFrame(frame);
   })();
