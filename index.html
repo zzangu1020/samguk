@@ -787,7 +787,7 @@
     let camp = null, selectedCityId = null, selectedPassId = null, mapActionMode = null, moveFromId = null, activeBattleMeta = null;
     let pendingDefenses = [];
     const MAP_HOME = { x: 688, y: 895 };
-    let mCam = { x: MAP_HOME.x, y: MAP_HOME.y, zoom: 0.55 };
+    let mCam = null; // openMapView 에서 HUD 실측 후 homeCam()/startCam() 으로 설정
 
     function resize() {
       W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
