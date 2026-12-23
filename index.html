@@ -396,9 +396,15 @@
       .menu-big { min-height: 76px; padding: 8px 6px; }
       .mb-ico { font-size: 20px; }
       .mb-t { font-size: 13px; }
-      .era-list { max-height: 96px; }
-      .sc2-grid .lore-box { padding: 5px 7px; font-size: 9.5px; }
+      .era-list { max-height: 102px; }
+      .sc2-grid .lore-box { padding: 5px 7px; font-size: 9.5px; max-height: 64px; overflow-y: auto; }
       .nation-card { min-height: 68px; padding: 9px; }
+      #scStep2 { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+      #scStep2.hidden { display: none !important; }
+      .sc2-grid { flex: 1; min-height: 0; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .sc-ev-list, .sc-ev-lbl { display: none !important; }
+      .sc2-grid .pane { overflow-y: auto; }
+      .sc2-grid #startScenarioBtn { padding: 6px 10px; font-size: 11px; }
     }
   </style>
 </head>
@@ -461,7 +467,7 @@
                 <button class="pill" data-diff="hard">고급</button>
               </div>
               <div class="lore-box" id="scLoreBox"></div>
-              <div class="lbl">계절마다 불어닥치는 역사 사건</div>
+              <div class="lbl sc-ev-lbl">계절마다 불어닥치는 역사 사건</div>
               <div class="sc-ev-list" id="scEventList"></div>
               <div style="margin-top:auto;padding-top:4px;">
                 <button class="cta" id="startScenarioBtn">📜 출진 → 전략 지도</button>
