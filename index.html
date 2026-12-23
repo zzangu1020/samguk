@@ -419,7 +419,7 @@
     .sq-lbl.targeted { color: #ffb3ab; text-shadow: 0 0 6px rgba(255,80,70,0.95), 0 1px 3px rgba(0,0,0,0.95); }
     .sq-lbl.targeted .hpbar { box-shadow: 0 0 0 1px #ff6b63, 0 0 9px rgba(255,107,99,0.85); }
     .form-btn.climb-btn { border-color: #9fe0a8; color: #dcffe2; }
-    .hud-btn.fs-btn { background: rgba(255,255,255,0.10); }
+    .hud-btn.fs-btn { background: rgba(18,15,11,0.92); }
     /* 천하통일 / 패배 엔딩 모달 */
     .modal-card.ending { border-color: #f2c464; background: linear-gradient(180deg, rgba(30,22,10,0.97), rgba(13,16,22,0.98)); box-shadow: 0 0 0 1px rgba(242,196,100,0.35), 0 22px 60px rgba(0,0,0,0.7), inset 0 0 70px rgba(242,196,100,0.10); }
     .modal-card.ending.defeat { border-color: #8b9bb5; background: linear-gradient(180deg, rgba(22,26,34,0.97), rgba(10,12,17,0.98)); box-shadow: 0 22px 60px rgba(0,0,0,0.7), inset 0 0 60px rgba(120,140,170,0.10); }
@@ -458,7 +458,7 @@
           <div class="sub">7세기 삼국쟁패 · 32거점 확장 지도 · 천하통일 엔딩 · 전투 모션 · 성벽 공성전 · 전체화면(웹앱)</div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
-          <button class="menu-link" id="btnTitleFullscreen">⛶ 전체화면</button>
+          <button class="menu-link" id="btnTitleFullscreen" style="white-space:nowrap;font-size:10.5px;padding:6px 12px">⛶ 전체화면</button>
           <button class="menu-back hidden" id="menuBackBtn">← 돌아가기</button>
         </div>
       </div>
@@ -1096,9 +1096,9 @@
       { id: "haseulla",   name: "하슬라(강릉)", short: "강릉", ll: [128.88, 37.75], lblPref: "r", owner: "silla", wall: 2, income: 55, food: 50, army: { spear: 35, shield: 30, archer: 30, cav: 15 }, links: ["usuju", "sangju", "wolseong", "biyeolhol", "bukwon"], note: "동해안 영동 관문 · 김유신·춘추 경유" },
       // ── 백제 · 금강 · 백강 하구 ──
       { id: "ungjin",     name: "웅진성",     short: "웅진", ll: [127.12, 36.46], pin: [11, -9], lblPref: "l", owner: "baekje", wall: 2, income: 55, food: 55, army: { spear: 35, shield: 35, archer: 30, cav: 20 }, links: ["hansan", "sabi", "sangju"], note: "공주 · 금강 유역" },
-      { id: "sabi",       name: "사비성",     short: "사비", ll: [126.91, 36.28], pin: [-11, 9], lblPref: "bl", owner: "baekje", wall: 3, income: 85, food: 75, army: { spear: 50, shield: 50, archer: 40, cav: 30 }, links: ["ungjin", "juryu", "daeya", "baekgang"], note: "부여 · 백제 수도" },
+      { id: "sabi",       name: "사비성",     short: "사비", ll: [126.91, 36.28], pin: [-11, 9], lblPref: "t", owner: "baekje", wall: 3, income: 85, food: 75, army: { spear: 50, shield: 50, archer: 40, cav: 30 }, links: ["ungjin", "juryu", "daeya", "baekgang"], note: "부여 · 백제 수도" },
       { id: "juryu",      name: "주류성",     short: "주류", ll: [126.68, 35.72], lblPref: "bl", owner: "baekje", wall: 2, income: 40, food: 45, army: { spear: 30, shield: 30, archer: 25, cav: 15 }, links: ["sabi", "baekgang"], note: "백강 인근 부흥군 거점 · 부안" },
-      { id: "baekgang",   name: "백강 하구",   short: "백강", ll: [126.55, 35.98], pin: [-15, -5], lblPref: "b", owner: "baekje", wall: 1, income: 35, food: 35, army: { spear: 20, shield: 20, archer: 15, cav: 10 }, links: ["juryu", "sabi", "deungju", "wa"], note: "금강 하구 포구 · 백제 수군·당 수군 해로 거점 (663년 백강 전투)" },
+      { id: "baekgang",   name: "백강 하구",   short: "백강", ll: [126.55, 35.98], pin: [-15, -5], lblPref: "l", owner: "baekje", wall: 1, income: 35, food: 35, army: { spear: 20, shield: 20, archer: 15, cav: 10 }, links: ["juryu", "sabi", "deungju", "wa"], note: "금강 하구 포구 · 백제 수군·당 수군 해로 거점 (663년 백강 전투)" },
       // ── 신라 남동부 ──
       { id: "sangju",     name: "상주",       short: "상주", ll: [128.16, 36.41], lblPref: "r", owner: "silla", wall: 1, income: 45, food: 50, army: { spear: 30, shield: 30, archer: 25, cav: 20 }, links: ["hansan", "haseulla", "ungjin", "daeya", "wolseong", "bukwon"], note: "낙동강 상류 교통 요충" },
       { id: "daeya",      name: "대야성",     short: "대야", ll: [128.16, 35.57], lblPref: "b", owner: "silla", wall: 2, income: 55, food: 50, army: { spear: 35, shield: 35, archer: 30, cav: 20 }, links: ["sabi", "sangju", "wolseong"], note: "합천 · 신라 서부 관문" },
@@ -2197,6 +2197,7 @@
       showEndingModal(kind);
       return true;
     }
+    function withJosa(name, a, b) { const c = name.charCodeAt(name.length - 1); return name + ((c - 0xAC00) % 28 > 0 ? a : b); }
     function showEndingModal(kind) {
       const won = kind === "victory";
       const f = FACTIONS[camp.faction];
@@ -2217,7 +2218,7 @@
       openModal(`
         <div class="end-hero">${won ? "천하통일" : "패망"}</div>
         <div class="end-sub">${won
-          ? `${hp} <span class="em">${f.name}</span>이(가) 32거점 천하를 통일했습니다!`
+          ? `${hp} <span class="em">${withJosa(f.name, "이", "가")}</span> 32거점 천하를 통일했습니다!`
           : `${hp} <span class="em">${f.name}</span>의 거점이 모두 함락되었습니다…`}</div>
         <div class="end-stats">
           <div class="es">통치 세력<b style="color:${f.hex}">${f.name}</b></div>
@@ -2717,12 +2718,12 @@
       let keep = Math.max(0.30, Math.min(0.86, 0.90 - 0.55 * Math.pow(q, 1.6)));
       if (atkWins) keep = Math.max(0.24, keep / Math.pow(atkCasMul, 0.9));   // 공성무기 없이 성벽 강습 → 승리해도 큰 손실
       else if (mode === "siege") keep = Math.min(0.90, keep * 1.06);          // 성 위 수비측의 이점
-      const loserKeep = Math.max(0.02, Math.min(0.20, 0.24 * q));
-      const atkKeep = atkWins ? keep : loserKeep, defKeep = atkWins ? loserKeep : keep;
+      // 패배한 쪽은 궤주·산산이 흩어져 잔존 병력이 없다 (승자만 생존자 유지)
+      const atkKeep = atkWins ? keep : 0, defKeep = atkWins ? 0 : keep;
       const atkRem = _qbScale(atkArmy, atkKeep), defRem = _qbScale(defArmy, defKeep);
       const totalAtk = A.t, totalDef = D.t;
       const fix = (rem, army, tot) => { if (tot > 0 && totalTroops(rem) <= 0) { let bk = ARMY_KINDS[0]; for (const k of ARMY_KINDS) if (((army && army[k]) || 0) > ((army && army[bk]) || 0)) bk = k; rem[bk] = 1; } return rem; };
-      fix(atkRem, atkArmy, totalAtk); fix(defRem, defArmy, totalDef);
+      if (atkWins) fix(atkRem, atkArmy, totalAtk); else fix(defRem, defArmy, totalDef);
       const aLeft = totalTroops(atkRem), dLeft = totalTroops(defRem);
       // ── 결산 내역 (결과 모달에 표시) ──
       const pct = (v) => Math.round(v * 100);
@@ -3956,11 +3957,11 @@
     function getArrowGeo() {
       if (ARROW_GEO) return ARROW_GEO;
       const parts = [];
-      parts.push(sBake(new THREE.BoxGeometry(0.032, 0.032, 0.74), 0xf3d98a, 0, 0, 0));
-      const head = new THREE.ConeGeometry(0.062, 0.17, 4); head.rotateX(Math.PI / 2);
-      parts.push(sBake(head, 0xffffff, 0, 0, 0.45));
-      parts.push(sBake(new THREE.BoxGeometry(0.15, 0.012, 0.14), 0xf25c4a, 0, 0.025, -0.33));
-      parts.push(sBake(new THREE.BoxGeometry(0.012, 0.15, 0.14), 0xf25c4a, 0.025, 0, -0.33));
+      parts.push(sBake(new THREE.BoxGeometry(0.055, 0.055, 1.05), 0xffe07a, 0, 0, 0));
+      const head = new THREE.ConeGeometry(0.10, 0.26, 4); head.rotateX(Math.PI / 2);
+      parts.push(sBake(head, 0xffffff, 0, 0, 0.63));
+      parts.push(sBake(new THREE.BoxGeometry(0.24, 0.02, 0.22), 0xf25c4a, 0, 0.04, -0.48));
+      parts.push(sBake(new THREE.BoxGeometry(0.02, 0.24, 0.22), 0xf25c4a, 0.04, 0, -0.48));
       ARROW_GEO = sMerge(parts);
       return ARROW_GEO;
     }
@@ -5729,7 +5730,9 @@
             squads: squads.map(s => ({ id: s.id, team: s.team, type: s.type, x: Math.round(s.x * 100) / 100, z: Math.round(s.z * 100) / 100, y: Math.round(unitY(s) * 100) / 100, onWall: !!s.onWall, climbP: Math.round((s.climbP || 0) * 100) / 100, desc: s.desc ? s.desc.phase : null, men: s.men, maxMen: s.maxMen, dead: !!s.dead, routing: !!s.routing, moving: !!s.moving, atkT: Math.round((s.atkT || 0) * 100) / 100, hitT: Math.round((s.hitT || 0) * 100) / 100, targetEnemyId: s.targetEnemyId, afterClimb: s.afterClimb || null, screen: (() => { const p = toScreen(s.x, unitY(s) + 0.6, s.z); return p ? { x: Math.round(p.x), y: Math.round(p.y) } : null; })() }))
           };
         },
-        wallClimbBtnVisible() { const b = document.getElementById("wallClimbBtn"); return !!b && !b.classList.contains("hidden"); }
+        wallClimbBtnVisible() { const b = document.getElementById("wallClimbBtn"); return !!b && !b.classList.contains("hidden"); },
+        mapLook(x, y, zoom) { if (!mCam) return null; mCam.x = x; mCam.y = y; if (zoom) { const b = mapZoomBounds(); mCam.zoom = Math.max(b[0], Math.min(b[1], zoom)); } drawMap(); return { x: mCam.x, y: mCam.y, zoom: mCam.zoom }; },
+        mapPanBy(dx, dy) { if (!mCam) return null; mCam.x += dx; mCam.y += dy; drawMap(); return { x: mCam.x, y: mCam.y, zoom: mCam.zoom }; }
       };
     }
 
