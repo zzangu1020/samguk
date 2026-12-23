@@ -3536,8 +3536,8 @@
       else if(atkSq.type==="archer"&&defSq.type==="shield")atkMul=0.42;
       else if(atkSq.type==="cav"&&defSq.type==="archer")atkMul=1.35;
       if(defSq.onWall&&!isBoulder)atkMul*=0.6;
-      if(atkSq.onWall&&isRanged)atkMul*=0.62;
-      if(defSq.climbP>0&&defSq.climbP<1)atkMul*=1.05;
+      if(atkSq.onWall&&isRanged)atkMul*=0.50;
+      if(defSq.climbP>0&&defSq.climbP<1)atkMul*=0.85;
 
       const raw = Math.max(3, tA.atk*atkMul - tD.def*0.4);
       defSq.hp -= raw; defSq.men = Math.max(0, Math.ceil((defSq.hp/defSq.maxHp)*defSq.maxMen));
