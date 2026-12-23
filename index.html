@@ -2515,17 +2515,16 @@
         m.position.set(mx, mh*0.38 - 1, mz); worldGroup.add(m);
       }
 
-      // 4) 로우폴리 소나무
+      // 4) 로우폴리 소나무 (InstancedMesh — 드로우콜 3)
       const trunkMat = new THREE.MeshStandardMaterial({ color: 0x69472c, flatShading: true });
       const leafMat = new THREE.MeshStandardMaterial({ color: 0x396b3b, flatShading: true, roughness: 0.9 });
       const trees = [[-24,-13],[-22,-7],[-23,6],[-20,13],[24,-12],[22,-6],[23,7],[19,13],[-10,15],[9,-15],[-27,2],[27,3]];
-      for (const [tx, tz] of trees) {
-        const ty = terrainHeight(tx, tz), grp = new THREE.Group();
-        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 1.3, 5), trunkMat); tr.position.y = 0.65; tr.castShadow = true; grp.add(tr);
-        const l1 = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.2, 6), leafMat); l1.position.y = 2.0; l1.castShadow = true; grp.add(l1);
-        const l2 = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.7, 6), leafMat); l2.position.y = 3.1; l2.castShadow = true; grp.add(l2);
-        grp.position.set(tx, ty, tz); worldGroup.add(grp);
-      }
+      const tTrunks = trees.map(t => [t[0], terrainHeight(t[0], t[1]) + 0.65, t[1], 0, 0, 0, 1]);
+      const tL1 = trees.map(t => [t[0], terrainHeight(t[0], t[1]) + 2.0, t[1], 0, 0, 0, 1]);
+      const tL2 = trees.map(t => [t[0], terrainHeight(t[0], t[1]) + 3.1, t[1], 0, 0, 0, 1]);
+      instanced(worldGroup, sGeo("treeTrunk", () => new THREE.CylinderGeometry(0.2, 0.28, 1.3, 5)), trunkMat, tTrunks, true);
+      instanced(worldGroup, sGeo("treeL1", () => new THREE.ConeGeometry(1.3, 2.2, 6)), leafMat, tL1, true);
+      instanced(worldGroup, sGeo("treeL2", () => new THREE.ConeGeometry(0.95, 1.7, 6)), leafMat, tL2, true);
 
       // 5) 공성전 3D 산성 (성벽·여장·망루 2동·성문)
       gateMesh = null;
@@ -2566,145 +2565,146 @@
       markerRing.rotation.x = -Math.PI/2; markerRing.visible = false; fxGroup.add(markerRing);
     }
 
-    // ★ v0.9: 7세기 삼국 병사 리뉴얼 — 철투구·찰갑·견갑·장방패·각궁·기마 창기병 (지오/재질 캐시로 성능 유지)
-    const SGEO = {}, SMAT = {};
+    // ★ v0.9: 7세기 삼국 병사 — 철투구·찰갑·견갑·장방패·각궁·기마 창기병
+    //   정적 파트를 정점색 단일 지오메트리로 병합 → 보병 1명 = 드로우콜 1, 기병 = 몸체 1 + 다리 4
+    const SGEO = {}, SMERGE = {};
+    let SMAT_SOLDIER = null, SMAT_HORSE_LEG = null;
     function sGeo(key, make) { if (!SGEO[key]) SGEO[key] = make(); return SGEO[key]; }
-    function sMat(color, opts) { const k = color + "|" + (opts ? JSON.stringify(opts) : ""); if (!SMAT[k]) SMAT[k] = new THREE.MeshStandardMaterial(Object.assign({ color, flatShading: true, roughness: 0.78 }, opts || {})); return SMAT[k]; }
-    function sAdd(grp, geo, mat, x, y, z, rx, rz) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (rx) m.rotation.x = rx; if (rz) m.rotation.z = rz; m.castShadow = true; grp.add(m); return m; }
-    function createSoldierMesh(typeKey, colorHex, darkHex, officer) {
-      const grp = new THREE.Group();
-      const body = sMat(colorHex, { roughness: 0.68 });
-      const bodyD = sMat(darkHex, { roughness: 0.8 });
-      const skin = sMat(0xe8c49c, { roughness: 0.9 });
-      const steel = sMat(0xd6dce4, { metalness: 0.55, roughness: 0.34 });
-      const steelD = sMat(0x6f7a88, { metalness: 0.5, roughness: 0.45 });
-      const leather = sMat(0x5b3c22, { roughness: 0.92 });
-      const wood = sMat(0x7c5330, { roughness: 0.9 });
-      const woodL = sMat(0x9c7446, { roughness: 0.88 });
-      const horseC = sMat(0x6d4a2c, { roughness: 0.85 });
-      const horseD = sMat(0x452d1a, { roughness: 0.9 });
-      const cloth = sMat(0xe2d7b8, { roughness: 0.95 });
-
-      const gLegs = sGeo("legs", () => new THREE.BoxGeometry(0.20, 0.30, 0.125));
-      const gSkirt = sGeo("skirt", () => new THREE.ConeGeometry(0.21, 0.17, 8));
+    function sBake(geo, colorHex, x, y, z, rx, rz) {
+      const g = geo.index ? geo.toNonIndexed() : geo.clone();
+      const m = new THREE.Matrix4().compose(new THREE.Vector3(x || 0, y || 0, z || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, 0, rz || 0)), new THREE.Vector3(1, 1, 1));
+      g.applyMatrix4(m);
+      const n = g.attributes.position.count, col = new THREE.Color(colorHex), arr = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
+      g.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+      return g;
+    }
+    function sMerge(list) {
+      let total = 0; for (const g of list) total += g.attributes.position.count;
+      const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), col = new Float32Array(total * 3);
+      let o = 0;
+      for (const g of list) {
+        pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); col.set(g.attributes.color.array, o * 3);
+        o += g.attributes.position.count; g.dispose();
+      }
+      const out = new THREE.BufferGeometry();
+      out.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      out.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+      out.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      return out;
+    }
+    function soldierBodyGeo(typeKey, colorHex, darkHex, officer) {
+      const key = typeKey + "|" + colorHex + "|" + darkHex + "|" + (officer ? 1 : 0);
+      if (SMERGE[key]) return SMERGE[key];
+      const C = { body: colorHex, bodyD: darkHex, skin: 0xe8c49c, steel: 0xdde3ea, steelD: 0x6f7a88, leather: 0x5b3c22, wood: 0x7c5330, woodL: 0x9c7446, horseC: 0x6d4a2c, horseD: 0x452d1a, cloth: 0xe9e0c9, plume: 0xd9433a };
+      const gLegs = sGeo("legs", () => new THREE.BoxGeometry(0.21, 0.30, 0.13));
+      const gSkirt = sGeo("skirt", () => new THREE.CylinderGeometry(0.165, 0.225, 0.17, 8, 1, true));
       const gTorso = sGeo("torso", () => new THREE.CylinderGeometry(0.118, 0.148, 0.28, 8));
-      const gArmor = sGeo("armor", () => new THREE.CylinderGeometry(0.138, 0.162, 0.22, 8));
-      const gPlack = sGeo("plack", () => new THREE.BoxGeometry(0.17, 0.14, 0.035));
-      const gBelt = sGeo("belt", () => new THREE.CylinderGeometry(0.152, 0.152, 0.035, 8));
-      const gPauld = sGeo("pauld", () => new THREE.SphereGeometry(0.062, 6, 4));
-      const gArm = sGeo("arm", () => new THREE.BoxGeometry(0.055, 0.22, 0.06));
-      const gNeck = sGeo("neck", () => new THREE.CylinderGeometry(0.045, 0.052, 0.055, 6));
+      const gArmor = sGeo("armor", () => new THREE.CylinderGeometry(0.14, 0.165, 0.22, 8));
+      const gPlack = sGeo("plack", () => new THREE.BoxGeometry(0.175, 0.15, 0.04));
+      const gShoulder = sGeo("shoulder", () => new THREE.BoxGeometry(0.37, 0.075, 0.14));
       const gHead = sGeo("head", () => new THREE.SphereGeometry(0.092, 8, 6));
-      const gHelm = sGeo("helm", () => new THREE.SphereGeometry(0.106, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.62));
-      const gBrim = sGeo("brim", () => new THREE.CylinderGeometry(0.12, 0.128, 0.035, 8));
-      const gGuard = sGeo("guard", () => new THREE.BoxGeometry(0.20, 0.10, 0.035));
-      const gSpike = sGeo("spike", () => new THREE.ConeGeometry(0.026, 0.08, 5));
-      const gPlume = sGeo("plume", () => new THREE.ConeGeometry(0.032, 0.17, 5));
-      const gShaft = sGeo("shaft", () => new THREE.CylinderGeometry(0.014, 0.014, 1.34, 5));
-      const gSpearH = sGeo("spearH", () => new THREE.ConeGeometry(0.034, 0.15, 4));
-      const gScab = sGeo("scab", () => new THREE.BoxGeometry(0.03, 0.30, 0.018));
-      const gShield = sGeo("shield", () => new THREE.BoxGeometry(0.28, 0.56, 0.038));
-      const gShieldRim = sGeo("shieldRim", () => new THREE.BoxGeometry(0.32, 0.60, 0.018));
-      const gBoss = sGeo("boss", () => new THREE.SphereGeometry(0.038, 6, 4));
-      const gSword = sGeo("sword", () => new THREE.BoxGeometry(0.032, 0.30, 0.012));
-      const gHilt = sGeo("hilt", () => new THREE.BoxGeometry(0.07, 0.04, 0.03));
-      const gBow = sGeo("bow", () => { const g = new THREE.TorusGeometry(0.185, 0.015, 4, 10, Math.PI * 0.86); g.rotateZ(-Math.PI / 2); g.rotateY(-Math.PI / 2); return g; });
-      const gString = sGeo("string", () => new THREE.CylinderGeometry(0.005, 0.005, 0.36, 3));
-      const gQuiver = sGeo("quiver", () => new THREE.CylinderGeometry(0.042, 0.05, 0.30, 6));
-      const gArrow = sGeo("arrow", () => new THREE.CylinderGeometry(0.007, 0.007, 0.20, 3));
+      const gHelm = sGeo("helm", () => new THREE.SphereGeometry(0.108, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.62));
+      const gBrim = sGeo("brim", () => new THREE.CylinderGeometry(0.122, 0.13, 0.035, 8));
+      const gSpike = sGeo("spike", () => new THREE.ConeGeometry(0.027, 0.085, 5));
+      const gPlume = sGeo("plume", () => new THREE.ConeGeometry(0.034, 0.18, 5));
+      const gShaft = sGeo("shaft", () => new THREE.CylinderGeometry(0.015, 0.015, 1.34, 5));
+      const gSpearH = sGeo("spearH", () => new THREE.ConeGeometry(0.036, 0.16, 4));
+      const gScab = sGeo("scab", () => new THREE.BoxGeometry(0.032, 0.30, 0.02));
+      const gShieldRim = sGeo("shieldRim", () => new THREE.BoxGeometry(0.32, 0.60, 0.022));
+      const gShield = sGeo("shield", () => new THREE.BoxGeometry(0.28, 0.56, 0.04));
+      const gBand = sGeo("band", () => new THREE.BoxGeometry(0.285, 0.075, 0.045));
+      const gBoss = sGeo("boss", () => new THREE.SphereGeometry(0.04, 6, 4));
+      const gSword = sGeo("sword", () => new THREE.BoxGeometry(0.034, 0.30, 0.014));
+      const gHilt = sGeo("hilt", () => new THREE.BoxGeometry(0.075, 0.042, 0.032));
+      const gBow = sGeo("bow", () => { const g = new THREE.TorusGeometry(0.185, 0.016, 4, 10, Math.PI * 0.86); g.rotateZ(-Math.PI / 2); g.rotateY(-Math.PI / 2); return g; });
+      const gString = sGeo("string", () => new THREE.CylinderGeometry(0.006, 0.006, 0.36, 3));
+      const gQuiver = sGeo("quiver", () => new THREE.CylinderGeometry(0.044, 0.052, 0.30, 6));
+      const gArrow = sGeo("arrow", () => new THREE.CylinderGeometry(0.008, 0.008, 0.22, 3));
+      const gHNeck = sGeo("hneck", () => new THREE.BoxGeometry(0.15, 0.34, 0.20));
+      const gHHead = sGeo("hhead", () => new THREE.BoxGeometry(0.13, 0.16, 0.30));
+      const gEar = sGeo("ear", () => new THREE.ConeGeometry(0.026, 0.075, 4));
+      const gMane = sGeo("mane", () => new THREE.BoxGeometry(0.035, 0.24, 0.14));
+      const gTail = sGeo("tail", () => new THREE.ConeGeometry(0.055, 0.26, 5));
+      const gSaddleC = sGeo("saddleC", () => new THREE.BoxGeometry(0.36, 0.10, 0.42));
+      const gSaddle = sGeo("saddle", () => new THREE.BoxGeometry(0.30, 0.07, 0.30));
+      const gHorse = sGeo("horse", () => new THREE.BoxGeometry(0.28, 0.30, 0.56));
+      const gChest = sGeo("chest", () => new THREE.BoxGeometry(0.26, 0.32, 0.24));
+      const parts = [];
+      const P = (geo, c, x, y, z, rx, rz) => parts.push(sBake(geo, c, x, y, z, rx, rz));
 
       if (typeKey === "cav") {
-        // ---- 기마 창기병: 말 몸통·목·머리·4다리(구보)·안장 + 무장 기수 ----
-        const gHorse = sGeo("horse", () => new THREE.BoxGeometry(0.28, 0.30, 0.72));
-        const gChest = sGeo("chest", () => new THREE.BoxGeometry(0.26, 0.32, 0.24));
-        const gHNeck = sGeo("hneck", () => new THREE.BoxGeometry(0.15, 0.34, 0.20));
-        const gHHead = sGeo("hhead", () => new THREE.BoxGeometry(0.13, 0.16, 0.30));
-        const gEar = sGeo("ear", () => new THREE.ConeGeometry(0.026, 0.075, 4));
-        const gMane = sGeo("mane", () => new THREE.BoxGeometry(0.035, 0.24, 0.14));
-        const gHLeg = sGeo("hleg", () => { const g = new THREE.CylinderGeometry(0.042, 0.028, 0.46, 5); g.translate(0, -0.23, 0); return g; });
-        const gTail = sGeo("tail", () => new THREE.ConeGeometry(0.055, 0.26, 5));
-        const gSaddleC = sGeo("saddleC", () => new THREE.BoxGeometry(0.36, 0.10, 0.42));
-        const gSaddle = sGeo("saddle", () => new THREE.BoxGeometry(0.30, 0.07, 0.30));
-        sAdd(grp, gHorse, horseC, 0, 0.56, 0);
-        sAdd(grp, gChest, horseC, 0, 0.58, 0.27);
-        sAdd(grp, gHorse, horseC, 0, 0.56, -0.24);
-        sAdd(grp, gHNeck, horseC, 0, 0.80, 0.40, -0.42);
-        sAdd(grp, gHHead, horseC, 0, 0.97, 0.55, 0.28);
-        sAdd(grp, gEar, horseD, 0.045, 1.07, 0.48);
-        sAdd(grp, gEar, horseD, -0.045, 1.07, 0.48);
-        sAdd(grp, gMane, horseD, 0, 0.90, 0.35, -0.42);
-        sAdd(grp, gTail, horseD, 0, 0.62, -0.44, 0.7);
-        sAdd(grp, gSaddleC, body, 0, 0.74, 0);
-        sAdd(grp, gSaddle, leather, 0, 0.80, 0);
-        const legs = [];
-        for (const q of [[0.095, 0.27], [-0.095, 0.27], [0.095, -0.26], [-0.095, -0.26]]) legs.push(sAdd(grp, gHLeg, horseD, q[0], 0.46, q[1]));
-        grp.userData.legs = legs;
-        sAdd(grp, gTorso, bodyD, 0, 1.02, 0);
-        sAdd(grp, gArmor, body, 0, 1.05, 0);
-        sAdd(grp, gPlack, steel, 0, 1.08, 0.142);
-        sAdd(grp, gBelt, leather, 0, 0.90, 0);
-        sAdd(grp, gPauld, bodyD, 0.155, 1.14, 0);
-        sAdd(grp, gPauld, bodyD, -0.155, 1.14, 0);
-        sAdd(grp, gArm, bodyD, 0.165, 1.02, 0.05, 0.5);
-        sAdd(grp, gArm, bodyD, -0.165, 1.02, 0.05, 0.4);
-        sAdd(grp, gHead, skin, 0, 1.25, 0);
-        sAdd(grp, gHelm, steel, 0, 1.275, 0);
-        sAdd(grp, gBrim, steelD, 0, 1.235, 0);
-        sAdd(grp, gGuard, steelD, 0, 1.22, -0.09);
-        sAdd(grp, gSpike, steel, 0, 1.39, 0);
-        if (officer) sAdd(grp, gPlume, sMat(0xd9433a), 0, 1.47, 0, 0.18);
-        const lance = new THREE.Group(); lance.position.set(0.19, 0.95, 0.02); lance.rotation.x = 0.62;
-        sAdd(lance, gShaft, wood, 0, 0.72, 0); sAdd(lance, gSpearH, steel, 0, 1.45, 0);
-        grp.add(lance);
-        return grp;
+        P(gHorse, C.horseC, 0, 0.56, 0.12);
+        P(gChest, C.horseC, 0, 0.58, 0.27);
+        P(gHorse, C.horseC, 0, 0.56, -0.20);
+        P(gHNeck, C.horseC, 0, 0.80, 0.40, -0.42);
+        P(gHHead, C.horseC, 0, 0.97, 0.55, 0.28);
+        P(gEar, C.horseD, 0.045, 1.07, 0.48); P(gEar, C.horseD, -0.045, 1.07, 0.48);
+        P(gMane, C.horseD, 0, 0.90, 0.35, -0.42);
+        P(gTail, C.horseD, 0, 0.62, -0.44, 0.7);
+        P(gSaddleC, C.body, 0, 0.74, 0);
+        P(gSaddle, C.leather, 0, 0.80, 0);
+        P(gTorso, C.bodyD, 0, 1.02, 0);
+        P(gArmor, C.body, 0, 1.05, 0);
+        P(gPlack, C.steel, 0, 1.08, 0.145);
+        P(gShoulder, C.bodyD, 0, 1.145, 0);
+        P(gHead, C.skin, 0, 1.25, 0);
+        P(gHelm, C.steel, 0, 1.275, 0);
+        P(gBrim, C.steelD, 0, 1.235, 0);
+        P(gSpike, C.steel, 0, 1.39, 0);
+        if (officer) P(gPlume, C.plume, 0, 1.47, 0, 0.18);
+        const lr = 0.62;
+        P(gShaft, C.wood, 0.19, 0.95 + 0.72 * Math.cos(lr), 0.02 + 0.72 * Math.sin(lr), lr);
+        P(gSpearH, C.steel, 0.19, 0.95 + 1.46 * Math.cos(lr), 0.02 + 1.46 * Math.sin(lr), lr);
+      } else {
+        P(gLegs, C.bodyD, 0, 0.15, 0);
+        P(gSkirt, C.bodyD, 0, 0.285, 0);
+        P(gTorso, C.body, 0, 0.44, 0);
+        P(gArmor, C.bodyD, 0, 0.48, 0);
+        P(gPlack, C.steel, 0, 0.50, 0.145);
+        P(gShoulder, C.bodyD, 0, 0.575, 0);
+        P(gHead, C.skin, 0, 0.685, 0);
+        P(gHelm, C.steel, 0, 0.71, 0);
+        P(gBrim, C.steelD, 0, 0.665, 0);
+        P(gSpike, C.steel, 0, 0.825, 0);
+        if (officer) P(gPlume, C.plume, 0, 0.90, 0, 0.16);
+        if (typeKey === "spear") {
+          const rx = 0.30;
+          P(gShaft, C.wood, 0.185, 0.62 * Math.cos(rx), 0.05 + 0.62 * Math.sin(rx), rx);
+          P(gSpearH, C.steel, 0.185, 1.31 * Math.cos(rx), 0.05 + 1.31 * Math.sin(rx), rx);
+          P(gScab, C.leather, -0.165, 0.40, 0.02, 0.25, 0.35);
+        } else if (typeKey === "shield") {
+          P(gShieldRim, C.steelD, 0.03, 0.43, 0.225, -0.06);
+          P(gShield, C.woodL, 0.03, 0.43, 0.238, -0.06);
+          P(gBand, C.body, 0.03, 0.60, 0.256, -0.06);
+          P(gBand, C.body, 0.03, 0.26, 0.256, -0.06);
+          P(gBoss, C.steel, 0.03, 0.44, 0.268);
+          P(gSword, C.steel, 0.215, 0.57, 0.16, 0.55);
+          P(gHilt, C.leather, 0.205, 0.43, 0.11, 0.55);
+        } else if (typeKey === "archer") {
+          P(gBow, C.wood, -0.19, 0.47, 0.13);
+          P(gString, C.cloth, -0.17, 0.49, 0.13);
+          P(gQuiver, C.leather, 0.07, 0.50, -0.15, 0.2, -0.25);
+          P(gArrow, C.cloth, 0.03, 0.70, -0.10);
+          P(gArrow, C.cloth, 0.06, 0.71, -0.11);
+          P(gArrow, C.cloth, 0.09, 0.70, -0.12);
+        }
       }
-
-      // ---- 보병: 다리·힘줄 갑옷·견갑·철투구 ----
-      sAdd(grp, gLegs, bodyD, 0, 0.15, 0);
-      sAdd(grp, gSkirt, bodyD, 0, 0.29, 0);
-      sAdd(grp, gTorso, body, 0, 0.44, 0);
-      sAdd(grp, gArmor, bodyD, 0, 0.48, 0);
-      sAdd(grp, gPlack, steel, 0, 0.50, 0.142);
-      sAdd(grp, gBelt, leather, 0, 0.335, 0);
-      sAdd(grp, gPauld, bodyD, 0.155, 0.575, 0);
-      sAdd(grp, gPauld, bodyD, -0.155, 0.575, 0);
-      sAdd(grp, gArm, body, 0.168, 0.45, 0.02, 0, -0.1);
-      sAdd(grp, gArm, body, -0.168, 0.45, 0.02, 0, 0.1);
-      sAdd(grp, gNeck, skin, 0, 0.615, 0);
-      sAdd(grp, gHead, skin, 0, 0.685, 0);
-      sAdd(grp, gHelm, steel, 0, 0.71, 0);
-      sAdd(grp, gBrim, steelD, 0, 0.665, 0);
-      sAdd(grp, gGuard, steelD, 0, 0.665, -0.085);
-      sAdd(grp, gSpike, steel, 0, 0.825, 0);
-      if (officer) sAdd(grp, gPlume, sMat(0xd9433a), 0, 0.90, 0, 0.16);
-
-      if (typeKey === "spear") {
-        // 창병: 기울인 장창 + 허리 칼집
-        const wp = new THREE.Group(); wp.position.set(0.185, 0, 0.05); wp.rotation.x = 0.30;
-        sAdd(wp, gShaft, wood, 0, 0.62, 0); sAdd(wp, gSpearH, steel, 0, 1.36, 0);
-        grp.add(wp);
-        sAdd(grp, gScab, leather, -0.165, 0.40, 0.02, 0.25, 0.35);
-      } else if (typeKey === "shield") {
-        // 방패병: 전방으로 든 장방패(철테 + 목판 + 세로 보강띠 + 철제 보스) + 단검
-        const sh = new THREE.Group(); sh.position.set(0.03, 0.43, 0.23); sh.rotation.x = -0.06;
-        sAdd(sh, gShieldRim, steelD, 0, 0, 0);
-        sAdd(sh, gShield, woodL, 0, 0, 0.012);
-        sAdd(sh, gShield, body, 0, 0.17, 0.033); sAdd(sh, gShield, body, 0, -0.17, 0.033);
-        sAdd(sh, gBoss, steel, 0, 0.03, 0.055);
-        grp.add(sh);
-        const sw = new THREE.Group(); sw.position.set(0.20, 0.44, 0.12); sw.rotation.x = 0.55;
-        sAdd(sw, gSword, steel, 0, 0.16, 0); sAdd(sw, gHilt, leather, 0, 0, 0);
-        grp.add(sw);
-      } else if (typeKey === "archer") {
-        // 궁병: 각궁(곡궁) + 등 뒤 화살통
-        const bw = new THREE.Group(); bw.position.set(-0.19, 0.47, 0.12);
-        sAdd(bw, gBow, wood, 0, 0, 0);
-        sAdd(bw, gString, cloth, 0.02, 0.02, 0.0);
-        grp.add(bw);
-        const qv = new THREE.Group(); qv.position.set(0.07, 0.50, -0.15); qv.rotation.z = -0.25; qv.rotation.x = 0.2;
-        sAdd(qv, gQuiver, leather, 0, 0, 0);
-        for (const ax of [-0.02, 0.015, 0.0]) sAdd(qv, gArrow, cloth, ax, 0.19, 0.01 * (ax > 0 ? 1 : -1));
-        grp.add(qv);
+      const merged = sMerge(parts);
+      SMERGE[key] = merged;
+      return merged;
+    }
+    function createSoldierMesh(typeKey, colorHex, darkHex, officer) {
+      if (!SMAT_SOLDIER) SMAT_SOLDIER = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.7, metalness: 0.18 });
+      const grp = new THREE.Group();
+      const body = new THREE.Mesh(soldierBodyGeo(typeKey, colorHex, darkHex, officer), SMAT_SOLDIER);
+      body.castShadow = true; grp.add(body);
+      if (typeKey === "cav") {
+        if (!SMAT_HORSE_LEG) SMAT_HORSE_LEG = new THREE.MeshStandardMaterial({ color: 0x452d1a, flatShading: true, roughness: 0.9 });
+        const gHLeg = sGeo("hleg", () => { const g = new THREE.CylinderGeometry(0.042, 0.028, 0.46, 5); g.translate(0, -0.23, 0); return g; });
+        const legs = [];
+        for (const q of [[0.095, 0.27], [-0.095, 0.27], [0.095, -0.26], [-0.095, -0.26]]) { const lg = new THREE.Mesh(gHLeg, SMAT_HORSE_LEG); lg.position.set(q[0], 0.46, q[1]); grp.add(lg); legs.push(lg); }
+        grp.userData.legs = legs;
       }
       return grp;
     }
@@ -3311,6 +3311,21 @@
       return { setMode, refresh, onHidden, get mode() { return mode; } };
     })();
 
+    function instanced(worldGroup, geo, mat, positions, cast) {
+      if (!positions.length) return null;
+      const im = new THREE.InstancedMesh(geo, mat, positions.length);
+      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sv = new THREE.Vector3();
+      positions.forEach((p, i) => {
+        v.set(p[0], p[1], p[2]); e.set(p[3] || 0, p[4] || 0, p[5] || 0); q.setFromEuler(e);
+        const sc = p[6] === undefined ? 1 : p[6]; sv.set(sc, sc, sc);
+        m.compose(v, q, sv); im.setMatrixAt(i, m);
+      });
+      im.instanceMatrix.needsUpdate = true;
+      if (cast) im.castShadow = true;
+      worldGroup.add(im);
+      return im;
+    }
+
     // ================= ★ v0.9: 무작위 야전 지형 5종 =================
     const FIELD_PRESETS = {
       plains: {
@@ -3322,15 +3337,15 @@
         decor(worldGroup, gh) {
           const grassMat = new THREE.MeshStandardMaterial({ color: 0x6f9148, flatShading: true, roughness: 0.95 });
           const rockMat = new THREE.MeshStandardMaterial({ color: 0x8b8a80, flatShading: true, roughness: 0.95 });
-          const gGeo = new THREE.ConeGeometry(0.16, 0.5, 4);
+          const gp = [];
           for (let i = 0; i < 46; i++) {
             const x = (seededRand(i * 3.1 + 11) - 0.5) * 56, z = (seededRand(i * 5.7 + 13) - 0.5) * 36;
             if (Math.abs(x) < 17 || Math.abs(z) < 8) continue;
-            const m = new THREE.Mesh(gGeo, grassMat); m.position.set(x, gh(x, z) + 0.22, z); worldGroup.add(m);
+            gp.push([x, gh(x, z) + 0.22, z, 0, seededRand(i) * 6, 0, 0.8 + seededRand(i + 2) * 0.6]);
           }
-          for (const q of [[-6, -11, 0.5], [8, 12, 0.6], [-12, 13, 0.4], [15, -12, 0.45]]) {
-            const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(q[2], 0), rockMat); rk.position.set(q[0], gh(q[0], q[1]) + q[2] * 0.4, q[1]); rk.castShadow = true; worldGroup.add(rk);
-          }
+          instanced(worldGroup, new THREE.ConeGeometry(0.16, 0.5, 4), grassMat, gp, false);
+          const rp = [[-6, -11, 0.5], [8, 12, 0.6], [-12, 13, 0.4], [15, -12, 0.45]].map(q => [q[0], gh(q[0], q[1]) + q[2] * 0.4, q[1], 0, 0, 0, q[2] * 2]);
+          instanced(worldGroup, new THREE.DodecahedronGeometry(0.5, 0), rockMat, rp, true);
         }
       },
       river: {
@@ -3343,12 +3358,13 @@
         speedMul(sq) { return this.isWater(sq.x, sq.z) ? 0.6 : 1; },
         decor(worldGroup, gh) {
           const reeds = new THREE.MeshStandardMaterial({ color: 0x5c7d3a, flatShading: true });
-          const g = new THREE.ConeGeometry(0.09, 0.6, 3);
+          const rp = [];
           for (let i = 0; i < 26; i++) {
             const z = (seededRand(i * 2.3 + 5) - 0.5) * 36; const x = riverCenter(z) + (i % 2 ? 1 : -1) * (2.4 + seededRand(i + 3) * 0.9);
             if (this.isBridge(x, z)) continue;
-            const m = new THREE.Mesh(g, reeds); m.position.set(x, gh(x, z) + 0.3, z); worldGroup.add(m);
+            rp.push([x, gh(x, z) + 0.3, z, 0, 0, 0, 1]);
           }
+          instanced(worldGroup, new THREE.ConeGeometry(0.09, 0.6, 3), reeds, rp, false);
         }
       },
       valley: {
@@ -3360,14 +3376,11 @@
         decor(worldGroup, gh) {
           const pineMat = new THREE.MeshStandardMaterial({ color: 0x39613a, flatShading: true });
           const trunk = new THREE.MeshStandardMaterial({ color: 0x63442a, flatShading: true });
-          for (const q of [[-22, -12], [-14, -13], [-4, -13], [6, -12], [15, -13], [22, -11], [-20, 12], [-10, 13], [2, 12], [12, 13], [21, 12]]) {
-            const y = gh(q[0], q[1]), g = new THREE.Group();
-            const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.9, 5), trunk); t.position.y = 0.45; g.add(t);
-            const c = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.9, 6), pineMat); c.position.y = 1.6; c.castShadow = true; g.add(c);
-            g.position.set(q[0], y, q[1]); worldGroup.add(g);
-          }
+          const pts = [[-22, -12], [-14, -13], [-4, -13], [6, -12], [15, -13], [22, -11], [-20, 12], [-10, 13], [2, 12], [12, 13], [21, 12]];
+          instanced(worldGroup, new THREE.CylinderGeometry(0.16, 0.2, 0.9, 5), trunk, pts.map(q => [q[0], gh(q[0], q[1]) + 0.45, q[1], 0, 0, 0, 1]), false);
+          instanced(worldGroup, new THREE.ConeGeometry(0.9, 1.9, 6), pineMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.6, q[1], 0, 0, 0, 1]), true);
           const rockMat = new THREE.MeshStandardMaterial({ color: 0x86857c, flatShading: true });
-          for (const q of [[-18, -8], [16, 8], [-6, 10], [10, -11]]) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), rockMat); r.position.set(q[0], gh(q[0], q[1]) + 0.25, q[1]); worldGroup.add(r); }
+          instanced(worldGroup, new THREE.DodecahedronGeometry(0.55, 0), rockMat, [[-18, -8], [16, 8], [-6, 10], [10, -11]].map(q => [q[0], gh(q[0], q[1]) + 0.25, q[1], 0, 0, 0, 1]), false);
         }
       },
       hills: {
@@ -3378,12 +3391,9 @@
         decor(worldGroup, gh) {
           const leafMat = new THREE.MeshStandardMaterial({ color: 0x396b3b, flatShading: true });
           const trunkMat = new THREE.MeshStandardMaterial({ color: 0x69472c, flatShading: true });
-          for (const q of [[-4, -12], [4, -13], [-2, 12], [5, 12]]) {
-            const y = gh(q[0], q[1]), g = new THREE.Group();
-            const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.1, 5), trunkMat); tr.position.y = 0.55; g.add(tr);
-            const l1 = new THREE.Mesh(new THREE.ConeGeometry(1.0, 1.9, 6), leafMat); l1.position.y = 1.7; l1.castShadow = true; g.add(l1);
-            g.position.set(q[0], y, q[1]); worldGroup.add(g);
-          }
+          const pts = [[-4, -12], [4, -13], [-2, 12], [5, 12]];
+          instanced(worldGroup, new THREE.CylinderGeometry(0.18, 0.24, 1.1, 5), trunkMat, pts.map(q => [q[0], gh(q[0], q[1]) + 0.55, q[1], 0, 0, 0, 1]), false);
+          instanced(worldGroup, new THREE.ConeGeometry(1.0, 1.9, 6), leafMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.7, q[1], 0, 0, 0, 1]), true);
         }
       },
       marsh: {
@@ -3398,13 +3408,15 @@
         decor(worldGroup, gh) {
           const reedMat = new THREE.MeshStandardMaterial({ color: 0x7d8f4c, flatShading: true });
           const tipMat = new THREE.MeshStandardMaterial({ color: 0xc9b47a, flatShading: true });
-          const rg = new THREE.ConeGeometry(0.05, 1.0, 3);
+          const rp = [], tp = [];
           for (let i = 0; i < 70; i++) {
             const x = (seededRand(i * 2.9 + 3) - 0.5) * 58, z = (seededRand(i * 4.3 + 7) - 0.5) * 36;
             const p = this.poolAt(x, z); if (p < 0.05 || p > 0.68) continue;
-            const m = new THREE.Mesh(rg, reedMat); m.position.set(x, gh(x, z) + 0.5, z); m.rotation.z = (seededRand(i) - 0.5) * 0.25; worldGroup.add(m);
-            if (i % 4 === 0) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 4), tipMat); t.position.set(x, gh(x, z) + 1.05, z); worldGroup.add(t); }
+            rp.push([x, gh(x, z) + 0.5, z, 0, 0, (seededRand(i) - 0.5) * 0.25, 1]);
+            if (i % 4 === 0) tp.push([x, gh(x, z) + 1.05, z, 0, 0, 0, 1]);
           }
+          instanced(worldGroup, new THREE.ConeGeometry(0.05, 1.0, 3), reedMat, rp, false);
+          instanced(worldGroup, new THREE.CylinderGeometry(0.035, 0.035, 0.2, 4), tipMat, tp, false);
         }
       }
     };
