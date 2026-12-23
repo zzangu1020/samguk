@@ -786,7 +786,7 @@
     let appMode = "title", aiDiff = "normal", pickedEventIdx = 1, pickedSandboxFaction = "goguryeo", skAlly = "goguryeo", skEnemy = "tang";
     let camp = null, selectedCityId = null, selectedPassId = null, mapActionMode = null, moveFromId = null, activeBattleMeta = null;
     let pendingDefenses = [];
-    const MAP_HOME = { x: 690, y: 915 };
+    const MAP_HOME = { x: 688, y: 895 };
     let mCam = { x: MAP_HOME.x, y: MAP_HOME.y, zoom: 0.55 };
 
     function resize() {
@@ -812,10 +812,8 @@
       return { x: MAP_HOME.x, y: MAP_HOME.y - ((hudTopB - hudLegendH) / 2) / z, zoom: z };
     }
     function startCam(faction) {
-      const h = homeCam();
-      if (faction === "goguryeo") return { x: 630, y: 690 + (h.y - MAP_HOME.y), zoom: h.zoom };
-      if (faction === "baekje") return { x: 720, y: 1010 + (h.y - MAP_HOME.y), zoom: h.zoom };
-      return { x: 840, y: 990 + (h.y - MAP_HOME.y), zoom: h.zoom };
+      // 어느 세력으로 시작해도 한반도·요동·왜 원군항 전체가 한눈에 들어오는 홈 카메라
+      return homeCam();
     }
     function newCampaign(faction, extraAlly = null) {
       const cities = JSON.parse(JSON.stringify(INITIAL_CITIES));
@@ -1417,6 +1415,14 @@
       const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
       return w > 0 && h > 0 ? w * h : 0;
     }
+    function outOfBoundsArea(r) {
+      let a = 0;
+      if (r.x < 2) a += (2 - r.x) * r.h;
+      if (r.x + r.w > W - 2) a += (r.x + r.w - (W - 2)) * r.h;
+      if (r.y < 2) a += (2 - r.y) * r.w;
+      if (r.y + r.h > H - 2) a += (r.y + r.h - (H - 2)) * r.w;
+      return a;
+    }
     function labelSlotRect(slot, ax, ay, w, h, s) {
       const hw = w / 2, hh = h / 2;
       const yB = ay + s * 0.66 + hh + 3, yT = ay - s * 1.95 - hh - 3;
@@ -1443,7 +1449,8 @@
         let best = null;
         for (const slot of order) {
           const r = labelSlotRect(slot, j.ax, j.ay, m.w, m.h, j.s);
-          let ov = 0;
+          // 화면 밖으로 잘리는 이름표는 강한 패널티 (HUD 장애물과 겹침도 패널티)
+          let ov = outOfBoundsArea(r) * 6;
           for (const o of occupied) ov += overlapArea(r, o);
           if (!best || ov < best.ov) best = { r, ov, slot };
           if (ov === 0) break;
