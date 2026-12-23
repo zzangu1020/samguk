@@ -1463,7 +1463,7 @@
           if (ov === 0) break;
         }
         const pick = bestNoHud || best;
-        occupied.push({ x: pick.r.x - 1, y: pick.r.y - 1, w: pick.r.w + 2, h: pick.r.h + 2, wt: 1.5 });
+        occupied.push({ x: pick.r.x - 1, y: pick.r.y - 1, w: pick.r.w + 2, h: pick.r.h + 2, wt: 4 });
         drawPill(pick.r.x + pick.r.w / 2, pick.r.y + pick.r.h / 2, j.text, { fs: j.fs, bg: j.bg, border: j.border, fg: j.fg, dot: j.dot, h: m.h, lw: j.lw });
       }
     }
