@@ -50,14 +50,16 @@
       text-shadow: 0 1px 3px rgba(0,0,0,0.95);
     }
 
-    /* 가로 권장 안내 (비차단 토스트 배지) */
+    /* 가로 권장 안내 (비차단 토스트 배지) — 범례 바로 위에 뜬다 (JS가 실측한 --legend-h 사용) */
     .rotate-hint {
-      display: none; position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
+      display: none; position: fixed; bottom: calc(var(--legend-h, 58px) + 18px); left: 50%; transform: translateX(-50%);
       background: rgba(20, 24, 30, 0.9); border: 1px solid var(--gold); color: #ffe6a1;
       padding: 4px 12px; border-radius: 999px; font-size: 10.5px; font-weight: 800; z-index: 60;
-      pointer-events: none;
+      pointer-events: none; white-space: nowrap; max-width: calc(100vw - 16px); overflow: hidden; text-overflow: ellipsis;
     }
     @media (orientation: portrait) { .rotate-hint { display: block; } }
+    body.cp-open .rotate-hint { display: none !important; }
+    body.cp-open .map-legend { display: none !important; }
 
     .overlay {
       position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
@@ -129,7 +131,7 @@
     .map-top {
       position: fixed; top: calc(6px + env(safe-area-inset-top, 0px));
       left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px));
-      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; pointer-events: auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px 6px; flex-wrap: wrap; pointer-events: auto;
     }
     .res-bar {
       display: flex; align-items: center; gap: 9px; padding: 5px 10px;
@@ -143,12 +145,17 @@
       border: 1.5px solid #c9a25e; color: #f6eed9; font-size: 10.5px; font-weight: 800; cursor: pointer;
     }
     .hud-btn.gold { background: linear-gradient(135deg, #f2c464, #c98d2d); color: #1b1306; border-color: #ffe39a; }
+    @media (max-width: 560px) {
+      .res-bar { gap: 7px; padding: 4px 8px; font-size: 10.5px; }
+      .hud-btn { padding: 5px 8px; font-size: 10px; }
+    }
 
     .map-zoom-pad {
-      position: fixed; left: calc(10px + env(safe-area-inset-left, 0px));
-      top: calc(48px + env(safe-area-inset-top, 0px));
-      display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
+      position: fixed; left: calc(8px + env(safe-area-inset-left, 0px));
+      top: calc(var(--topbar-b, 52px) + 8px);
+      display: flex; flex-direction: column; gap: 4px; pointer-events: auto; z-index: 3;
     }
+    .map-zoom-pad .mini-btn { width: 32px; height: 32px; background: rgba(18,15,11,0.9); border-color: #c9a25e; color: #ffe9b8; font-size: 15px; }
     .city-panel {
       position: fixed; right: calc(10px + env(safe-area-inset-right, 0px));
       bottom: calc(10px + env(safe-area-inset-bottom, 0px));
@@ -177,6 +184,7 @@
       bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       background: rgba(18,15,11,0.88); border: 1px solid rgba(201,162,94,0.45); border-radius: 9px;
       padding: 5px 8px; font-size: 9.5px; color: #dfd4be; pointer-events: none; line-height: 1.4;
+      max-width: calc(100vw - 20px);
     }
     .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
 
@@ -273,7 +281,7 @@
     .u-hp i { display: block; height: 100%; background: var(--green); }
 
     .status-toast {
-      position: fixed; left: 50%; top: calc(46px + env(safe-area-inset-top, 0px));
+      position: fixed; left: 50%; top: calc(var(--topbar-b, 52px) + 10px);
       transform: translateX(-50%);
       background: rgba(14,18,24,0.94); border: 1.2px solid var(--gold); color: #ffe7a3;
       padding: 4px 12px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
@@ -509,20 +517,138 @@
     const fxGroup = new THREE.Group();
     scene.add(worldGroup); scene.add(unitsGroup); scene.add(fxGroup);
 
-    // 사운드
-    let sfxOn = true, audioCtx = null;
-    function playSfx(kind) {
+    // ================= 사운드: Web Audio 절차적 전장 Foley (외부 파일 0 · 즉시 재생) =================
+    //  노이즈 버퍼 + 밴드/로우패스 필터 + 레이어드 엔벨로프 + 다이내믹 컴프레서(리미터)로
+    //  '뽈롱' 단음 대신 북·화살·금속·충격·징 소리를 겹겹이 만든다. 종류별 최소 간격으로 연타 클리핑을 막는다.
+    let sfxOn = true, audioCtx = null, sfxMaster = null, sfxNoise = null;
+    const sfxLastAt = {};
+    const SFX_MIN_GAP = { drum: 55, arrow: 45, hit: 36, siege: 90, win: 500 };
+
+    function ensureAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        sfxMaster = audioCtx.createDynamicsCompressor();   // 겹치는 소리가 찢어지지 않는 마스터 리미터
+        sfxMaster.threshold.value = -16; sfxMaster.knee.value = 22; sfxMaster.ratio.value = 9;
+        sfxMaster.attack.value = 0.003; sfxMaster.release.value = 0.18;
+        const out = audioCtx.createGain(); out.gain.value = 0.85;
+        sfxMaster.connect(out); out.connect(audioCtx.destination);
+        const sr = audioCtx.sampleRate, len = Math.floor(sr * 1.5);
+        sfxNoise = audioCtx.createBuffer(1, len, sr);
+        const d = sfxNoise.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function noiseBurst(t, dur, offset) {
+      const s = audioCtx.createBufferSource(); s.buffer = sfxNoise; s.loop = true;
+      s.start(t, (offset === undefined ? Math.random() : offset) * 1.1, dur + 0.04);
+      return s;
+    }
+    function envGain(t, peak, attack, decay) {
+      const g = audioCtx.createGain(); const p = Math.max(0.0003, peak);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(p, t + Math.max(0.001, attack));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.001, attack) + Math.max(0.01, decay));
+      return g;
+    }
+    function sfxTone(t, type, f0, f1, dur, peak, attack, dest) {
+      const o = audioCtx.createOscillator(), g = envGain(t, peak, attack || 0.006, Math.max(0.01, dur - (attack || 0.006)));
+      o.type = type; o.frequency.setValueAtTime(f0, t);
+      if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.86);
+      o.connect(g); g.connect(dest || sfxMaster); o.start(t); o.stop(t + dur + 0.04);
+      return o;
+    }
+    function sfxDrum(t, vol) {
+      // 1) 깊은 전고: 서브 사인 피치드롭 118→40Hz + 2배음
+      sfxTone(t, "sine", 118, 40, 0.32, 0.95 * vol, 0.006);
+      sfxTone(t, "triangle", 236, 88, 0.14, 0.20 * vol, 0.005);
+      // 2) 가죽 slap: 빠르게 어두워지는 로우패스 노이즈
+      const ns = noiseBurst(t, 0.18), lp = audioCtx.createBiquadFilter(), ng = envGain(t, 0.5 * vol, 0.004, 0.14);
+      lp.type = "lowpass"; lp.Q.value = 0.9; lp.frequency.setValueAtTime(1700, t); lp.frequency.exponentialRampToValueAtTime(240, t + 0.13);
+      ns.connect(lp); lp.connect(ng); ng.connect(sfxMaster);
+      // 3) '둥-둥' 두 번째 타격 (조금 늦고 여린 되울림)
+      const t2 = t + 0.115;
+      sfxTone(t2, "sine", 104, 44, 0.26, 0.52 * vol, 0.006);
+      const ns2 = noiseBurst(t2, 0.14), lp2 = audioCtx.createBiquadFilter(), ng2 = envGain(t2, 0.26 * vol, 0.004, 0.11);
+      lp2.type = "lowpass"; lp2.Q.value = 0.9; lp2.frequency.setValueAtTime(1100, t2); lp2.frequency.exponentialRampToValueAtTime(220, t2 + 0.1);
+      ns2.connect(lp2); lp2.connect(ng2); ng2.connect(sfxMaster);
+    }
+    function sfxArrow(t, vol) {
+      // 화살 일제사격: 밴드패스 휘익 (1900→620Hz, 피치 지터) + 고역 공기 찢김 + 활시위 '팅'
+      const j = 0.92 + Math.random() * 0.16;
+      const ns = noiseBurst(t, 0.26), bp = audioCtx.createBiquadFilter(), g = envGain(t, 0.34 * vol, 0.035, 0.17);
+      bp.type = "bandpass"; bp.Q.value = 1.4; bp.frequency.setValueAtTime(1900 * j, t); bp.frequency.exponentialRampToValueAtTime(620 * j, t + 0.2);
+      ns.connect(bp); bp.connect(g); g.connect(sfxMaster);
+      const ns2 = noiseBurst(t, 0.09), hp = audioCtx.createBiquadFilter(), g2 = envGain(t, 0.10 * vol, 0.02, 0.05);
+      hp.type = "highpass"; hp.frequency.value = 3200; ns2.connect(hp); hp.connect(g2); g2.connect(sfxMaster);
+      sfxTone(t, "sine", 190 * j, 90, 0.07, 0.14 * vol, 0.003);
+    }
+    function sfxHit(t, vol) {
+      // 검·방패 충돌: 짧은 금속성 하이패스 노이즈 + 비화성 2중 clang (밴드패스로 쇳소리만 부드럽게) + 받침 '탁'
+      const ns = noiseBurst(t, 0.06), hp = audioCtx.createBiquadFilter(), g = envGain(t, 0.28 * vol, 0.002, 0.055);
+      hp.type = "highpass"; hp.Q.value = 0.8; hp.frequency.value = 2400 + Math.random() * 900;
+      ns.connect(hp); hp.connect(g); g.connect(sfxMaster);
+      const base = 780 + Math.random() * 260;
+      const bp = audioCtx.createBiquadFilter(), cg = envGain(t, 0.15 * vol, 0.003, 0.15);
+      bp.type = "bandpass"; bp.frequency.value = base * 1.7; bp.Q.value = 3.2; bp.connect(cg); cg.connect(sfxMaster);
+      sfxTone(t, "triangle", base, base * 0.94, 0.15, 0.42, 0.003, bp);
+      sfxTone(t, "square", base * 2.76, base * 2.6, 0.10, 0.11, 0.002, bp);
+      sfxTone(t, "sine", 150, 72, 0.08, 0.16 * vol, 0.004);
+    }
+    function sfxSiege(t, vol) {
+      // 충차·투석기: 무거운 저역 쿵 + 무너지는 로우패스 노이즈 + 목재/석재 '까직' 3연타
+      sfxTone(t, "sine", 96, 32, 0.42, 0.98 * vol, 0.006);
+      sfxTone(t, "triangle", 180, 55, 0.22, 0.28 * vol, 0.004);
+      const ns = noiseBurst(t, 0.42), lp = audioCtx.createBiquadFilter(), g = envGain(t, 0.55 * vol, 0.008, 0.34);
+      lp.type = "lowpass"; lp.Q.value = 0.7; lp.frequency.setValueAtTime(2200, t); lp.frequency.exponentialRampToValueAtTime(140, t + 0.34);
+      ns.connect(lp); lp.connect(g); g.connect(sfxMaster);
+      for (let i = 0; i < 3; i++) {
+        const tt = t + 0.01 + i * 0.035 + Math.random() * 0.012;
+        const n2 = noiseBurst(tt, 0.05), bp = audioCtx.createBiquadFilter(), g2 = envGain(tt, (0.28 - i * 0.06) * vol, 0.002, 0.05);
+        bp.type = "bandpass"; bp.Q.value = 1.6; bp.frequency.value = 700 + Math.random() * 900;
+        n2.connect(bp); bp.connect(g2); g2.connect(sfxMaster);
+      }
+    }
+    function sfxWin(t, vol) {
+      // 승리 팡파르: 디튠 톱니 금관 4성부(G3·D4·G4·D5) → 부드러운 로우패스 + 징 여운 + 마무리 북
+      const chord = [196.0, 293.66, 392.0, 587.33];
+      const lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 0.6;
+      lp.frequency.setValueAtTime(900, t); lp.frequency.linearRampToValueAtTime(2400, t + 0.35); lp.frequency.exponentialRampToValueAtTime(700, t + 1.6);
+      const bg = audioCtx.createGain();
+      bg.gain.setValueAtTime(0.0001, t); bg.gain.exponentialRampToValueAtTime(0.30 * vol, t + 0.06);
+      bg.gain.setValueAtTime(0.30 * vol, t + 0.5); bg.gain.exponentialRampToValueAtTime(0.0001, t + 1.75);
+      lp.connect(bg); bg.connect(sfxMaster);
+      chord.forEach((f, i) => {
+        for (const det of [-6, 6]) {
+          const o = audioCtx.createOscillator(), og = audioCtx.createGain();
+          o.type = "sawtooth"; o.frequency.value = f; o.detune.value = det; og.gain.value = i === 3 ? 0.12 : 0.2;
+          o.connect(og); og.connect(lp); o.start(t + (i >= 2 ? 0.1 : 0)); o.stop(t + 1.8);
+        }
+      });
+      // 징(공) 여운
+      const gong = audioCtx.createBiquadFilter(), gg = audioCtx.createGain();
+      gong.type = "bandpass"; gong.frequency.value = 520; gong.Q.value = 5;
+      gg.gain.setValueAtTime(0.0001, t); gg.gain.exponentialRampToValueAtTime(0.22 * vol, t + 0.015); gg.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+      gong.connect(gg); gg.connect(sfxMaster);
+      [262, 392, 523.25, 784].forEach((f, i) => sfxTone(t, "sine", f, f * 1.002, 1.45 - i * 0.15, 0.5, 0.006, gong));
+      // 마무리 저음 북
+      sfxTone(t, "sine", 110, 40, 0.34, 0.55 * vol, 0.006);
+    }
+    function playSfx(kind, vol) {
       if (!sfxOn) return;
       try {
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-        if (!audioCtx) audioCtx = new AC();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-        osc.connect(g); g.connect(audioCtx.destination);
-        if (kind === "drum") { osc.type="triangle"; osc.frequency.setValueAtTime(112,now); osc.frequency.exponentialRampToValueAtTime(44,now+0.18); g.gain.setValueAtTime(0.19,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.2); osc.start(now); osc.stop(now+0.21); }
-        else if (kind === "arrow") { osc.type="sawtooth"; osc.frequency.setValueAtTime(640,now); osc.frequency.exponentialRampToValueAtTime(200,now+0.08); g.gain.setValueAtTime(0.025,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.08); osc.start(now); osc.stop(now+0.09); }
-        else if (kind === "siege") { osc.type="sawtooth"; osc.frequency.setValueAtTime(88,now); osc.frequency.exponentialRampToValueAtTime(34,now+0.28); g.gain.setValueAtTime(0.22,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.29); osc.start(now); osc.stop(now+0.30); }
-        else if (kind === "win") { osc.type="triangle"; osc.frequency.setValueAtTime(440,now); osc.frequency.setValueAtTime(554,now+0.12); osc.frequency.setValueAtTime(659,now+0.24); g.gain.setValueAtTime(0.16,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.55); osc.start(now); osc.stop(now+0.56); }
+        const nowMs = (typeof performance !== "undefined" ? performance.now() : Date.now());
+        if (nowMs - (sfxLastAt[kind] || -1e9) < (SFX_MIN_GAP[kind] || 40)) return;   // 연타 스로틀
+        sfxLastAt[kind] = nowMs;
+        if (!ensureAudio()) return;
+        const t = audioCtx.currentTime + 0.004, v = vol === undefined ? 1 : vol;
+        if (kind === "drum") sfxDrum(t, v);
+        else if (kind === "arrow") sfxArrow(t, v);
+        else if (kind === "hit") sfxHit(t, v);
+        else if (kind === "siege") sfxSiege(t, v);
+        else if (kind === "win") sfxWin(t, v);
       } catch (_) {}
     }
 
@@ -615,36 +741,39 @@
       }
     ];
 
-    // ================= 16성 광역 한반도·요동·강원·왜 고지도 =================
+    // ================= 16성 광역 한반도·요동·강원·왜 고지도 (실좌표 lat/lon 기반) =================
+    //  각 성의 ll: [경도, 위도] 는 실제 역사 지명의 현대 좌표. 월드 x·y 는 지도 투영(GEO)으로 계산된다.
+    //  pin: [dx, dy] 는 인접 성(요동/백암, 웅진/사비) 아이콘 겹침을 피하기 위한 미세 표시 오프셋(월드 px).
+    //  short: 이름표용 짧은 이름, lblPref: 이름표 기본 방향(b/t/l/r).
     const INITIAL_CITIES = [
-      { id: "yodong",     name: "요동성", x: 300, y: 245, owner: "tang",     wall: 2, income: 65, food: 45, army: { spear: 50, shield: 40, archer: 35, cav: 25 }, links: ["baekam", "ansi", "guknae"], note: "요양 · 요하 동쪽 요충지" },
-      { id: "baekam",     name: "백암성", x: 430, y: 315, owner: "goguryeo", wall: 2, income: 45, food: 35, army: { spear: 35, shield: 30, archer: 25, cav: 15 }, links: ["yodong", "ansi", "guknae"], note: "연주성 · 태자하 북안 산성" },
-      { id: "ansi",       name: "안시성", x: 270, y: 400, owner: "goguryeo", wall: 3, income: 55, food: 45, army: { spear: 40, shield: 50, archer: 45, cav: 20 }, links: ["yodong", "baekam", "geonan"], note: "해성 영성자 · 당군 저지" },
-      { id: "geonan",     name: "건안성", x: 330, y: 525, owner: "goguryeo", wall: 2, income: 40, food: 30, army: { spear: 30, shield: 25, archer: 20, cav: 15 }, links: ["ansi", "pyeongyang"], note: "요동 남단 관문" },
-      { id: "guknae",     name: "국내성", x: 645, y: 395, owner: "goguryeo", wall: 2, income: 60, food: 55, army: { spear: 40, shield: 35, archer: 25, cav: 25 }, links: ["yodong", "baekam", "pyeongyang"], note: "압록강 중류 옛 수도" },
-      { id: "pyeongyang", name: "평양성", x: 565, y: 650, owner: "goguryeo", wall: 3, income: 95, food: 85, army: { spear: 60, shield: 60, archer: 45, cav: 35 }, links: ["geonan", "guknae", "maeso", "usuju"], note: "고구려 수도 · 대동강 요새" },
-      { id: "maeso",      name: "매소성", x: 635, y: 835, owner: "goguryeo", wall: 1, income: 45, food: 45, army: { spear: 30, shield: 30, archer: 20, cav: 20 }, links: ["pyeongyang", "hansan", "usuju"], note: "한탄강 인근 전략 요충" },
-      // ★ 강원도 거점 2곳 신규 추가!
-      { id: "usuju",      name: "우수주(춘천)", x: 760, y: 865, owner: "silla", wall: 2, income: 45, food: 45, army: { spear: 30, shield: 25, archer: 25, cav: 15 }, links: ["pyeongyang", "maeso", "hansan", "haseulla"], note: "북한강 상류 · 강원 내륙 요충지" },
-      { id: "haseulla",   name: "하슬라(강릉)", x: 905, y: 895, owner: "silla", wall: 2, income: 55, food: 50, army: { spear: 35, shield: 30, archer: 30, cav: 15 }, links: ["usuju", "sangju", "wolseong"], note: "동해안 영동 관문 · 김유신·춘추 경유" },
-      { id: "hansan",     name: "한산성", x: 660, y: 985, owner: "silla",    wall: 2, income: 65, food: 55, army: { spear: 40, shield: 40, archer: 30, cav: 25 }, links: ["maeso", "usuju", "ungjin", "sangju"], note: "한강 하류 · 신라 북방 교두보" },
-      { id: "ungjin",     name: "웅진성", x: 600, y: 1120, owner: "baekje",  wall: 2, income: 55, food: 55, army: { spear: 35, shield: 35, archer: 30, cav: 20 }, links: ["hansan", "sabi", "sangju"], note: "공주 · 금강 유역" },
-      { id: "sabi",       name: "사비성", x: 545, y: 1235, owner: "baekje",  wall: 3, income: 85, food: 75, army: { spear: 50, shield: 50, archer: 40, cav: 30 }, links: ["ungjin", "juryu", "daeya"], note: "부여 · 백제 수도" },
-      { id: "juryu",      name: "주류성", x: 475, y: 1355, owner: "baekje",  wall: 2, income: 40, food: 45, army: { spear: 30, shield: 30, archer: 25, cav: 15 }, links: ["sabi"], note: "백강 인근 부흥군 거점" },
-      { id: "sangju",     name: "상주",   x: 785, y: 1095, owner: "silla",   wall: 1, income: 45, food: 50, army: { spear: 30, shield: 30, archer: 25, cav: 20 }, links: ["hansan", "haseulla", "ungjin", "daeya", "wolseong"], note: "낙동강 상류 교통 요충" },
-      { id: "daeya",      name: "대야성", x: 745, y: 1245, owner: "silla",   wall: 2, income: 55, food: 50, army: { spear: 35, shield: 35, archer: 30, cav: 20 }, links: ["sabi", "sangju", "wolseong"], note: "합천 · 신라 서부 관문" },
-      { id: "wolseong",   name: "월성(금성)", x: 925, y: 1225, owner: "silla", wall: 3, income: 95, food: 80, army: { spear: 55, shield: 55, archer: 45, cav: 35 }, links: ["haseulla", "sangju", "daeya"], note: "경주 · 신라 수도" }
+      { id: "yodong",     name: "요동성", short: "요동", ll: [123.17, 41.27], pin: [-13, -10], lblPref: "t", owner: "tang",     wall: 2, income: 65, food: 45, army: { spear: 50, shield: 40, archer: 35, cav: 25 }, links: ["baekam", "ansi", "guknae"], note: "요양 · 요하 동쪽 요충지" },
+      { id: "baekam",     name: "백암성", short: "백암", ll: [123.43, 41.32], pin: [13, 8], lblPref: "r", owner: "goguryeo", wall: 2, income: 45, food: 35, army: { spear: 35, shield: 30, archer: 25, cav: 15 }, links: ["yodong", "ansi", "guknae"], note: "연주성 · 태자하 북안 산성" },
+      { id: "ansi",       name: "안시성", short: "안시", ll: [122.90, 40.76], lblPref: "l", owner: "goguryeo", wall: 3, income: 55, food: 45, army: { spear: 40, shield: 50, archer: 45, cav: 20 }, links: ["yodong", "baekam", "geonan"], note: "해성 영성자 · 당군 저지" },
+      { id: "geonan",     name: "건안성", short: "건안", ll: [122.36, 40.40], lblPref: "b", owner: "goguryeo", wall: 2, income: 40, food: 30, army: { spear: 30, shield: 25, archer: 20, cav: 15 }, links: ["ansi", "pyeongyang"], note: "요동 남단 관문 · 가주" },
+      { id: "guknae",     name: "국내성", short: "국내", ll: [126.18, 41.12], lblPref: "r", owner: "goguryeo", wall: 2, income: 60, food: 55, army: { spear: 40, shield: 35, archer: 25, cav: 25 }, links: ["yodong", "baekam", "pyeongyang"], note: "압록강 중류 옛 수도 · 집안" },
+      { id: "pyeongyang", name: "평양성", short: "평양", ll: [125.75, 39.02], lblPref: "l", owner: "goguryeo", wall: 3, income: 95, food: 85, army: { spear: 60, shield: 60, archer: 45, cav: 35 }, links: ["geonan", "guknae", "maeso", "usuju"], note: "고구려 수도 · 대동강 요새" },
+      { id: "maeso",      name: "매소성", short: "매소", ll: [127.08, 38.07], lblPref: "l", owner: "goguryeo", wall: 1, income: 45, food: 45, army: { spear: 30, shield: 30, archer: 20, cav: 20 }, links: ["pyeongyang", "hansan", "usuju"], note: "한탄강 인근 전략 요충 · 연천" },
+      // ★ 강원도 거점 2곳
+      { id: "usuju",      name: "우수주(춘천)", short: "춘천", ll: [127.73, 37.88], lblPref: "t", owner: "silla", wall: 2, income: 45, food: 45, army: { spear: 30, shield: 25, archer: 25, cav: 15 }, links: ["pyeongyang", "maeso", "hansan", "haseulla"], note: "북한강 상류 · 강원 내륙 요충지" },
+      { id: "haseulla",   name: "하슬라(강릉)", short: "강릉", ll: [128.88, 37.75], lblPref: "r", owner: "silla", wall: 2, income: 55, food: 50, army: { spear: 35, shield: 30, archer: 30, cav: 15 }, links: ["usuju", "sangju", "wolseong"], note: "동해안 영동 관문 · 김유신·춘추 경유" },
+      { id: "hansan",     name: "한산성", short: "한산", ll: [127.18, 37.52], lblPref: "l", owner: "silla",    wall: 2, income: 65, food: 55, army: { spear: 40, shield: 40, archer: 30, cav: 25 }, links: ["maeso", "usuju", "ungjin", "sangju"], note: "한강 하류 · 신라 북방 교두보 (서울)" },
+      { id: "ungjin",     name: "웅진성", short: "웅진", ll: [127.12, 36.46], pin: [11, -9], lblPref: "l", owner: "baekje",  wall: 2, income: 55, food: 55, army: { spear: 35, shield: 35, archer: 30, cav: 20 }, links: ["hansan", "sabi", "sangju"], note: "공주 · 금강 유역" },
+      { id: "sabi",       name: "사비성", short: "사비", ll: [126.91, 36.28], pin: [-11, 9], lblPref: "bl", owner: "baekje",  wall: 3, income: 85, food: 75, army: { spear: 50, shield: 50, archer: 40, cav: 30 }, links: ["ungjin", "juryu", "daeya"], note: "부여 · 백제 수도" },
+      { id: "juryu",      name: "주류성", short: "주류", ll: [126.68, 35.72], lblPref: "bl", owner: "baekje",  wall: 2, income: 40, food: 45, army: { spear: 30, shield: 30, archer: 25, cav: 15 }, links: ["sabi"], note: "백강 인근 부흥군 거점 · 부안" },
+      { id: "sangju",     name: "상주",   short: "상주", ll: [128.16, 36.41], lblPref: "r", owner: "silla",   wall: 1, income: 45, food: 50, army: { spear: 30, shield: 30, archer: 25, cav: 20 }, links: ["hansan", "haseulla", "ungjin", "daeya", "wolseong"], note: "낙동강 상류 교통 요충" },
+      { id: "daeya",      name: "대야성", short: "대야", ll: [128.16, 35.57], lblPref: "b", owner: "silla",   wall: 2, income: 55, food: 50, army: { spear: 35, shield: 35, archer: 30, cav: 20 }, links: ["sabi", "sangju", "wolseong"], note: "합천 · 신라 서부 관문" },
+      { id: "wolseong",   name: "월성(금성)", short: "월성", ll: [129.22, 35.83], lblPref: "r", owner: "silla", wall: 3, income: 95, food: 80, army: { spear: 55, shield: 55, archer: 45, cav: 35 }, links: ["haseulla", "sangju", "daeya"], note: "경주 · 신라 수도" }
     ];
 
     const CLEAR_KEY = "samguk_clears_v08", SAVE_KEY = "samguk_campaign_v08";
     const SEASONS = ["봄", "여름", "가을", "겨울"];
     const ARMY_KINDS = ["spear", "shield", "archer", "cav"];
 
-    // ★ v0.8: 길목·관문 (역사적 고갯길·도하) — 인접 두 거점 사이에 위치
+    // ★ v0.8: 길목·관문 (역사적 고갯길·도하) — 실좌표 기반, 인접 두 거점 사이에 위치
     const INITIAL_PASSES = [
-      { id: "jukryeong", name: "죽령", a: "hansan", b: "sangju", x: 722, y: 1046, owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0 }, note: "한강–낙동강 사이 험한 고갯길" },
-      { id: "tanhyeon", name: "탄현", a: "sabi", b: "daeya", x: 642, y: 1252, owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0 }, note: "사비–대야성 사이 관문 (황산벌 가는 길)" },
-      { id: "cheongcheon", name: "청천강 나루", a: "geonan", b: "pyeongyang", x: 478, y: 572, owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0 }, note: "살수 · 요동–평양 사이 도하" }
+      { id: "jukryeong", name: "죽령", ll: [128.45, 36.89], lblPref: "r", a: "hansan", b: "sangju", owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0 }, note: "한강–낙동강 사이 험한 고갯길 (단양)" },
+      { id: "tanhyeon", name: "탄현", ll: [127.50, 36.14], lblPref: "b", a: "sabi", b: "daeya", owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0 }, note: "사비–대야성 사이 관문 (황산벌 가는 길)" },
+      { id: "cheongcheon", name: "청천강 나루", ll: [125.66, 39.62], lblPref: "l", a: "geonan", b: "pyeongyang", owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0 }, note: "살수 · 요동–평양 사이 도하 (안주)" }
     ];
     function loadClears() { try { return JSON.parse(localStorage.getItem(CLEAR_KEY) || "{}"); } catch { return {}; } }
     function saveClear(id) { const c = loadClears(); c[id] = true; try { localStorage.setItem(CLEAR_KEY, JSON.stringify(c)); } catch {} }
@@ -657,7 +786,8 @@
     let appMode = "title", aiDiff = "normal", pickedEventIdx = 1, pickedSandboxFaction = "goguryeo", skAlly = "goguryeo", skEnemy = "tang";
     let camp = null, selectedCityId = null, selectedPassId = null, mapActionMode = null, moveFromId = null, activeBattleMeta = null;
     let pendingDefenses = [];
-    let mCam = { x: 660, y: 880, zoom: 0.72 };
+    const MAP_HOME = { x: 690, y: 915 };
+    let mCam = { x: MAP_HOME.x, y: MAP_HOME.y, zoom: 0.55 };
 
     function resize() {
       W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
@@ -665,22 +795,41 @@
       camera.aspect = W / H; camera.updateProjectionMatrix();
       mapCanvas.width = Math.round(W * DPR); mapCanvas.height = Math.round(H * DPR);
       mctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      layoutMapHud();
       if (appMode === "map") drawMap();
     }
     addEventListener("resize", resize);
 
     // ================= 전략 지도 렌더링 =================
-    function defaultMapZoom() { return Math.max(0.42, Math.min(0.85, Math.min(W / 1200, H / 760))); }
+    function defaultMapZoom() {
+      // HUD(상단 바·하단 범례)가 차지하는 높이를 뺀 가용 영역에 핵심 전장(요동~경주 ~ 왜 원군항)이 들어오게
+      const availH = Math.max(180, H - hudTopB - hudLegendH - 14), availW = Math.max(180, W - 16);
+      return Math.max(0.34, Math.min(0.9, Math.min(availW / 720, availH / 860)));
+    }
+    function homeCam() {
+      const z = defaultMapZoom();
+      // 상단/하단 HUD가 비대칭이면 그만큼 시선을 내려 전장을 가용 영역 중앙에 둔다
+      return { x: MAP_HOME.x, y: MAP_HOME.y - ((hudTopB - hudLegendH) / 2) / z, zoom: z };
+    }
+    function startCam(faction) {
+      const h = homeCam();
+      if (faction === "goguryeo") return { x: 630, y: 690 + (h.y - MAP_HOME.y), zoom: h.zoom };
+      if (faction === "baekje") return { x: 720, y: 1010 + (h.y - MAP_HOME.y), zoom: h.zoom };
+      return { x: 840, y: 990 + (h.y - MAP_HOME.y), zoom: h.zoom };
+    }
     function newCampaign(faction, extraAlly = null) {
       const cities = JSON.parse(JSON.stringify(INITIAL_CITIES));
       const passes = JSON.parse(JSON.stringify(INITIAL_PASSES));
       const treaties = {}; if (extraAlly) treaties[[faction, extraAlly].sort().join("-")] = "ally";
       camp = { faction, year: 642, seasonIdx: 0, gold: 450, food: 380, taxRate: "normal", order: 74, cities, passes, treaties, marching: [], waCd: 0, marchSeq: 0 };
       pendingDefenses = []; selectedCityId = null; selectedPassId = null; mapActionMode = null; moveFromId = null;
-      mCam = { x: faction==="goguryeo"?520:700, y: faction==="goguryeo"?580:1060, zoom: defaultMapZoom() };
+      mCam = null; // openMapView 에서 HUD 실측 후 startCam(faction)으로 설정
       saveCampaign();
     }
     function normalizeCamp(s) {
+      // v0.9 실좌표 지도: 저장된 옛 좌표는 버리고 도시·관문을 실제 lat/lon 투영 좌표로 다시 고정
+      for (const c of s.cities) { const def = INITIAL_CITIES.find(d => d.id === c.id); if (def) { c.x = def.x; c.y = def.y; if (!c.short) c.short = def.short; if (def.pin) c.pin = def.pin; } }
+      for (const p of (s.passes || [])) { const def = INITIAL_PASSES.find(d => d.id === p.id); if (def) { p.x = def.x; p.y = def.y; } }
       s.marching = s.marching || [];
       s.treaties = s.treaties || {};
       s.passes = s.passes || JSON.parse(JSON.stringify(INITIAL_PASSES));
@@ -696,7 +845,7 @@
       document.getElementById("startOverlay").classList.remove("open");
       document.getElementById("battleHud").classList.add("hidden");
       document.getElementById("mapHud").classList.remove("hidden");
-      updateMapHud(); drawMap();
+      layoutMapHud(); if (!mCam) mCam = startCam(camp.faction); updateMapHud(); drawMap();
       if (!selectedCityId && !selectedPassId && camp.cities.length) {
         const own = camp.cities.find(c=>c.owner===camp.faction);
         if (own) selectedCityId=own.id;
@@ -715,68 +864,138 @@
     function mProj(x, y) { return { sx: W*0.5+(x-mCam.x)*mCam.zoom, sy: H*0.5+(y-mCam.y)*mCam.zoom }; }
     function mUnproj(sx, sy) { return { x: mCam.x+(sx-W*0.5)/mCam.zoom, y: mCam.y+(sy-H*0.5)/mCam.zoom }; }
 
-    // ================= 전략 지도 비주얼 엔진 v0.8 (양피지 고지도) =================
+    // ================= 전략 지도 비주얼 엔진 v0.9 (실측 해안선 양피지 고지도) =================
     const MAP_W = 1400, MAP_H = 1620;
-    const MAP_EXT = { x0: -260, y0: -220, w: 1920, h: 2060 };
+    const MAP_EXT = { x0: -260, y0: -220, w: 2060, h: 2060 };
 
-    // 다중 포인트 해안선 (요동·한반도 본토 · 다중 포인트)
-    const LAND_MAIN = [
-      [0,52],[160,34],[420,26],[680,36],[820,70],[880,112],[886,170],[868,240],[888,330],[932,402],[968,472],[996,548],[1010,640],[996,720],
-      [1004,800],[1008,880],[1012,960],[1000,1050],[988,1140],[1000,1220],[986,1300],[940,1360],[886,1400],
-      [822,1426],[764,1433],[722,1456],[660,1442],[598,1458],[538,1446],[490,1422],[450,1426],
-      [424,1376],[414,1332],[412,1286],[428,1232],[452,1178],[468,1122],[490,1066],[478,1016],[506,978],[540,955],[572,932],[552,905],[540,868],
-      [548,815],[526,762],[546,708],[545,672],[506,654],[492,620],[466,590],[440,560],[432,522],[446,484],[470,446],[496,412],[506,378],[492,352],
-      [470,362],[446,392],[424,438],[405,490],[382,545],[352,578],[318,592],[286,575],[252,528],[222,465],[188,392],[152,312],[112,228],[68,146],[22,80]
-    ];
-    const LAND_SHANDONG = [[0,1236],[78,1218],[150,1234],[206,1272],[224,1316],[196,1350],[128,1360],[70,1392],[24,1424],[0,1436]];
-    const LAND_JAPAN = [[1156,1310],[1232,1272],[1330,1262],[1400,1288],[1400,1620],[1258,1620],[1226,1568],[1160,1530],[1128,1452],[1138,1372]];
-    const LAND_JEJU = [[438,1546],[474,1512],[528,1498],[582,1512],[604,1544],[580,1576],[522,1592],[466,1586],[436,1566]];
-    const LAND_TSUSHIMA = [[1042,1392],[1068,1394],[1078,1432],[1062,1468],[1040,1456],[1034,1420]];
-    const LAND_ISLES = [
-      [[858,1440],[884,1436],[892,1458],[872,1470],[852,1458]],
-      [[396,1432],[424,1424],[436,1450],[414,1468],[392,1454]],
-      [[1098,1072],[1114,1066],[1120,1086],[1104,1094]],
-      [[1138,1090],[1148,1086],[1150,1098],[1140,1100]],
-      [[556,908],[576,898],[590,912],[574,926]],
-      [[642,1482],[666,1476],[676,1496],[654,1504]]
-    ];
-    const ALL_LANDS = [LAND_MAIN, LAND_SHANDONG, LAND_JAPAN, LAND_JEJU, LAND_TSUSHIMA].concat(LAND_ISLES);
+    // ── 지도 투영: 등장방형(equirectangular) + cos(37.5°) 경도 보정 ──
+    //    경도 1° = 84px, 위도 1° = 84 / cos(37.5°) ≈ 105.9px → 한반도가 실제 비율 그대로 보인다.
+    const GEO = { lon0: 126.5, lat0: 38.0, cx: 700, cy: 860, kx: 84.0, ky: 84.0 / Math.cos(37.5 * Math.PI / 180) };
+    function ll(lon, lat) { return [GEO.cx + (lon - GEO.lon0) * GEO.kx, GEO.cy - (lat - GEO.lat0) * GEO.ky]; }
+    function geoPt(p) { return [GEO.cx + (p[0] - GEO.lon0) * GEO.kx, GEO.cy - (p[1] - GEO.lat0) * GEO.ky]; }
+    function llPath(pts) { return pts.map(p => geoPt(p)); }
 
-    const RIVERS = [
-      { name: "압록강", pts: [[772,178],[716,238],[682,300],[656,352],[642,394],[600,416],[556,394],[520,370],[492,352]], lw: 5.4, lbl: [556, 372] },
-      { name: "두만강", pts: [[784,156],[824,166],[852,184],[864,204],[872,224]], lw: 3.6, lbl: [824, 150] },
-      { name: "대동강", pts: [[655,565],[615,602],[588,632],[565,650],[534,658],[508,654]], lw: 4.2, lbl: [612, 588] },
-      { name: "청천강", pts: [[522,518],[506,545],[490,566],[476,580],[460,592]], lw: 3.4, lbl: [530, 512] },
-      { name: "한강", pts: [[826,886],[770,915],[720,950],[672,982],[618,968],[566,948],[540,942]], lw: 4.4, lbl: [700, 936] },
-      { name: "금강", pts: [[696,1106],[646,1118],[602,1128],[574,1176],[548,1220],[518,1240],[470,1272],[446,1298]], lw: 3.8, lbl: [590, 1158] },
-      { name: "낙동강", pts: [[904,1056],[864,1110],[820,1150],[790,1202],[760,1266],[716,1330],[680,1396],[662,1436]], lw: 4.4, lbl: [812, 1192] },
-      { name: "섬진강", pts: [[692,1266],[642,1300],[588,1344],[542,1390],[518,1416]], lw: 3.4, lbl: [612, 1318] }
+    // ── 실측 해안선·섬 데이터 ──
+    // 출처: Natural Earth 1:50m land — naturalearthdata.com (퍼블릭 도메인, 사용 제한 없음)
+    //       원본 ne_50m_land.geojson (github.com/nvkelso/natural-earth-vector) 을
+    //       경도 116–138.6°E · 위도 29.2–46.6°N 로 클리핑 후 Douglas–Peucker(≈0.008°) 단순화.
+    //       [경도, 위도] 실좌표. 맨 끝 두 폴리곤은 50m 해상도에 없는 독도(131.86–131.88°E, 37.24°N) 보강.
+    const LAND_LL = [
+[
+  [[116,29.2],[116,46.6],[138.35,46.6],[138.34,46.54],[138.21,46.46],[138.11,46.25],[137.77,45.93],[137.69,45.82],[137.43,45.64],[137.15,45.39],[136.8,45.17],[136.74,45.08],[136.6,44.98],[136.46,44.82],[136.25,44.67],[136.21,44.56],[136.14,44.49],[135.99,44.44],[135.88,44.37],[135.53,43.97],[135.49,43.9],[135.48,43.84],[135.26,43.69],[135.13,43.53],[134.92,43.43],[134.69,43.29],[134.16,43.04],[134.01,42.95],[133.71,42.83],[133.59,42.83],[133.33,42.76],[133.16,42.7],[133.06,42.72],[133,42.81],[132.86,42.79],[132.71,42.88],[132.58,42.87],[132.48,42.91],[132.3,42.88],[132.33,43.24],[132.31,43.31],[132.23,43.24],[132.03,43.12],[131.95,43.09],[131.87,43.09],[131.9,43.17],[132.01,43.28],[131.94,43.3],[131.79,43.26],[131.72,43.2],[131.52,43],[131.39,42.82],[131.29,42.77],[131.25,42.7],[131.16,42.63],[131.03,42.65],[130.95,42.63],[130.76,42.67],[130.71,42.66],[130.83,42.52],[130.73,42.33],[130.64,42.27],[130.46,42.3],[130.31,42.21],[130.24,42.18],[130.18,42.1],[130.07,42.05],[130.01,41.99],[129.93,41.9],[129.88,41.81],[129.76,41.71],[129.69,41.59],[129.68,41.49],[129.76,41.39],[129.77,41.3],[129.71,41.12],[129.74,40.93],[129.71,40.86],[129.34,40.73],[129.25,40.66],[129.11,40.49],[128.94,40.43],[128.84,40.36],[128.7,40.32],[128.61,40.2],[128.51,40.13],[128.39,40.09],[128.3,40.04],[128.11,40.03],[127.97,40],[127.87,39.9],[127.57,39.78],[127.53,39.7],[127.55,39.46],[127.52,39.38],[127.46,39.4],[127.42,39.37],[127.38,39.3],[127.39,39.21],[127.58,39.14],[127.7,39.12],[127.79,39.08],[127.97,38.9],[128.25,38.74],[128.33,38.68],[128.38,38.62],[128.62,38.18],[128.85,37.89],[129.05,37.68],[129.34,37.27],[129.42,37.06],[129.43,36.93],[129.47,36.74],[129.43,36.64],[129.44,36.47],[129.43,36.38],[129.39,36.32],[129.4,36.05],[129.43,36.02],[129.46,36.01],[129.51,36.04],[129.57,36.05],[129.56,35.95],[129.42,35.5],[129.33,35.33],[129.21,35.18],[129.08,35.12],[128.98,35.1],[128.8,35.09],[128.64,35.12],[128.51,35.1],[128.46,35.07],[128.42,35.02],[128.45,34.93],[128.44,34.87],[128.39,34.88],[128.28,34.91],[128.15,34.92],[128.09,34.93],[128.04,35.02],[127.98,35.02],[127.87,34.97],[127.72,34.95],[127.66,34.93],[127.64,34.89],[127.66,34.84],[127.74,34.78],[127.72,34.72],[127.63,34.69],[127.56,34.77],[127.52,34.84],[127.48,34.84],[127.4,34.82],[127.39,34.74],[127.48,34.62],[127.4,34.55],[127.38,34.5],[127.33,34.46],[127.17,34.55],[127.19,34.6],[127.26,34.66],[127.27,34.72],[127.25,34.76],[127.03,34.61],[126.9,34.44],[126.83,34.45],[126.8,34.49],[126.75,34.51],[126.61,34.4],[126.58,34.32],[126.53,34.31],[126.51,34.35],[126.51,34.43],[126.48,34.49],[126.33,34.59],[126.26,34.67],[126.3,34.72],[126.43,34.7],[126.53,34.7],[126.5,34.74],[126.47,34.76],[126.54,34.78],[126.59,34.82],[126.55,34.84],[126.48,34.81],[126.42,34.82],[126.4,34.93],[126.33,35.05],[126.29,35.15],[126.36,35.22],[126.46,35.46],[126.49,35.5],[126.58,35.53],[126.61,35.57],[126.49,35.61],[126.49,35.65],[126.72,35.77],[126.75,35.87],[126.72,35.9],[126.65,35.92],[126.69,36.01],[126.54,36.17],[126.56,36.24],[126.55,36.48],[126.51,36.59],[126.49,36.69],[126.39,36.65],[126.18,36.69],[126.16,36.77],[126.22,36.87],[126.35,36.96],[126.43,36.97],[126.49,37.01],[126.58,37.02],[126.69,36.96],[126.78,36.95],[126.84,36.85],[126.87,36.82],[126.88,36.86],[126.96,36.91],[126.98,36.94],[126.96,36.96],[126.87,36.98],[126.75,37.19],[126.79,37.3],[126.65,37.45],[126.66,37.55],[126.58,37.65],[126.56,37.72],[126.58,37.74],[126.62,37.76],[126.63,37.78],[126.37,37.88],[126.2,37.83],[126.16,37.76],[126.12,37.74],[126.05,37.87],[125.94,37.87],[125.77,37.98],[125.69,37.96],[125.68,37.92],[125.58,37.81],[125.45,37.73],[125.41,37.72],[125.36,37.73],[125.36,37.75],[125.31,37.84],[125.1,37.88],[124.99,37.93],[125.25,38.06],[125.21,38.08],[125.16,38.09],[125,38.08],[124.91,38.11],[124.78,38.1],[124.69,38.13],[124.88,38.23],[124.88,38.34],[124.97,38.48],[125.07,38.56],[125.31,38.66],[125.55,38.69],[125.49,38.73],[125.42,38.75],[125.3,38.74],[125.17,38.81],[125.16,38.87],[125.41,39.29],[125.41,39.33],[125.37,39.43],[125.36,39.53],[125.18,39.58],[125.1,39.59],[124.78,39.76],[124.74,39.74],[124.73,39.65],[124.64,39.62],[124.61,39.72],[124.56,39.79],[124.4,39.87],[124.35,39.91],[124.38,40],[124.35,40.01],[124.27,39.92],[124.11,39.84],[123.76,39.82],[123.65,39.88],[123.58,39.79],[123.49,39.77],[123.35,39.76],[123.27,39.73],[123.23,39.69],[123.03,39.67],[122.96,39.62],[122.84,39.6],[122.33,39.37],[122.12,39.15],[121.98,39.05],[121.92,39.04],[121.86,39],[121.81,38.99],[121.75,39.01],[121.68,39],[121.63,38.95],[121.67,38.89],[121.65,38.87],[121.52,38.83],[121.32,38.81],[121.21,38.74],[121.16,38.73],[121.12,38.81],[121.11,38.92],[121.26,38.96],[121.68,39.11],[121.63,39.22],[121.67,39.27],[121.82,39.39],[121.78,39.4],[121.51,39.38],[121.28,39.38],[121.3,39.45],[121.27,39.55],[121.41,39.62],[121.47,39.64],[121.52,39.64],[121.51,39.69],[121.47,39.76],[121.52,39.84],[121.8,39.95],[121.87,40.05],[121.98,40.14],[122.19,40.36],[122.26,40.5],[122.28,40.54],[122.18,40.6],[122.14,40.69],[121.86,40.84],[121.83,40.97],[121.81,40.97],[121.77,40.88],[121.73,40.85],[121.6,40.84],[121.54,40.88],[121.17,40.9],[121.09,40.84],[120.92,40.68],[120.84,40.65],[120.77,40.59],[120.48,40.23],[120.37,40.2],[119.85,39.99],[119.59,39.9],[119.39,39.75],[119.26,39.56],[119.22,39.41],[119.04,39.22],[118.98,39.18],[118.91,39.17],[118.83,39.17],[118.75,39.16],[118.63,39.18],[118.3,39.07],[118.15,39.2],[118.04,39.23],[117.87,39.19],[117.78,39.13],[117.62,38.85],[117.55,38.69],[117.56,38.62],[117.66,38.42],[117.77,38.31],[118.02,38.18],[118.54,38.09],[118.67,38.13],[118.8,38.13],[118.94,38.04],[119.03,37.9],[119.04,37.78],[119.07,37.75],[119.09,37.7],[118.99,37.64],[118.95,37.49],[118.95,37.33],[119,37.28],[119.11,37.2],[119.29,37.14],[119.45,37.12],[119.76,37.16],[119.89,37.25],[119.88,37.35],[120.16,37.49],[120.31,37.62],[120.26,37.68],[120.37,37.7],[120.75,37.83],[121.05,37.73],[121.22,37.6],[121.39,37.58],[121.64,37.46],[121.97,37.45],[122.06,37.53],[122.11,37.52],[122.17,37.46],[122.34,37.41],[122.49,37.41],[122.6,37.43],[122.67,37.4],[122.57,37.32],[122.59,37.18],[122.52,37.14],[122.45,37.07],[122.52,37],[122.52,36.95],[122.34,36.83],[122.27,36.83],[122.24,36.85],[122.2,36.93],[122.16,36.96],[122.05,36.97],[121.93,36.96],[121.67,36.84],[121.41,36.74],[121.14,36.66],[121.05,36.61],[120.99,36.6],[120.88,36.63],[120.81,36.63],[120.8,36.61],[120.88,36.54],[120.91,36.48],[120.9,36.44],[120.85,36.43],[120.78,36.46],[120.71,36.41],[120.68,36.34],[120.68,36.17],[120.64,36.13],[120.52,36.11],[120.39,36.05],[120.35,36.08],[120.33,36.11],[120.34,36.19],[120.33,36.23],[120.27,36.23],[120.18,36.2],[120.09,36.12],[120.18,36.02],[120.27,36.01],[120.28,35.98],[120.22,35.94],[120.06,35.86],[120.03,35.8],[119.98,35.74],[119.87,35.64],[119.72,35.59],[119.53,35.36],[119.43,35.3],[119.35,35.11],[119.22,35.01],[119.17,34.85],[119.2,34.75],[119.35,34.75],[119.43,34.71],[119.58,34.58],[119.77,34.5],[119.96,34.45],[120.2,34.33],[120.27,34.27],[120.32,34.17],[120.43,33.87],[120.5,33.72],[120.5,33.64],[120.62,33.49],[120.73,33.24],[120.87,33.02],[120.9,32.84],[120.85,32.76],[120.85,32.66],[120.99,32.57],[121.29,32.46],[121.34,32.42],[121.4,32.37],[121.4,32.21],[121.45,32.15],[121.49,32.12],[121.67,32.05],[121.75,31.99],[121.83,31.9],[121.87,31.7],[121.76,31.7],[121.68,31.71],[121.35,31.86],[121.27,31.86],[121.15,31.84],[120.97,31.87],[120.79,32.03],[120.66,32.08],[120.52,32.11],[120.18,31.97],[120.1,31.98],[120.04,31.94],[120.19,31.91],[120.35,31.95],[120.5,32.02],[120.72,31.98],[120.79,31.82],[120.94,31.75],[121.06,31.72],[121.2,31.63],[121.35,31.48],[121.66,31.32],[121.79,31.16],[121.83,31.06],[121.88,30.92],[121.77,30.87],[121.53,30.84],[121.42,30.79],[121.31,30.7],[121,30.56],[120.9,30.39],[120.82,30.36],[120.63,30.39],[120.45,30.39],[120.25,30.28],[120.19,30.24],[120.26,30.26],[120.35,30.25],[120.5,30.3],[120.63,30.13],[120.9,30.16],[121.16,30.3],[121.26,30.3],[121.34,30.28],[121.43,30.23],[121.68,29.98],[121.81,29.95],[121.94,29.89],[122.08,29.87],[121.91,29.78],[121.68,29.58],[121.58,29.54],[121.51,29.48],[121.69,29.51],[121.82,29.61],[121.89,29.63],[121.94,29.61],[121.97,29.49],[121.93,29.2],[121.81,29.2],[121.79,29.23],[121.72,29.26],[121.66,29.24],[121.53,29.24],[121.49,29.2]],
+  [[138.6,35.09],[138.58,35.09],[138.51,34.99],[138.35,34.85],[138.25,34.73],[138.19,34.6],[137.98,34.64],[137.54,34.66],[137.32,34.64],[137.06,34.58],[137.08,34.62],[137.29,34.7],[137.29,34.73],[137.28,34.77],[137.1,34.76],[137.03,34.77],[137.01,34.81],[136.96,34.84],[136.94,34.81],[136.94,34.72],[136.91,34.71],[136.87,34.73],[136.88,34.81],[136.85,34.98],[136.9,35.04],[136.85,35.06],[136.74,35.02],[136.69,34.98],[136.58,34.79],[136.53,34.68],[136.62,34.59],[136.88,34.43],[136.88,34.38],[136.85,34.32],[136.79,34.3],[136.54,34.26],[136.33,34.18],[135.92,33.56],[135.69,33.49],[135.45,33.55],[135.35,33.72],[135.18,33.9],[135.13,34.01],[135.13,34.18],[135.1,34.29],[135.31,34.42],[135.41,34.55],[135.42,34.62],[135.35,34.65],[135.2,34.65],[135.04,34.63],[134.93,34.66],[134.74,34.77],[134.58,34.77],[134.36,34.72],[134.25,34.71],[133.97,34.53],[133.88,34.49],[133.68,34.49],[133.47,34.43],[133.44,34.43],[133.21,34.34],[133.14,34.3],[133.02,34.33],[132.78,34.26],[132.66,34.25],[132.53,34.29],[132.42,34.35],[132.31,34.33],[132.24,34.23],[132.2,34.03],[132.16,33.94],[132.15,33.84],[132.09,33.85],[131.74,34.05],[131.48,34.02],[131.32,33.97],[131.23,33.95],[131.15,33.98],[131.07,34.02],[131,34.01],[130.92,33.98],[130.89,34.26],[130.9,34.3],[131,34.39],[131.13,34.41],[131.26,34.39],[131.35,34.41],[131.61,34.62],[131.86,34.73],[132.06,34.9],[132.26,35.02],[132.41,35.16],[132.62,35.31],[132.7,35.42],[132.75,35.45],[132.92,35.51],[133.16,35.56],[133.27,35.56],[133.38,35.46],[133.5,35.5],[133.62,35.51],[133.74,35.49],[133.98,35.51],[134.21,35.54],[134.46,35.63],[134.88,35.66],[135.17,35.75],[135.26,35.72],[135.27,35.66],[135.23,35.59],[135.27,35.55],[135.33,35.53],[135.6,35.52],[135.68,35.5],[135.9,35.61],[136.02,35.68],[136.09,35.77],[136.02,35.87],[136.01,35.99],[136.07,36.12],[136.16,36.22],[136.36,36.36],[136.7,36.74],[136.75,36.95],[136.72,37.2],[136.84,37.38],[137.2,37.5],[137.32,37.52],[137.34,37.48],[137.34,37.44],[137.15,37.28],[137.05,37.22],[136.92,37.17],[136.9,37.12],[136.99,37.03],[137.02,36.96],[137.02,36.84],[137.12,36.77],[137.3,36.75],[137.34,36.77],[137.51,36.95],[137.91,37.06],[138.11,37.15],[138.22,37.17],[138.32,37.22],[138.6,37.44]],
+  [[131.18,33.6],[131.37,33.57],[131.58,33.65],[131.64,33.64],[131.7,33.6],[131.72,33.55],[131.71,33.5],[131.54,33.27],[131.72,33.25],[131.9,33.26],[131.85,33.18],[131.85,33.12],[131.95,33.05],[131.91,32.97],[132.01,32.92],[132,32.88],[131.73,32.59],[131.66,32.47],[131.56,32.22],[131.46,31.88],[131.47,31.78],[131.46,31.67],[131.34,31.41],[131.25,31.41],[131.14,31.44],[131.07,31.44],[131.03,31.38],[131.1,31.26],[130.9,31.11],[130.69,31.02],[130.68,31.06],[130.76,31.16],[130.79,31.27],[130.77,31.38],[130.71,31.53],[130.7,31.58],[130.78,31.6],[130.8,31.62],[130.8,31.67],[130.78,31.71],[130.66,31.72],[130.56,31.56],[130.53,31.46],[130.54,31.4],[130.57,31.35],[130.65,31.27],[130.59,31.18],[130.2,31.29],[130.15,31.41],[130.29,31.45],[130.32,31.6],[130.27,31.7],[130.19,31.77],[130.21,31.85],[130.19,32.09],[130.21,32.12],[130.32,32.14],[130.4,32.22],[130.56,32.46],[130.64,32.62],[130.56,32.63],[130.5,32.66],[130.57,32.73],[130.55,32.83],[130.44,32.95],[130.38,33.09],[130.24,33.18],[130.13,33.1],[130.17,33.01],[130.18,32.85],[130.22,32.85],[130.28,32.87],[130.33,32.85],[130.35,32.81],[130.36,32.76],[130.34,32.7],[130.3,32.67],[130.25,32.68],[130.15,32.75],[130.05,32.77],[129.95,32.72],[129.85,32.62],[129.77,32.57],[129.81,32.65],[129.83,32.73],[129.69,32.88],[129.66,32.99],[129.68,33.06],[129.78,32.99],[129.83,32.89],[129.9,32.85],[129.99,32.85],[129.9,33.02],[129.58,33.24],[129.61,33.34],[129.66,33.37],[129.84,33.32],[129.86,33.38],[129.83,33.44],[129.92,33.48],[130.07,33.52],[130.17,33.6],[130.28,33.6],[130.37,33.63],[130.44,33.73],[130.48,33.84],[130.67,33.91],[130.72,33.93],[130.84,33.92],[130.95,33.87],[131.06,33.67]],
+  [[134.36,34.26],[134.5,34.22],[134.64,34.23],[134.63,34.04],[134.66,33.98],[134.69,33.93],[134.68,33.85],[134.74,33.82],[134.55,33.73],[134.38,33.61],[134.24,33.44],[134.18,33.25],[134.12,33.29],[133.96,33.45],[133.85,33.49],[133.69,33.52],[133.63,33.51],[133.29,33.36],[133.15,33.08],[133.1,33.03],[133.05,33.01],[133.02,32.98],[132.98,32.84],[132.87,32.76],[132.8,32.75],[132.69,32.78],[132.64,32.76],[132.71,32.9],[132.6,32.92],[132.5,32.92],[132.49,33.01],[132.43,33.06],[132.48,33.13],[132.48,33.18],[132.5,33.21],[132.51,33.26],[132.51,33.29],[132.44,33.3],[132.41,33.33],[132.41,33.43],[132.28,33.42],[132.09,33.34],[132.03,33.34],[132.11,33.4],[132.37,33.51],[132.54,33.63],[132.64,33.69],[132.78,33.99],[132.94,34.09],[132.99,34.09],[133.05,34],[133.13,33.93],[133.35,33.98],[133.47,33.97],[133.58,34.02],[133.63,34.07],[133.64,34.13],[133.6,34.24],[133.71,34.24],[133.83,34.31],[133.95,34.35],[134.08,34.36],[134.22,34.32]],
+  [[126.33,33.22],[126.28,33.2],[126.24,33.22],[126.17,33.31],[126.2,33.37],[126.34,33.46],[126.7,33.55],[126.76,33.55],[126.9,33.52],[126.93,33.44],[126.87,33.34],[126.71,33.27],[126.58,33.24]],
+  [[138.34,37.82],[138.25,37.82],[138.22,37.83],[138.28,37.85],[138.32,37.97],[138.32,37.99],[138.25,37.99],[138.25,38.08],[138.31,38.16],[138.5,38.32],[138.51,38.26],[138.45,38.08],[138.57,38.07],[138.5,37.9]],
+  [[121.86,31.49],[121.78,31.46],[121.52,31.55],[121.34,31.64],[121.23,31.76],[121.21,31.8],[121.34,31.8],[121.46,31.76],[121.49,31.69],[121.54,31.67],[121.58,31.64],[121.81,31.55],[121.84,31.53]],
+  [[130.08,32.23],[130,32.19],[129.99,32.23],[129.96,32.24],[130.02,32.29],[130.01,32.31],[129.98,32.35],[130.02,32.47],[130.01,32.52],[130.17,32.54],[130.2,32.49],[130.2,32.34]],
+  [[134.93,34.29],[134.82,34.2],[134.73,34.21],[134.68,34.25],[134.67,34.29],[134.76,34.37],[134.83,34.47],[134.96,34.55],[135,34.54],[134.91,34.4]],
+  [[128.74,34.8],[128.65,34.74],[128.52,34.82],[128.49,34.87],[128.67,35.01],[128.72,35.01]],
+  [[129.39,34.35],[129.37,34.31],[129.3,34.34],[129.27,34.37],[129.33,34.52],[129.33,34.61],[129.45,34.69],[129.48,34.65],[129.47,34.54],[129.38,34.42]],
+  [[130.62,30.26],[130.51,30.24],[130.45,30.27],[130.39,30.39],[130.5,30.47],[130.67,30.37]],
+  [[122.3,29.96],[122.28,29.94],[122.16,30],[122.02,30.01],[121.98,30.06],[121.97,30.14],[122.11,30.14],[122.28,30.07],[122.32,30.03]],
+  [[130.96,30.4],[130.87,30.39],[130.87,30.44],[130.94,30.57],[130.95,30.67],[131.01,30.79],[131.06,30.83],[131.08,30.79],[131.06,30.64],[130.99,30.53]],
+  [[128.07,34.81],[128.06,34.71],[127.98,34.7],[127.94,34.77],[127.9,34.73],[127.87,34.73],[127.84,34.81],[127.83,34.88],[127.92,34.92],[127.97,34.89],[128.04,34.88]],
+  [[126.23,34.37],[126.17,34.35],[126.11,34.4],[126.12,34.44],[126.25,34.56],[126.34,34.55],[126.38,34.5],[126.33,34.43]],
+  [[128.66,32.78],[128.7,32.76],[128.81,32.78],[128.84,32.76],[128.9,32.65],[128.79,32.64],[128.75,32.59],[128.66,32.63],[128.65,32.66]],
+  [[129.28,34.12],[129.21,34.08],[129.19,34.15],[129.22,34.32],[129.34,34.28],[129.34,34.23]],
+  [[129.08,32.84],[129.05,32.83],[129,32.95],[129.03,32.97],[129.11,33.13],[129.15,33],[129.18,32.99],[129.15,32.95],[129.11,32.93]],
+  [[126.52,37.74],[126.52,37.6],[126.42,37.62],[126.37,37.77],[126.41,37.82],[126.49,37.78]],
+  [[133.37,36.2],[133.32,36.17],[133.24,36.18],[133.19,36.23],[133.21,36.29],[133.3,36.34],[133.38,36.25]],
+  [[126.17,34.73],[126.16,34.71],[126.11,34.71],[126.05,34.84],[126.01,34.87],[126.08,34.91],[126.17,34.83]],
+  [[130.38,32.42],[130.29,32.42],[130.26,32.43],[130.24,32.46],[130.37,32.53],[130.46,32.52],[130.42,32.46]],
+  [[132.27,33.95],[132.31,33.91],[132.43,33.92],[132.44,33.91],[132.36,33.85],[132.27,33.87],[132.21,33.87],[132.21,33.95]],
+  [[129.49,33.22],[129.42,33.18],[129.37,33.18],[129.42,33.23],[129.46,33.33],[129.57,33.36],[129.51,33.28]],
+  [[134.35,34.48],[134.25,34.42],[134.24,34.47],[134.19,34.5],[134.18,34.52],[134.33,34.53],[134.37,34.52]],
+  [[129.8,33.75],[129.73,33.71],[129.68,33.74],[129.72,33.86],[129.78,33.83]],
+  [[126.42,36.49],[126.4,36.43],[126.34,36.47],[126.32,36.61],[126.39,36.57]],
+  [[130.92,37.48],[130.87,37.45],[130.82,37.48],[130.81,37.51],[130.84,37.54],[130.9,37.55],[130.93,37.53]],
+  [[126.75,34.34],[126.77,34.3],[126.69,34.3],[126.65,34.35],[126.65,34.39],[126.7,34.4]],
+  [[122.17,29.68],[122.17,29.66],[122.08,29.73],[122.04,29.74],[122.06,29.77],[122.12,29.78],[122.17,29.7]],
+  [[124.75,37.98],[124.75,37.95],[124.7,37.92],[124.66,37.92],[124.62,37.95],[124.64,37.98],[124.66,37.97],[124.72,37.99]],
+  [[129.72,31.66],[129.69,31.64],[129.71,31.72],[129.79,31.79],[129.79,31.74]],
+  [[132.58,34.12],[132.55,34.08],[132.46,34.09],[132.54,34.17],[132.56,34.13]],
+  [[122.4,29.89],[122.39,29.85],[122.37,29.85],[122.33,29.93],[122.35,29.95],[122.4,29.95]],
+  [[124.91,39.54],[124.85,39.51],[124.85,39.56],[124.89,39.6],[124.94,39.61]],
+  [[131.86,37.24],[131.87,37.25],[131.88,37.24],[131.86,37.24]],
+  [[131.86,37.25],[131.87,37.25],[131.87,37.24],[131.86,37.24]]
+]
     ];
+    const ALL_LANDS = LAND_LL.map(poly => poly.map(geoPt));
+    const LAND_MAIN = ALL_LANDS[0]; // 유라시아 본토(한반도·요동·산둥·연해주 포함) 클리핑 폴리곤
 
-    const MOUNTAIN_CHAINS = [
-      { seed: 1.3, step: 26, pts: [[800,170],[840,245],[866,332],[892,432],[908,532],[924,642],[940,762],[956,882],[960,984],[942,1082],[906,1170],[868,1246],[832,1312]], big: true },
-      { seed: 2.7, step: 30, pts: [[772,214],[738,300],[716,386],[702,470],[690,546]] },
-      { seed: 4.1, step: 32, pts: [[650,182],[616,236],[590,292]] },
-      { seed: 5.6, step: 30, pts: [[150,190],[190,275],[226,350]] },
-      { seed: 6.9, step: 30, pts: [[548,700],[576,736],[602,762]] },
-      { seed: 8.2, step: 28, pts: [[632,1318],[664,1340],[694,1362]] },
-      { seed: 9.5, step: 28, pts: [[676,1092],[700,1120]] },
-      { seed: 10.8, step: 28, pts: [[920,790],[938,836]] }
+    // ── 실좌표 하천 (압록강·두만강·대동강·청천강·한강·금강·낙동강·섬진강·요하) ──
+    const RIVER_LL = [
+      { name: "압록강", lw: 5.2, lbl: [126.55, 41.88], pts: [[128.05,41.98],[127.65,41.78],[127.2,41.72],[126.85,41.62],[126.55,41.42],[126.18,41.12],[125.85,40.86],[125.45,40.72],[125.0,40.68],[124.62,40.42],[124.32,40.05],[124.12,39.82]] },
+      { name: "두만강", lw: 3.6, lbl: [129.25, 42.72], pts: [[128.12,42.0],[128.55,42.1],[128.95,42.32],[129.4,42.45],[129.9,42.68],[130.3,42.56],[130.55,42.36],[130.68,42.06]] },
+      { name: "대동강", lw: 4.2, lbl: [125.98, 39.14], pts: [[126.9,40.3],[126.6,40.02],[126.25,39.72],[125.95,39.38],[125.75,39.02],[125.5,38.86],[125.2,38.72]] },
+      { name: "청천강", lw: 3.6, lbl: [125.95, 39.98], pts: [[126.45,40.25],[126.2,40.05],[125.95,39.86],[125.72,39.62],[125.45,39.52],[125.25,39.48]] },
+      { name: "한강", lw: 4.4, lbl: [127.55, 37.2], pts: [[128.6,37.3],[128.35,37.12],[128.05,37.0],[127.8,37.06],[127.55,37.3],[127.35,37.46],[127.1,37.53],[126.85,37.6],[126.6,37.74]] },
+      { name: "북한강", lw: 3.0, lbl: null, pts: [[128.15,38.1],[127.95,37.85],[127.73,37.88],[127.55,37.55],[127.35,37.46]] },
+      { name: "금강", lw: 3.8, lbl: [127.62, 36.32], pts: [[127.45,35.85],[127.58,36.12],[127.5,36.35],[127.12,36.46],[126.91,36.28],[126.72,36.15],[126.55,36.02]] },
+      { name: "낙동강", lw: 4.4, lbl: [128.72, 35.62], pts: [[128.75,37.05],[128.65,36.82],[128.72,36.58],[128.55,36.45],[128.3,36.42],[128.18,36.41],[128.35,36.2],[128.5,36.0],[128.52,35.85],[128.4,35.72],[128.45,35.55],[128.75,35.45],[128.95,35.25],[128.98,35.07]] },
+      { name: "섬진강", lw: 3.2, lbl: [127.2, 35.42], pts: [[127.35,35.65],[127.3,35.45],[127.45,35.2],[127.62,34.98]] },
+      { name: "요하", lw: 4.0, lbl: [122.85, 41.9], pts: [[123.55,43.2],[123.1,42.7],[122.75,42.2],[122.6,41.7],[122.35,41.25],[122.1,40.9],[121.85,40.72]] }
     ];
+    const RIVERS = RIVER_LL.map(r => ({ name: r.name, lw: r.lw, pts: llPath(r.pts), lbl: r.lbl ? ll(r.lbl[0], r.lbl[1]) : null }));
+
+    // ── 도로가 바다를 가로지르지 않도록 두는 실지형 경유지 (경도, 위도) — 키는 도시 id 사전순 ──
+    const ROAD_VIA_LL = {
+      "geonan-pyeongyang": [[123.6,40.62],[124.05,40.4],[124.45,40.12],[124.78,39.86],[125.25,39.72],[125.66,39.62]],
+      "hansan-sangju": [[127.55,37.6],[127.95,37.32],[128.25,37.08],[128.45,36.89]],
+      "daeya-sabi": [[127.5,36.14]],
+      "juryu-sabi": [[126.82,35.82],[126.95,36.0]]
+    };
+    function roadAidPts(cId, dId) {
+      const key = [cId, dId].sort().join("-"), via = ROAD_VIA_LL[key];
+      if (!via) return [];
+      const rev = cId > dId;
+      return (rev ? via.slice().reverse() : via).map(p => geoPt(p));
+    }
+    function cityPt(c) { return [c.x + (c.pin ? c.pin[0] : 0), c.y + (c.pin ? c.pin[1] : 0)]; }
+    function passPt(ps) { return [ps.x + (ps.pin ? ps.pin[0] : 0), ps.y + (ps.pin ? ps.pin[1] : 0)]; }
+    function roadPath(c, d) { const a = cityPt(c), b = cityPt(d); return [a].concat(roadAidPts(c.id, d.id), [b]); }
+
+    // ── 산맥 능선 (실좌표): 백두대간·함경·랑림·태백·소백·차령·노령 + 요동 구릉·장백산지 ──
+    const RANGE_LL = [
+      { name: "함경산맥", seed: 1.3, size: 1.0, density: 30, pts: [[128.55,42.15],[128.95,41.78],[129.15,41.3],[129.05,40.8],[128.78,40.35],[128.48,39.98]] },
+      { name: "랑림산맥", seed: 2.7, size: 1.02, density: 30, pts: [[126.75,41.05],[127.2,40.75],[127.55,40.4],[127.65,39.98],[127.5,39.58]] },
+      { name: "백두대간", seed: 4.1, size: 1.08, density: 28, pts: [[128.0,41.9],[127.7,41.45],[127.45,40.95],[127.45,40.45],[127.6,39.98],[128.0,39.48],[128.35,38.98],[128.6,38.48],[128.75,37.98],[128.85,37.48],[128.75,37.0],[128.5,36.75],[128.3,36.4],[128.15,36.1],[128.0,35.85],[127.85,35.6],[127.72,35.35]] },
+      { name: "태백산맥", seed: 5.6, size: 0.95, density: 30, pts: [[128.62,38.4],[128.9,38.05],[128.95,37.65],[129.0,37.25],[128.9,36.85],[128.68,36.45]] },
+      { name: "소백산맥", seed: 6.9, size: 0.92, density: 30, pts: [[128.5,36.85],[128.32,36.55],[128.2,36.25],[128.05,35.95],[127.9,35.65],[127.72,35.35]] },
+      { name: "차령산맥", seed: 8.2, size: 0.78, density: 32, pts: [[127.5,37.05],[127.3,36.85],[127.05,36.7],[126.85,36.62]] },
+      { name: "노령산맥", seed: 9.5, size: 0.78, density: 34, pts: [[127.35,35.95],[127.3,35.65],[127.15,35.35],[127.0,35.15]] },
+      { name: "묘향산줄기", seed: 10.8, size: 0.85, density: 32, pts: [[126.6,40.28],[126.32,39.98],[126.2,39.68]] },
+      { name: "언진산줄기", seed: 12.1, size: 0.8, density: 34, pts: [[127.05,39.35],[126.85,39.1],[126.75,38.85]] },
+      { name: "구월산줄기", seed: 13.4, size: 0.76, density: 34, pts: [[125.85,38.65],[125.95,38.45],[126.1,38.25]] },
+      { name: "요동 구릉", seed: 14.7, size: 0.8, density: 34, pts: [[123.3,41.25],[123.05,40.9],[122.85,40.55],[122.65,40.2]] },
+      { name: "장백산지", seed: 16.0, size: 0.8, density: 34, pts: [[127.35,42.45],[127.85,42.55],[128.4,42.5],[128.9,42.35]] }
+    ];
+    const RANGES = RANGE_LL.map(r => ({ seed: r.seed, size: r.size, density: r.density, pts: llPath(r.pts) }));
+    // 특별히 큰 산군 (지리산·설악산·금강산·한라산·묘향산)
+    const PEAK_LL = [
+      { n: "지리산", lon: 127.73, lat: 35.34, r: 27 },
+      { n: "설악산", lon: 128.47, lat: 38.12, r: 23 },
+      { n: "금강산", lon: 128.08, lat: 38.65, r: 24 },
+      { n: "한라산", lon: 126.53, lat: 33.36, r: 15 },
+      { n: "묘향산", lon: 126.25, lat: 39.98, r: 20 }
+    ];
+    const PEAKS = PEAK_LL.map((p, i) => { const q = ll(p.lon, p.lat); return { n: p.n, x: q[0], y: q[1], r: p.r, seed: 70 + i * 3.7 }; });
 
     const REGION_LABELS = [
-      { t: "요동", x: 392, y: 222, s: 26 }, { t: "옥저", x: 792, y: 436, s: 24 },
-      { t: "평안", x: 580, y: 752, s: 26 }, { t: "함경", x: 878, y: 500, s: 26 },
-      { t: "황해", x: 598, y: 900, s: 25 }, { t: "강원", x: 866, y: 992, s: 26 },
-      { t: "경기", x: 590, y: 1040, s: 24 }, { t: "충청", x: 524, y: 1160, s: 25 },
-      { t: "전라", x: 560, y: 1318, s: 26 }, { t: "경상", x: 862, y: 1184, s: 26 },
-      { t: "왜", x: 1300, y: 1430, s: 34 }, { t: "산둥", x: 92, y: 1300, s: 24 },
-      { t: "탐라", x: 518, y: 1548, s: 18 }
-    ];
+      { t: "요동", lon: 122.1, lat: 41.35, s: 25 }, { t: "만주", lon: 125.4, lat: 43.4, s: 26 },
+      { t: "옥저", lon: 128.25, lat: 40.55, s: 23 }, { t: "함경", lon: 128.7, lat: 41.35, s: 24 },
+      { t: "평안", lon: 126.2, lat: 39.4, s: 24 }, { t: "황해", lon: 125.75, lat: 38.35, s: 23 },
+      { t: "강원", lon: 128.15, lat: 38.2, s: 24 }, { t: "경기", lon: 126.75, lat: 37.3, s: 22 },
+      { t: "충청", lon: 127.55, lat: 36.75, s: 23 }, { t: "전라", lon: 126.4, lat: 35.15, s: 24 },
+      { t: "경상", lon: 128.75, lat: 36.0, s: 23 }, { t: "왜", lon: 130.8, lat: 33.05, s: 28 },
+      { t: "산둥", lon: 120.0, lat: 36.6, s: 22 }, { t: "탐라", lon: 126.55, lat: 33.02, s: 15 }
+    ].map(r => { const q = ll(r.lon, r.lat); return { ...r, x: q[0], y: q[1] }; });
     const SEA_LABELS = [
-      { t: "황 해", x: 300, y: 920, rot: -0.42, s: 40 }, { t: "동 해", x: 1140, y: 760, rot: 0.3, s: 46 },
-      { t: "남 해", x: 760, y: 1540, rot: 0, s: 32 }, { t: "발 해만", x: 62, y: 470, rot: -0.32, s: 28 }
-    ];
+      { t: "황 해", lon: 124.2, lat: 36.6, rot: -0.36, s: 40 }, { t: "동 해", lon: 131.5, lat: 37.9, rot: 0.22, s: 46 },
+      { t: "남 해", lon: 127.4, lat: 32.6, rot: 0, s: 30 }, { t: "발 해만", lon: 119.9, lat: 38.8, rot: -0.5, s: 24 }
+    ].map(s => { const q = ll(s.lon, s.lat); return { ...s, x: q[0], y: q[1] }; });
 
     function hexToRgb(hex) {
       const h = String(hex).replace("#", "");
@@ -842,60 +1061,97 @@
       paperToneCanvas = c; return c;
     }
 
-    function drawPeak(g, x, y, s, tone) {
-      const pal = [["#a8936a", "#6c5a3a"], ["#9d8a62", "#64533a"], ["#b29d72", "#746040"], ["#978456", "#5d4c34"]][Math.abs(tone) % 4];
-      g.fillStyle = "rgba(58,42,22,0.22)"; g.beginPath(); g.ellipse(x + s * 0.28, y + s * 0.42, s * 1.12, s * 0.32, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = pal[0]; g.beginPath(); g.moveTo(x - s, y + s * 0.4); g.lineTo(x - s * 0.06, y - s * 0.98); g.lineTo(x + s * 0.16, y + s * 0.4); g.closePath(); g.fill();
-      g.fillStyle = pal[1]; g.beginPath(); g.moveTo(x - s * 0.06, y - s * 0.98); g.lineTo(x + s * 0.16, y + s * 0.4); g.lineTo(x + s * 0.98, y + s * 0.4); g.closePath(); g.fill();
-      g.strokeStyle = "rgba(255,248,228,0.62)"; g.lineWidth = Math.max(0.9, s * 0.085);
-      g.beginPath(); g.moveTo(x - s * 0.06, y - s * 0.98); g.lineTo(x + s * 0.03, y - s * 0.3); g.stroke();
-      g.strokeStyle = "rgba(58,42,22,0.72)"; g.lineWidth = Math.max(0.8, s * 0.07);
-      g.beginPath(); g.moveTo(x - s * 0.06, y - s * 0.98); g.lineTo(x + s * 0.16, y + s * 0.4); g.lineTo(x + s * 0.98, y + s * 0.4); g.stroke();
+    // ---- 유기적 수채/먹 능선 군락 (뾰족한 삼각형 금지: 둥근 베지어 아치 여러 겹) ----
+    function drawRidgeCluster(g, x, y, r, seed) {
+      const rnd = (i) => seededRand(seed * 1.37 + i * 2.13);
+      // 1) 산자락 바닥 수채 번짐
+      const gw = r * 2.5, gy = y + r * 0.22;
+      const gr = g.createRadialGradient(x, gy, r * 0.1, x, gy, gw);
+      gr.addColorStop(0, "rgba(112,88,52,0.24)"); gr.addColorStop(0.55, "rgba(124,98,60,0.12)"); gr.addColorStop(1, "rgba(124,98,60,0)");
+      g.save(); g.translate(x, gy); g.scale(1, 0.5); g.translate(-x, -gy);
+      g.fillStyle = gr; g.beginPath(); g.arc(x, gy, gw, 0, Math.PI * 2); g.fill(); g.restore();
+      // 2) 겹겹 봉우리 (뒤→앞, 큰 봉우리 + 작은 곁봉)
+      const tones = [["#c6b384", "#8b7550"], ["#b39c70", "#77623f"], ["#cfbc8c", "#93805a"], ["#a8916a", "#6f5d3f"]];
+      const n = 3 + Math.floor(rnd(1) * 2);
+      const hills = [];
+      for (let i = 0; i < n; i++) {
+        const k = n === 1 ? 0 : (i / (n - 1) - 0.5);
+        const hx = x + k * r * 1.75 + (rnd(i + 2) - 0.5) * r * 0.5;
+        const hh = r * (i === 0 ? 1.0 : 0.6 + rnd(i + 5) * 0.36) * (1 - Math.abs(k) * 0.45);
+        const hw = r * (1.15 + rnd(i + 8) * 0.5);
+        hills.push({ hx, hy: y + (rnd(i + 11) - 0.5) * r * 0.28, hh, hw, t: Math.floor(rnd(i + 14) * 4) });
+      }
+      hills.sort((a, b) => a.hh - b.hh);
+      for (const h of hills) {
+        const pal = tones[h.t % 4];
+        // 둥근 능선 몸통
+        g.beginPath();
+        g.moveTo(h.hx - h.hw, h.hy);
+        g.bezierCurveTo(h.hx - h.hw * 0.56, h.hy - h.hh * 0.36, h.hx - h.hw * 0.24, h.hy - h.hh * 0.97, h.hx - h.hw * 0.03, h.hy - h.hh);
+        g.bezierCurveTo(h.hx + h.hw * 0.2, h.hy - h.hh * 0.95, h.hx + h.hw * 0.58, h.hy - h.hh * 0.38, h.hx + h.hw, h.hy);
+        g.quadraticCurveTo(h.hx, h.hy + h.hw * 0.14, h.hx - h.hw, h.hy);
+        g.closePath();
+        const lg = g.createLinearGradient(0, h.hy - h.hh, 0, h.hy + 2);
+        lg.addColorStop(0, rgba(pal[0], 0.82)); lg.addColorStop(0.6, rgba(pal[0], 0.66)); lg.addColorStop(1, rgba(pal[1], 0.78));
+        g.fillStyle = lg; g.fill();
+        // 좌측 사면 여린 빛
+        g.beginPath();
+        g.moveTo(h.hx - h.hw * 0.92, h.hy - h.hh * 0.03);
+        g.bezierCurveTo(h.hx - h.hw * 0.52, h.hy - h.hh * 0.36, h.hx - h.hw * 0.22, h.hy - h.hh * 0.9, h.hx - h.hw * 0.03, h.hy - h.hh);
+        g.strokeStyle = "rgba(255,247,226,0.44)"; g.lineWidth = Math.max(1, r * 0.055); g.lineCap = "round"; g.stroke();
+        // 우측 사면 먹선
+        g.beginPath();
+        g.moveTo(h.hx - h.hw * 0.03, h.hy - h.hh);
+        g.bezierCurveTo(h.hx + h.hw * 0.2, h.hy - h.hh * 0.95, h.hx + h.hw * 0.58, h.hy - h.hh * 0.38, h.hx + h.hw, h.hy);
+        g.strokeStyle = "rgba(72,52,28,0.44)"; g.lineWidth = Math.max(0.9, r * 0.05); g.stroke();
+      }
+      // 3) 산자락 소나무 점묘 (은은한 짙은 녹색)
+      const tn = 2 + Math.floor(rnd(21) * 2);
+      for (let i = 0; i < tn; i++) {
+        const tx = x + (rnd(31 + i) - 0.5) * r * 2.1, ty = y + r * (0.3 + rnd(41 + i) * 0.3);
+        const tr = r * (0.11 + rnd(51 + i) * 0.07);
+        g.fillStyle = "rgba(54,86,54,0.5)";
+        g.beginPath(); g.moveTo(tx, ty - tr * 1.7); g.lineTo(tx - tr, ty + tr * 0.6); g.lineTo(tx + tr, ty + tr * 0.6); g.closePath(); g.fill();
+        g.fillStyle = "rgba(34,60,36,0.42)";
+        g.beginPath(); g.moveTo(tx, ty - tr * 1.7); g.lineTo(tx + tr, ty + tr * 0.6); g.lineTo(tx + tr * 0.1, ty + tr * 0.6); g.closePath(); g.fill();
+      }
     }
-    function drawConifer(g, x, y, s) {
-      g.fillStyle = "rgba(44,74,44,0.86)";
-      g.beginPath(); g.moveTo(x, y - s * 1.15); g.lineTo(x - s * 0.62, y + s * 0.35); g.lineTo(x + s * 0.62, y + s * 0.35); g.closePath(); g.fill();
-      g.fillStyle = "rgba(30,56,32,0.85)";
-      g.beginPath(); g.moveTo(x, y - s * 1.15); g.lineTo(x + s * 0.62, y + s * 0.35); g.lineTo(x + s * 0.06, y + s * 0.35); g.closePath(); g.fill();
-      g.fillStyle = "rgba(255,240,200,0.25)";
-      g.beginPath(); g.moveTo(x, y - s * 1.15); g.lineTo(x - s * 0.30, y - s * 0.35); g.lineTo(x, y - s * 0.45); g.closePath(); g.fill();
-    }
-    function drawMountainChain(g, ch) {
-      const pts = ch.pts; let acc = 0; const segs = [];
+    function drawRange(g, rng) {
+      const pts = rng.pts, step = rng.density || 30;
+      let acc = 0; const segs = [];
       for (let i = 0; i < pts.length - 1; i++) {
         const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        segs.push({ a, b, L, start: acc }); acc += L;
+        segs.push({ a, b, L, s: acc }); acc += L;
       }
-      const total = acc, step = ch.step || 28; let n = 0;
-      for (let d = step * 0.4; d < total; d += step, n++) {
+      let n = 0;
+      for (let d = step * 0.35; d < acc; d += step * (0.78 + seededRand(rng.seed + n * 0.7) * 0.45), n++) {
         let seg = segs[segs.length - 1];
-        for (const s of segs) if (d >= s.start && d <= s.start + s.L) { seg = s; break; }
-        const u = (d - seg.start) / seg.L;
-        const dx = (seg.b[0] - seg.a[0]) / seg.L, dy = (seg.b[1] - seg.a[1]) / seg.L;
-        const j1 = (seededRand(ch.seed + n * 1.71) - 0.5) * step * 0.55;
-        const x = seg.a[0] + (seg.b[0] - seg.a[0]) * u - dy * j1;
-        const y = seg.a[1] + (seg.b[1] - seg.a[1]) * u + dx * j1;
-        const big = ch.big && n % 3 === 1;
-        const s = (big ? 27 : 19) + seededRand(ch.seed + n * 3.9) * 6;
-        drawPeak(g, x, y, s, n);
-        if (n % 2 === 0) {
-          for (let k = 0; k < 2; k++) {
-            const tx = x + (k === 0 ? -1 : 1) * (s * 0.85) + (seededRand(ch.seed + n * 4.1 + k) - 0.5) * 10;
-            const ty = y + s * 0.55 + (seededRand(ch.seed + n * 4.3 + k) - 0.5) * 6;
-            drawConifer(g, tx, ty, s * 0.42);
-          }
-        }
+        for (const s of segs) if (d >= s.s && d <= s.s + s.L) { seg = s; break; }
+        const u = (d - seg.s) / seg.L, dx = (seg.b[0] - seg.a[0]) / seg.L, dy = (seg.b[1] - seg.a[1]) / seg.L;
+        const j = (seededRand(rng.seed + n * 1.91) - 0.5) * step * 0.75;
+        const x = seg.a[0] + (seg.b[0] - seg.a[0]) * u - dy * j;
+        const y = seg.a[1] + (seg.b[1] - seg.a[1]) * u + dx * j;
+        const rr = (10 + seededRand(rng.seed + n * 3.17) * 6.5) * (rng.size || 1);
+        drawRidgeCluster(g, x, y, rr, rng.seed + n * 7.3);
       }
     }
     function drawBaekdu(g) {
-      const x = 800, y = 150;
-      g.fillStyle = "rgba(58,42,22,0.25)"; g.beginPath(); g.ellipse(x + 8, y + 18, 58, 18, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#9b875d"; g.beginPath(); g.moveTo(x - 52, y + 18); g.lineTo(x - 6, y - 46); g.lineTo(x + 12, y + 18); g.closePath(); g.fill();
-      g.fillStyle = "#6a5637"; g.beginPath(); g.moveTo(x - 6, y - 46); g.lineTo(x + 12, y + 18); g.lineTo(x + 52, y + 18); g.closePath(); g.fill();
-      g.fillStyle = "rgba(255,252,242,0.85)"; g.beginPath(); g.moveTo(x - 20, y - 22); g.lineTo(x - 6, y - 46); g.lineTo(x + 8, y - 22); g.lineTo(x - 2, y - 14); g.closePath(); g.fill();
-      g.fillStyle = "#4d9cc4"; g.beginPath(); g.ellipse(x - 2, y - 30, 11, 5.5, 0, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "rgba(230,250,255,0.8)"; g.lineWidth = 1.4; g.stroke();
-      g.font = "800 13px 'Noto Serif KR', 'Nanum Myeongjo', serif"; g.fillStyle = "rgba(60,40,18,0.8)"; g.textAlign = "center"; g.fillText("백두산", x, y - 62);
+      const [x, y] = ll(128.06, 42.0);
+      // 백두산 대산군: 둥근 능선 여러 겹 + 천지(칼데라 호수) + 설선
+      drawRidgeCluster(g, x - 24, y + 8, 26, 91.1);
+      drawRidgeCluster(g, x + 28, y + 10, 24, 92.7);
+      drawRidgeCluster(g, x, y - 2, 31, 93.3);
+      // 천지 호수
+      g.save();
+      g.fillStyle = "rgba(250,246,236,0.9)";
+      g.beginPath(); g.ellipse(x, y - 14, 16, 9.5, -0.12, 0, Math.PI * 2); g.fill();
+      const wg = g.createRadialGradient(x - 3, y - 17, 1, x, y - 14, 12);
+      wg.addColorStop(0, "#86cbe4"); wg.addColorStop(0.7, "#3f8fb8"); wg.addColorStop(1, "#2e6f93");
+      g.fillStyle = wg; g.beginPath(); g.ellipse(x, y - 14, 11, 6, -0.12, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(238,250,255,0.85)"; g.lineWidth = 1.2; g.stroke();
+      g.restore();
+      g.font = "800 13px 'Noto Serif KR', 'Nanum Myeongjo', serif"; g.fillStyle = "rgba(60,40,18,0.84)"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("백두산", x, y - 44);
     }
 
     let mapBase = null;
@@ -907,35 +1163,37 @@
       g.translate(-MAP_EXT.x0, -MAP_EXT.y0);
 
       // 1) 바다 기본 수채 그라디언트
-      const scx = MAP_W / 2, scy = MAP_H / 2;
-      const sea = g.createRadialGradient(scx, scy, 90, scx, scy, 1180);
-      sea.addColorStop(0, "#4a7f97"); sea.addColorStop(0.42, "#34667f"); sea.addColorStop(0.72, "#214560"); sea.addColorStop(1, "#152c3d");
+      const scx = 760, scy = 900;
+      const sea = g.createRadialGradient(scx, scy, 120, scx, scy, 1500);
+      sea.addColorStop(0, "#4d8299"); sea.addColorStop(0.42, "#35677f"); sea.addColorStop(0.74, "#214560"); sea.addColorStop(1, "#142a3a");
       g.fillStyle = sea; g.fillRect(MAP_EXT.x0, MAP_EXT.y0, MAP_EXT.w, MAP_EXT.h);
 
       // 2) 바다 물결 잔결
       g.strokeStyle = "rgba(214,238,248,0.16)"; g.lineWidth = 1.6; g.lineCap = "round";
-      for (let i = 0; i < 150; i++) {
+      for (let i = 0; i < 200; i++) {
         const x = MAP_EXT.x0 + seededRand(i * 4.3 + 21) * MAP_EXT.w, y = MAP_EXT.y0 + seededRand(i * 6.9 + 33) * MAP_EXT.h;
         if (ALL_LANDS.some(p => ptInPoly(x, y, p))) continue;
         let near = false;
-        for (const p of ALL_LANDS) { for (const q of p) if (Math.hypot(q[0] - x, q[1] - y) < 60) { near = true; break; } if (near) break; }
+        for (const p of ALL_LANDS) { for (let k = 0; k < p.length; k++) if (Math.hypot(p[k][0] - x, p[k][1] - y) < 58) { near = true; break; } if (near) break; }
         if (near) continue;
         const w = 14 + seededRand(i * 5.1 + 7) * 20;
         g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x - w * 0.5, y - 3.5, x, y); g.quadraticCurveTo(x + w * 0.5, y + 3.5, x + w, y); g.stroke();
       }
 
-      // 3) 연안 수심선 (짙은 바다 → 청록 림 → 얕은 물)
+      // 3) 연안 수심선 (짙은 바다 → 청록 림 → 얕은 물) — 실측 해안선 그대로
       g.lineJoin = "round"; g.lineCap = "round";
-      const rings = [[86, "rgba(20,52,74,0.30)"], [68, "rgba(46,108,132,0.38)"], [52, "rgba(64,146,164,0.46)"], [38, "rgba(86,180,186,0.55)"], [25, "rgba(116,210,206,0.62)"], [14, "rgba(160,232,224,0.7)"], [6, "rgba(214,246,238,0.85)"]];
+      const rings = [[70, "rgba(18,50,72,0.32)"], [55, "rgba(40,98,124,0.40)"], [42, "rgba(58,138,158,0.48)"], [31, "rgba(80,172,180,0.56)"], [21, "rgba(110,204,202,0.62)"], [12, "rgba(154,228,220,0.70)"], [5, "rgba(214,246,238,0.86)"]];
       for (const ring of rings) {
         g.strokeStyle = ring[1]; g.lineWidth = ring[0];
         for (const poly of ALL_LANDS) { polyPathAt(g, poly); g.stroke(); }
       }
 
       // 4) 육지 채색 (양피지 그라디언트 + 종이 결)
-      const landGrad = g.createLinearGradient(0, 0, 0, 1620);
-      landGrad.addColorStop(0, "#e3d3ab"); landGrad.addColorStop(0.34, "#d8c596"); landGrad.addColorStop(0.68, "#cbb584"); landGrad.addColorStop(1, "#bfa877");
+      const landGrad = g.createLinearGradient(0, 150, 0, 1520);
+      landGrad.addColorStop(0, "#e8d9b3"); landGrad.addColorStop(0.4, "#ddca9c"); landGrad.addColorStop(0.72, "#d0ba8b"); landGrad.addColorStop(1, "#c3ac7b");
       for (const poly of ALL_LANDS) { polyPathAt(g, poly); g.fillStyle = landGrad; g.fill(); }
+      // 해안 모래빛 띠
+      for (const poly of ALL_LANDS) { polyPathAt(g, poly); g.strokeStyle = "rgba(246,236,206,0.48)"; g.lineWidth = 7; g.stroke(); }
 
       g.save();
       g.beginPath();
@@ -945,54 +1203,54 @@
       g.fillStyle = g.createPattern(makePaperCanvas(), "repeat");
       g.fillRect(MAP_EXT.x0, MAP_EXT.y0, MAP_EXT.w, MAP_EXT.h);
       // 옅은 녹음·평야 결
-      for (let i = 0; i < 80; i++) {
-        const x = 100 + seededRand(i * 2.7 + 41) * 1150, y = 150 + seededRand(i * 4.9 + 43) * 1360;
+      for (let i = 0; i < 150; i++) {
+        const x = 60 + seededRand(i * 2.7 + 41) * 1300, y = 240 + seededRand(i * 4.9 + 43) * 1240;
         if (!ptInPoly(x, y, LAND_MAIN)) continue;
-        const r = 30 + seededRand(i * 3.3 + 47) * 70;
+        const r = 26 + seededRand(i * 3.3 + 47) * 62;
         const gr = g.createRadialGradient(x, y, 0, x, y, r);
-        gr.addColorStop(0, seededRand(i * 7.1 + 49) > 0.5 ? "rgba(116,140,74,0.14)" : "rgba(168,140,80,0.14)");
+        gr.addColorStop(0, seededRand(i * 7.1 + 49) > 0.5 ? "rgba(116,140,74,0.15)" : "rgba(168,140,80,0.14)");
         gr.addColorStop(1, "rgba(0,0,0,0)");
         g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
       }
-      // 산맥 지형 음영 (부드러운 고도 표현)
-      for (const ch of MOUNTAIN_CHAINS) {
+      // 산맥 고도 음영 (아주 부드러운 물빛 번짐)
+      for (const rng of RANGES) {
         g.save(); g.lineCap = "round"; g.lineJoin = "round";
-        smoothPathAt(g, ch.pts);
-        g.strokeStyle = "rgba(118,92,54,0.16)"; g.lineWidth = 78; g.stroke();
-        g.strokeStyle = "rgba(84,62,34,0.16)"; g.lineWidth = 46; g.stroke();
-        g.strokeStyle = "rgba(246,228,186,0.20)"; g.lineWidth = 20; g.stroke();
+        smoothPathAt(g, rng.pts);
+        g.strokeStyle = "rgba(118,92,54,0.13)"; g.lineWidth = 64; g.stroke();
+        g.strokeStyle = "rgba(84,62,34,0.10)"; g.lineWidth = 36; g.stroke();
+        g.strokeStyle = "rgba(246,228,186,0.16)"; g.lineWidth = 14; g.stroke();
         g.restore();
       }
       // 강 (테두리·본류·하이라이트 3중선)
       for (const rv of RIVERS) {
         g.save(); g.lineCap = "round"; g.lineJoin = "round";
-        smoothPathAt(g, rv.pts); g.strokeStyle = "rgba(34,78,104,0.5)"; g.lineWidth = rv.lw + 3.2; g.stroke();
+        smoothPathAt(g, rv.pts); g.strokeStyle = "rgba(34,78,104,0.46)"; g.lineWidth = rv.lw + 3.0; g.stroke();
         smoothPathAt(g, rv.pts); g.strokeStyle = "#3f8db5"; g.lineWidth = rv.lw; g.stroke();
-        g.translate(-0.9, -0.9);
-        smoothPathAt(g, rv.pts); g.strokeStyle = "rgba(190,232,244,0.75)"; g.lineWidth = 1.2; g.stroke();
+        g.translate(-0.8, -0.8);
+        smoothPathAt(g, rv.pts); g.strokeStyle = "rgba(190,232,244,0.72)"; g.lineWidth = 1.1; g.stroke();
         g.restore();
       }
       // 강 이름
       for (const rv of RIVERS) {
         if (!rv.lbl) continue;
-        g.save(); g.font = "700 13px 'Noto Serif KR', 'Nanum Myeongjo', serif"; g.fillStyle = "rgba(30,84,116,0.72)"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.save(); g.font = "700 11.5px 'Noto Serif KR', 'Nanum Myeongjo', serif"; g.fillStyle = "rgba(28,78,110,0.78)"; g.textAlign = "center"; g.textBaseline = "middle";
         g.fillText(rv.name, rv.lbl[0], rv.lbl[1]); g.restore();
       }
+      // 5) 산맥 능선 (유기적 수채 능선 군락) + 백두산
+      for (const rng of RANGES) drawRange(g, rng);
+      for (const pk of PEAKS) drawRidgeCluster(g, pk.x, pk.y, pk.r, pk.seed);
+      drawBaekdu(g);
       g.restore(); // clip 해제
 
       // 해안선 먹선 테두리
-      g.lineJoin = "round";
-      for (const poly of ALL_LANDS) { polyPathAt(g, poly); g.strokeStyle = "rgba(62,44,22,0.35)"; g.lineWidth = 6; g.stroke(); }
-      for (const poly of ALL_LANDS) { polyPathAt(g, poly); g.strokeStyle = "rgba(58,42,22,0.92)"; g.lineWidth = 2.2; g.stroke(); }
-
-      // 5) 산봉우리 & 소나무 능선
-      for (const ch of MOUNTAIN_CHAINS) drawMountainChain(g, ch);
-      drawBaekdu(g);
+      g.lineJoin = "round"; g.lineCap = "round";
+      for (const poly of ALL_LANDS) { polyPathAt(g, poly); g.strokeStyle = "rgba(62,44,22,0.26)"; g.lineWidth = 5.5; g.stroke(); }
+      for (const poly of ALL_LANDS) { polyPathAt(g, poly); g.strokeStyle = "rgba(58,42,22,0.92)"; g.lineWidth = 2.0; g.stroke(); }
 
       // 6) 지역명·바다명
       for (const r of REGION_LABELS) {
         g.save(); g.font = `900 ${r.s}px 'Noto Serif KR', 'Nanum Myeongjo', serif`; g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillStyle = "rgba(88,62,30,0.34)"; g.fillText(r.t, r.x + 1.2, r.y + 1.2);
+        g.fillStyle = "rgba(88,62,30,0.32)"; g.fillText(r.t, r.x + 1.2, r.y + 1.2);
         g.fillStyle = "rgba(250,240,214,0.22)"; g.fillText(r.t, r.x - 1, r.y - 1);
         g.fillStyle = "rgba(72,50,24,0.5)"; g.fillText(r.t, r.x, r.y);
         g.restore();
@@ -1021,12 +1279,16 @@
       for (const c of INITIAL_CITIES) for (const lid of c.links) {
         const key = [c.id, lid].sort().join("-"); if (seen.has(key)) continue; seen.add(key);
         const d = INITIAL_CITIES.find(x => x.id === lid); if (!d) continue;
-        for (const rv of RIVERS) {
-          for (let i = 0; i < rv.pts.length - 1; i++) {
-            const c1 = rv.pts[i], c2 = rv.pts[i + 1];
-            const it = segIntersect(c.x, c.y, d.x, d.y, c1[0], c1[1], c2[0], c2[1]); if (!it) continue;
-            const k = key + "|" + rv.name + "|" + i; if (hits[k]) continue; hits[k] = 1;
-            roadBridges.push({ x: c.x + (d.x - c.x) * it.t, y: c.y + (d.y - c.y) * it.t, ang: Math.atan2(d.y - c.y, d.x - c.x) });
+        const pts = roadPath(c, d);
+        for (let s = 0; s < pts.length - 1; s++) {
+          const A = pts[s], B = pts[s + 1];
+          for (const rv of RIVERS) {
+            for (let i = 0; i < rv.pts.length - 1; i++) {
+              const c1 = rv.pts[i], c2 = rv.pts[i + 1];
+              const it = segIntersect(A[0], A[1], B[0], B[1], c1[0], c1[1], c2[0], c2[1]); if (!it) continue;
+              const k = key + "|" + rv.name + "|" + s + "|" + i; if (hits[k]) continue; hits[k] = 1;
+              roadBridges.push({ x: A[0] + (B[0] - A[0]) * it.t, y: A[1] + (B[1] - A[1]) * it.t, ang: Math.atan2(B[1] - A[1], B[0] - A[0]) });
+            }
           }
         }
       }
@@ -1079,9 +1341,9 @@
       if (isPlayer) { mctx.fillStyle = "#ffe27a"; mctx.beginPath(); mctx.arc(cx - bw * 0.42, cy - bh * 0.42, Math.max(1.8, s * 0.12), 0, Math.PI * 2); mctx.fill(); }
     }
 
-    function drawPassToken(ps) {
+    function drawPassToken(ps, jobs) {
       const z = mCam.zoom;
-      const p = mProj(ps.x, ps.y), s = Math.max(10, 14.5 * z);
+      const pp = passPt(ps), p = mProj(pp[0], pp[1]), s = Math.max(9, 13 * z);
       const tot = totalTroops(ps.army);
       const held = ps.owner && tot > 0;
       const col = held ? FACTIONS[ps.owner].dot : "#9b8a6f";
@@ -1092,12 +1354,15 @@
       mctx.beginPath(); mctx.moveTo(p.sx - s * 0.5, p.sy + s * 0.42); mctx.lineTo(p.sx - s * 0.34, p.sy - s * 0.5); mctx.lineTo(p.sx + s * 0.34, p.sy - s * 0.5); mctx.lineTo(p.sx + s * 0.5, p.sy + s * 0.42); mctx.closePath(); mctx.fill(); mctx.stroke();
       mctx.fillStyle = col; mctx.beginPath(); mctx.moveTo(p.sx - s * 0.72, p.sy - s * 0.46); mctx.lineTo(p.sx, p.sy - s * 1.12); mctx.lineTo(p.sx + s * 0.72, p.sy - s * 0.46); mctx.closePath(); mctx.fill(); mctx.stroke();
       mctx.fillStyle = "#3a2a19"; mctx.beginPath(); mctx.arc(p.sx, p.sy + s * 0.3, s * 0.17, Math.PI, 0); mctx.lineTo(p.sx + s * 0.17, p.sy + s * 0.42); mctx.lineTo(p.sx - s * 0.17, p.sy + s * 0.42); mctx.closePath(); mctx.fill();
-      const lbl = `${tot > 0 ? "🏔 " : ""}${ps.name}${tot > 0 ? " · " + tot : ""}`;
-      drawPill(p.sx, p.sy + s * 1.7, lbl, {
-        fs: Math.max(9.5, Math.min(13, 10.5 * z)),
-        bg: held ? "rgba(30,22,14,0.92)" : "rgba(40,34,24,0.82)",
-        border: sel ? "#ffe375" : (held ? rgba(FACTIONS[ps.owner].dot, 0.9) : "rgba(150,130,96,0.75)"),
-        fg: held ? "#ffe9b8" : "#d8cbb0", dot: held ? FACTIONS[ps.owner].dot : null
+      if (!jobs) return;
+      jobs.push({
+        kind: "pass", ax: p.sx, ay: p.sy, s,
+        text: `${ps.name}${tot > 0 ? " · " + tot : ""}`,
+        fs: Math.max(9.5, Math.min(12.5, 8.4 + 3.6 * z)),
+        bg: held ? "rgba(30,22,14,0.92)" : "rgba(40,34,24,0.86)",
+        border: sel ? "#ffe375" : (held ? rgba(FACTIONS[ps.owner].dot, 0.9) : "rgba(156,136,100,0.8)"),
+        fg: held ? "#ffe9b8" : "#e2d6bc", dot: held ? FACTIONS[ps.owner].dot : null, lw: sel ? 1.8 : 1.1,
+        pref: ps.lblPref || "b"
       });
     }
 
@@ -1105,8 +1370,9 @@
       const z = mCam.zoom;
       const a = camp.cities.find(c => c.id === m.fromId), b = camp.cities.find(c => c.id === m.toId);
       if (!a || !b) return;
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+      const ap = cityPt(a), bp = cityPt(b);
+      const mx = (ap[0] + bp[0]) / 2, my = (ap[1] + bp[1]) / 2;
+      const dx = bp[0] - ap[0], dy = bp[1] - ap[1], len = Math.hypot(dx, dy) || 1;
       const p = mProj(mx - dy / len * 22, my + dx / len * 22), s = Math.max(10, 13.5 * z);
       const col = FACTIONS[m.owner].dot;
       mctx.fillStyle = "rgba(0,0,0,0.4)"; mctx.beginPath(); mctx.ellipse(p.sx + 1, p.sy + s * 0.9, s * 1.05, s * 0.32, 0, 0, Math.PI * 2); mctx.fill();
@@ -1126,9 +1392,96 @@
       drawPill(p.sx, p.sy + s * 2.3, lbl, { fs: Math.max(9, Math.min(12.5, 10.2 * z)), bg: "rgba(26,18,10,0.94)", border: col, fg: "#ffe9b8", dot: col });
     }
 
+    // ---- 도시·관문 이름표 겹침 회피 레이아웃 ----
+    const LABEL_SLOT_ORDER = {
+      b: ["b", "br", "bl", "r", "l", "t", "tr", "tl"],
+      t: ["t", "tr", "tl", "r", "l", "b", "br", "bl"],
+      r: ["r", "tr", "br", "t", "b", "tl", "bl", "l"],
+      l: ["l", "tl", "bl", "t", "b", "tr", "br", "r"]
+    };
+    function measurePill(text, fs, hasDot) {
+      mctx.save(); mctx.font = `900 ${fs}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
+      const tw = mctx.measureText(text).width; mctx.restore();
+      return { w: Math.ceil(tw + 14 + (hasDot ? 11 : 0)), h: Math.round(fs + 8) };
+    }
+    function overlapArea(a, b) {
+      const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      return w > 0 && h > 0 ? w * h : 0;
+    }
+    function labelSlotRect(slot, ax, ay, w, h, s) {
+      const hw = w / 2, hh = h / 2;
+      const yB = ay + s * 0.66 + hh + 3, yT = ay - s * 1.95 - hh - 3;
+      const offX = Math.max(6, hw - s * 0.85) * 0.78;
+      const xR = ax + offX, xL = ax - offX;
+      switch (slot) {
+        case "t":  return { x: ax - hw, y: yT - hh, w, h };
+        case "r":  return { x: ax + s * 1.0 + 3, y: ay - s * 0.5 - hh, w, h };
+        case "l":  return { x: ax - s * 1.0 - 3 - w, y: ay - s * 0.5 - hh, w, h };
+        case "tr": return { x: xR - hw, y: yT - hh, w, h };
+        case "tl": return { x: xL - hw, y: yT - hh, w, h };
+        case "br": return { x: xR - hw, y: yB - hh, w, h };
+        case "bl": return { x: xL - hw, y: yB - hh, w, h };
+        default:   return { x: ax - hw, y: yB - hh, w, h };   // "b"
+      }
+    }
+    function drawLabelJobs(jobs) {
+      const occupied = hudBlockers.slice();
+      // 아이콘·토큰은 이름표가 가리면 안 되는 장애물
+      for (const j of jobs) occupied.push({ x: j.ax - j.s * 0.92, y: j.ay - j.s * 1.95, w: j.s * 1.84, h: j.s * 2.6 });
+      for (const j of jobs) {
+        const m = measurePill(j.text, j.fs, !!j.dot);
+        const order = LABEL_SLOT_ORDER[j.pref] || LABEL_SLOT_ORDER.b;
+        let best = null;
+        for (const slot of order) {
+          const r = labelSlotRect(slot, j.ax, j.ay, m.w, m.h, j.s);
+          let ov = 0;
+          for (const o of occupied) ov += overlapArea(r, o);
+          if (!best || ov < best.ov) best = { r, ov, slot };
+          if (ov === 0) break;
+        }
+        occupied.push({ x: best.r.x - 1, y: best.r.y - 1, w: best.r.w + 2, h: best.r.h + 2 });
+        drawPill(best.r.x + best.r.w / 2, best.r.y + best.r.h / 2, j.text, { fs: j.fs, bg: j.bg, border: j.border, fg: j.fg, dot: j.dot, h: m.h, lw: j.lw });
+      }
+    }
+
+    // ---- HUD 겹침 방지 레이아웃: 상단 바·범례 실제 높이를 재서 CSS 변수(--topbar-b, --legend-h)와
+    //      이름표 회피 상자(hudBlockers)에 반영한다 ----
+    let hudTopB = 52, hudLegendH = 60, hudBlockers = [], hudPanelOpen = false;
+    function compassR() { return Math.max(20, Math.min(30, W * 0.026)); }
+    function compassCenter(R) { return { cx: W - R * 1.9, cy: hudTopB + 10 + R * 1.32 }; }
+    function syncHudPanelState() {
+      const p = document.getElementById("cityPanel");
+      const open = !!p && !p.classList.contains("hidden");
+      if (open !== hudPanelOpen) { hudPanelOpen = open; document.body.classList.toggle("cp-open", open); layoutMapHud(); }
+    }
+    function layoutMapHud() {
+      const mapHud = document.getElementById("mapHud");
+      if (!mapHud || mapHud.classList.contains("hidden")) return;
+      const root = document.documentElement.style;
+      const topEl = document.querySelector(".map-top"), zoomEl = document.querySelector(".map-zoom-pad"),
+            legendEl = document.querySelector(".map-legend"), hintEl = document.querySelector(".rotate-hint"),
+            panelEl = document.getElementById("cityPanel");
+      const tr = topEl.getBoundingClientRect();
+      hudTopB = Math.round(tr.bottom);
+      root.setProperty("--topbar-b", hudTopB + "px");
+      const lr = legendEl.getBoundingClientRect();
+      const legendVisible = lr.width > 0 && lr.height > 0;
+      hudLegendH = legendVisible ? Math.round(H - lr.top) : 0;
+      root.setProperty("--legend-h", hudLegendH + "px");
+      const blockers = [];
+      const addRect = (r) => { if (r && r.width > 0 && r.height > 0) blockers.push({ x: r.left, y: r.top, w: r.width, h: r.height }); };
+      addRect(tr); addRect(zoomEl.getBoundingClientRect());
+      if (legendVisible) addRect(lr);
+      addRect(hintEl.getBoundingClientRect());
+      if (panelEl && !panelEl.classList.contains("hidden")) addRect(panelEl.getBoundingClientRect());
+      const R = compassR(), c = compassCenter(R);
+      blockers.push({ x: c.cx - R * 1.3, y: c.cy - R * 1.3, w: R * 2.6, h: R * 2.6 });
+      hudBlockers = blockers;
+    }
+
     function drawCompassRose() {
-      const R = Math.max(20, Math.min(30, W * 0.026));
-      const cx = W - R * 1.9, cy = 46 + R * 1.55;
+      const R = compassR(), cc = compassCenter(R);
+      const cx = cc.cx, cy = cc.cy;
       mctx.save(); mctx.translate(cx, cy);
       const bg = mctx.createRadialGradient(0, 0, 2, 0, 0, R * 1.5);
       bg.addColorStop(0, "rgba(16,12,8,0.55)"); bg.addColorStop(1, "rgba(16,12,8,0)");
@@ -1168,22 +1521,23 @@
     function drawMap() {
       if (!camp) return;
       ensureMapBase();
+      syncHudPanelState();
       const z = mCam.zoom;
       // 1) 바다 (기본 지도와 같은 그라디언트 함수)
-      const scx = W * 0.5 + (MAP_W * 0.5 - mCam.x) * z, scy = H * 0.5 + (MAP_H * 0.5 - mCam.y) * z;
-      const sea = mctx.createRadialGradient(scx, scy, 90 * z, scx, scy, 1180 * z);
-      sea.addColorStop(0, "#4a7f97"); sea.addColorStop(0.42, "#34667f"); sea.addColorStop(0.72, "#214560"); sea.addColorStop(1, "#152c3d");
+      const scx = W * 0.5 + (760 - mCam.x) * z, scy = H * 0.5 + (900 - mCam.y) * z;
+      const sea = mctx.createRadialGradient(scx, scy, 120 * z, scx, scy, 1500 * z);
+      sea.addColorStop(0, "#4d8299"); sea.addColorStop(0.42, "#35677f"); sea.addColorStop(0.74, "#214560"); sea.addColorStop(1, "#142a3a");
       mctx.fillStyle = sea; mctx.fillRect(0, 0, W, H);
-      // 2) 정적 지도 베이스 (양피지·해안선·산맥·강·지명)
+      // 2) 정적 지도 베이스 (양피지·실측 해안선·산맥·강·지명)
       mctx.imageSmoothingEnabled = true;
       mctx.drawImage(mapBase, 0, 0, mapBase.width, mapBase.height,
         W * 0.5 + (MAP_EXT.x0 - mCam.x) * z, H * 0.5 + (MAP_EXT.y0 - mCam.y) * z, MAP_EXT.w * z, MAP_EXT.h * z);
 
       // 3) 세력 영토 빛무리
       for (const c of camp.cities) {
-        const p = mProj(c.x, c.y), rad = 152 * z, col = FACTIONS[c.owner].dot;
+        const cp = cityPt(c), p = mProj(cp[0], cp[1]), rad = Math.max(88, 128 * z), col = FACTIONS[c.owner].dot;
         const g = mctx.createRadialGradient(p.sx, p.sy, 4 * z, p.sx, p.sy, rad);
-        g.addColorStop(0, rgba(col, 0.46)); g.addColorStop(0.5, rgba(col, 0.2)); g.addColorStop(1, rgba(col, 0));
+        g.addColorStop(0, rgba(col, 0.42)); g.addColorStop(0.55, rgba(col, 0.16)); g.addColorStop(1, rgba(col, 0));
         mctx.fillStyle = g; mctx.beginPath(); mctx.arc(p.sx, p.sy, rad, 0, Math.PI * 2); mctx.fill();
       }
       // 4) 같은 세력 도로 회랑
@@ -1192,33 +1546,28 @@
         const key = [c.id, lid].sort().join("-"); if (drawn.has(key)) continue; drawn.add(key);
         const d = camp.cities.find(x => x.id === lid); if (!d) continue;
         if (c.owner !== d.owner) continue;
-        const p1 = mProj(c.x, c.y), p2 = mProj(d.x, d.y);
-        mctx.strokeStyle = rgba(FACTIONS[c.owner].dot, 0.13); mctx.lineWidth = Math.max(16, 30 * z); mctx.lineCap = "round";
-        mctx.beginPath(); mctx.moveTo(p1.sx, p1.sy); mctx.lineTo(p2.sx, p2.sy); mctx.stroke();
+        const pts = roadPath(c, d).map(q => { const p = mProj(q[0], q[1]); return [p.sx, p.sy]; });
+        mctx.strokeStyle = rgba(FACTIONS[c.owner].dot, 0.12); mctx.lineWidth = Math.max(12, 24 * z); mctx.lineCap = "round"; mctx.lineJoin = "round";
+        smoothPathAt(mctx, pts); mctx.stroke();
       }
       // 5) 도로 (목판 길) + 다리
       drawn.clear();
       for (const c of camp.cities) for (const lid of c.links) {
         const key = [c.id, lid].sort().join("-"); if (drawn.has(key)) continue; drawn.add(key);
         const d = camp.cities.find(x => x.id === lid); if (!d) continue;
-        const p1 = mProj(c.x, c.y), p2 = mProj(d.x, d.y);
+        const pts = roadPath(c, d).map(q => { const p = mProj(q[0], q[1]); return [p.sx, p.sy]; });
         const isHl = mapActionMode === "move_from" && (c.id === moveFromId || d.id === moveFromId);
-        mctx.lineCap = "round";
+        mctx.lineCap = "round"; mctx.lineJoin = "round";
         if (isHl) {
           mctx.save(); mctx.setLineDash([Math.max(7, 10 * z), Math.max(5, 6 * z)]);
-          mctx.strokeStyle = "rgba(255,226,120,0.35)"; mctx.lineWidth = Math.max(7, 10 * z);
-          mctx.beginPath(); mctx.moveTo(p1.sx, p1.sy); mctx.lineTo(p2.sx, p2.sy); mctx.stroke();
-          mctx.strokeStyle = "#ffe375"; mctx.lineWidth = Math.max(2.5, 4 * z);
-          mctx.beginPath(); mctx.moveTo(p1.sx, p1.sy); mctx.lineTo(p2.sx, p2.sy); mctx.stroke();
+          smoothPathAt(mctx, pts); mctx.strokeStyle = "rgba(255,226,120,0.35)"; mctx.lineWidth = Math.max(7, 10 * z); mctx.stroke();
+          smoothPathAt(mctx, pts); mctx.strokeStyle = "#ffe375"; mctx.lineWidth = Math.max(2.5, 4 * z); mctx.stroke();
           mctx.restore();
         } else {
-          mctx.strokeStyle = "rgba(66,46,24,0.78)"; mctx.lineWidth = Math.max(3.4, 5.6 * z);
-          mctx.beginPath(); mctx.moveTo(p1.sx, p1.sy); mctx.lineTo(p2.sx, p2.sy); mctx.stroke();
-          mctx.strokeStyle = "rgba(232,204,150,0.96)"; mctx.lineWidth = Math.max(1.5, 2.5 * z);
-          mctx.beginPath(); mctx.moveTo(p1.sx, p1.sy); mctx.lineTo(p2.sx, p2.sy); mctx.stroke();
+          smoothPathAt(mctx, pts); mctx.strokeStyle = "rgba(66,46,24,0.78)"; mctx.lineWidth = Math.max(3.2, 5.2 * z); mctx.stroke();
+          smoothPathAt(mctx, pts); mctx.strokeStyle = "rgba(232,204,150,0.96)"; mctx.lineWidth = Math.max(1.4, 2.3 * z); mctx.stroke();
           mctx.save(); mctx.setLineDash([Math.max(3, 6 * z), Math.max(4, 7 * z)]);
-          mctx.strokeStyle = "rgba(112,78,38,0.55)"; mctx.lineWidth = Math.max(1, 1.3 * z);
-          mctx.beginPath(); mctx.moveTo(p1.sx, p1.sy); mctx.lineTo(p2.sx, p2.sy); mctx.stroke(); mctx.restore();
+          smoothPathAt(mctx, pts); mctx.strokeStyle = "rgba(112,78,38,0.55)"; mctx.lineWidth = Math.max(1, 1.3 * z); mctx.stroke(); mctx.restore();
         }
       }
       for (const b of getRoadBridges()) {
@@ -1230,42 +1579,51 @@
         for (const t of [-0.25, 0, 0.25]) { mctx.beginPath(); mctx.moveTo(t * len, -wid / 2); mctx.lineTo(t * len, wid / 2); mctx.stroke(); }
         mctx.restore();
       }
-      // 6) 왜(倭) 해로 & 원군항
+      // 6) 왜(倭) 해로 & 원군항 (백강 하구 → 남해 → 대한해협 → 규슈 북서 해안)
+      const seaRouteLL = [[126.55,35.98],[126.15,35.35],[125.85,34.6],[125.72,33.85],[125.9,33.05],[126.55,32.5],[127.6,32.6],[128.6,32.85],[129.3,33.4],[129.45,33.95],[129.62,34.35],[129.95,34.05],[130.15,33.8],[130.3,33.6]];
+      const seaRoute = seaRouteLL.map(q => { const w = geoPt(q), p = mProj(w[0], w[1]); return [p.sx, p.sy]; });
       {
-        const wp1 = mProj(475, 1355), wp2 = mProj(1052, 1420), wp3 = mProj(1196, 1398);
-        mctx.save(); mctx.setLineDash([Math.max(5, 8 * z), Math.max(4, 6 * z)]); mctx.lineCap = "round";
-        mctx.strokeStyle = "rgba(255,214,140,0.26)"; mctx.lineWidth = Math.max(5, 8 * z);
-        mctx.beginPath(); mctx.moveTo(wp1.sx, wp1.sy); mctx.lineTo(wp2.sx, wp2.sy); mctx.lineTo(wp3.sx, wp3.sy); mctx.stroke();
-        mctx.strokeStyle = "rgba(255,214,140,0.8)"; mctx.lineWidth = Math.max(1.6, 2.6 * z);
-        mctx.beginPath(); mctx.moveTo(wp1.sx, wp1.sy); mctx.lineTo(wp2.sx, wp2.sy); mctx.lineTo(wp3.sx, wp3.sy); mctx.stroke();
+        mctx.save(); mctx.setLineDash([Math.max(5, 8 * z), Math.max(4, 6 * z)]); mctx.lineCap = "round"; mctx.lineJoin = "round";
+        smoothPathAt(mctx, seaRoute); mctx.strokeStyle = "rgba(255,214,140,0.24)"; mctx.lineWidth = Math.max(5, 8 * z); mctx.stroke();
+        smoothPathAt(mctx, seaRoute); mctx.strokeStyle = "rgba(255,214,140,0.8)"; mctx.lineWidth = Math.max(1.6, 2.6 * z); mctx.stroke();
         mctx.restore();
-        const port = mProj(1240, 1392);
-        mctx.fillStyle = "#c97a2c"; mctx.strokeStyle = "#3a2410"; mctx.lineWidth = 1.4;
-        mctx.beginPath(); mctx.arc(port.sx, port.sy, Math.max(4, 6 * z), 0, Math.PI * 2); mctx.fill(); mctx.stroke();
-        drawPill(port.sx, port.sy - Math.max(14, 17 * z), "⚓ 왜(倭) 원군항", { fs: Math.max(9.5, Math.min(13, 10.5 * z)), bg: "rgba(40,26,12,0.9)", border: "rgba(255,190,120,0.85)", fg: "#ffdca8", dot: "#c47a2b" });
       }
-      // 7) 길목(관문)
-      for (const ps of camp.passes) drawPassToken(ps);
-      // 8) 성곽 도시
+      const portW = ll(130.3, 33.6), port = mProj(portW[0], portW[1]);
+      mctx.fillStyle = "#c97a2c"; mctx.strokeStyle = "#3a2410"; mctx.lineWidth = 1.4;
+      mctx.beginPath(); mctx.arc(port.sx, port.sy, Math.max(4, 6 * z), 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+
+      // 7) 길목(관문)·성곽 도시 아이콘 → 이름표는 겹침 회피 레이아웃으로 뒤에 그린다
+      const jobs = [];
+      for (const ps of camp.passes) drawPassToken(ps, jobs);
       for (const c of camp.cities) {
-        const p = mProj(c.x, c.y), s = Math.max(13, 20 * z), sel = c.id === selectedCityId;
+        const cp = cityPt(c), p = mProj(cp[0], cp[1]), s = Math.max(11, 17 * z), sel = c.id === selectedCityId;
         if (sel) { mctx.strokeStyle = "#ffe375"; mctx.lineWidth = 3; mctx.beginPath(); mctx.ellipse(p.sx, p.sy + s * 0.2, s * 1.5, s * 0.98, 0, 0, Math.PI * 2); mctx.stroke(); }
         drawFortIcon(p.sx, p.sy, s, FACTIONS[c.owner].dot, c.wall, c.owner === camp.faction);
-        drawPill(p.sx, p.sy + s * 1.55, `${c.name} · ${totalTroops(c.army)}`, {
-          fs: Math.max(10, Math.min(15, 11.8 * z)),
+        jobs.push({
+          kind: "city", ax: p.sx, ay: p.sy, s,
+          text: `${c.short || c.name} · ${totalTroops(c.army)}`,
+          fs: Math.max(10, Math.min(14, 8.6 + 4.4 * z)),
           bg: sel ? "#2f2413" : "rgba(24,19,13,0.92)",
           border: sel ? "#f2c464" : rgba(FACTIONS[c.owner].dot, 0.9),
-          fg: sel ? "#ffe9a8" : "#f7eed9", dot: FACTIONS[c.owner].dot, lw: sel ? 2 : 1.3
+          fg: sel ? "#ffe9a8" : "#f7eed9", dot: FACTIONS[c.owner].dot, lw: sel ? 2 : 1.3,
+          pref: c.lblPref || "b"
         });
       }
-      // 9) 행군 중인 군대
+      jobs.push({
+        kind: "port", ax: port.sx, ay: port.sy, s: Math.max(5, 7 * z),
+        text: "⚓ 왜(倭) 원군항", fs: Math.max(9.5, Math.min(12.5, 8.4 + 3.4 * z)),
+        bg: "rgba(40,26,12,0.9)", border: "rgba(255,190,120,0.85)", fg: "#ffdca8", dot: "#c47a2b", lw: 1.2, pref: "b"
+      });
+      // 8) 행군 중인 군대
       for (const m of camp.marching) drawMarchToken(m);
+      // 9) 이름표 (겹침 회피)
+      drawLabelJobs(jobs);
       // 10) 나침반 & 고지도 테두리
       drawCompassRose();
       drawMapFrame();
       if (mapActionMode === "move_from") {
         mctx.save(); mctx.font = "800 12px sans-serif"; mctx.textAlign = "center"; mctx.textBaseline = "alphabetic";
-        mctx.fillStyle = "rgba(255,231,140,0.95)"; mctx.fillText("출진할 인접 거점을 선택하세요", W / 2, H - 22); mctx.restore();
+        mctx.fillStyle = "rgba(255,231,140,0.95)"; mctx.fillText("출진할 인접 거점을 선택하세요", W / 2, H - Math.max(24, hudLegendH + 10)); mctx.restore();
       }
     }
 
@@ -1274,16 +1632,16 @@
     mapCanvas.addEventListener("pointermove",e=>{
       if(appMode!=="map"||!mPtrs.has(e.pointerId))return;
       const prev=mPtrs.get(e.pointerId); mPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(mPtrs.size===2){const a=[...mPtrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(mPinch>0)mCam.zoom=Math.max(0.38,Math.min(1.5,mCam.zoom*(d/mPinch)));mPinch=d;mDrag=true;drawMap();return;}
+      if(mPtrs.size===2){const a=[...mPtrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(mPinch>0)mCam.zoom=Math.max(0.34,Math.min(1.6,mCam.zoom*(d/mPinch)));mPinch=d;mDrag=true;drawMap();return;}
       if(mDown&&Math.hypot(e.clientX-mDown.x,e.clientY-mDown.y)>8)mDrag=true;
-      if(mDrag){mCam.x=Math.max(80,Math.min(1320,mCam.x-(e.clientX-prev.x)/mCam.zoom));mCam.y=Math.max(80,Math.min(1540,mCam.y-(e.clientY-prev.y)/mCam.zoom));drawMap();}
+      if(mDrag){mCam.x=Math.max(160,Math.min(1240,mCam.x-(e.clientX-prev.x)/mCam.zoom));mCam.y=Math.max(260,Math.min(1500,mCam.y-(e.clientY-prev.y)/mCam.zoom));drawMap();}
     });
     mapCanvas.addEventListener("pointerup",e=>{
       const click=mPtrs.size===1&&!mDrag; mPtrs.delete(e.pointerId);
       if(appMode!=="map"||!click||!camp)return;
       const wp=mUnproj(e.clientX,e.clientY);
-      const hitCity=camp.cities.find(c=>Math.hypot(c.x-wp.x,c.y-wp.y)<=40);
-      const hitPass=!hitCity&&camp.passes.find(p=>Math.hypot(p.x-wp.x,p.y-wp.y)<=30);
+      const hitCity=camp.cities.find(c=>{const cp=cityPt(c);return Math.hypot(cp[0]-wp.x,cp[1]-wp.y)<=38;});
+      const hitPass=!hitCity&&camp.passes.find(p=>{const pp=passPt(p);return Math.hypot(pp[0]-wp.x,pp[1]-wp.y)<=30;});
       if(mapActionMode==="move_from"&&moveFromId){
         if(hitCity&&hitCity.id!==moveFromId){
           const src=camp.cities.find(c=>c.id===moveFromId);
@@ -1296,10 +1654,10 @@
       if(hitPass){selectedCityId=null;selectedPassId=hitPass.id;drawMap();renderCityPanel();return;}
     });
     mapCanvas.addEventListener("pointercancel",e=>mPtrs.delete(e.pointerId));
-    mapCanvas.addEventListener("wheel",e=>{if(appMode!=="map")return;e.preventDefault();mCam.zoom=Math.max(0.38,Math.min(1.5,mCam.zoom*(e.deltaY<0?1.12:0.89)));drawMap();},{passive:false});
-    document.getElementById("mZoomIn").onclick=()=>{mCam.zoom=Math.min(1.5,mCam.zoom*1.2);drawMap();};
-    document.getElementById("mZoomOut").onclick=()=>{mCam.zoom=Math.max(0.38,mCam.zoom/1.2);drawMap();};
-    document.getElementById("mReset").onclick=()=>{mCam={x:660,y:860,zoom:defaultMapZoom()};drawMap();};
+    mapCanvas.addEventListener("wheel",e=>{if(appMode!=="map")return;e.preventDefault();mCam.zoom=Math.max(0.34,Math.min(1.6,mCam.zoom*(e.deltaY<0?1.12:0.89)));drawMap();},{passive:false});
+    document.getElementById("mZoomIn").onclick=()=>{mCam.zoom=Math.min(1.6,mCam.zoom*1.2);drawMap();};
+    document.getElementById("mZoomOut").onclick=()=>{mCam.zoom=Math.max(0.34,mCam.zoom/1.2);drawMap();};
+    document.getElementById("mReset").onclick=()=>{mCam=homeCam();drawMap();};
 
     function openModal(html){document.getElementById("modalCard").innerHTML=html;document.getElementById("modalOverlay").classList.add("open");}
     function closeModal(){document.getElementById("modalOverlay").classList.remove("open");}
@@ -1336,12 +1694,12 @@
 
     function renderCityPanel(){
       const p=document.getElementById("cityPanel");
-      if(!camp){p.classList.add("hidden");return;}
+      if(!camp){p.classList.add("hidden");syncHudPanelState();return;}
       // ---- 길목(관문) 패널 ----
       if(selectedPassId){
         const ps=camp.passes.find(x=>x.id===selectedPassId);
-        if(!ps){selectedPassId=null;p.classList.add("hidden");return;}
-        p.classList.remove("hidden");
+        if(!ps){selectedPassId=null;p.classList.add("hidden");syncHudPanelState();return;}
+        p.classList.remove("hidden");syncHudPanelState();
         const tot=totalTroops(ps.army), held=ps.owner&&tot>0, f=held?FACTIONS[ps.owner]:null;
         const isMine=held&&ps.owner===camp.faction;
         const adj=[ps.a,ps.b].map(id=>camp.cities.find(c=>c.id===id)).filter(Boolean);
@@ -1359,7 +1717,7 @@
           <div class="garrison-grid"><div class="g-box">🔱 창<b>${ps.army.spear}</b></div><div class="g-box">🛡️ 방<b>${ps.army.shield}</b></div><div class="g-box">🏹 궁<b>${ps.army.archer}</b></div><div class="g-box">🐎 기<b>${ps.army.cav}</b></div></div>
           <div class="cp-sub">길목에 주둔한 병력은 이 길을 지나는 적 행군을 먼저 막아냅니다.</div>
           ${ctrl}`;
-        document.getElementById("cpClose").onclick=()=>{selectedPassId=null;p.classList.add("hidden");drawMap();};
+        document.getElementById("cpClose").onclick=()=>{selectedPassId=null;p.classList.add("hidden");syncHudPanelState();drawMap();};
         p.querySelectorAll("[data-pass-from]").forEach(b=>b.onclick=()=>{const c=camp.cities.find(x=>x.id===b.dataset.passFrom);if(c)openPassModal(c,ps);});
         const wd=document.getElementById("passWithdraw");
         if(wd)wd.onclick=()=>{
@@ -1372,7 +1730,7 @@
       }
       // ---- 도시 패널 ----
       const c=camp.cities.find(x=>x.id===selectedCityId);
-      if(!c){p.classList.add("hidden");return;} p.classList.remove("hidden");
+      if(!c){p.classList.add("hidden");syncHudPanelState();return;} p.classList.remove("hidden");syncHudPanelState();
       const f=FACTIONS[c.owner], isMine=c.owner===camp.faction;
       const adjPasses=camp.passes.filter(ps=>ps.a===c.id||ps.b===c.id);
       const passBtns=(isMine&&adjPasses.length)?`<div class="cp-row">${adjPasses.map(ps=>{const t=totalTroops(ps.army), enemy=ps.owner&&ps.owner!==camp.faction&&t>0, ours=ps.owner===camp.faction&&t>0; return `<button class="sm-btn ${enemy?"red":(ours?"":"gold")}" data-city-pass="${ps.id}">${enemy?"⚔":(ours?"🏔":"🙋")} ${ps.name}${t>0?" "+(ours?"주둔 ":"")+t+"명":""}</button>`;}).join("")}</div>`:"";
@@ -1381,7 +1739,7 @@
         <div class="garrison-grid"><div class="g-box">🔱 창<b>${c.army.spear}</b></div><div class="g-box">🛡️ 방<b>${c.army.shield}</b></div><div class="g-box">🏹 궁<b>${c.army.archer}</b></div><div class="g-box">🐎 기<b>${c.army.cav}</b></div></div>
         ${isMine?`<div class="cp-row"><button class="sm-btn gold" id="cpRecruit">병력 생산</button><button class="sm-btn" id="cpWallUp">성벽 증축 (${c.wall>=3?"최대":c.wall*90+"금"})</button></div><button class="sm-btn red" id="cpMarch">인접 거점 출진</button>`:`<div style="font-size:10px;color:#ffdca0">인접 아군 거점에서 [출진]하세요.</div>`}
         ${passBtns}`;
-      document.getElementById("cpClose").onclick=()=>{selectedCityId=null;p.classList.add("hidden");drawMap();};
+      document.getElementById("cpClose").onclick=()=>{selectedCityId=null;p.classList.add("hidden");syncHudPanelState();drawMap();};
       p.querySelectorAll("[data-city-pass]").forEach(b=>b.onclick=()=>{const ps=camp.passes.find(x=>x.id===b.dataset.cityPass);if(ps)openPassModal(c,ps);});
       if(isMine){
         document.getElementById("cpRecruit").onclick=()=>openRecruitModal(c);
@@ -2002,6 +2360,10 @@
       defSq.hp -= raw; defSq.men = Math.max(0, Math.ceil((defSq.hp/defSq.maxHp)*defSq.maxMen));
       if(defSq.soldiers.length) defSq.soldiers.forEach((m,i)=>{ m.visible = i < defSq.men; });
       if(atkSq.team==="ally") totalDmgDealt += raw;
+      // 근접전 '챙/탁' · 원거리 착탄은 가끔만 (스로틀 + 낮은 음량으로 이어폰 피로 방지)
+      if(isBoulder) playSfx("hit", 0.55);
+      else if(!isRanged) playSfx("hit", 0.5 + Math.random()*0.35);
+      else if(Math.random()<0.35) playSfx("hit", 0.3);
       spawnFloat(defSq.x, unitY(defSq)+2.6, defSq.z, `-${Math.round(raw)}`, defSq.team==="enemy"?"#ffe375":"#ff8b85");
       if(!isRanged&&!isBoulder){atkSq.hp-=Math.max(1.5,tD.atk*0.2*dtMul);atkSq.men=Math.max(0,Math.ceil((atkSq.hp/atkSq.maxHp)*atkSq.maxMen));if(atkSq.soldiers.length)atkSq.soldiers.forEach((m,i)=>{m.visible=i<atkSq.men;});}
       defSq.morale=Math.max(0,defSq.morale-raw*0.32);
@@ -2255,7 +2617,7 @@
     miniCanvas.addEventListener("click",e=>{const r=miniCanvas.getBoundingClientRect();camTarget.tx=((e.clientX-r.left)/r.width)*64-32;camTarget.tz=((e.clientY-r.top)/r.height)*42-21;});
     document.getElementById("pauseBtn").onclick=()=>{paused=!paused;document.getElementById("pauseBtn").textContent=paused?"▶":"⏸";};
     document.getElementById("speedBtn").onclick=()=>{gameSpeed=gameSpeed===1?2:1;document.getElementById("speedBtn").textContent=gameSpeed+"×";};
-    document.getElementById("sfxBtn").onclick=()=>{sfxOn=!sfxOn;document.getElementById("sfxBtn").textContent=sfxOn?"🔊":"🔇";};
+    document.getElementById("sfxBtn").onclick=()=>{sfxOn=!sfxOn;document.getElementById("sfxBtn").textContent=sfxOn?"🔊":"🔇";if(sfxOn){ensureAudio();playSfx("drum",0.6);}};
     document.getElementById("selAllBtn").onclick=()=>{selectedIds=new Set(squads.filter(s=>s.team==="ally"&&!s.dead).map(s=>s.id));renderDock();};
     document.getElementById("stopBtn").onclick=()=>{for(const id of selectedIds){const s=squads.find(x=>x.id===id);if(s){s.moveOrder=false;s.targetEnemyId=null;}}};
     document.getElementById("retreatBtn").onclick=()=>{if(activeBattleMeta&&activeBattleMeta.fromMap&&(activeBattleMeta.defense||activeBattleMeta.passDefense)){finishBattle(false);}else if(activeBattleMeta&&activeBattleMeta.fromMap){battleRunning=false;activeBattleMeta=null;openMapView();}else goTitle();};
