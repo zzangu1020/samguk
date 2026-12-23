@@ -4,7 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#141e27" />
-  <title>삼국결전 3D · v1.0 (확장 지도·성벽·성문·2단 메뉴·절차적 그래픽·사운드)</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="삼국결전" />
+  <meta name="application-name" content="삼국결전 3D" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.1" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>삼국결전 3D · v1.1 (천하통일 엔딩·전투 모션·적극적 AI·균형 결산·전체화면·확대 지도)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -406,6 +415,31 @@
       .sc2-grid .pane { overflow-y: auto; }
       .sc2-grid #startScenarioBtn { padding: 6px 10px; font-size: 11px; }
     }
+    /* ================= v1.1 additions ================= */
+    .sq-lbl.targeted { color: #ffb3ab; text-shadow: 0 0 6px rgba(255,80,70,0.95), 0 1px 3px rgba(0,0,0,0.95); }
+    .sq-lbl.targeted .hpbar { box-shadow: 0 0 0 1px #ff6b63, 0 0 9px rgba(255,107,99,0.85); }
+    .form-btn.climb-btn { border-color: #9fe0a8; color: #dcffe2; }
+    .hud-btn.fs-btn { background: rgba(255,255,255,0.10); }
+    /* 천하통일 / 패배 엔딩 모달 */
+    .modal-card.ending { border-color: #f2c464; background: linear-gradient(180deg, rgba(30,22,10,0.97), rgba(13,16,22,0.98)); box-shadow: 0 0 0 1px rgba(242,196,100,0.35), 0 22px 60px rgba(0,0,0,0.7), inset 0 0 70px rgba(242,196,100,0.10); }
+    .modal-card.ending.defeat { border-color: #8b9bb5; background: linear-gradient(180deg, rgba(22,26,34,0.97), rgba(10,12,17,0.98)); box-shadow: 0 22px 60px rgba(0,0,0,0.7), inset 0 0 60px rgba(120,140,170,0.10); }
+    .end-hero { text-align: center; font-size: 30px; line-height: 1.1; font-weight: 900; letter-spacing: 3px; color: #ffd76a; text-shadow: 0 2px 16px rgba(255,170,50,0.6); }
+    .modal-card.ending.defeat .end-hero { color: #b9c7dc; text-shadow: 0 2px 12px rgba(120,150,200,0.45); letter-spacing: 2px; font-size: 24px; }
+    .end-sub { text-align: center; font-size: 11.5px; color: #efe3c6; font-weight: 800; }
+    .end-sub .em { color: #ffd76a; }
+    .end-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .end-stats .es { background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.12); border-radius: 9px; padding: 5px 9px; font-size: 10px; color: #c9bfae; font-weight: 700; }
+    .end-stats .es b { display: block; color: #ffe9a8; font-size: 13.5px; margin-top: 1px; font-weight: 900; }
+    .end-diplo { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+    .end-diplo span { padding: 1.5px 7px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); font-size: 9.5px; font-weight: 800; color: #e7dcc2; }
+    .end-note { font-size: 10px; color: #b9b1a0; text-align: center; line-height: 1.45; }
+    /* 빠른 전투 결산 내역 */
+    .breakdown { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
+    .bd-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 3px 8px; border-radius: 7px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); font-size: 10px; color: #cfc7b4; font-weight: 700; }
+    .bd-row b { color: #ffe7a2; font-weight: 900; text-align: right; }
+    .bd-row.win b { color: #7ef0bd; }
+    .bd-row.lose b { color: #ff9a90; }
+    .bd-head { font-size: 10px; font-weight: 900; color: var(--gold); margin-top: 2px; letter-spacing: 0.5px; }
   </style>
 </head>
 <body>
@@ -420,10 +454,13 @@
     <div class="title-panel v10">
       <div class="title-head">
         <div class="title-brand">
-          <h1>삼국결전 3D <span class="ver">v1.0</span></h1>
-          <div class="sub">7세기 삼국쟁패 · 32거점 확장 지도 · 성벽 공성전 · 절차적 웅장 BGM</div>
+          <h1>삼국결전 3D <span class="ver">v1.1</span></h1>
+          <div class="sub">7세기 삼국쟁패 · 32거점 확장 지도 · 천하통일 엔딩 · 전투 모션 · 성벽 공성전 · 전체화면(웹앱)</div>
         </div>
-        <button class="menu-back hidden" id="menuBackBtn">← 돌아가기</button>
+        <div style="display:flex;gap:5px;align-items:center">
+          <button class="menu-link" id="btnTitleFullscreen">⛶ 전체화면</button>
+          <button class="menu-back hidden" id="menuBackBtn">← 돌아가기</button>
+        </div>
       </div>
 
       <!-- 대분류 -->
@@ -517,6 +554,7 @@
         <div class="settings-grid">
           <div class="set-row"><span>🎵 배경음악 (BGM)</span><button class="tgl" id="setBgmOn">ON</button><input type="range" id="setBgmVol" min="0" max="100" value="35" /></div>
           <div class="set-row"><span>🔊 효과음 (SFX)</span><button class="tgl" id="setSfxOn">ON</button><input type="range" id="setSfxVol" min="0" max="100" value="85" /></div>
+          <div class="set-row"><span>⛶ 전체화면 (웹앱)<br/><span style="font-size:9px;color:#c9bfae;font-weight:600">홈 화면에 추가하면 앱처럼 열림</span></span><button class="tgl" id="setFullscreen">전체화면</button></div>
           <div class="set-row"><span>🖼 화질 (모바일 최적화)</span><button class="tgl" id="setQuality">고화질</button><span style="font-size:9.5px;color:#c9bfae;font-weight:600">절약: 해상도·그림자 경량</span></div>
           <div class="set-row"><span>🗑 저장 데이터 초기화<br/><span style="font-size:9px;color:#c9bfae;font-weight:600">진행 중 캠페인·완료 기록·설정을 모두 삭제</span></span><button class="sm-btn red" id="setReset" style="min-width:76px">초기화</button></div>
           <div id="setMsg" style="min-height:15px;font-size:10.5px;font-weight:800;color:#7ef0bd"></div>
@@ -589,6 +627,7 @@
         <button class="hud-btn" id="btnDomestic">🏛 내치</button>
         <button class="hud-btn" id="btnDiplomacy">🤝 외교</button>
         <button class="hud-btn gold" id="btnEndTurn">다음 계절 ▸</button>
+        <button class="hud-btn fs-btn" id="btnFullscreen">⛶ 전체화면</button>
         <button class="hud-btn" id="btnMapMenu">메뉴</button>
       </div>
     </div>
@@ -628,12 +667,14 @@
         <button class="mini-btn w-auto" id="autoResolveBtn">⚡ 자동 결산</button>
         <button class="mini-btn" id="selAllBtn">전군</button>
         <button class="mini-btn" id="stopBtn">대기</button>
+        <button class="mini-btn w-auto" id="btnFullscreenB">⛶</button>
         <button class="mini-btn" id="retreatBtn">↩</button>
       </div>
     </div>
     <div class="terrain-badge" id="terrainBadge" style="display:none"></div>
     <div class="minimap-wrap"><canvas id="minimap" width="106" height="70"></canvas></div>
     <div class="form-bar">
+      <button class="form-btn wall-btn climb-btn hidden" id="wallClimbBtn">🪜 성벽 오르기 (사다리 강습)</button>
       <button class="form-btn wall-btn hidden" id="wallDeployBtn">🧱 성벽 배치</button>
       <button class="form-btn wall-btn hidden" id="wallDescendBtn">⬇ 성 안으로 하강</button>
       <button class="form-btn gate-btn hidden" id="gateToggleBtn">🚪 성문 열기</button>
@@ -1118,7 +1159,7 @@
     let appMode = "title", aiDiff = "normal", pickedEventIdx = 1, pickedSandboxFaction = "goguryeo", skAlly = "goguryeo", skEnemy = "tang";
     let camp = null, selectedCityId = null, selectedPassId = null, mapActionMode = null, moveFromId = null, activeBattleMeta = null;
     let pendingDefenses = [];
-    const MAP_HOME = { x: 125, y: 840 };
+    const MAP_HOME = { x: 125 * 1.42, y: 840 * 1.42 };
     let mCam = null; // openMapView 에서 HUD 실측 후 homeCam()/startCam() 으로 설정
 
     function resize() {
@@ -1137,7 +1178,7 @@
     function defaultMapZoom() {
       // v1.0 확장 지도: 장안(108.9°E)~왜항(130.3°E), 백두산~규슈 전체가 들어오도록 (최소 0.24 — 좁은 화면은 드래그로 서쪽 탐색)
       const availH = Math.max(180, H - hudTopB - hudLegendH - 14), availW = Math.max(180, W - 16);
-      return Math.max(0.24, Math.min(0.95, Math.min(availW / 2050, availH / 1160)));
+      return Math.max(0.20, Math.min(0.95, Math.min(availW / (2050 * 1.42), availH / (1160 * 1.42))));
     }
     function homeCam() {
       const z = defaultMapZoom();
@@ -1154,7 +1195,8 @@
       camp = {
         faction, scenario: scenarioId || null, year: 642, seasonIdx: 0, gold: 450, food: 380, taxRate: "normal", order: 74,
         cities, passes, relations: Object.assign({}, BASE_RELATIONS), trades: {}, diploLog: [], policies: { agri: 0, commerce: 0, industry: 0 },
-        warFatigue: 8, foughtThisSeason: false, scenarioDone: [], marching: [], waCd: 0, marchSeq: 0, startEra: era ? era.id : null
+        warFatigue: 8, foughtThisSeason: false, scenarioDone: [], marching: [], waCd: 0, marchSeq: 0, startEra: era ? era.id : null,
+        stats: { won: 0, lost: 0, casualties: 0, turns: 0 }, ending: null, sandbox: false
       };
       if (extraAlly) setRelation(faction, extraAlly, "alliance");
       if (scenarioId && SCENARIOS[scenarioId]) {
@@ -1166,8 +1208,9 @@
           camp.diploLog.push({ y: era.year, s: era.season || 0, t: `${era.label} 시점에서 출진` });
         }
       }
+      camp.startYear = camp.year; camp.startSeasonIdx = camp.seasonIdx;
       pendingDefenses = []; selectedCityId = null; selectedPassId = null; mapActionMode = null; moveFromId = null;
-      mCam = null; // openMapView 에서 HUD 실측 후 startCam(faction)으로 설정
+      mCam = null; // openMapView 에서 HUD 실측 후 startCampaign(faction)으로 설정
       saveCampaign();
     }
     function normalizeCamp(s) {
@@ -1202,6 +1245,10 @@
       s.foughtThisSeason = !!s.foughtThisSeason;
       s.scenarioDone = s.scenarioDone || [];
       s.scenario = s.scenario || null;
+      s.stats = Object.assign({ won: 0, lost: 0, casualties: 0, turns: 0 }, s.stats || {});
+      s.startYear = s.startYear || 642; s.startSeasonIdx = s.startSeasonIdx || 0;
+      if (s.ending === undefined) s.ending = null;
+      s.sandbox = !!s.sandbox;
       return s;
     }
     function openMapView() {
@@ -1233,12 +1280,14 @@
     function mUnproj(sx, sy) { return { x: mCam.x+(sx-W*0.5)/mCam.zoom, y: mCam.y+(sy-H*0.5)/mCam.zoom }; }
 
     // ================= 전략 지도 비주얼 엔진 v0.9 (실측 해안선 양피지 고지도) =================
+    const MS = 1.42;   // ★ v1.1: 지도 월드 좌표 확장 배율 (1.42×) — 같은 화면에서 거점 간격이 넓어짐
     const MAP_W = 1500, MAP_H = 1380;
-    const MAP_EXT = { x0: -1020, y0: 150, w: 2440, h: 1430 };
+    const MAP_EXT = { x0: Math.round(-1020 * MS), y0: Math.round(150 * MS), w: Math.round(2440 * MS), h: Math.round(1430 * MS) };
 
     // ── 지도 투영: 등장방형(equirectangular) + cos(37.5°) 경도 보정 ──
     //    경도 1° = 84px, 위도 1° = 84 / cos(37.5°) ≈ 105.9px → 한반도가 실제 비율 그대로 보인다.
-    const GEO = { lon0: 126.5, lat0: 38.0, cx: 700, cy: 860, kx: 84.0, ky: 84.0 / Math.cos(37.5 * Math.PI / 180) };
+    // v1.1: 모든 지리 좌표(해안선·강·산맥·거점·도로)를 MS 배율로 일관 스케일 — 수학적 정합성 유지
+    const GEO = { lon0: 126.5, lat0: 38.0, cx: 700 * MS, cy: 860 * MS, kx: 84.0 * MS, ky: (84.0 / Math.cos(37.5 * Math.PI / 180)) * MS };
     function ll(lon, lat) { return [GEO.cx + (lon - GEO.lon0) * GEO.kx, GEO.cy - (lat - GEO.lat0) * GEO.ky]; }
     function geoPt(p) { return [GEO.cx + (p[0] - GEO.lon0) * GEO.kx, GEO.cy - (p[1] - GEO.lat0) * GEO.ky]; }
     function llPath(pts) { return pts.map(p => geoPt(p)); }
@@ -1377,7 +1426,7 @@
       { n: "한라산", lon: 126.53, lat: 33.36, r: 15 },
       { n: "묘향산", lon: 126.25, lat: 39.98, r: 20 }
     ];
-    const PEAKS = PEAK_LL.map((p, i) => { const q = ll(p.lon, p.lat); return { n: p.n, x: q[0], y: q[1], r: p.r, seed: 70 + i * 3.7 }; });
+    const PEAKS = PEAK_LL.map((p, i) => { const q = ll(p.lon, p.lat); return { n: p.n, x: q[0], y: q[1], r: p.r * 1.14, seed: 70 + i * 3.7 }; });
 
     const REGION_LABELS = [
       { t: "요동", lon: 124.0, lat: 41.85, s: 25 }, { t: "만주", lon: 127.2, lat: 43.35, s: 26 },
@@ -1389,11 +1438,11 @@
       { t: "산둥", lon: 119.75, lat: 36.55, s: 22 }, { t: "탐라", lon: 126.55, lat: 33.02, s: 15 },
       { t: "요서", lon: 120.55, lat: 42.15, s: 22 }, { t: "하북", lon: 116.9, lat: 40.6, s: 24 },
       { t: "중원", lon: 113.4, lat: 36.1, s: 25 }, { t: "관중", lon: 109.3, lat: 35.25, s: 20 }
-    ].map(r => { const q = ll(r.lon, r.lat); return { ...r, x: q[0], y: q[1] }; });
+    ].map(r => { const q = ll(r.lon, r.lat); return { ...r, s: Math.round(r.s * 1.12), x: q[0], y: q[1] }; });
     const SEA_LABELS = [
       { t: "황 해", lon: 124.2, lat: 36.6, rot: -0.36, s: 40 }, { t: "동 해", lon: 131.5, lat: 37.9, rot: 0.22, s: 46 },
       { t: "남 해", lon: 127.4, lat: 32.6, rot: 0, s: 30 }, { t: "발 해만", lon: 119.9, lat: 38.8, rot: -0.5, s: 24 }
-    ].map(s => { const q = ll(s.lon, s.lat); return { ...s, x: q[0], y: q[1] }; });
+    ].map(s => { const q = ll(s.lon, s.lat); return { ...s, s: Math.round(s.s * 1.12), x: q[0], y: q[1] }; });
 
     function hexToRgb(hex) {
       const h = String(hex).replace("#", "");
@@ -1515,7 +1564,7 @@
       }
     }
     function drawRange(g, rng) {
-      const pts = rng.pts, step = rng.density || 30;
+      const pts = rng.pts, step = (rng.density || 30) * 1.3;
       let acc = 0; const segs = [];
       for (let i = 0; i < pts.length - 1; i++) {
         const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -1529,7 +1578,7 @@
         const j = (seededRand(rng.seed + n * 1.91) - 0.5) * step * 0.75;
         const x = seg.a[0] + (seg.b[0] - seg.a[0]) * u - dy * j;
         const y = seg.a[1] + (seg.b[1] - seg.a[1]) * u + dx * j;
-        const rr = (10 + seededRand(rng.seed + n * 3.17) * 6.5) * (rng.size || 1);
+        const rr = (10 + seededRand(rng.seed + n * 3.17) * 6.5) * (rng.size || 1) * 1.12;
         drawRidgeCluster(g, x, y, rr, rng.seed + n * 7.3);
       }
     }
@@ -1561,8 +1610,8 @@
       g.translate(-MAP_EXT.x0, -MAP_EXT.y0);
 
       // 1) 바다 기본 수채 그라디언트
-      const scx = 150, scy = 850;
-      const sea = g.createRadialGradient(scx, scy, 140, scx, scy, 1550);
+      const scx = 150 * MS, scy = 850 * MS;
+      const sea = g.createRadialGradient(scx, scy, 140 * MS, scx, scy, 1550 * MS);
       sea.addColorStop(0, "#4d8299"); sea.addColorStop(0.42, "#35677f"); sea.addColorStop(0.74, "#214560"); sea.addColorStop(1, "#142a3a");
       g.fillStyle = sea; g.fillRect(MAP_EXT.x0, MAP_EXT.y0, MAP_EXT.w, MAP_EXT.h);
 
@@ -1622,8 +1671,8 @@
       // 강 (테두리·본류·하이라이트 3중선)
       for (const rv of RIVERS) {
         g.save(); g.lineCap = "round"; g.lineJoin = "round";
-        smoothPathAt(g, rv.pts); g.strokeStyle = "rgba(34,78,104,0.46)"; g.lineWidth = rv.lw + 3.0; g.stroke();
-        smoothPathAt(g, rv.pts); g.strokeStyle = "#3f8db5"; g.lineWidth = rv.lw; g.stroke();
+        smoothPathAt(g, rv.pts); g.strokeStyle = "rgba(34,78,104,0.46)"; g.lineWidth = (rv.lw + 3.0) * 1.18; g.stroke();
+        smoothPathAt(g, rv.pts); g.strokeStyle = "#3f8db5"; g.lineWidth = rv.lw * 1.18; g.stroke();
         g.translate(-0.8, -0.8);
         smoothPathAt(g, rv.pts); g.strokeStyle = "rgba(190,232,244,0.72)"; g.lineWidth = 1.1; g.stroke();
         g.restore();
@@ -1631,7 +1680,7 @@
       // 강 이름
       for (const rv of RIVERS) {
         if (!rv.lbl) continue;
-        g.save(); g.font = "700 11.5px 'Noto Serif KR', 'Nanum Myeongjo', serif"; g.fillStyle = "rgba(28,78,110,0.78)"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.save(); g.font = "700 13px 'Noto Serif KR', 'Nanum Myeongjo', serif"; g.fillStyle = "rgba(28,78,110,0.78)"; g.textAlign = "center"; g.textBaseline = "middle";
         g.fillText(rv.name, rv.lbl[0], rv.lbl[1]); g.restore();
       }
       // 5) 산맥 능선 (유기적 수채 능선 군락) + 백두산
@@ -1742,7 +1791,7 @@
 
     function drawPassToken(ps, jobs) {
       const z = mCam.zoom;
-      const pp = passPt(ps), p = mProj(pp[0], pp[1]), s = Math.max(9, 13 * z);
+      const pp = passPt(ps), p = mProj(pp[0], pp[1]), s = mapPassS(z);
       const tot = totalTroops(ps.army);
       const held = ps.owner && tot > 0;
       const col = held ? FACTIONS[ps.owner].dot : "#9b8a6f";
@@ -1756,8 +1805,9 @@
       if (!jobs) return;
       jobs.push({
         kind: "pass", ax: p.sx, ay: p.sy, s,
+        id: ps.id, pri: (sel ? 100000 : 0) + 800 + (ps.owner === camp.faction ? 400 : 0) + tot * 0.2,
         text: `${ps.name}${tot > 0 ? " · " + tot : ""}`,
-        fs: Math.max(9.5, Math.min(12.5, 8.4 + 3.6 * z)),
+        fs: mapLabelFs(z) + 0.3,
         bg: held ? "rgba(30,22,14,0.92)" : "rgba(40,34,24,0.86)",
         border: sel ? "#ffe375" : (held ? rgba(FACTIONS[ps.owner].dot, 0.9) : "rgba(156,136,100,0.8)"),
         fg: held ? "#ffe9b8" : "#e2d6bc", dot: held ? FACTIONS[ps.owner].dot : null, lw: sel ? 1.8 : 1.1,
@@ -1771,13 +1821,13 @@
       if (!a || !b) return;
       const sea = isSeaEdge(m.fromId, m.toId);
       const path = roadPath(a, b), mid = pathMidWorld(path);
-      const p = mProj(mid.x, mid.y), s = Math.max(10, 13.5 * z);
+      const p = mProj(mid.x, mid.y), s = Math.max(10, Math.min(18, 13.5 * Math.pow(Math.max(0.05, z), 0.58)));
       const col = FACTIONS[m.owner].dot;
       mctx.fillStyle = "rgba(0,0,0,0.4)"; mctx.beginPath(); mctx.ellipse(p.sx + 1, p.sy + s * 0.9, s * 1.05, s * 0.32, 0, 0, Math.PI * 2); mctx.fill();
       mctx.fillStyle = "rgba(22,17,11,0.95)"; mctx.beginPath(); mctx.arc(p.sx, p.sy, s, 0, Math.PI * 2); mctx.fill();
       mctx.strokeStyle = sea ? "#8fd0ff" : col; mctx.lineWidth = Math.max(2, 3 * z); mctx.stroke();
       mctx.strokeStyle = "rgba(255,255,255,0.35)"; mctx.lineWidth = 1; mctx.beginPath(); mctx.arc(p.sx, p.sy, s - 2, 0, Math.PI * 2); mctx.stroke();
-      mctx.fillStyle = "#ffe9a8"; mctx.font = `900 ${Math.max(9, 11 * z)}px sans-serif`; mctx.textAlign = "center"; mctx.textBaseline = "middle";
+      mctx.fillStyle = "#ffe9a8"; mctx.font = `900 ${Math.max(9, Math.min(13, 11 * Math.pow(Math.max(0.05, z), 0.58)))}px sans-serif`; mctx.textAlign = "center"; mctx.textBaseline = "middle";
       mctx.fillText(sea ? "⛵" : (m.siegeGear === "ram" ? "🪵" : "⚔"), p.sx, p.sy + 0.5);
       const ang = mid.ang;
       const tipX = p.sx + Math.cos(ang) * (s + 6), tipY = p.sy + Math.sin(ang) * (s + 6);
@@ -1787,7 +1837,7 @@
       mctx.lineTo(tipX + Math.cos(ang - 2.4) * 5, tipY + Math.sin(ang - 2.4) * 5);
       mctx.closePath(); mctx.fill();
       const lbl = `${sea ? "⚓ " : ""}${FACTIONS[m.owner].name} ${totalTroops(m.army)}명${m.turnsLeft > 0 ? " · " + m.turnsLeft + "턴" : " · 도착"}`;
-      drawPill(p.sx, p.sy + s * 2.3, lbl, { fs: Math.max(9, Math.min(12.5, 10.2 * z)), bg: "rgba(26,18,10,0.94)", border: sea ? "#8fd0ff" : col, fg: "#ffe9b8", dot: sea ? "#8fd0ff" : col });
+      drawPill(p.sx, p.sy + s * 2.3, lbl, { fs: Math.max(9, Math.min(12, 8.4 + 1.4 * z)), bg: "rgba(26,18,10,0.94)", border: sea ? "#8fd0ff" : col, fg: "#ffe9b8", dot: sea ? "#8fd0ff" : col });
     }
 
     // ---- 도시·관문 이름표 겹침 회피 레이아웃 ----
@@ -1842,39 +1892,35 @@
         default:   return { x: ax - hw, y: yB - hh, w, h };   // "b"
       }
     }
-    let lastLabelRects = [], lastLabelOverlaps = 0, lastLabelSkipped = 0;
+    let lastLabelRects = [], lastLabelOverlaps = 0, lastLabelSkipped = 0, lastLabelAnchors = [];
     function drawLabelJobs(jobs) {
-      // hudBlockers(상단 바·줌 패드·범례·안내·도시 패널·나침반)는 가중치 5, 다른 이름표·아이콘은 1.5~4
+      // ★ v1.1: 이름표는 각 거점·관문의 '고정 슬롯'(lblPref 방향)에 월드 좌표로 묶어 그린다.
+      //   — 팬/줌 때 슬롯이 바뀌거나 시선을 따라오는(러버밴딩) 현상이 없다. 거점 아이콘과 1:1 로 뻣뻣하게 함께 움직인다.
+      //   — 넓은 화면에서 겹치면 낮은 우선순위(pri) 이름표를 조용히 숨긴다 (앵커는 절대 옮기지 않음).
       const hudBoxes = hudBlockers.slice(), occupied = [];
-      for (const j of jobs) occupied.push({ x: j.ax - j.s * 0.9, y: j.ay - j.s * 1.95, w: j.s * 2.32, h: j.s * 2.6, wt: 2 });
-      lastLabelRects = []; lastLabelSkipped = 0;
+      for (const j of jobs) occupied.push({ x: j.ax - j.s * 0.82, y: j.ay - j.s * 1.6, w: j.s * 1.64, h: j.s * 2.16, icon: true });
+      lastLabelRects = []; lastLabelSkipped = 0; lastLabelAnchors = [];
       const compact = W < 1020 || H < 620;
-      // 선택한 거점 라벨은 최우선 배치
-      const ordered = jobs.slice().sort((a, b) => ((b.must ? 1 : 0) - (a.must ? 1 : 0)));
+      const ordered = jobs.slice().sort((a, b) => (b.pri || 0) - (a.pri || 0));
       for (const j of ordered) {
         const text = compact ? (j.compactText || j.text) : j.text;
         const jfs = compact ? Math.min(j.fs, 8.5) : j.fs;
         const m = measurePill(text, jfs, !!j.dot);
-        const base = LABEL_SLOT_ORDER[j.pref] || LABEL_SLOT_ORDER.b;
-        const order = base.concat(["farT", "farB", "farL", "farR", "farTR", "farBR", "farTL", "farBL"]);
-        let best = null, bestNoHud = null;
-        for (const slot of order) {
-          const r = labelSlotRect(slot, j.ax, j.ay, m.w, m.h, j.s);
-          let hudOv = 0; for (const o of hudBoxes) hudOv += overlapArea(r, o);
-          let occOv = 0; for (const o of occupied) occOv += overlapArea(r, o) * (o.wt || 1.5);
-          const boundsOv = outOfBoundsArea(r);
-          const ov = boundsOv * 20 + hudOv * 5 + occOv;
-          if (!best || ov < best.ov) best = { r, ov, slot, hudOv, occOv, boundsOv };
-          if (hudOv === 0 && (!bestNoHud || ov < bestNoHud.ov)) bestNoHud = { r, ov, slot, hudOv, occOv, boundsOv };
-          if (ov === 0) break;
+        const r = labelSlotRect(j.pref || "b", j.ax, j.ay, m.w, m.h, j.s);
+        let hudOv = 0; for (const o of hudBoxes) hudOv += overlapArea(r, o);
+        let occOv = 0; for (const o of occupied) occOv += overlapArea(r, o);
+        const bOv = outOfBoundsArea(r);
+        const cx = Math.round(r.x + r.w / 2), cy = Math.round(r.y + r.h / 2);
+        const clean = hudOv <= 0.5 && occOv <= 0.5 && bOv <= 0.5;
+        if (!clean && !j.must) {
+          lastLabelSkipped++;
+          lastLabelAnchors.push({ id: j.id || null, kind: j.kind || "city", ax: Math.round(j.ax), ay: Math.round(j.ay), cx, cy, drawn: false });
+          continue;
         }
-        const pick = bestNoHud || best;
-        const clean = pick.hudOv <= 0.5 && pick.occOv <= 0.5 && pick.boundsOv <= 0.5;
-        // 공간이 부족한 작은 화면에서는 겹치는 이름표를 그리지 않는다 (겹침 0 보장 — 확대하면 다시 나타남)
-        if (!clean && !j.must) { lastLabelSkipped++; continue; }
-        occupied.push({ x: pick.r.x - 1, y: pick.r.y - 1, w: pick.r.w + 2, h: pick.r.h + 2, wt: 4 });
-        lastLabelRects.push({ text, x: pick.r.x, y: pick.r.y, w: pick.r.w, h: pick.r.h, kind: j.kind || "city" });
-        drawPill(pick.r.x + pick.r.w / 2, pick.r.y + pick.r.h / 2, text, { fs: jfs, bg: j.bg, border: j.border, fg: j.fg, dot: j.dot, h: m.h, lw: j.lw });
+        occupied.push({ x: r.x - 2, y: r.y - 2, w: r.w + 4, h: r.h + 4 });
+        lastLabelRects.push({ text, x: r.x, y: r.y, w: r.w, h: r.h, kind: j.kind || "city", id: j.id || null });
+        lastLabelAnchors.push({ id: j.id || null, kind: j.kind || "city", ax: Math.round(j.ax), ay: Math.round(j.ay), cx, cy, drawn: true });
+        drawPill(cx, cy, text, { fs: jfs, bg: j.bg, border: j.border, fg: j.fg, dot: j.dot, h: m.h, lw: j.lw });
       }
       let ovc = 0;
       for (let i = 0; i < lastLabelRects.length; i++) for (let j = i + 1; j < lastLabelRects.length; j++) {
@@ -1963,8 +2009,8 @@
       syncHudPanelState();
       const z = mCam.zoom;
       // 1) 바다 (기본 지도와 같은 그라디언트)
-      const scx = W * 0.5 + (150 - mCam.x) * z, scy = H * 0.5 + (850 - mCam.y) * z;
-      const sea = mctx.createRadialGradient(scx, scy, 140 * z, scx, scy, 1550 * z);
+      const scx = W * 0.5 + (150 * MS - mCam.x) * z, scy = H * 0.5 + (850 * MS - mCam.y) * z;
+      const sea = mctx.createRadialGradient(scx, scy, 140 * MS * z, scx, scy, 1550 * MS * z);
       sea.addColorStop(0, "#4d8299"); sea.addColorStop(0.42, "#35677f"); sea.addColorStop(0.74, "#214560"); sea.addColorStop(1, "#142a3a");
       mctx.fillStyle = sea; mctx.fillRect(0, 0, W, H);
       // 2) 정적 지도 베이스 (양피지·실측 해안선·산맥·강·지명)
@@ -1974,7 +2020,7 @@
 
       // 3) 세력 영토 빛무리
       for (const c of camp.cities) {
-        const cp = cityPt(c), p = mProj(cp[0], cp[1]), rad = Math.max(72, 104 * z), col = FACTIONS[c.owner].dot;
+        const cp = cityPt(c), p = mProj(cp[0], cp[1]), rad = Math.max(62, Math.min(120, 96 * Math.pow(Math.max(0.05, z), 0.5))), col = FACTIONS[c.owner].dot;
         const g = mctx.createRadialGradient(p.sx, p.sy, 4 * z, p.sx, p.sy, rad);
         g.addColorStop(0, rgba(col, 0.40)); g.addColorStop(0.55, rgba(col, 0.15)); g.addColorStop(1, rgba(col, 0));
         mctx.fillStyle = g; mctx.beginPath(); mctx.arc(p.sx, p.sy, rad, 0, Math.PI * 2); mctx.fill();
@@ -1994,8 +2040,8 @@
         smoothPathAt(mctx, pts); mctx.strokeStyle = isHl ? "#ffe375" : "rgba(156,218,255,0.88)"; mctx.lineWidth = Math.max(1.5, isHl ? 3.4 * z : 2.4 * z); mctx.stroke();
         mctx.restore();
         const mid = pathMidWorld(worldPath), mp = mProj(mid.x, mid.y);
-        jobs.push({ kind: "sea", ax: mp.sx, ay: mp.sy, s: Math.max(6, 8 * z), text: "⚓ 해로", compactText: "⚓ 해로",
-          fs: Math.max(8, Math.min(10, 7.2 + 3 * z)), bg: "rgba(10,30,48,0.9)", border: isHl ? "#ffe375" : "rgba(143,208,255,0.9)",
+        jobs.push({ kind: "sea", ax: mp.sx, ay: mp.sy, s: Math.max(6, 8 * z), text: "⚓ 해로", compactText: "⚓ 해로", pri: 300,
+          fs: Math.max(8, Math.min(10, 7.2 + 1.2 * z)), bg: "rgba(10,30,48,0.9)", border: isHl ? "#ffe375" : "rgba(143,208,255,0.9)",
           fg: "#c4e8ff", lw: isHl ? 1.7 : 1.1, pref: "b", must: false });
       }
 
@@ -2007,7 +2053,7 @@
         const d = camp.cities.find(x => x.id === lid); if (!d) continue;
         if (c.owner !== d.owner) continue;
         const pts = roadPath(c, d).map(q => { const p = mProj(q[0], q[1]); return [p.sx, p.sy]; });
-        mctx.strokeStyle = rgba(FACTIONS[c.owner].dot, 0.12); mctx.lineWidth = Math.max(9, 18 * z); mctx.lineCap = "round"; mctx.lineJoin = "round";
+        mctx.strokeStyle = rgba(FACTIONS[c.owner].dot, 0.12); mctx.lineWidth = Math.max(9, Math.min(26, 18 * z)); mctx.lineCap = "round"; mctx.lineJoin = "round";
         smoothPathAt(mctx, pts); mctx.stroke();
       }
       // 6) 육로 (목판 길) + 다리
@@ -2025,14 +2071,14 @@
           smoothPathAt(mctx, pts); mctx.strokeStyle = "#ffe375"; mctx.lineWidth = Math.max(2.5, 4 * z); mctx.stroke();
           mctx.restore();
         } else {
-          smoothPathAt(mctx, pts); mctx.strokeStyle = "rgba(66,46,24,0.78)"; mctx.lineWidth = Math.max(2.8, 4.8 * z); mctx.stroke();
-          smoothPathAt(mctx, pts); mctx.strokeStyle = "rgba(232,204,150,0.96)"; mctx.lineWidth = Math.max(1.2, 2.1 * z); mctx.stroke();
+          smoothPathAt(mctx, pts); mctx.strokeStyle = "rgba(66,46,24,0.78)"; mctx.lineWidth = Math.max(2.8, Math.min(7, 4.8 * z)); mctx.stroke();
+          smoothPathAt(mctx, pts); mctx.strokeStyle = "rgba(232,204,150,0.96)"; mctx.lineWidth = Math.max(1.2, Math.min(3, 2.1 * z)); mctx.stroke();
           mctx.save(); mctx.setLineDash([Math.max(3, 6 * z), Math.max(4, 7 * z)]);
           smoothPathAt(mctx, pts); mctx.strokeStyle = "rgba(112,78,38,0.55)"; mctx.lineWidth = Math.max(1, 1.3 * z); mctx.stroke(); mctx.restore();
         }
       }
       for (const b of getRoadBridges()) {
-        const p = mProj(b.x, b.y), len = Math.max(11, 17 * z), wid = Math.max(5.5, 8 * z);
+        const p = mProj(b.x, b.y), len = Math.max(11, Math.min(24, 17 * z)), wid = Math.max(5.5, Math.min(11, 8 * z));
         mctx.save(); mctx.translate(p.sx, p.sy); mctx.rotate(b.ang);
         mctx.fillStyle = "#8d5d2d"; mctx.strokeStyle = "#3a2612"; mctx.lineWidth = Math.max(1, 1.3 * z);
         mctx.fillRect(-len / 2, -wid / 2, len, wid); mctx.strokeRect(-len / 2, -wid / 2, len, wid);
@@ -2044,14 +2090,15 @@
       // 7) 길목(관문)·성곽 도시 아이콘
       for (const ps of camp.passes) drawPassToken(ps, jobs);
       for (const c of camp.cities) {
-        const cp = cityPt(c), p = mProj(cp[0], cp[1]), s = Math.max(11, 17 * z), sel = c.id === selectedCityId;
+        const cp = cityPt(c), p = mProj(cp[0], cp[1]), s = mapIconS(z), sel = c.id === selectedCityId;
         if (sel) { mctx.strokeStyle = "#ffe375"; mctx.lineWidth = 3; mctx.beginPath(); mctx.ellipse(p.sx, p.sy + s * 0.2, s * 1.5, s * 0.98, 0, 0, Math.PI * 2); mctx.stroke(); }
         drawFortIcon(p.sx, p.sy, s, FACTIONS[c.owner].dot, c.wall, c.owner === camp.faction);
         if (c.id === "wa") { mctx.fillStyle = "#bfe8ff"; mctx.font = `900 ${Math.max(8, 9*z)}px sans-serif`; mctx.textAlign = "center"; mctx.textBaseline = "middle"; mctx.fillText("⚓", p.sx + s * 1.15, p.sy - s * 0.45); }
         jobs.push({
-          kind: "city", ax: p.sx, ay: p.sy, s,
+          kind: "city", ax: p.sx, ay: p.sy, s, id: c.id,
+          pri: (sel ? 100000 : 0) + (c.owner === camp.faction ? 3000 : 0) + c.wall * 150 + c.income * 8 + totalTroops(c.army) * 0.2,
           text: `${c.short || c.name} · ${totalTroops(c.army)}`,
-          fs: Math.max(9, Math.min(14, 8.4 + 4.4 * z)),
+          fs: mapLabelFs(z),
           bg: sel ? "#2f2413" : "rgba(24,19,13,0.92)",
           border: sel ? "#f2c464" : rgba(FACTIONS[c.owner].dot, 0.9),
           fg: sel ? "#ffe9a8" : "#f7eed9", dot: FACTIONS[c.owner].dot, lw: sel ? 2 : 1.3,
@@ -2072,14 +2119,18 @@
     }
 
     const mPtrs=new Map(); let mDrag=false, mDown=null, mPinch=0;
-    function mapZoomBounds() { return [0.20, 1.8]; }
+    function mapZoomBounds() { return [0.16, 2.9]; }
+    // ★ v1.1: 줌에 따른 아이콘·이름표 크기 — 완만하게만 커져서 확대 시 여백이 실제로 열린다
+    function mapIconS(z) { return Math.max(11, Math.min(21, 15 * Math.pow(Math.max(0.05, z), 0.58))); }
+    function mapPassS(z) { return Math.max(9, Math.min(16, 11.2 * Math.pow(Math.max(0.05, z), 0.58))); }
+    function mapLabelFs(z) { return Math.max(8.6, Math.min(12.5, 8.2 + 2.0 * z)); }
     function hitCityAt(sx, sy) {
       if (!camp) return null;
-      return camp.cities.find(c => { const cp = cityPt(c), p = mProj(cp[0], cp[1]), s = Math.max(11, 17 * mCam.zoom); return Math.hypot(p.sx - sx, p.sy - sy) <= Math.max(15, s * 1.12); });
+      return camp.cities.find(c => { const cp = cityPt(c), p = mProj(cp[0], cp[1]), s = mapIconS(mCam.zoom); return Math.hypot(p.sx - sx, p.sy - sy) <= Math.max(15, s * 1.12); });
     }
     function hitPassAt(sx, sy) {
       if (!camp) return null;
-      return camp.passes.find(ps => { const pp = passPt(ps), p = mProj(pp[0], pp[1]), s = Math.max(9, 13 * mCam.zoom); return Math.hypot(p.sx - sx, p.sy - sy) <= Math.max(13, s * 1.15); });
+      return camp.passes.find(ps => { const pp = passPt(ps), p = mProj(pp[0], pp[1]), s = mapPassS(mCam.zoom); return Math.hypot(p.sx - sx, p.sy - sy) <= Math.max(13, s * 1.15); });
     }
     mapCanvas.addEventListener("pointerdown",e=>{if(appMode!=="map")return;mPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(mPtrs.size===1){mDrag=false;mDown={x:e.clientX,y:e.clientY};}if(mPtrs.size===2){const a=[...mPtrs.values()];mPinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}});
     mapCanvas.addEventListener("pointermove",e=>{
@@ -2088,7 +2139,7 @@
       const [zMin,zMax]=mapZoomBounds();
       if(mPtrs.size===2){const a=[...mPtrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(mPinch>0)mCam.zoom=Math.max(zMin,Math.min(zMax,mCam.zoom*(d/mPinch)));mPinch=d;mDrag=true;drawMap();return;}
       if(mDown&&Math.hypot(e.clientX-mDown.x,e.clientY-mDown.y)>8)mDrag=true;
-      if(mDrag){mCam.x=Math.max(-860,Math.min(1100,mCam.x-(e.clientX-prev.x)/mCam.zoom));mCam.y=Math.max(250,Math.min(1440,mCam.y-(e.clientY-prev.y)/mCam.zoom));drawMap();}
+      if(mDrag){mCam.x=Math.max(-1221,Math.min(1562,mCam.x-(e.clientX-prev.x)/mCam.zoom));mCam.y=Math.max(355,Math.min(2045,mCam.y-(e.clientY-prev.y)/mCam.zoom));drawMap();}
     });
     mapCanvas.addEventListener("pointerup",e=>{
       const click=mPtrs.size===1&&!mDrag; mPtrs.delete(e.pointerId);
@@ -2112,11 +2163,81 @@
     document.getElementById("mZoomOut").onclick=()=>{const [zMin,zMax]=mapZoomBounds();mCam.zoom=Math.max(zMin,mCam.zoom/1.2);drawMap();};
     document.getElementById("mReset").onclick=()=>{mCam=homeCam();drawMap();};
 
-    function openModal(html){document.getElementById("modalCard").innerHTML=html;document.getElementById("modalOverlay").classList.add("open");}
+    function openModal(html){const mc=document.getElementById("modalCard");mc.classList.remove("ending","defeat");mc.innerHTML=html;mc.scrollTop=0;document.getElementById("modalOverlay").classList.add("open");}
     function closeModal(){document.getElementById("modalOverlay").classList.remove("open");}
     function showResultModal(title, body, cb){
       openModal(`<h2>${title}</h2><p>${body}</p><button class="cta" id="mRst">확인</button>`);
       document.getElementById("mRst").onclick=()=>{closeModal(); if(cb) cb();};
+    }
+    // ★ v1.1: 빠른 전투 결산 내역 모달 (성벽 보정·공성무기·상성·편차·피해 내역)
+    function quickBreakdownHtml(bd) {
+      if (!bd || !bd.breakdown) return "";
+      return `<div class="breakdown">${bd.breakdown.map(l => `<div class="bd-row ${l.cls || ""}"><span>${l.k}</span><b>${l.v}</b></div>`).join("")}</div>`;
+    }
+    function showQuickResultModal(title, msg, cb) {
+      openModal(`<h2>${title}</h2><p>${msg}</p>${quickBreakdownHtml(lastQuickBd)}<button class="cta" id="mRst">확인</button>`);
+      document.getElementById("mRst").onclick = () => { closeModal(); if (cb) cb(); };
+    }
+
+    // ================= ★ v1.1: 천하통일(승리) · 패망(패배) 엔딩 =================
+    function recordQuickBattle(win, ownStart, ownLeft) {
+      if (!camp) return;
+      camp.stats = camp.stats || { won: 0, lost: 0, casualties: 0, turns: 0 };
+      if (win) camp.stats.won++; else camp.stats.lost++;
+      camp.stats.casualties += Math.max(0, Math.round((ownStart || 0) - (ownLeft || 0)));
+    }
+    function checkCampaignEnd() {
+      if (!camp || appMode !== "map") return false;
+      if (camp.ending) return false;   // 이미 엔딩 저장됨(샌드박스 포함) — 다시 띄우지 않는다
+      const total = camp.cities.length, own = camp.cities.filter(c => c.owner === camp.faction).length;
+      let kind = null;
+      if (total > 0 && own >= total) kind = "victory";
+      else if (own <= 0) kind = "defeat";
+      if (!kind) return false;
+      showEndingModal(kind);
+      return true;
+    }
+    function showEndingModal(kind) {
+      const won = kind === "victory";
+      const f = FACTIONS[camp.faction];
+      camp.ending = kind;
+      try { saveCampaign(); } catch (e) {}
+      const own = camp.cities.filter(c => c.owner === camp.faction).length, total = camp.cities.length;
+      const st = camp.stats || { won: 0, lost: 0, casualties: 0, turns: 0 };
+      const played = st.turns || Math.max(0, (camp.year - (camp.startYear || 642)) * 4 + (camp.seasonIdx - (camp.startSeasonIdx || 0)));
+      const rels = [];
+      for (const of of ["goguryeo", "baekje", "silla", "tang", "wa"]) {
+        if (of === camp.faction) continue;
+        const rk = getRelation(camp.faction, of), ri = REL_INFO[rk] || REL_INFO.neutral;
+        const tr = hasTrade(camp.faction, of) ? " · 교역" : "";
+        rels.push(`<span style="color:${ri.color};border-color:${ri.color}">${ri.ico} ${FACTIONS[of].name} ${ri.name}${tr}</span>`);
+      }
+      const cas = Math.round(st.casualties || 0);
+      const hp = won ? "👑" : "🕯️";
+      openModal(`
+        <div class="end-hero">${won ? "천하통일" : "패망"}</div>
+        <div class="end-sub">${won
+          ? `${hp} <span class="em">${f.name}</span>이(가) 32거점 천하를 통일했습니다!`
+          : `${hp} <span class="em">${f.name}</span>의 거점이 모두 함락되었습니다…`}</div>
+        <div class="end-stats">
+          <div class="es">통치 세력<b style="color:${f.hex}">${f.name}</b></div>
+          <div class="es">경과 세월<b>${camp.startYear || 642}년 → ${camp.year}년 ${SEASONS[camp.seasonIdx]}</b></div>
+          <div class="es">보낸 계절 (턴)<b>${played}턴</b></div>
+          <div class="es">전투 전적<b>${st.won}승 · ${st.lost || 0}패</b></div>
+          <div class="es">아군 총 사상자<b>${cas.toLocaleString()}명</b></div>
+          <div class="es">점령 거점<b>${own} / ${total}</b></div>
+        </div>
+        <div class="bd-head">최종 외교 관계</div>
+        <div class="end-diplo">${rels.join("")}</div>
+        <div class="end-note">${won
+          ? "계속 둘러보기를 누르면 이 승리 기록을 저장하고 샌드박스로 지도를 자유롭게 둘러볼 수 있습니다."
+          : "계속 둘러보기를 누르면 이 기록을 저장하고 지도를 둘러볼 수 있습니다."}</div>
+        <div class="cp-row"><button class="cta sec" id="endNew">🗺 새 캠페인 시작</button><button class="cta" id="endSandbox">${won ? "계속 둘러보기 (샌드박스)" : "계속 둘러보기"}</button></div>`);
+      const mc = document.getElementById("modalCard");
+      mc.classList.add("ending"); if (!won) mc.classList.add("defeat");
+      document.getElementById("endSandbox").onclick = () => { camp.sandbox = true; saveCampaign(); closeModal(); showToast(won ? "👑 천하통일 — 샌드박스 모드로 계속 둘러보기" : "계속 둘러보기"); };
+      document.getElementById("endNew").onclick = () => { closeModal(); camp = null; goTitle(); showMenuView("free"); };
+      playSfx(won ? "win" : "horn", 0.8);
     }
 
     // ★ v0.8: 병력 생산 모달 — 클릭 즉시 모달 내용(금화·보유 병력)을 다시 그린다
@@ -2229,13 +2350,16 @@
           if(totS===0)return showToast("최소 1부대");
           const sp=buildSpecs();
           const siege=cfg.mode==="siege", defSide=siege&&cfg.siegeSide==="defend";
-          const allyMul=(defSide?1+0.22*(cfg.wallLv||2):1), enemyMul=(siege&&!defSide?1+0.22*(cfg.wallLv||2):1);
-          const ap=armyPowerFull(sp.allySpec)*allyMul*(0.92+Math.random()*0.16), dp=armyPowerFull(sp.enemySpec)*enemyMul*(0.92+Math.random()*0.16);
-          const win=ap>dp, margin=Math.abs(ap-dp)/Math.max(ap,dp,1), keep=Math.max(0.22,Math.min(0.85,0.3+margin*0.75));
-          const specToArmy=(specs)=>{const a={spear:0,shield:0,archer:0,cav:0};for(const x of specs)if(a[x.t]!==undefined)a[x.t]+=x.m;return a;};
-          const rem=scaleArmy(specToArmy(win?sp.allySpec:sp.enemySpec),keep);
+          const toArmy=(specs)=>{const a={spear:0,shield:0,archer:0,cav:0};for(const x of (specs||[]))if(a[x.t]!==undefined)a[x.t]+=x.m;return a;};
+          const atkIsAlly=!defSide;
+          const atkArmy=toArmy(atkIsAlly?sp.allySpec:sp.enemySpec), defArmy=toArmy(atkIsAlly?sp.enemySpec:sp.allySpec);
+          const gear=siege?(cfg.siegeGear==="ram"?null:(cfg.addSiege?"ram":null)):"ram";
+          const bd=siege?resolveQuickBattle(atkArmy,defArmy,{mode:"siege",wallLv:cfg.wallLv||2,siegeGear:atkIsAlly&&cfg.addSiege?"ram":(defSide?(cfg.siegeGear||"ladder"):"ladder")})
+                        :resolveQuickBattle(atkArmy,defArmy,{mode:"field",terrain:cfg.terrain||null});
+          const win=atkIsAlly?bd.atkWins:!bd.atkWins;
+          const myRem=atkIsAlly?bd.atkRem:bd.defRem, foeRem=atkIsAlly?bd.defRem:bd.atkRem;
           closeModal();
-          openModal(`<h2>${win?"🎉 빠른 전투 승리!":"💥 빠른 전투 패배"}</h2><p>${cfg.title} · 남은 병력 ${totalTroops(rem)}명${win?"":" · 적 잔병 "+totalTroops(rem)+"명"}</p><div class="cp-row"><button class="cta sec" id="mQRetry">다시 편성</button><button class="cta" id="mQClose">닫기</button></div>`);
+          openModal(`<h2>${win?"🎉 빠른 전투 승리!":"💥 빠른 전투 패배"}</h2><p>${cfg.title} · 남은 병력 ${totalTroops(myRem)}명${win?"":" · 적 잔병 "+totalTroops(foeRem)+"명"}</p>${quickBreakdownHtml(bd)}<div class="cp-row"><button class="cta sec" id="mQRetry">다시 편성</button><button class="cta" id="mQClose">닫기</button></div>`);
           document.getElementById("mQClose").onclick=closeModal;
           document.getElementById("mQRetry").onclick=()=>{closeModal();openSquadPrepModal(cfg);};
         };
@@ -2321,23 +2445,25 @@
             const army = {}; ARMY_KINDS.forEach(k => army[k] = send[k]);
             ensureWar();
             ARMY_KINDS.forEach(k => src.army[k] -= army[k]);
-            const defBonus = (bKind === "siege" ? 1 + 0.22 * dst.wall : 1);
-            const res = autoResolve(army, dst.army, defBonus);
+            const bd = bKind === "siege"
+              ? resolveQuickBattle(army, dst.army, { mode: "siege", wallLv: dst.wall, siegeGear: gear === "ram" ? "ram" : "ladder", title: `${src.name} → ${dst.name}` })
+              : resolveQuickBattle(army, dst.army, { mode: "field", title: `${src.name} → ${dst.name}` });
             camp.foughtThisSeason = true;
             let title, msg;
-            if (res.atkWins) {
-              dst.owner = camp.faction; dst.army = res.atkRem;
+            if (bd.atkWins) {
+              dst.owner = camp.faction; dst.army = bd.atkRem;
               diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · ${FACTIONS[camp.faction].name}, ${dst.name} ${bKind === "siege" ? "공략" : "야전"} 승리!`);
               camp.order = Math.min(100, camp.order + 4);
               title = `⚡ ${dst.name} ${bKind === "siege" ? "공성" : "야전"} 승리!`;
               msg = `${dst.name} 점령! 남은 병력 ${totalTroops(dst.army)}명 · 민심 +4`;
             } else {
-              dst.army = res.defRem;
+              dst.army = bd.defRem;
               title = "⚡ 빠른 전투 — 후퇴";
               msg = `${dst.name} 공략 실패… 적 수비병 ${totalTroops(dst.army)}명`;
             }
+            recordQuickBattle(bd.atkWins, totNow, bd.atkWins ? totalTroops(bd.atkRem) : 0);
             saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
-            showResultModal(title, msg, () => { });
+            showQuickResultModal(title, msg, () => { checkCampaignEnd(); });
           };
         }
         document.getElementById("mGo").onclick = () => {
@@ -2390,12 +2516,13 @@
           if(hostile){
             if(getRelation(camp.faction, pass.owner)!=="war"){ const ch=declareWar(camp.faction, pass.owner); camp.warFatigue=Math.min(100,(camp.warFatigue||0)+4); if(ch.length) showToast(`⚔ 선전포고! ${ch[0]}`); }
             camp.foughtThisSeason=true;
-            const res=autoResolve(army, pass.army, 1.25);
+            const bd=resolveQuickBattle(army, pass.army, {mode:"pass", title:`${city.name} → ${pass.name}`});
             let msg;
-            if(res.atkWins){pass.owner=camp.faction;pass.army=res.atkRem;msg=`🎉 ${pass.name} 탈환 성공! 주둔 ${totalTroops(pass.army)}명`;}
-            else{pass.army=res.defRem;msg=`후퇴… ${pass.name} 방어군이 버텼습니다.`;}
+            if(bd.atkWins){pass.owner=camp.faction;pass.army=bd.atkRem;msg=`🎉 ${pass.name} 탈환 성공! 주둔 ${totalTroops(pass.army)}명`;}
+            else{pass.army=bd.defRem;msg=`후퇴… ${pass.name} 방어군이 버텼습니다.`;}
+            recordQuickBattle(bd.atkWins, tot, bd.atkWins?totalTroops(bd.atkRem):0);
             saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
-            showResultModal("🏔 길목 공방 결과", msg, ()=>{});
+            showQuickResultModal("🏔 길목 공방 결과", msg, ()=>{});
           } else {
             pass.owner=camp.faction;
             ARMY_KINDS.forEach(k=>pass.army[k]+=army[k]);
@@ -2476,17 +2603,19 @@
           let title, text;
           if (nowTgt.kind === "city") {
             const dst = camp.cities.find(c => c.id === nowTgt.id);
-            const res = autoResolve(army, dst.army, 1 + 0.22 * dst.wall);
-            if (res.atkWins) { dst.owner = camp.faction; dst.army = res.atkRem; title = `⚡ ${dst.name} 공성 승리!`; text = `${pass.name} 출격대가 ${dst.name} 점령! 남은 병력 ${totalTroops(dst.army)}명`; diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · ${pass.name} 출격대, ${dst.name} 공략 승리`); camp.order = Math.min(100, camp.order + 3); }
-            else { dst.army = res.defRem; title = "⚡ 출격 후퇴"; text = `${dst.name} 공략 실패… 적 수비병 ${totalTroops(dst.army)}명`; }
+            const bd = resolveQuickBattle(army, dst.army, { mode: "siege", wallLv: dst.wall, siegeGear: "ladder", title: `${pass.name} 출격대 → ${dst.name}` });
+            if (bd.atkWins) { dst.owner = camp.faction; dst.army = bd.atkRem; title = `⚡ ${dst.name} 공성 승리!`; text = `${pass.name} 출격대가 ${dst.name} 점령! 남은 병력 ${totalTroops(dst.army)}명`; diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · ${pass.name} 출격대, ${dst.name} 공략 승리`); camp.order = Math.min(100, camp.order + 3); }
+            else { dst.army = bd.defRem; title = "⚡ 출격 후퇴"; text = `${dst.name} 공략 실패… 적 수비병 ${totalTroops(dst.army)}명`; }
+            recordQuickBattle(bd.atkWins, totNow, bd.atkWins ? totalTroops(bd.atkRem) : 0);
           } else {
             const dst = camp.passes.find(p => p.id === nowTgt.id);
-            const res = autoResolve(army, dst.army, 1.25);
-            if (res.atkWins) { dst.owner = camp.faction; dst.army = res.atkRem; title = `⚡ ${dst.name} 길목 탈환!`; text = `${pass.name} 출격대가 ${dst.name} 점령! 주둔 ${totalTroops(dst.army)}명`; diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · ${pass.name} 출격대, ${dst.name} 길목 탈환`); }
-            else { dst.army = res.defRem; title = "⚡ 길목 공격 후퇴"; text = `${dst.name} 방어군이 버텼습니다.`; }
+            const bd = resolveQuickBattle(army, dst.army, { mode: "pass", title: `${pass.name} 출격대 → ${dst.name}` });
+            if (bd.atkWins) { dst.owner = camp.faction; dst.army = bd.atkRem; title = `⚡ ${dst.name} 길목 탈환!`; text = `${pass.name} 출격대가 ${dst.name} 점령! 주둔 ${totalTroops(dst.army)}명`; diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · ${pass.name} 출격대, ${dst.name} 길목 탈환`); }
+            else { dst.army = bd.defRem; title = "⚡ 길목 공격 후퇴"; text = `${dst.name} 방어군이 버텼습니다.`; }
+            recordQuickBattle(bd.atkWins, totNow, bd.atkWins ? totalTroops(bd.atkRem) : 0);
           }
           saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
-          showResultModal(title, text, () => {});
+          showQuickResultModal(title, text, () => { checkCampaignEnd(); });
         };
         document.getElementById("sortie3d").onclick = () => {
           const nowTgt = allTargets.find(t => t.kind + ":" + t.id === picked) || allTargets[0];
@@ -2516,15 +2645,119 @@
     // ================= ★ v0.8 전략 턴 · AI 자동 출병 · 행군/길목 전투 =================
     function scaleArmy(army, r){const out={spear:0,shield:0,archer:0,cav:0};for(const k of ARMY_KINDS)out[k]=Math.round((army[k]||0)*r);return out;}
     function armyPower(army){let p=0;for(const k of ARMY_KINDS){const c=army[k]||0;if(c)p+=c*(UNIT_TYPES[k].atk*0.9+UNIT_TYPES[k].def*0.5+UNIT_TYPES[k].hpPerMan*1.2);}return p;}
-    function autoResolve(atkArmy, defArmy, defBonus){
-      // 전력 비교(±8% 편차만 허용) — 수비 이점을 반영해 더 강한 쪽이 이긴다
-      const ap=armyPower(atkArmy)*(0.92+Math.random()*0.16);
-      const dp=armyPower(defArmy)*(defBonus||1)*(0.92+Math.random()*0.16);
-      const atkWins=ap>dp;
-      const margin=Math.abs(ap-dp)/Math.max(ap,dp,1);
-      const keep=Math.max(0.22,Math.min(0.85,0.3+margin*0.75));
-      if(atkWins)return {atkWins:true,atkRem:scaleArmy(atkArmy,keep),defRem:scaleArmy(defArmy,0)};
-      return {atkWins:false,atkRem:scaleArmy(atkArmy,0),defRem:scaleArmy(defArmy,Math.max(0.32,keep))};
+    // ================= ★ v1.1 빠른 전투 / 자동 결산 — 병종 상성 · 성벽 · 공성무기 · 지형 · 편차 · 현실적 손실 =================
+    const QUICK_VAL = { spear: 21.2, shield: 19.9, archer: 16.2, cav: 27.1 };
+    // 공격 병종(행) → 수비 병종(열) 상성 배수: 창>기, 방>궁, 기>궁, 궁>창 …
+    const COUNTER = {
+      spear:  { spear: 1.00, shield: 0.85, archer: 1.10, cav: 1.45 },
+      shield: { spear: 1.05, shield: 1.00, archer: 1.35, cav: 0.80 },
+      archer: { spear: 1.10, shield: 0.55, archer: 1.00, cav: 0.95 },
+      cav:    { spear: 0.60, shield: 0.78, archer: 1.50, cav: 1.00 }
+    };
+    const QUICK_TERRAIN = {
+      plains: { name: "대평원", defMul: 1.00, mod: { cav: 1.14 }, note: "기병 돌파력 ↑" },
+      river:  { name: "하천 도하", defMul: 1.08, mod: { cav: 0.92 }, note: "수비측 도하 방어 이점" },
+      valley: { name: "산악 협곡", defMul: 1.06, mod: { archer: 1.18, cav: 0.88 }, note: "궁병 사거리 이점 · 기병 둔화" },
+      hills:  { name: "구릉 초원", defMul: 1.05, mod: { spear: 1.08 }, note: "고지 방어 이점" },
+      marsh:  { name: "갈대 습지", defMul: 1.00, mod: { cav: 0.72, spear: 0.95 }, note: "기병·보병 둔화" }
+    };
+    let lastQuickBd = null;
+    function _qbScale(army, keep) {
+      const out = { spear: 0, shield: 0, archer: 0, cav: 0 };
+      if (keep <= 0) return out;
+      for (const k of ARMY_KINDS) out[k] = Math.round(((army && army[k]) || 0) * keep);
+      return out;
+    }
+    function resolveQuickBattle(atkArmy, defArmy, opts) {
+      opts = opts || {};
+      const mode = opts.mode || "field";
+      const wallLv = mode === "siege" ? Math.max(1, opts.wallLv === undefined ? 2 : opts.wallLv) : 0;
+      const hasSiege = mode === "siege" && opts.siegeGear === "ram";
+      let T = null;
+      if (mode === "field") {
+        const keys = Object.keys(QUICK_TERRAIN);
+        const id = (opts.terrain && QUICK_TERRAIN[opts.terrain]) ? opts.terrain : keys[Math.floor(Math.random() * keys.length)];
+        T = Object.assign({ id }, QUICK_TERRAIN[id]);
+      }
+      const cnt = (a) => { const o = {}; let t = 0; for (const k of ARMY_KINDS) { o[k] = Math.max(0, Math.round((a && a[k]) || 0)); t += o[k]; } return { c: o, t }; };
+      const A = cnt(atkArmy), D = cnt(defArmy);
+      const val = (k) => QUICK_VAL[k] * ((T && T.mod[k]) ? T.mod[k] : 1);
+      const baseOf = (S) => { let p = 0; for (const k of ARMY_KINDS) p += S.c[k] * val(k); return p; };
+      const effVs = (S, O) => {
+        if (O.t <= 0) return 1;
+        const base = baseOf(S); if (base <= 0) return 1;
+        let e = 0;
+        for (const k of ARMY_KINDS) {
+          const n = S.c[k]; if (!n) continue;
+          let row = 0; for (const j of ARMY_KINDS) if (O.c[j]) row += (O.c[j] / O.t) * COUNTER[k][j];
+          e += n * val(k) * row;
+        }
+        return e / base;
+      };
+      const baseA = Math.max(1, baseOf(A)), baseD = Math.max(1, baseOf(D));
+      const counterA = Math.pow(effVs(A, D), 0.8), counterD = Math.pow(effVs(D, A), 0.8);
+      // 성벽 · 공성무기 · 길목 · 지형 · 공업 정책 보정
+      let defMul = 1, atkCasMul = 1;
+      if (mode === "siege" && wallLv > 0) {
+        if (hasSiege) { defMul = 1 + 0.08 * wallLv; atkCasMul = 1 + 0.05 * wallLv; }
+        else { defMul = 1 + 0.18 * wallLv; atkCasMul = 1 + 0.17 * wallLv; }
+      }
+      if (mode === "pass") { defMul = 1.22; }
+      if (T) defMul *= (T.defMul || 1);
+      const ind = Math.max(0, opts.industry || 0);
+      if (ind) defMul *= (1 + 0.04 * ind);
+      const atkPower = baseA * counterA;
+      const defPower = baseD * counterD * defMul;
+      const rollA = 0.82 + Math.random() * 0.36, rollD = 0.82 + Math.random() * 0.36;   // ±18% 전장 편차
+      const ap = atkPower * rollA, dp = defPower * rollD;
+      const atkWins = ap >= dp;
+      const hi = Math.max(ap, dp, 1), lo = Math.min(ap, dp);
+      const q = Math.min(1, lo / hi);   // 1 = 접전, 0 = 일방적 우세
+      // 현실적 손실: 막상막하(q≈1)면 승자도 ~34%만 생존, 일방적 승리(q→0)도 ~15% 손실
+      let keep = Math.max(0.30, Math.min(0.86, 0.90 - 0.55 * Math.pow(q, 1.6)));
+      if (atkWins) keep = Math.max(0.24, keep / Math.pow(atkCasMul, 0.9));   // 공성무기 없이 성벽 강습 → 승리해도 큰 손실
+      else if (mode === "siege") keep = Math.min(0.90, keep * 1.06);          // 성 위 수비측의 이점
+      const loserKeep = Math.max(0.02, Math.min(0.20, 0.24 * q));
+      const atkKeep = atkWins ? keep : loserKeep, defKeep = atkWins ? loserKeep : keep;
+      const atkRem = _qbScale(atkArmy, atkKeep), defRem = _qbScale(defArmy, defKeep);
+      const totalAtk = A.t, totalDef = D.t;
+      const fix = (rem, army, tot) => { if (tot > 0 && totalTroops(rem) <= 0) { let bk = ARMY_KINDS[0]; for (const k of ARMY_KINDS) if (((army && army[k]) || 0) > ((army && army[bk]) || 0)) bk = k; rem[bk] = 1; } return rem; };
+      fix(atkRem, atkArmy, totalAtk); fix(defRem, defArmy, totalDef);
+      const aLeft = totalTroops(atkRem), dLeft = totalTroops(defRem);
+      // ── 결산 내역 (결과 모달에 표시) ──
+      const pct = (v) => Math.round(v * 100);
+      const lines = [];
+      if (mode === "siege") {
+        lines.push({ k: "성벽 보정", v: `Lv.${wallLv} → 수비 +${pct(defMul - 1)}%` + (hasSiege ? " · 공성무기로 일부 상쇄" : " · 공성무기 없음"), cls: hasSiege ? "" : "lose" });
+        lines.push({ k: "공성무기", v: hasSiege ? `충차·투석기 동행 → 공격 손실 ×${atkCasMul.toFixed(2)}` : `없음 → 공격 손실 ×${atkCasMul.toFixed(2)}`, cls: hasSiege ? "win" : "lose" });
+      } else if (mode === "pass") {
+        lines.push({ k: "길목 보정", v: `요새 방어 +${pct(defMul - 1)}%`, cls: "" });
+      } else if (T) {
+        lines.push({ k: "지형", v: `${T.name}${T.defMul > 1 ? ` → 수비 +${pct(T.defMul - 1)}%` : ""} · ${T.note}`, cls: "" });
+      }
+      if (ind) lines.push({ k: "공업 정책", v: `성벽 수비 +${pct(0.04 * ind)}%`, cls: "" });
+      let domA = ARMY_KINDS[0], domD = ARMY_KINDS[0];
+      for (const k of ARMY_KINDS) { if (A.c[k] * QUICK_VAL[k] > A.c[domA] * QUICK_VAL[domA]) domA = k; if (D.c[k] * QUICK_VAL[k] > D.c[domD] * QUICK_VAL[domD]) domD = k; }
+      const cu = COUNTER[domA][domD];
+      const cNote = A.t && D.t ? `${UNIT_TYPES[domA].name} vs ${UNIT_TYPES[domD].name} ${cu > 1.12 ? "유리" : cu < 0.88 ? "불리" : "호각"}` : "";
+      lines.push({ k: "병종 상성", v: `공격측 ×${counterA.toFixed(2)} · 수비측 ×${counterD.toFixed(2)}${cNote ? " (" + cNote + ")" : ""}`, cls: "" });
+      lines.push({ k: "전력 편차", v: `±18% (×${rollA.toFixed(2)} / ×${rollD.toFixed(2)})`, cls: "" });
+      lines.push({ k: "피해 내역", v: `공격 ${totalAtk}→${aLeft}명(−${Math.max(0, totalAtk - aLeft)}) · 수비 ${totalDef}→${dLeft}명(−${Math.max(0, totalDef - dLeft)})`, cls: atkWins ? "win" : "lose" });
+      const bd = { atkWins, atkRem, defRem, atkPower: Math.round(atkPower), defPower: Math.round(defPower), q: Math.round(q * 100) / 100, keep, breakdown: lines, mode, wallLv, hasSiege, terrain: T ? T.name : null, counterA, counterD, atkStart: totalAtk, defStart: totalDef, atkLeft: aLeft, defLeft: dLeft };
+      lastQuickBd = bd;
+      return bd;
+    }
+    // 구형 호출부 호환 래퍼 (시나리오 스크립트·AI 행군 등): defBonus 1.25=길목, >1.02=성벽, 1=야전
+    function autoResolve(atkArmy, defArmy, defBonus) {
+      const b = defBonus || 1;
+      let bd;
+      if (Math.abs(b - 1.25) < 0.001) bd = resolveQuickBattle(atkArmy, defArmy, { mode: "pass" });
+      else if (b > 1.02) {
+        const wallLv = Math.max(1, Math.min(3, Math.round((b - 1) / 0.22)));
+        const ind = Math.max(0, Math.round((b - 1 - 0.22 * wallLv) / 0.05));
+        bd = resolveQuickBattle(atkArmy, defArmy, { mode: "siege", wallLv, siegeGear: null, industry: ind });
+      } else bd = resolveQuickBattle(atkArmy, defArmy, { mode: "field" });
+      return { atkWins: bd.atkWins, atkRem: bd.atkRem, defRem: bd.defRem, bd };
     }
 
     function tickMarches(notes){
@@ -2560,9 +2793,10 @@
       if (dst.owner === m.owner) { ARMY_KINDS.forEach(k => dst.army[k] += m.army[k] || 0); removeMarch(); return; }
       if (getRelation(dst.owner, m.owner) === "alliance") { removeMarch(); notes.push(`${FACTIONS[m.owner].name} 행군 철수(동맹)`); return; }
       if (dst.owner === camp.faction) { pendingDefenses.push({ type: "city", marchId: m.id, dstId: dst.id }); return; }
-      const res = autoResolve(m.army, dst.army, 1 + 0.22 * dst.wall);
-      if (res.atkWins) { dst.owner = m.owner; dst.army = res.atkRem; notes.push(`${FACTIONS[m.owner].name}, ${dst.name} 점령!`); }
-      else { dst.army = res.defRem; notes.push(`${FACTIONS[dst.owner].name}, ${dst.name} 방어 성공`); }
+      const stamp = `${camp.year}년 ${SEASONS[camp.seasonIdx]}`;
+      const res = resolveQuickBattle(m.army, dst.army, { mode: "siege", wallLv: dst.wall, siegeGear: m.siegeGear || null });
+      if (res.atkWins) { const prevOwner = dst.owner; dst.owner = m.owner; dst.army = res.atkRem; notes.push(`${FACTIONS[m.owner].name}, ${dst.name} 점령!`); diploLog(`${stamp} · ⚔ ${FACTIONS[m.owner].name}, ${FACTIONS[prevOwner].name}의 ${dst.name} 점령!`); }
+      else { dst.army = res.defRem; notes.push(`${FACTIONS[dst.owner].name}, ${dst.name} 방어 성공`); diploLog(`${stamp} · 🛡 ${FACTIONS[dst.owner].name}, ${dst.name}에서 ${FACTIONS[m.owner].name} 격퇴`); }
       removeMarch();
     }
 
@@ -2594,58 +2828,106 @@
       return out;
     }
 
-    // ★ v0.9 AI 세력: 변경 거점 증원 + 관계(전쟁 52% / 적대 30% / 중립 10%)에 따른 차등 출병 (AI↔AI 포함)
+    // ★ v1.1 AI 세력: 난이도별 적극성 — 대규모 징집 · 변경 증원 · 후방→전선 수송 · 다면 침공 · 빈틈 노림
+    const AI_PROFILE = {
+      easy:   { recruit: 0.70, capMul: 0.82, maxFront: 1, perFaction: 1, sendFrac: 0.50, needRatio: 1.18, rearHelp: 0.30, prob: { war: 0.50, hostile: 0.22, neutral: 0.05 } },
+      normal: { recruit: 1.18, capMul: 1.06, maxFront: 3, perFaction: 2, sendFrac: 0.60, needRatio: 0.92, rearHelp: 0.70, prob: { war: 0.86, hostile: 0.46, neutral: 0.18 } },
+      hard:   { recruit: 1.46, capMul: 1.28, maxFront: 5, perFaction: 3, sendFrac: 0.70, needRatio: 0.80, rearHelp: 0.95, prob: { war: 0.96, hostile: 0.66, neutral: 0.32 } }
+    };
     function aiSeason() {
       const notes = [];
+      const prof = AI_PROFILE[aiDiff] || AI_PROFILE.normal;
+      const stamp = `${camp.year}년 ${SEASONS[camp.seasonIdx]}`;
       const AI = ["tang", "goguryeo", "baekje", "silla"].filter(f => f !== camp.faction);
+      const isBorderCity = (c, f) => c.links.some(id => { const d = camp.cities.find(x => x.id === id); return d && d.owner !== f && getRelation(f, d.owner) !== "alliance" && getRelation(f, d.owner) !== "friendly"; });
+      // 1) 징집: 전쟁 중·변경일수록 빠르게 충원 (수도·대성일수록 cap↑)
       for (const f of AI) {
+        const atWar = FACTIONS_WAR.some(o => o !== f && getRelation(f, o) === "war");
         for (const c of camp.cities.filter(c => c.owner === f)) {
-          const border = c.links.some(id => { const d = camp.cities.find(x => x.id === id); return d && d.owner !== f && getRelation(f, d.owner) !== "alliance" && getRelation(f, d.owner) !== "friendly"; });
-          const cap = 60 + c.income * 2.2;
-          if (totalTroops(c.army) >= cap) continue;
-          if (border) { c.army.spear += 4; c.army.shield += 4; c.army.archer += 3; c.army.cav += 2; }
-          else { c.army.spear += 2; c.army.shield += 2; c.army.archer += 1; c.army.cav += 1; }
+          const border = isBorderCity(c, f);
+          const cap = Math.round((78 + c.income * 2.6) * prof.capMul);
+          const tt = totalTroops(c.army);
+          if (tt >= cap) continue;
+          const grow = (border ? 1.0 : 0.62) * (atWar ? 1.18 : 0.92) * prof.recruit;
+          const add = Math.max(0, Math.min(cap - tt, Math.round((5 + c.income * 0.15) * grow)));
+          if (add <= 0) continue;
+          const sp = Math.round(add * 0.32), sh = Math.round(add * 0.30), ar = Math.round(add * 0.22), cv = Math.max(0, add - sp - sh - ar);
+          c.army.spear += sp; c.army.shield += sh; c.army.archer += ar; c.army.cav += cv;
         }
       }
-      const diffMul = aiDiff === "easy" ? 0.55 : aiDiff === "hard" ? 1.35 : 1;
-      const maxDispatch = aiDiff === "hard" ? 3 : 2;
-      let dispatched = 0;
+      // 2) 변경 증원: 후방의 큰 수비대 일부를 가장 약한 인접 변경 도시로 즉시 전진 배치
       for (const f of AI) {
-        if (dispatched >= maxDispatch) break;
-        const cands = [];
         for (const c of camp.cities.filter(c => c.owner === f)) {
+          if (isBorderCity(c, f)) continue;
           const tt = totalTroops(c.army);
-          if (tt < 50) continue;
+          if (tt < 100) continue;
+          let weakest = null, wScore = Infinity;
           for (const id of c.links) {
             const d = camp.cities.find(x => x.id === id);
-            if (!d || d.owner === f) continue;
-            const rel = getRelation(f, d.owner);
-            if (rel === "alliance" || rel === "friendly") continue;
-            const defEff = totalTroops(d.army) * (1 + 0.22 * d.wall);
-            if (defEff >= tt * (rel === "war" ? 1.3 : 0.95)) continue;
-            cands.push({ from: c, to: d, tt, def: defEff, rel });
+            if (!d || d.owner !== f || !isBorderCity(d, f)) continue;
+            const sc = totalTroops(d.army);
+            if (sc < wScore) { wScore = sc; weakest = d; }
           }
+          if (!weakest) continue;
+          const move = Math.floor((tt - 40) * 0.4 * prof.rearHelp);
+          if (move < 12) continue;
+          const frac = move / tt;
+          for (const k of ARMY_KINDS) { const mv = Math.floor((c.army[k] || 0) * frac); c.army[k] -= mv; weakest.army[k] += mv; }
+          if (prof === AI_PROFILE.hard) notes.push(`${FACTIONS[f].name} ${c.name}→${weakest.name} 증원`);
         }
-        if (!cands.length) continue;
-        const tier = cands.some(c => c.rel === "war") ? "war" : cands.some(c => c.rel === "hostile") ? "hostile" : "neutral";
-        const baseP = tier === "war" ? 0.52 : tier === "hostile" ? 0.30 : 0.10;
-        if (Math.random() > baseP * diffMul) continue;
-        const pool = cands.filter(c => c.rel === tier);
-        pool.sort((a, b) => (a.def / a.tt) - (b.def / b.tt));
-        const pick = pool[Math.floor(Math.random() * Math.min(3, pool.length))];
-        const army = {}; for (const k of ARMY_KINDS) army[k] = Math.floor((pick.from.army[k] || 0) * 0.55);
-        if (totalTroops(army) < 25) continue;
-        if (tier === "neutral") {
-          const ch = declareWar(f, pick.to.owner);
-          if (pick.to.owner === camp.faction) showToast(`⚔ ${FACTIONS[f].name}이(가) 선전포고 없이 침공합니다!`);
-          ch.forEach(t => notes.push(t));
+      }
+      // 3) 다면 침공: 관계 등급(전쟁>적대>중립) 별 확률로, 약한 목표부터 여러 도시에서 동시 출병
+      let dispatched = 0;
+      for (const f of AI) {
+        if (dispatched >= prof.maxFront) break;
+        const usedFrom = new Set();
+        for (let attempt = 0; attempt < prof.perFaction && dispatched < prof.maxFront; attempt++) {
+          const cands = [];
+          for (const c of camp.cities.filter(c => c.owner === f)) {
+            if (usedFrom.has(c.id)) continue;
+            const tt = totalTroops(c.army);
+            if (tt < 45) continue;
+            for (const id of c.links) {
+              const d = camp.cities.find(x => x.id === id);
+              if (!d || d.owner === f) continue;
+              const rel = getRelation(f, d.owner);
+              if (rel === "alliance" || rel === "friendly") continue;
+              const defEff = totalTroops(d.army) * (1 + 0.22 * d.wall) + 12;
+              const ratio = defEff / (tt * prof.sendFrac);
+              if (ratio > 1 / prof.needRatio) continue;   // 너무 강한 목표는 피한다
+              cands.push({ from: c, to: d, tt, defEff, ratio, rel });
+            }
+          }
+          if (!cands.length) break;
+          let pick = null;
+          for (const tier of ["war", "hostile", "neutral"]) {
+            const pool = cands.filter(c => c.rel === tier);
+            if (!pool.length) continue;
+            if (Math.random() > prof.prob[tier]) continue;
+            pool.sort((a, b) => a.ratio - b.ratio);
+            pick = pool[Math.floor(Math.random() * Math.min(2, pool.length))];
+            break;
+          }
+          if (!pick) break;
+          const frac = Math.min(0.85, prof.sendFrac * (0.88 + Math.random() * 0.28));
+          const army = {}; for (const k of ARMY_KINDS) army[k] = Math.floor((pick.from.army[k] || 0) * frac);
+          if (totalTroops(army) < 20) break;
+          if (pick.rel === "neutral") {
+            const ch = declareWar(f, pick.to.owner);
+            if (pick.to.owner === camp.faction) showToast(`⚔ ${FACTIONS[f].name}이(가) 선전포고 없이 침공합니다!`);
+            ch.forEach(t => notes.push(t));
+          }
+          for (const k of ARMY_KINDS) pick.from.army[k] -= army[k];
+          const pass = camp.passes.find(p => ((p.a === pick.from.id && p.b === pick.to.id) || (p.a === pick.to.id && p.b === pick.from.id)) && totalTroops(p.army) > 0 && p.owner && getRelation(p.owner, f) !== "alliance" && getRelation(p.owner, f) !== "friendly");
+          camp.marchSeq = (camp.marchSeq || 0) + 1;
+          const gear = pick.to.wall >= 2 ? (Math.random() < 0.6 ? "ram" : null) : (Math.random() < 0.4 ? "ram" : null);
+          camp.marching.push({ id: "m" + camp.marchSeq, fromId: pick.from.id, toId: pick.to.id, owner: f, army, siegeGear: gear, turnsLeft: 1, viaPassId: pass ? pass.id : null });
+          usedFrom.add(pick.from.id);
+          dispatched++;
+          const tnote = `${FACTIONS[f].name} ${pick.from.name}→${pick.to.name} 출병 (${totalTroops(army)}명)`;
+          notes.push(tnote);
+          if (pick.to.owner === camp.faction || pick.rel === "war") diploLog(`${stamp} · ⚔ ${tnote}`);
         }
-        for (const k of ARMY_KINDS) pick.from.army[k] -= army[k];
-        const pass = camp.passes.find(p => ((p.a === pick.from.id && p.b === pick.to.id) || (p.a === pick.to.id && p.b === pick.from.id)) && totalTroops(p.army) > 0 && p.owner && getRelation(p.owner, f) !== "alliance" && getRelation(p.owner, f) !== "friendly");
-        camp.marchSeq = (camp.marchSeq || 0) + 1;
-        camp.marching.push({ id: "m" + camp.marchSeq, fromId: pick.from.id, toId: pick.to.id, owner: f, army, siegeGear: (Math.random() < 0.5 ? "ram" : null), turnsLeft: 1, viaPassId: pass ? pass.id : null });
-        dispatched++;
-        notes.push(`${FACTIONS[f].name} ${pick.from.name}→${pick.to.name} 출병`);
       }
       return notes;
     }
@@ -2662,15 +2944,18 @@
         <p style="font-size:10px;color:#c9bfae">⚡ 빠른 전투는 성벽 이점을 반영해 즉시 결판냅니다. 직접 지휘하면 3D 성벽 수비전에 들어갑니다.</p>
         <div class="cp-row"><button class="cta" id="dAuto">⚡ 빠른 전투 (자동 결산)</button><button class="cta sec" id="d3d">⚔ 직접 3D 지휘</button></div>`);
       document.getElementById("dAuto").onclick=()=>{
-        const res=autoResolve(m.army, dst.army, defBonus);
+        const defStart=totalTroops(dst.army);
+        const bd=resolveQuickBattle(m.army, dst.army, {mode:"siege", wallLv:dst.wall, siegeGear:m.siegeGear||null, industry:(camp.policies&&camp.policies.industry)||0});
+        const res=bd;
         camp.foughtThisSeason=true;
         camp.marching=camp.marching.filter(x=>x.id!==m.id);
         pendingDefenses.shift();
         let title, msg;
         if(res.atkWins){dst.owner=m.owner;dst.army=res.atkRem;title="💥 함락";msg=`${dst.name}이(가) ${FACTIONS[m.owner].name}에게 함락되었습니다.`;}
         else{dst.army=res.defRem;title="🛡 방어 성공";msg=`${dst.name} 방어 성공! 남은 수비병 ${totalTroops(dst.army)}명`;}
+        recordQuickBattle(!res.atkWins, defStart, res.atkWins?0:totalTroops(res.defRem));
         saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
-        showResultModal(title, msg, ()=>processPendingDefenses());
+        showQuickResultModal(title, msg, ()=>processPendingDefenses());
       };
       document.getElementById("d3d").onclick=()=>{pendingDefenses.shift();startCityDefense(m,dst);};
     }
@@ -2685,15 +2970,17 @@
         <div class="stat-line"><span>주둔 아군</span><b>${totalTroops(pass.army)}명 (요새 +25%)</b></div>
         <div class="cp-row"><button class="cta" id="dAuto">⚡ 빠른 전투 (자동 결산)</button><button class="cta sec" id="d3d">⚔ 직접 3D 지휘</button></div>`);
       document.getElementById("dAuto").onclick=()=>{
-        const res=autoResolve(m.army, pass.army, 1.25);
+        const defStart=totalTroops(pass.army);
+        const res=resolveQuickBattle(m.army, pass.army, {mode:"pass"});
         camp.foughtThisSeason=true;
         camp.marching=camp.marching.filter(x=>x.id!==m.id);
         pendingDefenses.shift();
         let title, msg;
         if(res.atkWins){pass.owner=m.owner;pass.army=res.atkRem;title="💥 길목 돌파";msg=`${pass.name} 길목이 뚫려 ${FACTIONS[m.owner].name}이(가) 점령했습니다.`;}
         else{pass.army=res.defRem;title="🏔 길목 방어 성공";msg=`${pass.name} 길목 방어 성공! 남은 주둔병 ${totalTroops(pass.army)}명`;}
+        recordQuickBattle(!res.atkWins, defStart, res.atkWins?0:totalTroops(res.defRem));
         saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
-        showResultModal(title, msg, ()=>processPendingDefenses());
+        showQuickResultModal(title, msg, ()=>processPendingDefenses());
       };
       document.getElementById("d3d").onclick=()=>{pendingDefenses.shift();startPassDefense(m,pass);};
     }
@@ -2743,12 +3030,14 @@
         return;
       }
       saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
+      if(checkCampaignEnd())return;
       const due=camp.marching.find(m=>m.owner===camp.faction&&m.turnsLeft<=0&&m.ready);
       if(due)launchPlayerMarch(due);
     }
 
     function endTurn(){
       if(!camp)return;
+      camp.stats = camp.stats || { won: 0, lost: 0, casualties: 0, turns: 0 }; camp.stats.turns = (camp.stats.turns || 0) + 1;
       const own=camp.cities.filter(c=>c.owner===camp.faction);
       const pol=policy();
       // --- 상업: 금화 수입 +18%/Lv, 교역 보너스 +20%/Lv ---
@@ -2804,6 +3093,7 @@
     function afterSeasonContinuation(){
       if(!camp)return;
       if(pendingDefenses.length){processPendingDefenses();return;}
+      if(checkCampaignEnd())return;
       const due=camp.marching.find(m=>m.owner===camp.faction&&m.turnsLeft<=0&&m.ready);
       if(due)launchPlayerMarch(due);
     }
@@ -2812,7 +3102,7 @@
 
     // ================= 진짜 THREE.JS 로우폴리 3D 월드 =================
     let activeBattle = EVENTS[1], squads = [], arrows = [], particles = [], floats = [], ladders = [];
-    let selectedIds = new Set(), gate = null, gateMesh = null, gateLeaves = null, selectionRing = null, markerRing = null, markerFade = 0;
+    let selectedIds = new Set(), gate = null, gateMesh = null, gateLeaves = null, selectionRing = null, markerRing = null, markerFade = 0, lockRing = null, atkLine = null;
     let cam = { tx: 0, tz: 0, yaw: 0.55, pitch: 0.58, dist: 46 }, camTarget = { ...cam };
     let battleRunning = false, paused = false, gameSpeed = 1, battleTime = 0, aiTimer = 0, totalDmgDealt = 0, animT = 0, gateAiCd = 0;
     let banners = [], waterMats = [];
@@ -2841,12 +3131,23 @@
     function nearestWallZ(z) { const a = Math.abs(z); if (a < 3.4) return (z >= 0 ? 1 : -1) * 3.8; return Math.max(-15.3, Math.min(15.3, z)); }
     function isInfantryType(t) { return t === "spear" || t === "shield" || t === "archer"; }
 
+    // ★ v1.1 하강: ① 성벽 위를 안쪽 계단 입구까지 걸어가 ② 계단 경사를 그대로 밟고 벽면에 붙어 지면까지 내려간 뒤
+    //   ③ 지면에 발을 붙인 채 성 안 목표로 행군한다. (공중을 대각선으로 가로지르는 y 보간 = 비행 버그 완전 제거)
+    const WALL_STAIR_Z = [-11.6, 11.6];
     function startWallDescent(sq, gx, gz, resumeEnemyId) {
       if (!isSiege() || !sq.onWall) return false;
       const sign = interiorSign(), wx = wallXPos();
-      let tx = gx; if (sign > 0) tx = Math.max(wx + 3.0, Math.min(29, gx)); else tx = Math.min(wx - 3.0, Math.max(-29, gx));
+      let tx = gx; if (sign > 0) tx = Math.max(wx + 3.4, Math.min(29, gx)); else tx = Math.min(wx - 3.4, Math.max(-29, gx));
       const tz = Math.max(-18.5, Math.min(18.5, gz));
-      sq.desc = { t: 0, dur: 0.72, sx: sq.x, sz: sq.z, tx, tz, resumeEnemyId: resumeEnemyId || null };
+      const sz = sq.z >= 0 ? 11.6 : -11.6;              // 가장 가까운 안쪽 계단
+      const footX = wx + sign * 2.7, footY = terrainHeight(footX, sz);
+      sq.desc = {
+        phase: "toStair", t: 0, wx, sz, footX, footY, tx, tz, z0: sq.z, x0: wx,
+        resumeEnemyId: resumeEnemyId || null,
+        durTo: Math.max(0.2, Math.abs(sz - sq.z) / 2.6),
+        durDown: 1.0,
+        durFoot: Math.max(0.3, Math.hypot(tx - footX, tz - sz) / 2.2)
+      };
       sq.onWall = false; sq.climbP = 0; sq.moveOrder = false; sq.targetEnemyId = null; sq.gateWay = null;
       return true;
     }
@@ -2862,15 +3163,41 @@
       });
       playSfx("drum", 0.7); showToast(`⬇ ${list.length}부대 성 안으로 하강!`); renderDock(); updateWallButtons();
     }
+    // ★ v1.1 사다리 강습 버튼: 선택한 공격측 보병을 성벽으로 보내 사다리 등반 → 성벽 점거 → 안쪽 계단 하강
+    function orderWallClimb() {
+      if (!isSiege()) return;
+      const list = [...selectedIds].map(id => squads.find(q => q.id === id && !q.dead && q.team === "ally" && isInfantryType(q.type) && !q.onWall && !q.desc && !(q.climbP > 0 && q.climbP < 1))).filter(Boolean);
+      if (!list.length) return showToast("성벽에 오를 보병(창·방패·궁병)을 선택하세요.");
+      const wx = wallXPos(), sign = interiorSign();
+      list.forEach((sq, i) => {
+        const lz = nearestWallZ(sq.z);
+        const inZ = Math.max(-15.2, Math.min(15.2, lz + (i - (list.length - 1) / 2) * 2.4));
+        sq.afterClimb = { x: wx + sign * 5.4, z: inZ };
+        sq.moveOrder = true; sq.targetX = wx + sign * 3.0; sq.targetZ = lz + (i % 2 ? 1.2 : -1.2); sq.targetEnemyId = null;
+      });
+      markerRing.material.color.setHex(0x58c8ff); markerRing.position.set(wx - sign * 1.4, 0.15, nearestWallZ(list[0].z)); markerFade = 1.8;
+      playSfx("drum", 0.6);
+      showToast("🪜 사다리 강습! 사다리로 이동 → 등반 중 → 성벽 점거 → 안쪽 계단 하강");
+      renderDock(); updateWallButtons();
+    }
     function updateWallButtons() {
       const wb = document.getElementById("wallDeployBtn"), wd = document.getElementById("wallDescendBtn");
       const gt = document.getElementById("gateToggleBtn"), gs = document.getElementById("gateSortieBtn");
+      const wc = document.getElementById("wallClimbBtn");
       if (!wb || !wd) return;
-      if (!isSiege()) { wb.classList.add("hidden"); wd.classList.add("hidden"); if (gt) gt.classList.add("hidden"); if (gs) gs.classList.add("hidden"); return; }
+      if (!isSiege()) { wb.classList.add("hidden"); wd.classList.add("hidden"); if (wc) wc.classList.add("hidden"); if (gt) gt.classList.add("hidden"); if (gs) gs.classList.add("hidden"); return; }
       wb.classList.remove("hidden");
-      const wallSel = [...selectedIds].map(id => squads.find(q => q.id === id)).filter(x => x && x.onWall && !x.dead);
+      const selAlive = [...selectedIds].map(id => squads.find(q => q.id === id)).filter(x => x && !x.dead);
+      const wallSel = selAlive.filter(x => x.onWall);
       wd.classList.toggle("hidden", wallSel.length === 0);
       if (wallSel.length) wd.textContent = `⬇ 성 안으로 하강 (${wallSel.length})`;
+      // ★ v1.1 공격측 보병을 선택하면 문맥 버튼: 🪜 성벽 오르기(사다리 강습)
+      if (wc) {
+        const climbSel = selAlive.filter(x => x.team === "ally" && isInfantryType(x.type) && !x.onWall && !x.desc && !(x.climbP > 0 && x.climbP < 1));
+        const showClimb = isSiege() && !isDefenderSide("ally") && climbSel.length > 0;
+        wc.classList.toggle("hidden", !showClimb);
+        if (showClimb) wc.textContent = `🪜 성벽 오르기 · 사다리 강습 (${climbSel.length})`;
+      }
       const showGate = isDefenderSide("ally") && !!gate;
       if (gt) {
         gt.classList.toggle("hidden", !showGate);
@@ -2879,7 +3206,12 @@
       if (gs) gs.classList.toggle("hidden", !showGate);
     }
     function unitY(sq) {
-      if (sq.desc) { const p = Math.min(1, sq.desc.t / sq.desc.dur); const bx = sq.desc.sx + (sq.desc.tx - sq.desc.sx) * p, bz = sq.desc.sz + (sq.desc.tz - sq.desc.sz) * p; return 3.5 * (1 - p) + terrainHeight(bx, bz) * p + Math.sin(p * Math.PI) * 0.32; }
+      if (sq.desc) {
+        const d = sq.desc;
+        if (d.phase === "toStair") return 3.5;
+        if (d.phase === "down") { const p = Math.min(1, d.t / d.durDown); return 3.5 + (d.footY - 3.5) * p + 0.03; }
+        return terrainHeight(sq.x, sq.z);
+      }
       if (sq.onWall) return 3.5;
       if (sq.climbP > 0 && sq.climbP < 1) return sq.climbP * 3.5;
       return terrainHeight(sq.x, sq.z);
@@ -3152,13 +3484,36 @@
           wMesh.position.set(wx, 1.7, zc); wMesh.castShadow = true; wMesh.receiveShadow = true; worldGroup.add(wMesh);
           const walk = new THREE.Mesh(new THREE.BoxGeometry(2.32, 0.10, len - 0.3), topStoneMat);
           walk.position.set(wx, 3.62, zc); walk.receiveShadow = true; worldGroup.add(walk);
-          const innerWall = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.42, len - 0.5), stoneMat);
-          innerWall.position.set(wx + sign * 1.05, 3.62, zc); innerWall.castShadow = true; worldGroup.add(innerWall);
+          // ★ v1.1 안쪽 흉벽을 안쪽 계단 입구(±11.6)에서 끊어 계단 통로를 만든다
+          const zA = zc - len / 2 + 0.25, zB = zc + len / 2 - 0.25;
+          for (const [s0, s1] of [[zA, -12.7], [-10.5, 10.5], [12.7, zB]]) {
+            const a = Math.max(zA, s0), b = Math.min(zB, s1); if (b - a < 0.4) continue;
+            const innerWall = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.42, b - a), stoneMat);
+            innerWall.position.set(wx + sign * 1.05, 3.62, (a + b) / 2); innerWall.castShadow = true; worldGroup.add(innerWall);
+          }
           for (let mz = zc - len/2 + 0.65; mz <= zc + len/2 - 0.65; mz += 1.32) {
             const c = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.74, 0.78), merMat);
             c.position.set(wx - sign * 1.04, 3.86, mz); c.castShadow = true; c.receiveShadow = true; worldGroup.add(c);
             const cap = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.08, 0.88), merMat);
             cap.position.set(wx - sign * 1.04, 4.27, mz); cap.castShadow = true; worldGroup.add(cap);
+          }
+        }
+        // ★ v1.1 안쪽 계단(등강로): 성벽 위에서 안쪽 지면까지 벽면을 따라 내려가는 돌계단 + 난간
+        const STAIR_W = 1.9, STAIR_TOP = 3.62;
+        for (const sz of [-11.6, 11.6]) {
+          const footX = wx + sign * 2.7, footY = terrainHeight(footX, sz);
+          const n = 8, dx = (footX - wx) / n, drop = (STAIR_TOP - footY) / n;
+          for (let i = 0; i < n; i++) {
+            const sx2 = wx + dx * (i + 0.5), topStep = STAIR_TOP - drop * (i + 1);
+            const h = topStep - (footY - 0.5);
+            const st = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(dx) + 0.05, h, STAIR_W), stoneMat);
+            st.position.set(sx2, footY - 0.5 + h / 2, sz); st.castShadow = true; st.receiveShadow = true; worldGroup.add(st);
+          }
+          for (const off of [-STAIR_W / 2 - 0.09, STAIR_W / 2 + 0.09]) {
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(footX - wx, STAIR_TOP - footY), 0.32, 0.16), stoneMat);
+            rail.position.set((wx + footX) / 2, (STAIR_TOP + footY) / 2 + 0.55, sz + off);
+            rail.rotation.z = -sign * Math.atan2(STAIR_TOP - footY, Math.abs(footX - wx));
+            rail.castShadow = true; worldGroup.add(rail);
           }
         }
         // 성문 위 육교·문루(기와지붕 + 굽은 용마루)
@@ -3200,12 +3555,18 @@
       selectionRing.rotation.x = -Math.PI/2; selectionRing.visible = false; fxGroup.add(selectionRing);
       markerRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.25, 20), new THREE.MeshBasicMaterial({ color: 0x44eb9f, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
       markerRing.rotation.x = -Math.PI/2; markerRing.visible = false; fxGroup.add(markerRing);
+      // ★ v1.1 공격 조준: 맥동하는 붉은 락온 링 + 점선 공격 벡터
+      lockRing = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.95, 32), new THREE.MeshBasicMaterial({ color: 0xff5a4a, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false }));
+      lockRing.rotation.x = -Math.PI / 2; lockRing.visible = false; fxGroup.add(lockRing);
+      const lgeo = new THREE.BufferGeometry(); lgeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(12 * 2 * 3), 3));
+      atkLine = new THREE.LineSegments(lgeo, new THREE.LineDashedMaterial({ color: 0xff5a4a, dashSize: 0.6, gapSize: 0.38, transparent: true, opacity: 0.95, depthWrite: false }));
+      atkLine.frustumCulled = false; atkLine.visible = false; fxGroup.add(atkLine);
     }
 
     // ★ v1.0: 7세기 삼국 병사 — 촘촘한 철투구·볏·찰갑 3단 겹판·견갑·외투·세력별 방패 문양·창끝 광채
     //   정적 파트를 정점색 단일 지오메트리로 병합 → 보병 1명 = 드로우콜 1, 기병 = 몸체 1 + 다리 4
     const SGEO = {}, SMERGE = {};
-    let SMAT_SOLDIER = null, SMAT_HORSE_LEG = null;
+    let SMAT_SOLDIER = null, SMAT_HORSE_LEG = null, SMAT_SOLDIER_HIT = null;
     function sGeo(key, make) { if (!SGEO[key]) SGEO[key] = make(); return SGEO[key]; }
     function sBake(geo, colorHex, x, y, z, rx, rz) {
       const g = geo.index ? geo.toNonIndexed() : geo.clone();
@@ -3363,7 +3724,7 @@
       if (!SMAT_SOLDIER) SMAT_SOLDIER = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.58, metalness: 0.24 });
       const grp = new THREE.Group();
       const body = new THREE.Mesh(soldierBodyGeo(typeKey, colorHex, darkHex, officer, fk), SMAT_SOLDIER);
-      body.castShadow = true; grp.add(body);
+      body.castShadow = true; grp.add(body); grp.userData.body = body;
       if (typeKey === "cav") {
         if (!SMAT_HORSE_LEG) SMAT_HORSE_LEG = new THREE.MeshStandardMaterial({ color: 0x452d1a, flatShading: true, roughness: 0.9 });
         const gHLeg = sGeo("hleg", () => { const g = new THREE.CylinderGeometry(0.042, 0.028, 0.46, 5); g.translate(0, -0.23, 0); return g; });
@@ -3408,6 +3769,7 @@
           const s = createSoldierMesh(typeKey, f.color, f.dark, i === 0, fk);
           const col = i % cols, row = Math.floor(i / cols);
           s.position.set((col - (cols-1)/2) * spc, 0, (row - (rows-1)/2) * spc);
+          s.userData.bx = s.position.x; s.userData.bz = s.position.z;
           group.add(s); soldiers.push(s);
         }
         group.rotation.y = team === "ally" ? Math.PI / 2 : -Math.PI / 2;
@@ -3428,7 +3790,8 @@
         id, team, type: typeKey, faction: fk, x, z, men: cnt, maxMen: cnt, hp, maxHp: hp, morale: 100,
         targetX: x, targetZ: z, targetEnemyId: null, moveOrder: false,
         moving: false, cd: Math.random()*0.4, routing: false, dead: false,
-        onWall: false, climbP: 0, desc: null, animFire: 0, group, soldiers, lblEl, shadow: sh, gateWay: null
+        onWall: false, climbP: 0, desc: null, animFire: 0, group, soldiers, lblEl, shadow: sh, gateWay: null,
+        atkT: 0, hitT: 0, hitFlashT: 0, deathT: 0, deathDir: 1, atkSeed: Math.random() * 6.28
       });
     }
 
@@ -3453,6 +3816,7 @@
       clearGroup(unitsGroup); labelLayer.innerHTML = "";
       if (gate && gate.lblEl) labelLayer.appendChild(gate.lblEl);
       squads = []; arrows = []; particles = []; floats = []; ladders = []; selectedIds = new Set();
+      resetFxPool(); resetArrowPool();
       battleTime = 0; totalDmgDealt = 0; markerFade = 0;
       camTarget = { tx: 0, tz: 0, yaw: 0.42, pitch: 0.60, dist: 48 };
 
@@ -3462,6 +3826,7 @@
       // ★ v0.8: 전열 간격 확대 — 공성 성벽 궁병 사거리(18) 밖(-18.5 ↔ 성벽 2.5 = 21)
       const aSlots = [[-18.5,-6],[-18.5,0],[-18.5,6],[-21.5,-8.5],[-21.5,-3],[-21.5,3],[-21.5,8.5],[-24.5,0],[-23.5,-11],[-23.5,11],[-20.5,12],[-20.5,-12]];
       const eSlots = [[18.5,6],[18.5,0],[18.5,-6],[21.5,8.5],[21.5,3],[21.5,-3],[21.5,-8.5],[24.5,0],[23.5,11],[23.5,-11],[20.5,12],[20.5,-12]];
+      activeBattle.allyStartMen = (cfg.allySpec||[]).reduce((a,x)=>a+((x.t==="ram"||x.t==="catapult")?0:x.m),0);
       (cfg.allySpec||[]).forEach((sp,i)=>spawnSquad("a"+(i+1),"ally",sp.t,cfg.faction,aSlots[i%aSlots.length][0],aSlots[i%aSlots.length][1],sp.m));
       (cfg.enemySpec||[]).forEach((sp,i)=>spawnSquad("e"+(i+1),"enemy",sp.t,cfg.enemy,eSlots[i%eSlots.length][0],eSlots[i%eSlots.length][1],sp.m));
       if (isSiege()) {
@@ -3503,10 +3868,10 @@
         const bonus = 1.18 * (gateAlive ? 1.08 : 1) * (allyDef ? (1 + 0.05 * (camp ? policy().industry : 0)) : 1);
         if (allyDef) ap *= bonus; else ep *= bonus;
       }
-      ap *= (0.92 + Math.random() * 0.16); ep *= (0.92 + Math.random() * 0.16);
+      ap *= (0.82 + Math.random() * 0.36); ep *= (0.82 + Math.random() * 0.36);   // ±18% 편차
       const win = ap > ep;
-      const margin = Math.abs(ap - ep) / Math.max(ap, ep, 1);
-      const keep = Math.max(0.25, Math.min(0.8, 0.3 + margin * 0.75));
+      const q = Math.min(ap, ep) / Math.max(ap, ep, 1);
+      const keep = Math.max(0.30, Math.min(0.86, 0.90 - 0.55 * Math.pow(q, 1.6)));
       for (const s of squads) {
         if (s.dead) continue;
         if (s.team === (win ? "ally" : "enemy")) {
@@ -3542,7 +3907,93 @@
       worldGroup.add(grp); ladders.push({ bx, tx, z, mesh: grp });
     }
 
-    function applyDamage(atkSq, defSq, isRanged=false, isBoulder=false) {
+    // ================= ★ v1.1 전투 연출: 불똥·먼지 풀, 화살비(화살 풀) =================
+    const fxParts = [];
+    const fxPool = { sparks: [], dust: [] };
+    let dustTex = null;
+    function initFxPool() {
+      if (fxPool.sparks.length) return;
+      if (!dustTex) dustTex = makeTex("dust", 64, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 2, S / 2, S / 2, S / 2); gr.addColorStop(0, "rgba(255,250,235,0.95)"); gr.addColorStop(0.45, "rgba(220,205,175,0.55)"); gr.addColorStop(1, "rgba(200,185,150,0)"); g.fillStyle = gr; g.fillRect(0, 0, S, S); }, false, 1, 1);
+      const sg = new THREE.BoxGeometry(0.075, 0.075, 0.075);
+      for (let i = 0; i < 36; i++) { const m = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 1, depthWrite: false })); m.visible = false; fxGroup.add(m); fxPool.sparks.push(m); }
+      const dg = new THREE.PlaneGeometry(1, 1); dg.rotateX(-Math.PI / 2);
+      for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ map: dustTex, transparent: true, opacity: 0, depthWrite: false, color: 0xd9c9a8 })); m.visible = false; fxGroup.add(m); fxPool.dust.push(m); }
+    }
+    function resetFxPool() { fxParts.length = 0; fxPool.sparks.length = 0; fxPool.dust.length = 0; }
+    function spawnSparks(x, y, z, n, col) {
+      initFxPool();
+      for (let i = 0; i < (n || 4); i++) {
+        const m = fxPool.sparks.find(q => !q.visible); if (!m) break;
+        m.visible = true; m.material.color.setHex(col || 0xffdf8a); m.material.opacity = 1; m.scale.setScalar(1);
+        m.position.set(x + (Math.random() - 0.5) * 0.6, y + Math.random() * 0.3, z + (Math.random() - 0.5) * 0.6);
+        const a = Math.random() * Math.PI * 2, sp = 1.1 + Math.random() * 1.6;
+        fxParts.push({ mesh: m, kind: "spark", vel: new THREE.Vector3(Math.cos(a) * sp, 1.7 + Math.random() * 2.2, Math.sin(a) * sp), life: 0.26 + Math.random() * 0.14, maxLife: 0.4 });
+      }
+    }
+    function spawnDust(x, y, z, n, size) {
+      initFxPool();
+      for (let i = 0; i < (n || 2); i++) {
+        const m = fxPool.dust.find(q => !q.visible); if (!m) break;
+        m.visible = true; m.material.opacity = 0.5;
+        m.position.set(x + (Math.random() - 0.5) * 1.1, y + 0.07 + Math.random() * 0.08, z + (Math.random() - 0.5) * 1.1);
+        const s0 = (size || 0.5) * (0.8 + Math.random() * 0.5);
+        m.scale.set(s0, 1, s0);
+        fxParts.push({ mesh: m, kind: "dust", vel: new THREE.Vector3((Math.random() - 0.5) * 0.5, 0.22 + Math.random() * 0.22, (Math.random() - 0.5) * 0.5), life: 0.45 + Math.random() * 0.25, maxLife: 0.7, size0: s0 });
+      }
+    }
+    function updateFxParts(dt) {
+      for (let i = fxParts.length - 1; i >= 0; i--) {
+        const p = fxParts[i]; p.life -= dt;
+        if (p.life <= 0) { p.mesh.visible = false; fxParts.splice(i, 1); continue; }
+        const k = Math.max(0, p.life / p.maxLife);
+        if (p.kind === "spark") { p.vel.y -= 6.0 * dt; p.mesh.position.addScaledVector(p.vel, dt); p.mesh.material.opacity = Math.min(1, k * 1.7); p.mesh.scale.setScalar(0.55 + k * 0.7); }
+        else { p.mesh.position.addScaledVector(p.vel, dt); const sc = p.size0 * (1 + (1 - k) * 1.5); p.mesh.scale.set(sc, 1, sc); p.mesh.material.opacity = 0.42 * k; }
+      }
+    }
+    // 화살 메쉬(촉 + 자루 + 깃) — 정점색 병합 지오메트리, 풀링 재사용
+    let ARROW_GEO = null, ARROW_MAT = null;
+    const arrowPool = [];
+    function getArrowGeo() {
+      if (ARROW_GEO) return ARROW_GEO;
+      const parts = [];
+      parts.push(sBake(new THREE.BoxGeometry(0.032, 0.032, 0.74), 0xf3d98a, 0, 0, 0));
+      const head = new THREE.ConeGeometry(0.062, 0.17, 4); head.rotateX(Math.PI / 2);
+      parts.push(sBake(head, 0xffffff, 0, 0, 0.45));
+      parts.push(sBake(new THREE.BoxGeometry(0.15, 0.012, 0.14), 0xf25c4a, 0, 0.025, -0.33));
+      parts.push(sBake(new THREE.BoxGeometry(0.012, 0.15, 0.14), 0xf25c4a, 0.025, 0, -0.33));
+      ARROW_GEO = sMerge(parts);
+      return ARROW_GEO;
+    }
+    function resetArrowPool() { arrowPool.length = 0; }
+    function getArrowMesh() {
+      if (!ARROW_MAT) ARROW_MAT = new THREE.MeshBasicMaterial({ vertexColors: true });
+      let m = null;
+      for (const q of arrowPool) if (!q.visible) { m = q; break; }
+      if (!m) { if (arrowPool.length >= 140) return null; m = new THREE.Mesh(getArrowGeo(), ARROW_MAT); m.frustumCulled = false; fxGroup.add(m); arrowPool.push(m); }
+      m.visible = true; return m;
+    }
+    function releaseArrowMesh(m) { if (m) m.visible = false; }
+    // ★ v1.1 화살비: 궁병 부대의 '살아있는 병사 수'에 비례해 화살을 쏟아붓는다 (고화질 최대 18발 · 절약 최대 8발)
+    function launchArrowVolley(sq, tgt) {
+      const alive = Math.max(1, sq.men || 1);
+      const cap = settings.quality === "low" ? 8 : 18;
+      const n = Math.min(cap, Math.max(3, Math.round(alive * 0.45)));
+      const spread = (tgt.type === "ram" || tgt.type === "catapult") ? 1.0 : Math.min(2.1, 0.9 + tgt.men * 0.03);
+      const ty0 = unitY(tgt);
+      const sy0 = unitY(sq) + 1.25;
+      for (let i = 0; i < n; i++) {
+        const m = getArrowMesh(); if (!m) break;
+        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * spread;
+        arrows.push({
+          sx: sq.x + (Math.random() - 0.5) * 1.9, sy: sy0, sz: sq.z + (Math.random() - 0.5) * 2.4,
+          tx: tgt.x + Math.cos(a) * r, ty: ty0 + 0.08, tz: tgt.z + Math.sin(a) * r,
+          t: 0, dur: 0.42 + Math.random() * 0.10, delay: Math.random() * 0.22, arc: 4.2 + Math.random() * 2.4,
+          fromSq: sq, toSq: tgt, mesh: m, volley: true, dmgMul: 1 / n
+        });
+      }
+    }
+
+    function applyDamage(atkSq, defSq, isRanged=false, isBoulder=false, dmgMul=1, quiet=false) {
       if (defSq.dead || atkSq.dead) return;
       const tA = UNIT_TYPES[atkSq.type], tD = UNIT_TYPES[defSq.type];
       let atkMul=1.0, dtMul=1.0;
@@ -3554,20 +4005,31 @@
       if(atkSq.onWall&&isRanged)atkMul*=0.50;
       if(defSq.climbP>0&&defSq.climbP<1)atkMul*=0.85;
 
-      const raw = Math.max(3, tA.atk*atkMul - tD.def*0.4);
+      const raw = Math.max(3, tA.atk*atkMul - tD.def*0.4) * dmgMul;
       defSq.hp -= raw; defSq.men = Math.max(0, Math.ceil((defSq.hp/defSq.maxHp)*defSq.maxMen));
       if(defSq.soldiers.length) defSq.soldiers.forEach((m,i)=>{ m.visible = i < defSq.men; });
       if(atkSq.team==="ally") totalDmgDealt += raw;
+      // 피격 반응(노크백·흰 번쩍) · 공격 모션 타이머
+      defSq.hitT = 0.26; defSq.hitFlashT = 0.10;
+      if (!isRanged && !isBoulder) {
+        atkSq.atkT = 0.42; atkSq.atkSeed = Math.random() * 6.28;
+        defSq.atkT = Math.max(defSq.atkT || 0, 0.42); defSq.atkSeed = Math.random() * 6.28;
+      }
       // 근접전 '챙/탁' · 원거리 착탄은 가끔만 (스로틀 + 낮은 음량으로 이어폰 피로 방지)
       if(isBoulder) playSfx("siege", 0.55);
       else if(!isRanged) { playSfx("hit", 0.5 + Math.random()*0.35); if(atkSq.type==="cav" && Math.random()<0.45) playSfx("cav", 0.32); }
-      else if(Math.random()<0.35) playSfx("hit", 0.3);
-      spawnFloat(defSq.x, unitY(defSq)+2.6, defSq.z, `-${Math.round(raw)}`, defSq.team==="enemy"?"#ffe375":"#ff8b85");
+      else if(!quiet && Math.random()<0.35) playSfx("hit", 0.3);
+      if (!quiet || Math.random() < 0.16) spawnFloat(defSq.x, unitY(defSq)+2.6, defSq.z, `-${Math.max(1, Math.round(raw))}`, defSq.team==="enemy"?"#ffe375":"#ff8b85");
+      // 불똥·먼지 (근접 교전 충돌감)
+      if (!isRanged && !isBoulder) {
+        spawnSparks((atkSq.x + defSq.x) / 2, unitY(defSq) + 0.85, (atkSq.z + defSq.z) / 2, 4);
+        if (Math.random() < 0.55) spawnDust(defSq.x, unitY(defSq), defSq.z, 1, 0.45);
+      }
       if(!isRanged&&!isBoulder){atkSq.hp-=Math.max(1.5,tD.atk*0.2*dtMul);atkSq.men=Math.max(0,Math.ceil((atkSq.hp/atkSq.maxHp)*atkSq.maxMen));if(atkSq.soldiers.length)atkSq.soldiers.forEach((m,i)=>{m.visible=i<atkSq.men;});}
       defSq.morale=Math.max(0,defSq.morale-raw*0.32);
       if(defSq.morale<=15&&!defSq.routing&&defSq.hp>0){defSq.routing=true;showToast(`${tD.name} 사기 붕괴!`);}
-      if(defSq.hp<=0){defSq.hp=0;defSq.dead=true;defSq.men=0;defSq.group.visible=false;defSq.lblEl.style.display="none";selectedIds.delete(defSq.id);}
-      if(atkSq.hp<=0){atkSq.hp=0;atkSq.dead=true;atkSq.men=0;atkSq.group.visible=false;atkSq.lblEl.style.display="none";selectedIds.delete(atkSq.id);}
+      if(defSq.hp<=0){defSq.hp=0;defSq.dead=true;defSq.men=0;defSq.deathT=0.9;defSq.deathDir=Math.random()<0.5?-1:1;defSq.deathY=unitY(defSq);defSq.lblEl.style.display="none";if(defSq.shadow)defSq.shadow.visible=false;selectedIds.delete(defSq.id);spawnDust(defSq.x,unitY(defSq),defSq.z,3,0.8);}
+      if(atkSq.hp<=0){atkSq.hp=0;atkSq.dead=true;atkSq.men=0;atkSq.deathT=0.9;atkSq.deathDir=Math.random()<0.5?-1:1;atkSq.deathY=unitY(atkSq);atkSq.lblEl.style.display="none";if(atkSq.shadow)atkSq.shadow.visible=false;selectedIds.delete(atkSq.id);spawnDust(atkSq.x,unitY(atkSq),atkSq.z,3,0.8);}
     }
 
     function stepAI() {
@@ -3611,6 +4073,11 @@
     function finishBattle(win) {
       if(!battleRunning)return; battleRunning=false; if(win)playSfx("win");
       if(camp)camp.foughtThisSeason=true;
+      if(camp && activeBattleMeta && activeBattleMeta.fromMap){
+        camp.stats=camp.stats||{won:0,lost:0,casualties:0,turns:0};
+        if(win)camp.stats.won++; else camp.stats.lost++;
+        camp.stats.casualties+=Math.max(0,Math.round((activeBattle.allyStartMen||0)-totalTroops(survivingMen("ally"))));
+      }
       if(activeBattleMeta&&activeBattleMeta.fromMap){
         const meta=activeBattleMeta;
         if(meta.defense){
@@ -3745,16 +4212,25 @@
           if (sq.dead) continue;
           const t = UNIT_TYPES[sq.type]; sq.cd -= dt; sq.moving = false;
           if (sq.animFire > 0) sq.animFire = Math.max(0, sq.animFire - rawDt);
-          // 1) 하강 애니메이션
+          // 1) 하강 애니메이션 (계단 경유 3단계 — 지면에 붙어서만 이동)
           if (sq.desc) {
-            sq.desc.t += dt; sq.moving = true;
-            const p = Math.min(1, sq.desc.t / sq.desc.dur);
-            sq.x = sq.desc.sx + (sq.desc.tx - sq.desc.sx) * p;
-            sq.z = sq.desc.sz + (sq.desc.tz - sq.desc.sz) * p;
-            if (p >= 1) {
-              sq.x = sq.desc.tx; sq.z = sq.desc.tz;
-              const re = sq.desc.resumeEnemyId; sq.desc = null; sq.moving = false;
-              if (re) sq.targetEnemyId = re;
+            const d = sq.desc; d.t += dt; sq.moving = true;
+            if (d.phase === "toStair") {
+              const k = Math.min(1, d.t / d.durTo);
+              sq.x = d.wx; sq.z = d.z0 + (d.sz - d.z0) * k;
+              if (k >= 1) { sq.z = d.sz; d.phase = "down"; d.t = 0; }
+            } else if (d.phase === "down") {
+              const p = Math.min(1, d.t / d.durDown);
+              sq.x = d.wx + (d.footX - d.wx) * p; sq.z = d.sz;      // 계단 경사면 그대로 (x·y 동시 선형 = 계단 표면)
+              if (p >= 1) { sq.x = d.footX; d.phase = "toTarget"; d.t = 0; d.x0 = d.footX; d.z0 = d.sz; }
+            } else {
+              const k = Math.min(1, d.t / d.durFoot);
+              sq.x = d.x0 + (d.tx - d.x0) * k; sq.z = d.z0 + (d.tz - d.z0) * k;
+              if (k >= 1) {
+                sq.x = d.tx; sq.z = d.tz;
+                const re = d.resumeEnemyId; sq.desc = null; sq.moving = false;
+                if (re) sq.targetEnemyId = re;
+              }
             }
             continue;
           }
@@ -3849,23 +4325,30 @@
           let tgt = sq.targetEnemyId ? squads.find(s => s.id === sq.targetEnemyId && !s.dead) : null;
           if (!tgt) {
             const near = squads.filter(s => s.team !== sq.team && !s.dead).sort((a, b) => Math.hypot(a.x - sq.x, a.z - sq.z) - Math.hypot(b.x - sq.x, b.z - sq.z))[0];
-            if (near && Math.hypot(near.x - sq.x, near.z - sq.z) <= (sq.type === "archer" || sq.type === "catapult" ? t.range + 2 : 5.5)) tgt = near;
+            if (near && Math.hypot(near.x - sq.x, near.z - sq.z) <= (sq.type === "archer" || sq.type === "catapult" ? t.range + 2 : 5.5 + 1.35)) tgt = near;
           }
           if (tgt) {
             const d = Math.hypot(tgt.x - sq.x, tgt.z - sq.z);
-            let effR = sq.type === "archer" && sq.onWall ? t.range + 2 : t.range;
+            // ★ v1.1 교전 간격(스탠드오프): 근접 부대는 대형 앞뒤 간격만큼 떨어져 서서 실루엣이 겹치지 않게 싸운다
+            const standOff = (sq.type === "archer" || sq.type === "catapult") ? 0 : 1.35;
+            let effR = (sq.type === "archer" && sq.onWall ? t.range + 2 : t.range) + standOff;
             const Tpr = curTerrain(); if (Tpr && Tpr.archerHighBonus && sq.type === "archer" && !sq.onWall && !sq.desc && terrainHeight(sq.x, sq.z) > 1.5) effR += 2.6;
             if (d <= effR) {
               if (sq.cd <= 0) {
                 sq.cd = t.cooldown;
-                if (sq.type === "archer" || sq.type === "catapult") {
-                  if (sq.type === "catapult") sq.animFire = 0.45;
-                  const pm = new THREE.Mesh(sq.type === "catapult" ? new THREE.DodecahedronGeometry(0.28, 0) : new THREE.BoxGeometry(0.08, 0.08, 0.55), new THREE.MeshBasicMaterial({ color: sq.type === "catapult" ? 0x6e6559 : 0xfff1a8 }));
+                if (sq.type === "archer") {
+                  launchArrowVolley(sq, tgt); sq.animFire = 0.55; sq.atkT = 0.55;
+                  if (Math.random() < 0.65) playSfx("arrow", 0.72);
+                } else if (sq.type === "catapult") {
+                  sq.animFire = 0.45;
+                  const pm = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), new THREE.MeshBasicMaterial({ color: 0x6e6559 }));
                   fxGroup.add(pm);
-                  arrows.push({ sx: sq.x, sy: unitY(sq) + 1.4, sz: sq.z, tx: tgt.x, ty: unitY(tgt) + 0.5, tz: tgt.z, t: 0, dur: sq.type === "catapult" ? 0.85 : 0.46, fromSq: sq, toSq: tgt, mesh: pm, boulder: sq.type === "catapult" });
-                  if (sq.type === "archer" && Math.random() < 0.32) playSfx("arrow", 0.75);
-                  if (sq.type === "catapult") playSfx("siege", 0.55);
-                } else applyDamage(sq, tgt, false, false);
+                  arrows.push({ sx: sq.x, sy: unitY(sq) + 1.4, sz: sq.z, tx: tgt.x, ty: unitY(tgt) + 0.5, tz: tgt.z, t: 0, dur: 0.85, fromSq: sq, toSq: tgt, mesh: pm, boulder: true });
+                  playSfx("siege", 0.55);
+                } else {
+                  sq.atkT = 0.42; sq.atkSeed = Math.random() * 6.28;
+                  applyDamage(sq, tgt, false, false);
+                }
               }
             } else if (sq.targetEnemyId) {
               if (sq.onWall && tgt.onWall) {
@@ -3879,18 +4362,34 @@
           }
         }
         for (let i = arrows.length - 1; i >= 0; i--) {
-          const a = arrows[i]; a.t += dt; const p = Math.min(1, a.t / a.dur);
-          a.mesh.position.set(a.sx + (a.tx - a.sx) * p, a.sy + (a.ty - a.sy) * p + Math.sin(p * Math.PI) * (a.boulder ? 7 : 4), a.sz + (a.tz - a.sz) * p);
+          const a = arrows[i];
+          if (a.delay > 0) { a.delay -= dt; continue; }
+          a.t += dt; const p = Math.min(1, a.t / a.dur);
+          const arc = a.volley ? a.arc : (a.boulder ? 7 : 4);
+          const px = a.sx + (a.tx - a.sx) * p, pz = a.sz + (a.tz - a.sz) * p;
+          const py = a.sy + (a.ty - a.sy) * p + Math.sin(p * Math.PI) * arc;
+          a.mesh.position.set(px, py, pz);
+          if (a.volley) {
+            const p2 = Math.min(1, p + 0.06);
+            const nx = a.sx + (a.tx - a.sx) * p2, nz = a.sz + (a.tz - a.sz) * p2;
+            const ny = a.sy + (a.ty - a.sy) * p2 + Math.sin(p2 * Math.PI) * arc;
+            a.mesh.lookAt(nx, ny, nz);
+          }
           if (a.t >= a.dur) {
-            fxGroup.remove(a.mesh);
+            if (a.volley) releaseArrowMesh(a.mesh); else fxGroup.remove(a.mesh);
             if (a.hitGate && gate) {
               if (gate.hp > 0 && !gate.open) {
                 const cdm = (camp && a.fromSq && a.fromSq.team === "ally" && !isDefenderSide(a.fromSq.team)) ? 1 + 0.14 * policy().industry : 1;
                 const cdv = Math.round(55 * cdm); gate.hp = Math.max(0, gate.hp - cdv);
                 playSfx("siege", 0.7); spawnFloat(gate.x, 3.5, 0, `투석 -${cdv}`, "#ffdf88");
+                spawnDust(gate.x, 0.6, 0, 2, 0.8); spawnSparks(gate.x, 1.4, 0, 3, 0xffd27a);
                 if (gate.hp <= 0) { gate.broken = true; gate.open = true; if (gateMesh) gateMesh.visible = false; playSfx("gate", 0.95); showToast("💥 성문 돌파!"); }
               }
-            } else if (a.toSq) applyDamage(a.fromSq, a.toSq, true, !!a.boulder);
+            } else if (a.toSq) {
+              applyDamage(a.fromSq, a.toSq, true, !!a.boulder, a.dmgMul || 1, !!a.volley);
+              spawnDust(a.tx, a.ty, a.tz, a.volley ? 1 : 2, a.volley ? 0.34 : 0.8);
+              if (a.volley && Math.random() < 0.30) spawnSparks(a.tx, a.ty + 0.25, a.tz, 1, 0xd9c9a8);
+            }
             arrows.splice(i, 1);
           }
         }
@@ -3926,17 +4425,61 @@
 
       // 3D 모델 위치·보행 애니메이션 & 라벨·접촉 그림자 동기화
       let selCenter = null;
+      let lockSq = null;
+      for (const id of selectedIds) { const q = squads.find(x => x.id === id); if (!q || q.dead) continue; const t = q.targetEnemyId ? squads.find(x => x.id === q.targetEnemyId && !x.dead) : null; if (t) { lockSq = t; break; } }
       for (const sq of squads) {
-        if (sq.dead) continue;
+        if (sq.dead) {
+          // ★ v1.1: 쓰러짐(전복) 애니메이션 뒤 숨김
+          if (sq.deathT > 0) {
+            sq.deathT = Math.max(0, sq.deathT - rawDt);
+            const p = 1 - sq.deathT / 0.9;
+            sq.group.position.set(sq.x, (sq.deathY !== undefined ? sq.deathY : terrainHeight(sq.x, sq.z)) - 0.30 * p, sq.z);
+            sq.group.rotation.z = (sq.deathDir || 1) * Math.min(1.5, p * p * 2.1);
+            if (sq.deathT <= 0) sq.group.visible = false;
+          }
+          continue;
+        }
         const y = unitY(sq); sq.group.position.set(sq.x, y, sq.z);
+        sq.atkT = Math.max(0, (sq.atkT || 0) - rawDt); sq.hitT = Math.max(0, (sq.hitT || 0) - rawDt); sq.hitFlashT = Math.max(0, (sq.hitFlashT || 0) - rawDt);
+        // ★ v1.1 병종별 전투 모션: 창 찌르기 · 방패 치기/검 휘두르기 · 기병 돌격 찌르기 · 궁병 활 당기기/놓기 + 피격 노크백
+        const isArch = sq.type === "archer", isCav = sq.type === "cav", isSpear = sq.type === "spear";
+        const ATK = isArch ? 0.55 : 0.42;
+        let lunge = 0, lean = 0, recoil = 0, yaw = 0, hop = 0;
+        if (sq.atkT > 0) {
+          const p = 1 - sq.atkT / ATK;
+          if (isArch) {
+            if (p < 0.55) { const k = p / 0.55; lean = -0.26 * k; lunge = -0.05 * k; }
+            else { const k = (p - 0.55) / 0.45, sn = Math.sin(k * Math.PI); lean = 0.17 * sn - 0.10 * (1 - k); lunge = 0.12 * sn; }
+          } else if (isCav) {
+            const sn = Math.sin(p * Math.PI); lunge = 0.66 * sn; lean = 0.22 * sn; hop = 0.05 * sn;
+          } else if (isSpear) {
+            const w = p < 0.28 ? -(p / 0.28) * 0.18 : 0.64 * Math.sin(((p - 0.28) / 0.72) * Math.PI);
+            lunge = w; lean = p < 0.28 ? -0.07 * (p / 0.28) : 0.22 * Math.sin(((p - 0.28) / 0.72) * Math.PI);
+          } else {   // 방패병: 방패 치기 + 검 휘두르기(몸통 좌우 회전)
+            const sn = Math.sin(p * Math.PI); lunge = 0.32 * sn; lean = 0.15 * sn; yaw = 0.34 * Math.sin(p * Math.PI * 2);
+          }
+        }
+        if (sq.hitT > 0) {
+          const hp = sq.hitT / 0.26;
+          const want = -0.18 * hp; if (want < recoil) recoil = want;
+          lean -= 0.13 * hp;
+        }
+        const flash = (sq.hitFlashT || 0) > 0;
+        if (flash && !SMAT_SOLDIER_HIT) SMAT_SOLDIER_HIT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.45, metalness: 0.2, emissive: 0xff4a33, emissiveIntensity: 0.95 });
         if (sq.soldiers.length) sq.soldiers.forEach((m, i) => {
-          if (m.userData.legs) {
-            const g = sq.moving ? 0.55 : 0.05, ph = animT * 14 + i * 1.3;
+          const bx = m.userData.bx || 0, bz = m.userData.bz || 0;
+          const vary = 0.72 + 0.28 * Math.sin(i * 2.17 + (sq.atkSeed || 0));
+          const jt = sq.hitT > 0 ? Math.sin(animT * 42 + i * 1.7) * 0.045 * (sq.hitT / 0.26) : 0;
+          if (m.userData.body) { const wantM = flash ? SMAT_SOLDIER_HIT : SMAT_SOLDIER; if (m.userData.body.material !== wantM) m.userData.body.material = wantM; }
+          if (m.userData.legs) {   // 기병: 질주 다리 + 돌진 상체 기울기
+            const g = sq.moving ? 0.62 : (sq.atkT > 0 ? 0.22 : 0.05), ph = animT * 14 + i * 1.3;
             m.userData.legs[0].rotation.x = Math.sin(ph) * g; m.userData.legs[1].rotation.x = Math.sin(ph + Math.PI) * g;
             m.userData.legs[2].rotation.x = Math.sin(ph + Math.PI) * g; m.userData.legs[3].rotation.x = Math.sin(ph) * g;
-            m.position.y = sq.moving ? Math.abs(Math.sin(ph)) * 0.085 : 0;
+            m.position.set(bx + recoil * vary + jt, (sq.moving ? Math.abs(Math.sin(ph)) * 0.085 : 0) + hop * vary, bz + lunge * vary);
+            m.rotation.x = lean * vary; m.rotation.y = yaw * vary;
           } else {
-            m.position.y = sq.moving ? Math.abs(Math.sin(animT * 10 + i)) * 0.12 : 0;
+            m.position.set(bx + recoil * vary + jt, (sq.moving ? Math.abs(Math.sin(animT * 10 + i)) * 0.12 : 0) + Math.max(0, lunge) * 0.07 * vary + hop * vary, bz + lunge * vary);
+            m.rotation.x = lean * vary; m.rotation.y = yaw * (0.7 + 0.3 * Math.cos(i * 1.9 + (sq.atkSeed || 0)));
           }
         });
         if (sq.group.userData.siege) {
@@ -3946,7 +4489,7 @@
         }
         // 부드러운 접촉 그림자 블롭
         if (sq.shadow) {
-          const onAir = sq.onWall || sq.desc || (sq.climbP > 0 && sq.climbP < 1);
+          const onAir = sq.onWall || (sq.desc && sq.desc.phase !== "toTarget") || (sq.climbP > 0 && sq.climbP < 1);
           if (onAir) sq.shadow.visible = false;
           else {
             sq.shadow.visible = true;
@@ -3961,10 +4504,11 @@
         const sp = toScreen(sq.x, y + 2.35, sq.z);
         if (sp) {
           sq.lblEl.style.display = "block"; sq.lblEl.style.left = sp.x + "px"; sq.lblEl.style.top = sp.y + "px";
-          sq.lblEl.className = "sq-lbl" + (sq.team === "enemy" ? " enemy" : "") + (sq.onWall ? " wall" : "");
+          sq.lblEl.className = "sq-lbl" + (sq.team === "enemy" ? " enemy" : "") + (sq.onWall ? " wall" : "") + (lockSq && lockSq.id === sq.id ? " targeted" : "");
           const cnt = (sq.type === "ram" || sq.type === "catapult") ? "" : ` ${sq.men}명`;
           const act = (sq.climbP > 0 && sq.climbP < 1) ? `<div class="act-line">🪜 등반 ${Math.round(sq.climbP * 100)}%</div>`
-            : sq.desc ? `<div class="act-line">⬇ 하강 중</div>` : "";
+            : sq.desc ? `<div class="act-line">${sq.desc.phase === "toStair" ? "🪜 계단으로 이동" : sq.desc.phase === "down" ? "⬇ 계단 하강" : "⬇ 성 안 진입"}</div>`
+            : (sq.afterClimb && isSiege() && !sq.onWall ? `<div class="act-line">🪜 사다리로 이동</div>` : "");
           sq.lblEl.innerHTML = `${UNIT_TYPES[sq.type].ico}${UNIT_TYPES[sq.type].name}${cnt}${sq.onWall ? "🧱" : ""}${act}<div class="hpbar"><i style="width:${Math.max(0, sq.hp / sq.maxHp * 100)}%"></i></div>`;
         } else sq.lblEl.style.display = "none";
       }
@@ -3981,8 +4525,28 @@
         if (fp) { fl.el.style.left = fp.x + "px"; fl.el.style.top = fp.y + "px"; fl.el.style.opacity = Math.max(0, fl.life); }
         if (fl.life <= 0) { fl.el.remove(); floats.splice(i, 1); }
       }
+      // ★ v1.1 락온 링(맥동) + 점선 공격 벡터(선택 부대 → 목표)
+      if (lockRing && atkLine) {
+        if (lockSq) {
+          const ty = unitY(lockSq);
+          lockRing.visible = true; lockRing.position.set(lockSq.x, ty + 0.12, lockSq.z);
+          const sc = 1 + Math.sin(animT * 6.5) * 0.13; lockRing.scale.set(sc, sc, 1);
+          lockRing.material.opacity = 0.62 + Math.sin(animT * 6.5) * 0.28;
+          const posA = atkLine.geometry.attributes.position; let n = 0;
+          for (const id of selectedIds) {
+            if (n >= 12) break;
+            const sq = squads.find(x => x.id === id && !x.dead); if (!sq || sq.targetEnemyId !== lockSq.id) continue;
+            posA.setXYZ(n * 2, sq.x, unitY(sq) + 0.35, sq.z);
+            posA.setXYZ(n * 2 + 1, lockSq.x, ty + 0.35, lockSq.z);
+            n++;
+          }
+          posA.needsUpdate = true; atkLine.geometry.setDrawRange(0, n * 2); atkLine.computeLineDistances();
+          atkLine.visible = n > 0;
+        } else { lockRing.visible = false; atkLine.visible = false; }
+      }
       if (selectionRing) { selectionRing.visible = !!selCenter; if (selCenter) selectionRing.position.set(selCenter.x, selCenter.y, selCenter.z); }
       if (markerRing && markerFade > 0) { markerFade = Math.max(0, markerFade - rawDt * 1.4); markerRing.visible = true; markerRing.material.opacity = markerFade; } else if (markerRing) markerRing.visible = false;
+      updateFxParts(rawDt);
 
       renderer.render(scene, camera);
       drawMinimap();
@@ -4000,41 +4564,75 @@
       if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>9)dragMoved=true;
       if(dragMoved){const sp=0.045*(cam.dist/32),cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);camTarget.tx=Math.max(-28,Math.min(28,camTarget.tx-(dx*cy+dy*sy)*sp));camTarget.tz=Math.max(-18,Math.min(18,camTarget.tz-(-dx*sy+dy*cy)*sp));}
     });
+    // ★ v1.1 공격 타겟팅 보조: 부대의 '머리부터 발끝+이름표'까지 화면상 거리로 관대하게 판정
+    function screenDistToUnit(s, sx, sy) {
+      const y = unitY(s); let best = Infinity;
+      for (const dy of [0.35, 1.2, 2.45]) { const p = toScreen(s.x, y + dy, s.z); if (p) best = Math.min(best, Math.hypot(p.x - sx, p.y - sy)); }
+      return best;
+    }
+    function enemyHitRadius() { return Math.max(46, Math.min(86, Math.min(W, H) * 0.15)); }
+    function allyHitRadius() { return Math.max(30, Math.min(54, Math.min(W, H) * 0.10)); }
+    function orderAttack(enemy) {
+      let any = 0;
+      for (const id of selectedIds) {
+        const sq = squads.find(x => x.id === id); if (!sq || sq.dead) continue;
+        sq.targetEnemyId = enemy.id; sq.moveOrder = false; sq.afterClimb = null; any++;
+        if (isSiege() && sq.onWall && !enemy.onWall && isInteriorPoint(enemy.x)) startWallDescent(sq, enemy.x, enemy.z, enemy.id);
+      }
+      if (!any) return;
+      markerRing.material.color.setHex(0xff6b63); markerRing.position.set(enemy.x, unitY(enemy) + 0.1, enemy.z); markerFade = 1;
+      playSfx("drum", 0.55);
+      showToast(`🎯 공격 명령: ${UNIT_TYPES[enemy.type].name} 부대${enemy.men ? " (" + enemy.men + "명)" : ""}`);
+      spawnFloat(enemy.x, unitY(enemy) + 3.15, enemy.z, "⚔ 공격!", "#ff9d8f");
+    }
     dom.addEventListener("pointerup", e=>{
       const click=ptrs.size===1&&!dragMoved; ptrs.delete(e.pointerId);
       if(appMode!=="battle"||!click)return;
       const sx=e.clientX, sy=e.clientY;
-      const hitAlly=squads.find(s=>s.team==="ally"&&!s.dead&&(()=>{const p=toScreen(s.x,unitY(s)+0.6,s.z);return p&&Math.hypot(p.x-sx,p.y-sy)<38;})());
-      if(hitAlly){selectedIds=new Set([hitAlly.id]);renderDock();updateWallButtons();return;}
-      if(!selectedIds.size)return;
-      const hitEnemy=squads.find(s=>s.team==="enemy"&&!s.dead&&(()=>{const p=toScreen(s.x,unitY(s)+0.6,s.z);return p&&Math.hypot(p.x-sx,p.y-sy)<44;})());
-      if(hitEnemy){
-        for(const id of selectedIds){
-          const sq=squads.find(x=>x.id===id); if(!sq||sq.dead)continue;
-          sq.targetEnemyId=hitEnemy.id; sq.moveOrder=false; sq.afterClimb=null;
-          if(isSiege()&&sq.onWall&&!hitEnemy.onWall&&isInteriorPoint(hitEnemy.x)) startWallDescent(sq, hitEnemy.x, hitEnemy.z, hitEnemy.id);
-        }
-        markerRing.material.color.setHex(0xff6b63);markerRing.position.set(hitEnemy.x,unitY(hitEnemy)+0.1,hitEnemy.z);markerFade=1;playSfx("drum");return;
+      let hitAlly=null, aD=Infinity;
+      for (const s of squads) { if (s.team!=="ally"||s.dead) continue; const d=screenDistToUnit(s,sx,sy); if (d<allyHitRadius() && d<aD) { aD=d; hitAlly=s; } }
+      let hitEnemy=null, eD=Infinity;
+      for (const s of squads) { if (s.team!=="enemy"||s.dead) continue; const d=screenDistToUnit(s,sx,sy); if (d<enemyHitRadius() && d<eD) { eD=d; hitEnemy=s; } }
+      if (hitAlly && hitEnemy) {
+        // 둘 다 반경 안이면: 선택 부대가 있을 때는 적이 아군의 1.5배 거리 안이면 적 우선(빈 땅/아군 근처 오탭 방지)
+        if (selectedIds.size && eD <= aD * 1.5) hitAlly = null; else hitEnemy = null;
       }
+      if (hitAlly && !hitEnemy) { selectedIds=new Set([hitAlly.id]); renderDock(); updateWallButtons(); playSfx("drum", 0.28); return; }
+      if (hitEnemy) {
+        if (!selectedIds.size) { showToast("먼저 아군 부대를 선택하세요"); return; }
+        orderAttack(hitEnemy); return;
+      }
+      if(!selectedIds.size)return;
       raycaster.setFromCamera(new THREE.Vector2((sx/W)*2-1,-(sy/H)*2+1),camera);
       const pt=new THREE.Vector3();
       if(raycaster.ray.intersectPlane(groundPlane,pt)){
         const gx=Math.max(-30,Math.min(30,pt.x)), gz=Math.max(-19,Math.min(19,pt.z));
         const list=[...selectedIds].map(id=>squads.find(x=>x.id===id)).filter(x=>x&&!x.dead);
-        const inside=isInteriorPoint(gx);
-        const nearWall=isSiege()&&Math.abs(gx-wallXPos())<3.6;
+        const wx=wallXPos(), sign=interiorSign();
+        const nearWall=isSiege()&&Math.abs(gx-wx)<3.6;
+        const atkSide=isSiege()&&!isDefenderSide("ally");
+        // ★ v1.1: 공격측이면 '성벽 위·안쪽 탭'을 사다리 강습으로 확실히 인식 (성벽 상판을 눌러도 통과)
+        const inside=atkSide&&(nearWall||isInteriorPoint(gx));
+        let climbOrdered=false;
         list.forEach((sq,i)=>{
           const tz = gz + (i-(list.length-1)/2)*1.8;
           sq.targetEnemyId=null;
-          if(sq.onWall&&inside&&isInfantryType(sq.type)){ startWallDescent(sq,gx,tz,null); return; }
-          if(isSiege()&&!sq.onWall&&(inside||nearWall)&&isInfantryType(sq.type)){
-            sq.afterClimb = inside ? { x: gx, z: tz } : null;
-            sq.moveOrder=true; sq.targetX=wallXPos()+interiorSign()*3.0; sq.targetZ=tz; return;
+          if(sq.onWall&&inside&&isInfantryType(sq.type)){ startWallDescent(sq,gx,tz,null); climbOrdered=true; return; }
+          if(atkSide&&!sq.onWall&&inside&&isInfantryType(sq.type)&&!(sq.climbP>0&&sq.climbP<1)){
+            const giz=Math.max(-15.2,Math.min(15.2,tz));
+            sq.afterClimb = { x: sign>0 ? Math.max(wx+3.6,Math.min(29,gx)) : Math.min(wx-3.6,Math.max(-29,gx)), z: giz };
+            sq.moveOrder=true; sq.targetX=wx+sign*3.0; sq.targetZ=tz; climbOrdered=true; return;
           }
           sq.afterClimb=null;
           sq.moveOrder=true;sq.targetX=gx;sq.targetZ=tz;
         });
-        markerRing.material.color.setHex(0x44eb9f);markerRing.position.set(gx,terrainHeight(gx,gz)+0.1,gz);markerFade=1;
+        if (climbOrdered && isSiege()) {
+          const lz = nearestWallZ(gz);
+          markerRing.material.color.setHex(0x58c8ff); markerRing.position.set(wx - sign*1.4, 0.15, lz); markerFade = 1.8;
+          showToast("🪜 사다리 강습 → 등반 중 → 성벽 점거 → 안쪽 계단 하강");
+        } else {
+          markerRing.material.color.setHex(0x44eb9f);markerRing.position.set(gx,terrainHeight(gx,gz)+0.1,gz);markerFade=1;
+        }
       }
     });
     dom.addEventListener("pointercancel",e=>ptrs.delete(e.pointerId));
@@ -4048,6 +4646,7 @@
       renderDock(); updateWallButtons(); playSfx("drum"); showToast("성벽 위에 배치했습니다!");
     };
     document.getElementById("wallDescendBtn").onclick=()=>descendSelectedToInterior();
+    document.getElementById("wallClimbBtn").onclick=()=>orderWallClimb();
     document.getElementById("gateToggleBtn").onclick=()=>toggleGate();
     document.getElementById("gateSortieBtn").onclick=()=>orderGateSortie();
     document.getElementById("autoResolveBtn").onclick=()=>quickResolveBattle();
@@ -4093,6 +4692,35 @@
       scene.traverse(o => { if (o.material) { const ms2 = Array.isArray(o.material) ? o.material : [o.material]; ms2.forEach(m => { m.needsUpdate = true; }); } });
       if (appMode === "map" && mCam) drawMap();
     }
+
+    // ================= ★ v1.1: 전체화면 · 웹앱(PWA) =================
+    function isFullscreenNow() { return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement); }
+    function updateFullscreenUi() {
+      const on = isFullscreenNow();
+      for (const id of ["btnFullscreen", "btnTitleFullscreen"]) { const b = document.getElementById(id); if (b) b.textContent = on ? "⛶ 전체화면 종료" : "⛶ 전체화면"; }
+      const bb = document.getElementById("btnFullscreenB"); if (bb) bb.textContent = on ? "⛶ 끄기" : "⛶";
+      const sf = document.getElementById("setFullscreen"); if (sf) { sf.textContent = on ? "종료" : "전체화면"; sf.classList.toggle("off", !on); }
+    }
+    async function toggleFullscreen() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+      try {
+        if (isFullscreenNow()) { if (exit) await exit.call(document); }
+        else {
+          if (!req) throw new Error("unsupported");
+          try { await req.call(el, { navigationUI: "hide" }); } catch (e1) { await req.call(el); }
+          try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape"); } catch (e2) {}
+        }
+      } catch (e) {
+        showToast("이 브라우저는 전체화면 버튼을 지원하지 않아요. 홈 화면에 추가(웹앱)하면 주소창 없이 전체화면으로 열립니다.");
+      }
+      updateFullscreenUi();
+      setTimeout(resize, 80);
+    }
+    document.addEventListener("fullscreenchange", () => { updateFullscreenUi(); setTimeout(resize, 80); });
+    document.addEventListener("webkitfullscreenchange", () => { updateFullscreenUi(); setTimeout(resize, 80); });
+    for (const id of ["btnFullscreen", "btnFullscreenB", "btnTitleFullscreen", "setFullscreen"]) { const b = document.getElementById(id); if (b) b.onclick = () => toggleFullscreen(); }
 
     // ================= ★ v0.9: 절차적 배경음악 (Web Audio 전용 · 외부 파일 0) =================
     //  · 지도/평화: 평조(D-E-G-A-B) 가야금 아르페지오 + 대금/패드 드론
@@ -4933,6 +5561,7 @@
       g("setSfxOn").textContent = settings.sfxOn ? "ON" : "OFF"; g("setSfxOn").classList.toggle("off", !settings.sfxOn);
       g("setQuality").textContent = settings.quality === "low" ? "절약" : "고화질"; g("setQuality").classList.toggle("off", settings.quality === "low");
       g("setBgmVol").value = Math.round(settings.bgmVol * 100); g("setSfxVol").value = Math.round(settings.sfxVol * 100);
+      updateFullscreenUi();
     }
     function updateResumeButton() {
       const btn = document.getElementById("resumeCampaignBtn"); if (!btn) return;
@@ -4957,7 +5586,7 @@
       document.getElementById("terrainBadge").style.display = "none";
       document.getElementById("startOverlay").classList.add("open");
       const sb = document.getElementById("sfxBtn"); if (sb) sb.textContent = settings.sfxOn ? "🔊" : "🔇";
-      renderEventList(); showMenuView("main");
+      renderEventList(); showMenuView("main"); updateFullscreenUi();
       BGM.setMode("map");
     }
 
@@ -5048,7 +5677,7 @@
 
     // 디버그/검증용 읽기 전용 상태 훅 (게임 동작에 영향 없음)
     window.__sg = () => ({
-      mode: appMode, menu: menuView, scStep, scenarioEra: pickedScenarioEra, audio: audioCtx ? audioCtx.state : null,
+      mode: appMode, menu: menuView, scStep, scenarioEra: pickedScenarioEra, audio: audioCtx ? audioCtx.state : null, fullscreen: isFullscreenNow(),
       bgm: BGM.mode, quality: settings.quality, dpr: Math.round(DPR * 100) / 100,
       money: camp ? Math.floor(camp.gold) : null, year: camp ? camp.year : null, season: camp ? camp.seasonIdx : null,
       scenario: camp ? camp.scenario : null, scenarioDone: camp ? camp.scenarioDone.slice() : [],
@@ -5058,11 +5687,51 @@
       passes: camp ? camp.passes.map(p => ({ id: p.id, name: p.name, owner: p.owner, a: p.a, b: p.b, army: totalTroops(p.army) })) : [],
       marching: camp ? camp.marching.map(m => ({ id: m.id, fromId: m.fromId, toId: m.toId, owner: m.owner, turnsLeft: m.turnsLeft, ready: !!m.ready, sea: isSeaEdge(m.fromId, m.toId) })) : [],
       labels: lastLabelRects.slice(), labelOverlaps: lastLabelOverlaps, labelSkipped: lastLabelSkipped,
+      labelAnchors: lastLabelAnchors.slice(), zoomBounds: mapZoomBounds(), ms: MS, dprNote: null,
       terrain: activeBattle && activeBattle.terrain ? activeBattle.terrain.id : null,
+      lockTargetId: (() => { for (const id of selectedIds) { const q = squads.find(x => x.id === id); if (q && q.targetEnemyId) return q.targetEnemyId; } return null; })(),
+      lockRingVisible: !!(lockRing && lockRing.visible), atkLineVisible: !!(atkLine && atkLine.visible), quality2: settings.quality,
       isSiege: isSiege(), defenderSide: isSiege() ? isDefenderSide("ally") : null,
       gate: gate ? { hp: Math.round(gate.hp), maxHp: gate.maxHp, open: !!gate.open, openAmt: Math.round(gate.openAmt * 100) / 100, broken: !!gate.broken, leaves: gate.leaves ? gate.leaves.length : 0 } : null,
-      squads: squads.map(s => ({ id: s.id, team: s.team, type: s.type, x: Math.round(s.x * 10) / 10, z: Math.round(s.z * 10) / 10, y: Math.round(unitY(s) * 10) / 10, onWall: s.onWall, climbP: Math.round((s.climbP || 0) * 100) / 100, desc: !!s.desc, moveOrder: !!s.moveOrder, targetEnemyId: s.targetEnemyId, afterClimb: s.afterClimb || null, men: s.men, hp: Math.round(s.hp), maxHp: Math.round(s.maxHp), dead: s.dead, routing: s.routing }))
+      squads: squads.map(s => ({ id: s.id, team: s.team, type: s.type, screen: (() => { const p = toScreen(s.x, unitY(s) + 0.6, s.z); return p ? { x: Math.round(p.x), y: Math.round(p.y) } : null; })(), descPhase: s.desc ? s.desc.phase : null, atkT: Math.round((s.atkT||0)*100)/100, hitT: Math.round((s.hitT||0)*100)/100, x: Math.round(s.x * 10) / 10, z: Math.round(s.z * 10) / 10, y: Math.round(unitY(s) * 10) / 10, onWall: s.onWall, climbP: Math.round((s.climbP || 0) * 100) / 100, desc: !!s.desc, moveOrder: !!s.moveOrder, targetEnemyId: s.targetEnemyId, afterClimb: s.afterClimb || null, men: s.men, hp: Math.round(s.hp), maxHp: Math.round(s.maxHp), dead: s.dead, routing: s.routing }))
     });
+
+    // ★ v1.1 라이브 검증용 훅 — URL 에 ?debug=1 이 있을 때만 열린다 (일반 플레이에는 존재하지 않음)
+    if (new URLSearchParams(location.search).has("debug")) {
+      window.__sgTest = {
+        winAll() { if (!camp) return false; camp.cities.forEach(c => c.owner = camp.faction); saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); return checkCampaignEnd(); },
+        loseAll() { if (!camp) return false; const foe = ["tang", "goguryeo", "baekje", "silla"].find(f => f !== camp.faction); camp.cities.forEach(c => c.owner = foe); saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); return checkCampaignEnd(); },
+        checkEnd() { return checkCampaignEnd(); },
+        endTurn() { endTurn(); },
+        setAllArmy(n) { if (!camp) return; camp.cities.forEach(c => { ARMY_KINDS.forEach(k => c.army[k] = n); }); },
+        giveGold(n) { if (camp) camp.gold = n; updateMapHud(); },
+        resolveQuick(atk, def, opts) { const bd = resolveQuickBattle(atk, def, opts); return { atkWins: bd.atkWins, atkRem: bd.atkRem, defRem: bd.defRem, atkLeft: bd.atkLeft, defLeft: bd.defLeft, q: bd.q, keep: bd.keep, atkStart: bd.atkStart, defStart: bd.defStart, breakdown: bd.breakdown }; },
+        quickSim(atk, def, opts, trials) {
+          const T = trials || 200; let aw = 0, aLoss = 0, dLoss = 0, aLeft = 0, dLeft = 0, aStart = 0, dStart = 0;
+          for (let i = 0; i < T; i++) { const bd = resolveQuickBattle(atk, def, Object.assign({}, opts || {})); if (bd.atkWins) aw++; aLoss += bd.atkStart - bd.atkLeft; dLoss += bd.defStart - bd.defLeft; aLeft += bd.atkLeft; dLeft += bd.defLeft; aStart += bd.atkStart; dStart += bd.defStart; }
+          const r = (v) => Math.round(v / T * 10) / 10;
+          return { trials: T, atkWinRate: Math.round(aw / T * 1000) / 10, avgAtkStart: r(aStart), avgAtkLeft: r(aLeft), avgDefStart: r(dStart), avgDefLeft: r(dLeft), avgAtkLossPct: Math.round(aLoss / Math.max(1, aStart) * 1000) / 10, avgDefLossPct: Math.round(dLoss / Math.max(1, dStart) * 1000) / 10 };
+        },
+        startBattle(cfg) { startBattle(cfg); },
+        setSpeed(v) { gameSpeed = v; const b = document.getElementById("speedBtn"); if (b) b.textContent = v + "×"; },
+        setPaused(p) { paused = !!p; const b = document.getElementById("pauseBtn"); if (b) b.textContent = paused ? "▶" : "⏸"; },
+        selectAlly(ids) { selectedIds = new Set(Array.isArray(ids) ? ids : [ids]); renderDock(); updateWallButtons(); },
+        orderAttack(id) { const e = squads.find(s => s.id === id && s.team === "enemy"); if (!e) return false; orderAttack(e); return true; },
+        climb() { orderWallClimb(); },
+        descend() { descendSelectedToInterior(); },
+        finish(win) { finishBattle(win); },
+        skipToMap() { activeBattleMeta = null; battleRunning = false; openMapView(); processPendingDefenses(); },
+        aiSeason() { return aiSeason(); },
+        battleInfo() {
+          return {
+            t: Math.round(battleTime * 10) / 10, paused, gameSpeed, arrows: arrows.length, volleys: arrows.filter(a => a.volley).length, fx: fxParts.length,
+            arrowPool: arrowPool.length, lockVisible: !!(lockRing && lockRing.visible), lineVisible: !!(atkLine && atkLine.visible),
+            squads: squads.map(s => ({ id: s.id, team: s.team, type: s.type, x: Math.round(s.x * 100) / 100, z: Math.round(s.z * 100) / 100, y: Math.round(unitY(s) * 100) / 100, onWall: !!s.onWall, climbP: Math.round((s.climbP || 0) * 100) / 100, desc: s.desc ? s.desc.phase : null, men: s.men, maxMen: s.maxMen, dead: !!s.dead, routing: !!s.routing, moving: !!s.moving, atkT: Math.round((s.atkT || 0) * 100) / 100, hitT: Math.round((s.hitT || 0) * 100) / 100, targetEnemyId: s.targetEnemyId, afterClimb: s.afterClimb || null, screen: (() => { const p = toScreen(s.x, unitY(s) + 0.6, s.z); return p ? { x: Math.round(p.x), y: Math.round(p.y) } : null; })() }))
+          };
+        },
+        wallClimbBtnVisible() { const b = document.getElementById("wallClimbBtn"); return !!b && !b.classList.contains("hidden"); }
+      };
+    }
 
     applyQuality(); resize(); goTitle(); requestAnimationFrame(frame);
   })();
