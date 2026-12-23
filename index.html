@@ -2831,9 +2831,9 @@
 
     // ★ v1.1 AI 세력: 난이도별 적극성 — 대규모 징집 · 변경 증원 · 후방→전선 수송 · 다면 침공 · 빈틈 노림
     const AI_PROFILE = {
-      easy:   { recruit: 0.70, capMul: 0.82, maxFront: 1, perFaction: 1, sendFrac: 0.50, needRatio: 1.18, rearHelp: 0.30, prob: { war: 0.50, hostile: 0.22, neutral: 0.05 } },
-      normal: { recruit: 1.18, capMul: 1.06, maxFront: 3, perFaction: 2, sendFrac: 0.60, needRatio: 0.92, rearHelp: 0.70, prob: { war: 0.86, hostile: 0.46, neutral: 0.18 } },
-      hard:   { recruit: 1.46, capMul: 1.28, maxFront: 5, perFaction: 3, sendFrac: 0.70, needRatio: 0.80, rearHelp: 0.95, prob: { war: 0.96, hostile: 0.66, neutral: 0.32 } }
+      easy:   { recruit: 0.70, capMul: 0.82, maxFront: 1, perFaction: 1, sendFrac: 0.50, needRatio: 1.05, rearHelp: 0.30, prob: { war: 0.48, hostile: 0.18, neutral: 0.04 } },
+      normal: { recruit: 1.18, capMul: 1.06, maxFront: 3, perFaction: 2, sendFrac: 0.62, needRatio: 0.80, rearHelp: 0.70, prob: { war: 0.90, hostile: 0.55, neutral: 0.22 } },
+      hard:   { recruit: 1.46, capMul: 1.28, maxFront: 5, perFaction: 3, sendFrac: 0.72, needRatio: 0.66, rearHelp: 0.95, prob: { war: 0.97, hostile: 0.76, neutral: 0.38 } }
     };
     function aiSeason() {
       const notes = [];
@@ -2893,7 +2893,8 @@
               if (!d || d.owner === f) continue;
               const rel = getRelation(f, d.owner);
               if (rel === "alliance" || rel === "friendly") continue;
-              const defEff = totalTroops(d.army) * (1 + 0.22 * d.wall) + 12;
+              // 실제 결산 모델에 맞춘 추정: AI 는 대개 공성무기(충차·투석기)를 동반하므로 성벽 이점을 완화해 반영
+              const defEff = totalTroops(d.army) * (1 + 0.12 * d.wall) + 8;
               const ratio = defEff / (tt * prof.sendFrac);
               if (ratio > 1 / prof.needRatio) continue;   // 너무 강한 목표는 피한다
               cands.push({ from: c, to: d, tt, defEff, ratio, rel });
