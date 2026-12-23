@@ -3757,7 +3757,11 @@
           if (sq.routing) { sq.x += (sq.team === "ally" ? -1 : 1) * t.speed * 1.15 * dt; continue; }
 
           // 3) 닫힌 성문 공격 (열리거나 파괴되면 통과 가능)
-          if (gate && gate.hp > 0 && !gate.open && sq.team !== gate.ownerTeam && Math.abs(sq.x - gate.x) < 2.7 && Math.abs(sq.z) < 3.35) {
+          //    성 내부로 진격 중인 보병은 성문을 두드리지 않고 성벽 사다리로 올라간다 (공성무기·기병만 성문 강타)
+          const tgtGateRef = sq.targetEnemyId ? squads.find(s => s.id === sq.targetEnemyId && !s.dead) : null;
+          const headingInside = (sq.moveOrder && (sq.afterClimb || isInteriorPoint(sq.targetX))) || (tgtGateRef && isInteriorPoint(tgtGateRef.x));
+          const gateBasher = sq.type === "ram" || sq.type === "catapult" || (!headingInside && !sq.onWall);
+          if (gate && gate.hp > 0 && !gate.open && sq.team !== gate.ownerTeam && gateBasher && Math.abs(sq.x - gate.x) < 2.6 && Math.abs(sq.z) < 2.25) {
             if (sq.cd <= 0) {
               sq.cd = t.cooldown; sq.animFire = 0.45;
               const gdMul = (camp && sq.team === "ally" && !isDefenderSide(sq.team)) ? 1 + 0.14 * policy().industry : 1;
