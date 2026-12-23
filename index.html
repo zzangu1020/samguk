@@ -1451,18 +1451,20 @@
       for (const j of jobs) {
         const m = measurePill(j.text, j.fs, !!j.dot);
         const order = LABEL_SLOT_ORDER[j.pref] || LABEL_SLOT_ORDER.b;
-        let best = null;
+        let best = null, bestNoHud = null;
         for (const slot of order) {
           const r = labelSlotRect(slot, j.ax, j.ay, m.w, m.h, j.s);
-          // 화면 밖으로 잘리는 이름표는 강한 패널티, HUD 장애물은 높은 가중치
-          let ov = outOfBoundsArea(r) * 20;
-          for (const o of hudBoxes) ov += overlapArea(r, o) * 5;
+          // 화면 밖으로 잘리는 이름표는 강한 패널티, HUD(상단 바·패널 등)와 겹치는 후보는 '가능하면 배제'
+          let hudOv = 0; for (const o of hudBoxes) hudOv += overlapArea(r, o);
+          let ov = outOfBoundsArea(r) * 20 + hudOv * 5;
           for (const o of occupied) ov += overlapArea(r, o) * (o.wt || 1.5);
           if (!best || ov < best.ov) best = { r, ov, slot };
+          if (hudOv === 0 && (!bestNoHud || ov < bestNoHud.ov)) bestNoHud = { r, ov, slot };
           if (ov === 0) break;
         }
-        occupied.push({ x: best.r.x - 1, y: best.r.y - 1, w: best.r.w + 2, h: best.r.h + 2, wt: 1.5 });
-        drawPill(best.r.x + best.r.w / 2, best.r.y + best.r.h / 2, j.text, { fs: j.fs, bg: j.bg, border: j.border, fg: j.fg, dot: j.dot, h: m.h, lw: j.lw });
+        const pick = bestNoHud || best;
+        occupied.push({ x: pick.r.x - 1, y: pick.r.y - 1, w: pick.r.w + 2, h: pick.r.h + 2, wt: 1.5 });
+        drawPill(pick.r.x + pick.r.w / 2, pick.r.y + pick.r.h / 2, j.text, { fs: j.fs, bg: j.bg, border: j.border, fg: j.fg, dot: j.dot, h: m.h, lw: j.lw });
       }
     }
 
