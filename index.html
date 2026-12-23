@@ -4035,6 +4035,9 @@
       }
     });
 
+    // 디버그/검증용 읽기 전용 상태 훅 (게임 동작에 영향 없음)
+    window.__sg = () => ({ mode: appMode, audio: audioCtx ? audioCtx.state : null, bgm: BGM.mode, money: camp ? Math.floor(camp.gold) : null, terrain: activeBattle && activeBattle.terrain ? activeBattle.terrain.id : null, squads: squads.map(s => ({ id: s.id, team: s.team, x: Math.round(s.x * 10) / 10, z: Math.round(s.z * 10) / 10, onWall: s.onWall, desc: !!s.desc, men: s.men, dead: s.dead })) });
+
     resize(); goTitle(); requestAnimationFrame(frame);
   })();
   </script>
