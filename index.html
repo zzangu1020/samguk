@@ -5466,9 +5466,21 @@
           // ★ v1.2 같은 높이 적이 없다 — 공격측은 사다리(보병) 또는 성문(기병·공성무기)으로 유도
           if (isSiege() && !isDefenderSide(e.team) && zoneOf(e) === 0 && !(e.climbP > 0 && e.climbP < 1) && !e.desc) {
             if (isInfantryType(e.type)) {
-              startLadderClimb(e, nearestWallZ(e.z));
-              aiCmdLog.push({ t: Math.round(battleTime * 10) / 10, id: e.id, tgt: "ladder" });
-              aiCmdIdx = (aiCmdIdx + k + 1) % n; orders--;
+              // ★ v1.4: 공격측 보병은 제자리에서 사다리를 걸지 않는다 — 먼저 성벽 앞 결집 지점까지 실제로 행군한 뒤 닿으면 등반
+              const wxE = wallXPos(), sgE = interiorSign();
+              const zOff = ((e.id.charCodeAt(1) || 0) % 3 - 1) * 0.9;
+              const lz = nearestWallZ(e.z + zOff);
+              const stageX = wxE - sgE * 4.2;
+              const dWallE = Math.abs(e.x - wxE);
+              if (dWallE <= 5.4) {
+                startLadderClimb(e, lz);
+                aiCmdLog.push({ t: Math.round(battleTime * 10) / 10, id: e.id, tgt: "ladder" });
+                aiCmdIdx = (aiCmdIdx + k + 1) % n; orders--;
+              } else if (!e.moveOrder || Math.abs((e.targetX || 0) - stageX) > 0.8 || Math.abs((e.targetZ || 0) - lz) > 1.4) {
+                e.targetEnemyId = null; e.moveOrder = true; e.targetX = stageX; e.targetZ = lz; e.aiOrderT = battleTime;
+                aiCmdLog.push({ t: Math.round(battleTime * 10) / 10, id: e.id, tgt: "advance" });
+                aiCmdIdx = (aiCmdIdx + k + 1) % n; orders--;
+              }
             } else if (e.type === "ram" || e.type === "cav") {
               const gxT = wallXPos() - interiorSign() * 1.6;
               if (!e.moveOrder || Math.abs((e.targetX || 0) - gxT) > 0.6) {
@@ -5979,7 +5991,10 @@
               const wx2 = wallXPos(), sign2 = interiorSign(), myZone = zoneOf(sq);
               if (sq.onWall) { sq.moveOrder = false; }   // 성벽 위 근접병은 성벽을 지키며 같은 높이 적을 기다린다
               else if (myZone === 0 && isInfantryType(sq.type) && !isDefenderSide(sq.team) && foeZone === 2) {
-                startLadderClimb(sq, nearestWallZ(foeZ)); continue;   // 공격측 보병 → 사다리 등반
+                // ★ v1.4: 성벽 위 적을 노리는 보병 — 성벽 코앞(5.4)이면 사다리 등반, 멀면 성벽 앞 결집 지점까지 실제 행군
+                const lzC = nearestWallZ(foeZ);
+                if (Math.abs(sq.x - wx2) <= 5.4) { startLadderClimb(sq, lzC); continue; }
+                sq.moveOrder = true; sq.targetX = wx2 - sign2 * 4.2; sq.targetZ = lzC;
               } else if (myZone === 0 && foeZone === 1) {
                 if (gateOpenNow()) { sq.moveOrder = true; sq.targetX = foeX; sq.targetZ = foeZ; }
                 else if (!isDefenderSide(sq.team)) { sq.moveOrder = true; sq.targetX = wx2 - sign2 * 1.6; sq.targetZ = 0; }   // 성문 강타로 유도
@@ -6034,7 +6049,13 @@
             // ★ v1.3: '자유 교전' 태세일 때만 스스로 사다리를 걸고 오른다 / 기병·충차는 성문으로 (고수·경계는 명령 없이 돌격하지 않는다)
             const wallFoe = squads.some(s2 => s2.team !== sq.team && !s2.dead && !s2.routing && s2.onWall && Math.abs(s2.z - sq.z) < 7);
             const groundFoe = squads.some(s2 => s2.team !== sq.team && !s2.dead && !s2.routing && !s2.onWall && zoneOf(s2) === 0 && Math.hypot(s2.x - sq.x, s2.z - sq.z) < 9);
-            if (isInfantryType(sq.type)) { if (wallFoe && !groundFoe) startLadderClimb(sq, nearestWallZ(sq.z)); }
+            if (isInfantryType(sq.type)) {
+              if (wallFoe && !groundFoe) {
+                const wxF2 = wallXPos(), sgF2 = interiorSign(), lzF2 = nearestWallZ(sq.z);
+                if (Math.abs(sq.x - wxF2) <= 5.4) startLadderClimb(sq, lzF2);
+                else { sq.moveOrder = true; sq.targetX = wxF2 - sgF2 * 4.2; sq.targetZ = lzF2; }   // ★ v1.4: 먼 거리에서 순간 등반하지 않고 행군
+              }
+            }
             else if ((sq.type === "ram" || sq.type === "cav") && !groundFoe) { sq.targetEnemyId = null; sq.moveOrder = true; sq.targetX = wallXPos() - interiorSign() * 1.6; sq.targetZ = 0; }
           }
         }
