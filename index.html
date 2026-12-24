@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.1" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.2" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.1 (천하통일 엔딩·전투 모션·적극적 AI·균형 결산·전체화면·확대 지도)</title>
+  <title>삼국결전 3D · v1.2 (정밀 그래픽·전투 박진감·사기/패주·도발·구휼·계절 변고)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -440,11 +440,34 @@
     .bd-row.win b { color: #7ef0bd; }
     .bd-row.lose b { color: #ff9a90; }
     .bd-head { font-size: 10px; font-weight: 900; color: var(--gold); margin-top: 2px; letter-spacing: 0.5px; }
+    /* ================= v1.2 additions ================= */
+    /* 전황 콜아웃 배너 (비차단 · 상단 중앙) */
+    .callout-banner { position: fixed; left: 50%; top: 13%; transform: translate(-50%, 0); z-index: 26; pointer-events: none;
+      font-size: 26px; font-weight: 900; letter-spacing: 1px; color: #ffe6a0; white-space: nowrap; opacity: 0;
+      text-shadow: 0 2px 0 #2a1405, 0 0 14px rgba(255,170,50,0.75), 0 4px 14px rgba(0,0,0,0.9); }
+    .callout-banner.show { animation: calloutPop 1.5s ease-out forwards; }
+    .callout-banner.charge { color: #ffd166; text-shadow: 0 2px 0 #3a1400, 0 0 18px rgba(255,120,40,0.95), 0 4px 14px rgba(0,0,0,0.9); }
+    .callout-banner.danger { color: #ff8a7e; text-shadow: 0 2px 0 #300a08, 0 0 18px rgba(255,70,50,0.9), 0 4px 14px rgba(0,0,0,0.9); }
+    @keyframes calloutPop {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(1.35); }
+      12% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      70% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.98); }
+    }
+    @media (max-height: 430px) { .callout-banner { font-size: 19px; top: 11%; } }
+    /* 사기 바 · 동요/패주 표시 */
+    .sq-lbl .mbar { width: 46px; height: 2.5px; margin: 1px auto 0; border-radius: 999px; background: rgba(0,0,0,0.65); overflow: hidden; }
+    .sq-lbl .mbar i { display: block; height: 100%; background: #ffd166; }
+    .sq-lbl.shaken .mbar i { background: #ff8a3a; }
+    .sq-lbl .state-cue { font-size: 8.5px; font-weight: 900; margin-top: 1px; letter-spacing: 0.3px; text-shadow: 0 1px 3px rgba(0,0,0,0.95); }
+    .sq-lbl.routing { color: #ffffff; }
+    .sq-lbl.routing .hpbar i { background: #d8d8d8; }
   </style>
 </head>
 <body>
   <div id="glMount"></div>
   <div id="labelLayer"></div>
+  <div class="callout-banner" id="calloutBanner"></div>
   <canvas id="mapCanvas"></canvas>
   <div class="status-toast" id="toast"></div>
   <div class="rotate-hint">🔄 폰을 가로로 돌리면 전장이 훨씬 넓게 보여요!</div>
@@ -454,7 +477,7 @@
     <div class="title-panel v10">
       <div class="title-head">
         <div class="title-brand">
-          <h1>삼국결전 3D <span class="ver">v1.1</span></h1>
+          <h1>삼국결전 3D <span class="ver">v1.2</span></h1>
           <div class="sub">7세기 삼국쟁패 · 32거점 확장 지도 · 천하통일 엔딩 · 전투 모션 · 성벽 공성전 · 전체화면(웹앱)</div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -734,9 +757,9 @@
     const camera = new THREE.PerspectiveCamera(44, W / H, 0.5, 260);
 
     // 조명 (따뜻한 햇살 + 하늘/지면 반사광)
-    const hemi = new THREE.HemisphereLight(0xcfe9ff, 0x627347, 0.78);
+    const hemi = new THREE.HemisphereLight(0xbfe0ff, 0x53653e, 0.70);
     scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xfff1d6, 1.32);
+    const sun = new THREE.DirectionalLight(0xfff0cf, 1.40);
     sun.position.set(24, 38, 18);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -745,6 +768,13 @@
     sun.shadow.camera.top = 28; sun.shadow.camera.bottom = -28;
     sun.shadow.bias = -0.0008;
     scene.add(sun);
+    // ★ v1.2: 따뜻한 태양 림라이트 + 차가운 하늘 필 라이트 — 모델 실루엣과 금속 광택을 살린다
+    const rimLight = new THREE.DirectionalLight(0xffd39a, 0.40);
+    rimLight.position.set(-26, 16, -20);
+    scene.add(rimLight);
+    const coolFill = new THREE.DirectionalLight(0x9cc8ff, 0.28);
+    coolFill.position.set(-18, 24, 22);
+    scene.add(coolFill);
 
     const worldGroup = new THREE.Group();
     const unitsGroup = new THREE.Group();
@@ -1196,7 +1226,8 @@
         faction, scenario: scenarioId || null, year: 642, seasonIdx: 0, gold: 450, food: 380, taxRate: "normal", order: 74,
         cities, passes, relations: Object.assign({}, BASE_RELATIONS), trades: {}, diploLog: [], policies: { agri: 0, commerce: 0, industry: 0 },
         warFatigue: 8, foughtThisSeason: false, scenarioDone: [], marching: [], waCd: 0, marchSeq: 0, startEra: era ? era.id : null,
-        stats: { won: 0, lost: 0, casualties: 0, turns: 0 }, ending: null, sandbox: false
+        stats: { won: 0, lost: 0, casualties: 0, turns: 0 }, ending: null, sandbox: false,
+        provoked: {}, provokedCd: {}, reliefCd: 0, unrest: 0, seasonEventTurns: 0   // ★ v1.2 외교 도발·구휼·변고
       };
       if (extraAlly) setRelation(faction, extraAlly, "alliance");
       if (scenarioId && SCENARIOS[scenarioId]) {
@@ -1249,6 +1280,8 @@
       s.startYear = s.startYear || 642; s.startSeasonIdx = s.startSeasonIdx || 0;
       if (s.ending === undefined) s.ending = null;
       s.sandbox = !!s.sandbox;
+      s.provoked = s.provoked || {}; s.provokedCd = s.provokedCd || {};
+      s.reliefCd = s.reliefCd || 0; s.unrest = s.unrest || 0; s.seasonEventTurns = s.seasonEventTurns || 0;
       return s;
     }
     function openMapView() {
@@ -2931,6 +2964,46 @@
           if (pick.to.owner === camp.faction || pick.rel === "war") diploLog(`${stamp} · ⚔ ${tnote}`);
         }
       }
+      // ★ v1.2 도발된 세력: 다음 계절 높은 확률로 플레이어 최전선 도시(또는 주둔 중인 길목)를 침공
+      if (camp.provoked) {
+        for (const f of AI) {
+          const pv = camp.provoked[f] || 0;
+          if (pv <= 0) continue;
+          const profP = prof === AI_PROFILE.hard ? 0.98 : prof === AI_PROFILE.easy ? 0.78 : 0.92;
+          if (Math.random() > profP) continue;
+          const cans = [];
+          for (const c of camp.cities.filter(c => c.owner === f)) {
+            const tt = totalTroops(c.army);
+            if (tt < 30) continue;
+            for (const id of c.links) {
+              const d = camp.cities.find(x => x.id === id);
+              if (!d || d.owner !== camp.faction) continue;
+              // 플레이어가 주둔 중인 길목(관문)이 사이에 있으면 그 길목을 먼저 치도록 우선순위
+              const pass = camp.passes.find(p => ((p.a === c.id && p.b === d.id) || (p.a === d.id && p.b === c.id)) && p.owner === camp.faction && totalTroops(p.army) > 0);
+              const dist = Math.hypot(c.x - d.x, c.y - d.y);
+              cans.push({ from: c, to: d, tt, dist, pass, score: totalTroops(d.army) * (1 + 0.1 * d.wall) + 6 + dist * 0.1 });
+            }
+          }
+          if (!cans.length) continue;
+          cans.sort((a, b) => (b.pass ? 1 : 0) - (a.pass ? 1 : 0) || a.score - b.score);
+          const pick = cans[0];
+          const frac = Math.min(0.82, prof.sendFrac * 0.78 + 0.24);   // 격노한 출병 — 평소보다 많은 병력
+          const army = {}; for (const k of ARMY_KINDS) army[k] = Math.floor((pick.from.army[k] || 0) * frac);
+          if (totalTroops(army) < 20) continue;
+          const relP = getRelation(f, camp.faction);
+          if (relP === "neutral" || relP === "friendly" || relP === "alliance") {
+            const ch = declareWar(f, camp.faction);
+            showToast(`⚔ 도발에 격분한 ${FACTIONS[f].name}이(가) 침공합니다!`);
+            ch.forEach(t => notes.push(t));
+          }
+          for (const k of ARMY_KINDS) pick.from.army[k] -= army[k];
+          camp.marchSeq = (camp.marchSeq || 0) + 1;
+          const gear = pick.to.wall >= 2 ? (Math.random() < 0.7 ? "ram" : null) : (Math.random() < 0.45 ? "ram" : null);
+          camp.marching.push({ id: "m" + camp.marchSeq, fromId: pick.from.id, toId: pick.to.id, owner: f, army, siegeGear: gear, turnsLeft: 1, viaPassId: pick.pass ? pick.pass.id : null, provoked: true });
+          const tnote = `😤 도발에 격분한 ${FACTIONS[f].name} ${pick.from.name}→${pick.to.name} 출병 (${totalTroops(army)}명)`;
+          notes.push(tnote); diploLog(`${stamp} · ⚔ ${tnote}`);
+        }
+      }
       return notes;
     }
 
@@ -3034,7 +3107,8 @@
       saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
       if(checkCampaignEnd())return;
       const due=camp.marching.find(m=>m.owner===camp.faction&&m.turnsLeft<=0&&m.ready);
-      if(due)launchPlayerMarch(due);
+      if(due){launchPlayerMarch(due);return;}
+      maybeSeasonEvent();
     }
 
     function endTurn(){
@@ -3054,6 +3128,7 @@
       gIn+=tradeIn;
       camp.gold+=gIn;
       if(camp.waCd>0)camp.waCd--;
+      if(camp.reliefCd>0)camp.reliefCd--;   // ★ v1.2 구휼 쿨다운
       // --- 농업: 식량 생산 +25%/Lv, 군량 소모 −15%/Lv ---
       const agriMul=1+0.25*pol.agri;
       const fIn=Math.round(own.reduce((s,c)=>s+c.food,0)*agriMul);
@@ -3080,10 +3155,17 @@
       if(foodShort)notes.push("🌾 군량 고갈! 민심 −8 · 탈영 8%");
       if(orderD!==0)notes.push(`민심 ${orderD>0?"+":""}${orderD}`);
       if(fatigue>50)notes.push(`⚔ 전쟁 피로 ${Math.round(fatigue)}`);
+      // ★ v1.2 민란 기운: 민심 25 이하가 이어지면 누적, 45 이상이면 서서히 해소 (구휼로 즉시 진정)
+      if (camp.order <= 25) { camp.unrest = Math.min(3, (camp.unrest || 0) + 1); notes.push("🔥 민란 기운! (구휼로 진정 필요)"); }
+      else if (camp.order >= 45 && (camp.unrest || 0) > 0) camp.unrest = Math.max(0, camp.unrest - 1);
+      if (camp.unrest >= 3) { for (const c of own) for (const k of ARMY_KINDS) c.army[k] = Math.max(0, Math.round(c.army[k] * 0.95)); camp.order = Math.max(0, camp.order - 4); camp.unrest = 1; notes.push("🔥 민란 소요! 탈영 5% · 민심 −4"); }
       // 1) 도착한 행군 처리 (플레이어 행군은 ready 표시만)
       tickMarches(notes);
       // 2) AI 증원·출병
       const aiNotes=aiSeason();
+      // ★ v1.2 도발 격노·쿨다운 감소 (이번 계절 AI 반응에 반영된 뒤)
+      if(camp.provoked){ for(const k of Object.keys(camp.provoked)){ camp.provoked[k]=(camp.provoked[k]||0)-1; if(camp.provoked[k]<=0) delete camp.provoked[k]; } }
+      if(camp.provokedCd){ for(const k of Object.keys(camp.provokedCd)){ camp.provokedCd[k]=(camp.provokedCd[k]||0)-1; if(camp.provokedCd[k]<=0) delete camp.provokedCd[k]; } }
       saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
       const all=notes.concat(aiNotes);
       showToast(all.length>3?all.slice(0,3).join(" · ")+" …":all.join(" · "));
@@ -3097,7 +3179,9 @@
       if(pendingDefenses.length){processPendingDefenses();return;}
       if(checkCampaignEnd())return;
       const due=camp.marching.find(m=>m.owner===camp.faction&&m.turnsLeft<=0&&m.ready);
-      if(due)launchPlayerMarch(due);
+      if(due){launchPlayerMarch(due);return;}
+      // ★ v1.2 계절 궁중 변고 — 침공·엔딩·행군이 없을 때만
+      maybeSeasonEvent();
     }
     document.getElementById("btnEndTurn").onclick=()=>{if(!camp||appMode!=="map")return;endTurn();};
     document.getElementById("btnMapMenu").onclick=goTitle;
@@ -3107,7 +3191,98 @@
     let selectedIds = new Set(), gate = null, gateMesh = null, gateLeaves = null, selectionRing = null, markerRing = null, markerFade = 0, lockRing = null, atkLine = null;
     let cam = { tx: 0, tz: 0, yaw: 0.55, pitch: 0.58, dist: 46 }, camTarget = { ...cam };
     let battleRunning = false, paused = false, gameSpeed = 1, battleTime = 0, aiTimer = 0, totalDmgDealt = 0, animT = 0, gateAiCd = 0;
-    let banners = [], waterMats = [];
+    let banners = [], waterMats = [], braziers = [], gateFx = null, atmo = null;
+
+    // ★ v1.2 전투 박진감: 카메라 셰이크 · 전황 콜아웃 · 사기/패주 · 기병 돌격 · 전장 흔적 · AI 지휘 박자
+    let shakeT = 0, shakeDur = 0.3, shakeAmp = 0;
+    let brazierEmberT = 0;
+    const calloutCd = {}, calloutLog = [], aiCmdLog = [];
+    let aiCmdT = 0, aiCmdIdx = 0;
+    let SMAT_SOLDIER_ROUT = null;
+    const AI_CADENCE = {
+      easy:   { win: 2.8, maxOrders: 1, switchEager: 0 },
+      normal: { win: 1.8, maxOrders: 2, switchEager: 0.55 },
+      hard:   { win: 1.1, maxOrders: 2, switchEager: 0.36 }
+    };
+    function addShake(amp, dur) {
+      const q = settings.quality === "low" ? 0.6 : 1;
+      const a = amp * q;
+      if (a >= shakeAmp * Math.max(0, shakeT / Math.max(0.01, shakeDur))) { shakeAmp = a; shakeDur = dur || 0.3; shakeT = shakeDur; }
+    }
+    function callout(text, kind, cd) {
+      const key = kind + "|" + text;
+      if (cd && calloutCd[key] !== undefined && animT - calloutCd[key] < cd) return;
+      calloutCd[key] = animT;
+      calloutLog.push({ t: text, at: Math.round(animT * 10) / 10 });
+      if (calloutLog.length > 60) calloutLog.shift();
+      const el = document.getElementById("calloutBanner");
+      if (!el) return;
+      el.className = "callout-banner";
+      void el.offsetWidth;
+      el.textContent = text;
+      el.className = "callout-banner show" + (kind === "danger" ? " danger" : kind === "charge" ? " charge" : "");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.className = "callout-banner"; }, 1500);
+    }
+    // ★ v1.2 높이 구역: 2 = 성벽 위, 1 = 성 안 지면, 0 = 성 밖 지면, -1 = 사다리·계단 이동 중
+    function zoneOf(sq) {
+      if (!isSiege()) return 0;
+      if (sq.onWall) return 2;
+      if (sq.desc || (sq.climbP > 0 && sq.climbP < 1)) return -1;
+      const side = (sq.x - wallXPos()) * interiorSign();
+      return side > 1.0 ? 1 : 0;
+    }
+    // 근접 교전은 같은 높이 구역끼리만 (원거리 궁·투석기만 고저차 사격 허용)
+    function sameMeleeTier(a, b) {
+      const za = zoneOf(a), zb = zoneOf(b);
+      if (za < 0 || zb < 0) return false;
+      if (isSiege() && za !== zb) return false;
+      return Math.abs(unitY(a) - unitY(b)) < (isSiege() ? 1.35 : 2.4);
+    }
+    function facingDot(atkSq, defSq) {
+      const dx = atkSq.x - defSq.x, dz = atkSq.z - defSq.z, d = Math.hypot(dx, dz) || 1;
+      const fx = defSq.team === "ally" ? 1 : -1;   // 아군은 +x, 적군은 -x를 정면으로 본다
+      return (dx / d) * fx;
+    }
+    function startLadderClimb(sq, lz) {
+      if (!isSiege()) return;
+      const wx = wallXPos(), sign = interiorSign();
+      const bx = wx - sign * 1.7, tx = wx - sign * 0.15;
+      if (!ladders.some(l => Math.abs(l.z - lz) < 1.7)) { addLadder3D(bx, tx, lz); showToast(`🪜 ${UNIT_TYPES[sq.type].name} 사다리 설치 — 성벽 등반!`); }
+      sq.x = wx - sign * 1.35; sq.z = lz; sq.climbP = 0.02; sq.moveOrder = false; sq.moving = true; sq.targetEnemyId = null;
+    }
+    function damageMorale(sq, amt) {
+      if (!sq || sq.dead || sq.routing) return;
+      if (sq.type === "ram" || sq.type === "catapult") return;
+      sq.morale = Math.max(0, Math.min(100, (sq.morale === undefined ? 100 : sq.morale) - amt));
+      if (sq.morale <= 15) triggerRout(sq);
+    }
+    function triggerRout(sq) {
+      if (!sq || sq.routing || sq.dead) return;
+      if (sq.type === "ram" || sq.type === "catapult") return;
+      sq.routing = true; sq.morale = 0; sq.targetEnemyId = null; sq.moveOrder = false; sq.afterClimb = null;
+      callout(sq.team === "enemy" ? "적 부대 패주!" : "아군 부대 패주!", sq.team === "enemy" ? "charge" : "danger", 0.9);
+      addShake(0.18, 0.28);
+      spawnDust(sq.x, unitY(sq), sq.z, 3, 0.9);
+      // 근처 같은 편 부대도 사기가 흔들린다 (−16)
+      for (const o of squads) {
+        if (o === sq || o.dead || o.routing || o.team !== sq.team) continue;
+        if (Math.hypot(o.x - sq.x, o.z - sq.z) < 7) damageMorale(o, 16);
+      }
+    }
+    function onGateBroken() {
+      if (!gate) return;
+      gate.broken = true; gate.open = true;
+      if (gateMesh) gateMesh.visible = false;
+      if (!gate.calledBroken) {
+        gate.calledBroken = true;
+        callout("성문 붕괴!", "danger", 0);
+        addShake(0.64, 0.6);
+        spawnDust(gate.x, 1.0, 0, 8, 1.9); spawnSparks(gate.x, 2.0, 0, 14, 0xffb04a); spawnEmbers(gate.x, 1.4, 0, 10);
+        spawnScorch(gate.x - interiorSign() * 0.6, 0);
+        playSfx("gate", 0.95);
+      }
+    }
     const raycaster = new THREE.Raycaster(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     const TEX = {};
 
@@ -3181,6 +3356,64 @@
       playSfx("drum", 0.6);
       showToast("🪜 사다리 강습! 사다리로 이동 → 등반 중 → 성벽 점거 → 안쪽 계단 하강");
       renderDock(); updateWallButtons();
+    }
+    // ★ v1.2 대기 입자·화로 불꽃·성문 파손 단계(온전함→균열→불타·쪼개짐→붕괴) 갱신
+    function updateGateFx(rawDt) {
+      if (atmo && atmo.visible) {
+        const a = atmo.geometry.attributes.position, base = atmo.userData.base, n = atmo.userData.n, si = atmo.userData.siege, sp = atmo.userData.sp;
+        for (let i = 0; i < n; i++) {
+          const s0 = sp[i];
+          let x = base[i * 3] + Math.sin(animT * 0.35 * s0 + i) * 1.6 + animT * (si ? 0.35 : 0.55) * s0;
+          if (x > 30) x = -30 + ((x + 30) % 60);
+          let y = base[i * 3 + 1] + Math.sin(animT * (si ? 1.15 : 0.5) * s0 + i * 1.3) * (si ? 0.7 : 0.35);
+          if (si) y = 0.4 + (((y - 0.4) + animT * 0.4 * s0 + i * 0.37) % 4.8);
+          const z = base[i * 3 + 2] + Math.cos(animT * 0.4 * s0 + i * 2.1) * 1.4;
+          a.setXYZ(i, x, y, z);
+        }
+        a.needsUpdate = true;
+      }
+      if (!isSiege() || !gate) return;
+      for (const b of braziers) {
+        const k = 0.85 + Math.sin(animT * 19 + b.seed) * 0.13 + Math.sin(animT * 37 + b.seed * 3) * 0.06;
+        b.flame.scale.set(b.fw * k, b.fh * (1.1 - k * 0.18), 1);
+        b.flame.material.opacity = 0.78 + Math.sin(animT * 23 + b.seed) * 0.16;
+      }
+      const r = gate.hp / gate.maxHp;
+      const broken = gate.broken || gate.hp <= 0;
+      const stage = broken ? 3 : r <= 0.36 ? 2 : r <= 0.66 ? 1 : 0;
+      if (gate.vStage === undefined) gate.vStage = 0;
+      if (stage !== gate.vStage) {
+        const prev = gate.vStage; gate.vStage = stage;
+        if (gateFx) {
+          gateFx.cracks.forEach(c => { c.meshes.forEach(mm => { mm.visible = !broken && stage >= c.stage; }); });
+          gateFx.fire.forEach(f => { f.visible = stage === 2; });
+          gateFx.smoke.forEach(s2 => { s2.visible = stage === 2; });
+          if (gateFx.gateMat) gateFx.gateMat.color.setHex(stage >= 2 ? 0x8a7a66 : stage === 1 ? 0xbba88e : 0xd6c2a8);
+        }
+        if (gateLeaves) gateLeaves.forEach((lv, i) => { lv.rotation.z = stage >= 2 ? (i ? -0.055 : 0.055) : stage === 1 ? (i ? -0.022 : 0.022) : 0; });
+      }
+      // 절반 파손 콜아웃 — 단계 점프(투석 직격 등)로 건너뛰어도 반드시 한 번은 울린다
+      if (!gate.calledHalf && !broken && r <= 0.5) {
+        gate.calledHalf = true;
+        callout("성문 절반 파손!", "danger", 0);
+        addShake(0.28, 0.3);
+        spawnDust(gate.x, 1.2, 0, 4, 1.2); spawnSparks(gate.x, 1.8, 0, 8, 0xffc46a); spawnEmbers(gate.x, 1.5, 0, 4);
+        playSfx("siege", 0.75);
+      }
+      if (broken && !gate.calledBroken) onGateBroken();
+      if (gateFx) for (const f of gateFx.fire) if (f.visible) {
+        const k = 0.82 + Math.sin(animT * 17 + f.userData.seed) * 0.14 + Math.sin(animT * 31 + f.userData.seed * 2) * 0.07;
+        f.scale.set(f.userData.bw * k, f.userData.bh * (1.12 - k * 0.18), 1);
+        f.material.opacity = 0.8 + Math.sin(animT * 25 + f.userData.seed) * 0.14;
+      }
+      if (gateFx && gateFx.light) gateFx.light.intensity = settings.quality === "low" ? 0 : (1.25 + Math.sin(animT * 15) * 0.18 + Math.sin(animT * 33) * 0.09) * (gate.broken ? 0.6 : 1);
+      // 화로·불타는 성문에서 불티가 주기적으로 피어오름
+      brazierEmberT -= rawDt;
+      if (brazierEmberT <= 0) {
+        brazierEmberT = settings.quality === "low" ? 0.6 : 0.24;
+        if (gateFx && gate.vStage === 2 && gateFx.fire.length) spawnEmbers(gate.x - interiorSign() * 0.9, 1.3, (Math.random() - 0.5) * 2.2, 1);
+        else if (braziers.length) { const b = braziers[Math.floor(Math.random() * braziers.length)]; spawnEmbers(b.x, b.y - 0.1, b.z, 1); }
+      }
     }
     function updateWallButtons() {
       const wb = document.getElementById("wallDeployBtn"), wd = document.getElementById("wallDescendBtn");
@@ -3299,37 +3532,152 @@
       }
       g.fillStyle = bump ? "rgba(255,255,255,0.2)" : "rgba(150,160,186,0.28)"; g.fillRect(0, 0, 3, S); g.fillRect(0, 0, S, 3);
     }
+    // ★ v1.2: 유기적 멀티레이어 지형 텍스처 — 잔디·흙·이끼·모래·마른잎을 겹치고, 래핑 드로잉으로 타일 이음새를 없앤다
     function drawTerrainTex(g, S, bump) {
-      g.fillStyle = bump ? "#808080" : "#d4dcc4"; g.fillRect(0, 0, S, S);
-      for (let i = 0; i < 120; i++) {
-        const x = seededRand(i * 4.1 + 5) * S, y = seededRand(i * 6.3 + 11) * S, r = 12 + seededRand(i * 2.7 + 17) * 44;
-        const pick = seededRand(i * 3.3 + 23);
-        const col = bump ? (pick > 0.5 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.10)") : (pick > 0.62 ? "rgba(92,118,58,0.16)" : pick > 0.32 ? "rgba(142,118,76,0.14)" : "rgba(174,176,168,0.14)");
-        const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)");
-        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      const wrap = (fn) => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { g.save(); g.translate(ox, oy); fn(); g.restore(); } };
+      if (bump) { g.fillStyle = "#808080"; g.fillRect(0, 0, S, S); }
+      else {
+        const bg = g.createLinearGradient(0, 0, S, S);
+        bg.addColorStop(0, "#c7d3a6"); bg.addColorStop(0.5, "#d8e0c0"); bg.addColorStop(1, "#c1cd9d");
+        g.fillStyle = bg; g.fillRect(0, 0, S, S);
       }
-      for (let i = 0; i < 1600; i++) {
-        const x = seededRand(i * 1.9 + 2) * S, y = seededRand(i * 3.7 + 4) * S;
-        const a = 0.05 + seededRand(i * 5.1 + 6) * 0.13;
-        g.fillStyle = bump ? (seededRand(i) > 0.5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`) : (seededRand(i) > 0.5 ? `rgba(236,242,214,${a})` : `rgba(74,68,48,${a})`);
-        g.fillRect(x, y, 1 + seededRand(i * 1.3) * 2.2, 1 + seededRand(i * 1.9) * 2.2);
+      // 큰 유기적 얼룩 (잔디/이끼/흙/자갈) — 9방향 래핑으로 경계 없이 반복
+      for (let i = 0; i < 44; i++) {
+        const x = seededRand(i * 4.1 + 5) * S, y = seededRand(i * 6.3 + 11) * S;
+        const rx = 18 + seededRand(i * 2.7 + 17) * 46, ry = rx * (0.55 + seededRand(i * 1.3 + 9) * 0.6);
+        const pick = seededRand(i * 3.3 + 23), rot = seededRand(i * 2.1) * 3.1;
+        const col = bump ? (pick > 0.5 ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.15)")
+          : (pick > 0.68 ? "rgba(80,110,48,0.22)" : pick > 0.46 ? "rgba(120,142,72,0.20)" : pick > 0.26 ? "rgba(146,116,68,0.22)" : "rgba(170,172,158,0.17)");
+        wrap(() => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fill(); });
+      }
+      // 잔디 결 (짧은 풀잎 획)
+      for (let i = 0; i < 760; i++) {
+        const x = seededRand(i * 1.91 + 2) * S, y = seededRand(i * 3.73 + 4) * S;
+        const h = 2 + seededRand(i * 2.3 + 8) * 4.2, a = 0.10 + seededRand(i * 5.1 + 6) * 0.17;
+        const dark = seededRand(i * 1.7 + 3) > 0.5;
+        g.strokeStyle = bump ? (dark ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`) : (dark ? `rgba(58,78,34,${a})` : `rgba(208,222,160,${a})`);
+        g.lineWidth = 1; g.beginPath();
+        g.moveTo(x, y); g.lineTo(x + (seededRand(i * 9.1) - 0.5) * 2.4, y - h); g.stroke();
+      }
+      // 흙 부스러기·조약돌·마른 잎·모래 입자
+      for (let i = 0; i < 980; i++) {
+        const x = seededRand(i * 2.9 + 12) * S, y = seededRand(i * 4.7 + 14) * S;
+        const a = 0.08 + seededRand(i * 3.3 + 16) * 0.2, sz = 0.8 + seededRand(i * 1.9) * 2.1, roll = seededRand(i * 2.1);
+        g.fillStyle = bump ? (seededRand(i) > 0.5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`)
+          : (roll > 0.74 ? `rgba(198,182,136,${a + 0.1})` : roll > 0.42 ? `rgba(114,98,66,${a})` : `rgba(228,236,198,${a})`);
+        g.fillRect(x, y, sz, sz);
+      }
+      // 가장자리 마모(부드러운 비네트) — 네 모서리에 은은하게 눌러 타일 반복감을 줄인다
+      if (!bump) {
+        const gr = g.createRadialGradient(S / 2, S / 2, S * 0.18, S / 2, S / 2, S * 0.72);
+        gr.addColorStop(0, "rgba(52,66,34,0)"); gr.addColorStop(1, "rgba(52,66,34,0.12)");
+        g.fillStyle = gr; g.fillRect(0, 0, S, S);
       }
     }
+
+    // ★ v1.2: 깊이감 있는 물결 — 원경 물빛 그라데이션 + 잔물결 + 햇빛 반짝임
     function drawWaterTex(g, S, bump) {
-      g.fillStyle = bump ? "#808080" : "#3f8fc4"; g.fillRect(0, 0, S, S);
-      for (let i = 0; i < 26; i++) {
-        const y0 = (i / 26) * S + seededRand(i * 3.1) * 4;
-        g.strokeStyle = bump ? `rgba(${seededRand(i) > 0.5 ? "220,220,220" : "70,70,70"},0.45)` : `rgba(${i % 2 ? "188,232,250" : "28,92,136"},0.34)`;
-        g.lineWidth = 1.4 + seededRand(i * 1.7) * 1.4;
+      g.fillStyle = bump ? "#808080" : "#3884b8"; g.fillRect(0, 0, S, S);
+      if (!bump) {
+        const bg = g.createLinearGradient(0, 0, S, S);
+        bg.addColorStop(0, "rgba(22,84,132,0.38)"); bg.addColorStop(0.5, "rgba(96,176,214,0.20)"); bg.addColorStop(1, "rgba(20,74,118,0.38)");
+        g.fillStyle = bg; g.fillRect(0, 0, S, S);
+      }
+      for (let i = 0; i < 34; i++) {
+        const y0 = (i / 34) * S + seededRand(i * 3.1) * 4;
+        g.strokeStyle = bump ? `rgba(${seededRand(i) > 0.5 ? "220,220,220" : "70,70,70"},0.45)`
+          : `rgba(${i % 3 === 0 ? "196,236,252" : i % 3 === 1 ? "24,86,130" : "120,196,230"},${i % 3 === 0 ? 0.34 : 0.26})`;
+        g.lineWidth = 1.0 + seededRand(i * 1.7) * 1.8;
         g.beginPath();
         for (let x = 0; x <= S; x += 8) { const y = y0 + Math.sin(x * 0.09 + i * 1.3) * 3.6; if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); }
         g.stroke();
       }
+      if (!bump) for (let i = 0; i < 46; i++) {
+        const x = seededRand(i * 4.7 + 3) * S, y = seededRand(i * 2.3 + 9) * S;
+        g.fillStyle = `rgba(236,248,255,${0.18 + seededRand(i) * 0.22})`;
+        g.fillRect(x, y, 2.4 + seededRand(i * 1.3) * 2.2, 1.1);
+      }
     }
+
     function drawBlobTex(g, S) {
       const gr = g.createRadialGradient(S / 2, S / 2, 2, S / 2, S / 2, S / 2);
       gr.addColorStop(0, "rgba(0,0,0,0.62)"); gr.addColorStop(0.55, "rgba(0,0,0,0.34)"); gr.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    }
+
+    // ★ v1.2 신규 절차적 텍스처: 공성 접근로 · 성문 균열 · 불꽃 · 잿자국 · 대기 입자
+    function drawApproachRoadTex(g, S) {
+      g.clearRect(0, 0, S, S);
+      const gr = g.createLinearGradient(0, 0, S, 0);
+      gr.addColorStop(0, "rgba(96,74,48,0)"); gr.addColorStop(0.18, "rgba(96,74,48,0.55)"); gr.addColorStop(0.5, "rgba(122,96,62,0.80)");
+      gr.addColorStop(0.82, "rgba(96,74,48,0.55)"); gr.addColorStop(1, "rgba(96,74,48,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, S, S);
+      for (let i = 0; i < 520; i++) {
+        const y = seededRand(i * 2.3 + 1) * S, u = (seededRand(i * 3.7 + 2) - 0.5) * 2;
+        const edge = 0.5 + 0.10 * Math.sin(y * 0.05 + i * 0.7);
+        const fall = 1 - Math.min(1, Math.abs(u) / edge);
+        if (fall <= 0) continue;
+        const x = S * 0.5 + u * S * 0.5;
+        g.fillStyle = seededRand(i) > 0.5 ? `rgba(70,52,32,${0.26 * fall})` : `rgba(160,134,94,${0.22 * fall})`;
+        g.fillRect(x, y, 2 + seededRand(i * 1.3) * 3, 2 + seededRand(i * 1.11) * 3);
+      }
+      for (const cx of [S * 0.37, S * 0.63]) {
+        g.fillStyle = "rgba(52,36,20,0.30)";
+        for (let y = 0; y < S; y += 5) g.fillRect(cx - 3 + Math.sin(y * 0.07) * 1.6, y, 6, 4);
+      }
+      for (let i = 0; i < 110; i++) {
+        const y = seededRand(i * 2.9 + 5) * S, x = S * (0.5 + (seededRand(i * 4.1 + 7) - 0.5) * 0.5);
+        g.fillStyle = "rgba(42,28,14,0.20)";
+        g.beginPath(); g.ellipse(x, y, 2.4, 4.6, 0, 0, Math.PI * 2); g.fill();
+      }
+    }
+    function drawCrackTex(g, S) {
+      g.clearRect(0, 0, S, S);
+      g.lineCap = "round";
+      const branch = (x0, y0, ang, len, w, depth) => {
+        let x = x0, y = y0, a = ang; const pts = [[x, y]];
+        for (let i = 0; i < len; i++) {
+          a += (seededRand(x * 0.37 + y * 0.91 + i * 1.7 + depth) - 0.5) * 0.9;
+          x += Math.cos(a) * S * 0.075; y += Math.sin(a) * S * 0.085; pts.push([x, y]);
+          if (depth < 2 && i > 1 && seededRand(x + y * 1.3 + i) > 0.62) branch(x, y, a + (seededRand(i + depth) > 0.5 ? 0.8 : -0.8), len - i - 1, w * 0.6, depth + 1);
+        }
+        g.strokeStyle = `rgba(255,255,255,${0.92 - depth * 0.22})`; g.lineWidth = w;
+        g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke();
+      };
+      branch(S * 0.5, S * 0.04, Math.PI / 2, 10, 2.4, 0);
+      branch(S * 0.3, S * 0.45, 0.5, 5, 1.5, 1);
+      branch(S * 0.7, S * 0.3, 2.3, 5, 1.5, 1);
+    }
+    function drawFlameTex(g, S) {
+      g.clearRect(0, 0, S, S);
+      const gr = g.createRadialGradient(S / 2, S * 0.62, 1, S / 2, S * 0.55, S * 0.5);
+      gr.addColorStop(0, "rgba(255,250,220,1)"); gr.addColorStop(0.22, "rgba(255,214,110,0.95)"); gr.addColorStop(0.5, "rgba(255,130,40,0.7)");
+      gr.addColorStop(0.8, "rgba(220,60,16,0.24)"); gr.addColorStop(1, "rgba(160,30,8,0)");
+      g.fillStyle = gr;
+      g.beginPath(); g.moveTo(S / 2, S * 0.04); g.bezierCurveTo(S * 0.86, S * 0.44, S * 0.82, S * 0.9, S / 2, S * 0.94);
+      g.bezierCurveTo(S * 0.18, S * 0.9, S * 0.14, S * 0.44, S / 2, S * 0.04); g.fill();
+    }
+    function drawScorchTex(g, S) {
+      g.clearRect(0, 0, S, S);
+      const gr = g.createRadialGradient(S / 2, S / 2, 2, S / 2, S / 2, S / 2);
+      gr.addColorStop(0, "rgba(16,10,6,0.94)"); gr.addColorStop(0.42, "rgba(26,18,10,0.74)"); gr.addColorStop(0.76, "rgba(50,36,20,0.28)"); gr.addColorStop(1, "rgba(50,36,20,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, S, S);
+      for (let i = 0; i < 28; i++) {
+        const a = seededRand(i * 3.1 + 1) * Math.PI * 2, r = S * (0.28 + seededRand(i * 2.3 + 2) * 0.19);
+        g.fillStyle = `rgba(12,8,4,${0.24 + seededRand(i) * 0.3})`;
+        g.beginPath(); g.arc(S / 2 + Math.cos(a) * r, S / 2 + Math.sin(a) * r, 2 + seededRand(i * 1.7) * 4.5, 0, Math.PI * 2); g.fill();
+      }
+      for (let i = 0; i < 12; i++) {
+        g.fillStyle = `rgba(255,${120 + Math.floor(seededRand(i) * 70)},40,0.6)`;
+        g.fillRect(S / 2 + (seededRand(i * 4.7 + 3) - 0.5) * S * 0.42, S / 2 + (seededRand(i * 6.1 + 5) - 0.5) * S * 0.42, 2, 2);
+      }
+    }
+    function getAtmoDotTex() {
+      return makeTex("atmoDot", 32, (g, S) => {
+        const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+        gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.4, "rgba(255,255,255,0.55)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = gr; g.fillRect(0, 0, S, S);
+      }, false, 1, 1);
     }
     function getBannerTex(fk) {
       return makeTex("banner_" + fk, 128, (g, S) => {
@@ -3373,7 +3721,7 @@
 
     function buildLowPolyWorld() {
       clearGroup(worldGroup); clearGroup(fxGroup);
-      banners = []; waterMats = []; gateMesh = null;
+      banners = []; waterMats = []; gateMesh = null; braziers = []; gateFx = null; atmo = null;
       // 절차적 텍스처 (한 번 만들어 재사용)
       const stoneMap = makeTex("stone", 256, (g, S) => drawStoneTex(g, S, false, false), true, 2, 1.5);
       const stoneBump = makeTex("stoneBump", 256, (g, S) => drawStoneTex(g, S, false, true), false, 2, 1.5);
@@ -3383,8 +3731,8 @@
       const woodBump = makeTex("woodBump", 128, (g, S) => drawWoodTex(g, S, true, false), false, 2, 2);
       const gateMap = makeTex("gate", 256, (g, S) => drawWoodTex(g, S, false, true), true, 1, 1);
       const gateBump = makeTex("gateBump", 256, (g, S) => drawWoodTex(g, S, true, true), false, 1, 1);
-      const terrMap = makeTex("terrain", 256, (g, S) => drawTerrainTex(g, S, false), true, 8, 5);
-      const terrBump = makeTex("terrainBump", 256, (g, S) => drawTerrainTex(g, S, true), false, 8, 5);
+      const terrMap = makeTex("terrain", 256, (g, S) => drawTerrainTex(g, S, false), true, 10, 7);
+      const terrBump = makeTex("terrainBump", 256, (g, S) => drawTerrainTex(g, S, true), false, 10, 7);
 
       // 1) Low-poly terrain mesh with vertex colors + blended grass/dirt/stone texture & bump
       const geo = new THREE.PlaneGeometry(64, 42, 42, 28);
@@ -3399,12 +3747,12 @@
         else if (h > 1.8) col.setHex(0x648347);
         else if (h > 0.7) col.setHex(0x769853);
         else col.setHex(0x88aa62);
-        col.offsetHSL(0, 0, (Math.sin(x*0.7+z*0.9)*0.022));
+        col.offsetHSL(Math.sin(x * 0.31 + z * 0.17) * 0.012, Math.sin(x * 0.53 - z * 0.41) * 0.028, Math.sin(x * 0.7 + z * 0.9) * 0.032 + Math.sin(x * 1.9 - z * 1.3) * 0.012);
         colors.push(col.r, col.g, col.b);
       }
       geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
       geo.computeVertexNormals();
-      const terr = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, map: terrMap, bumpMap: terrBump, bumpScale: 0.20, flatShading: true, roughness: 0.95, metalness: 0.0 }));
+      const terr = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, map: terrMap, bumpMap: terrBump, bumpScale: 0.26, flatShading: true, roughness: 0.94, metalness: 0.0 }));
       terr.receiveShadow = true; worldGroup.add(terr);
 
       // 2) 야전 지형 프리셋 — 반짝이는 물결纹理·나무다리·장식물
@@ -3465,6 +3813,26 @@
       instanced(worldGroup, sGeo("treeL2", () => new THREE.ConeGeometry(0.95, 1.7, 6)), leafMat2, tL2, true);
       instanced(worldGroup, sGeo("rockCluster", () => new THREE.DodecahedronGeometry(0.62, 0)), rockMat, rPts, true);
       instanced(worldGroup, sGeo("shrubCluster", () => new THREE.IcosahedronGeometry(0.55, 0)), shrubMat, sPts, false);
+
+      // ★ v1.2: 잔디 군락(InstancedMesh) — 들판을 풍성하게 (절약 화질은 수 감소, 중앙 교전 지대·성벽·하천 제외)
+      {
+        const tuftMat = new THREE.MeshStandardMaterial({ color: 0x6b8f46, flatShading: true, roughness: 0.96 });
+        const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x88aa5a, flatShading: true, roughness: 0.96 });
+        const tuftN = settings.quality === "low" ? 80 : 260;
+        const gPts = [], gPts2 = [];
+        let made = 0;
+        for (let i = 0; i < tuftN * 3 && made < tuftN; i++) {
+          const x = (seededRand(i * 3.37 + 51) - 0.5) * 58, z = (seededRand(i * 5.11 + 53) - 0.5) * 37;
+          if (isRiver(x, z)) continue;
+          if (isSiege() && Math.abs(x - wallXPos()) < 4.4) continue;
+          if (Math.abs(x) < 11 && Math.abs(z) < 7) continue;
+          const y = terrainHeight(x, z) + 0.15;
+          (i % 2 ? gPts : gPts2).push([x, y, z, 0, seededRand(i * 1.7) * 6, 0, 0.7 + seededRand(i * 2.1 + 5) * 0.65]);
+          made++;
+        }
+        instanced(worldGroup, sGeo("grassTuft", () => new THREE.ConeGeometry(0.17, 0.52, 4)), tuftMat, gPts, false);
+        instanced(worldGroup, sGeo("grassTuft2", () => new THREE.ConeGeometry(0.23, 0.42, 4)), tuftMat2, gPts2, false);
+      }
 
       // 5) v1.0 3D 산성 (석재 텍스처·여장·기와지붕·철못 박힌 2짝 성문·깃발)
       if (isSiege()) {
@@ -3550,6 +3918,164 @@
         }
         // 공격군 진영 깃발 (성 밖)
         addBanner(atkFk, wx - sign * 12.0, terrainHeight(wx - sign * 12.0, 5.2), 5.2, worldGroup, 1.7);
+
+        // ★ v1.2: 성문·성벽 위 화로(횃불) — 불꽃 스프라이트 깜빡임 + 성문 앞 점광원
+        {
+          const ironMat2 = new THREE.MeshStandardMaterial({ color: 0x2e3238, roughness: 0.6, metalness: 0.55 });
+          const coalMat = new THREE.MeshStandardMaterial({ color: 0x3a1c0c, emissive: 0xff5a1a, emissiveIntensity: 0.85, roughness: 0.8 });
+          const flameTex = makeTex("flame", 64, (g, S) => drawFlameTex(g, S), true, 1, 1);
+          const spots = [
+            [wx - sign * 1.78, 0, -2.95, 1.55], [wx - sign * 1.78, 0, 2.95, 1.55],
+            [wx + sign * 0.15, 3.62, -3.3, 1.05], [wx + sign * 0.15, 3.62, 3.3, 1.05],
+            [wx + sign * 0.15, 3.62, -7.4, 1.05], [wx + sign * 0.15, 3.62, 7.4, 1.05]
+          ];
+          spots.forEach((sp, i) => {
+            const bx = sp[0], by = sp[1], bz = sp[2], bh = sp[3];
+            const foot = by > 0 ? by : terrainHeight(bx, bz);
+            const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.12, 6), ironMat2); base.position.set(bx, foot + 0.06, bz); base.castShadow = true; worldGroup.add(base);
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, bh - 0.28, 5), ironMat2); pole.position.set(bx, foot + (bh - 0.28) / 2 + 0.1, bz); worldGroup.add(pole);
+            const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.12, 0.22, 7), ironMat2); bowl.position.set(bx, foot + bh - 0.1, bz); bowl.castShadow = true; worldGroup.add(bowl);
+            const coal = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.07, 7), coalMat); coal.position.set(bx, foot + bh, bz); worldGroup.add(coal);
+            const fmat = new THREE.SpriteMaterial({ map: flameTex, color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending });
+            const fl = new THREE.Sprite(fmat);
+            fl.position.set(bx, foot + bh + 0.34, bz); fl.userData.seed = i * 1.73 + 0.7;
+            worldGroup.add(fl);
+            braziers.push({ flame: fl, fw: 0.62, fh: 0.95, seed: i * 1.73 + 0.7, x: bx, y: foot + bh + 0.34, z: bz });
+          });
+          const gateLight = new THREE.PointLight(0xff9a44, 1.2, 13, 2.0);
+          gateLight.position.set(wx - sign * 2.1, 2.2, 0); worldGroup.add(gateLight);
+          gateFx = { light: gateLight, fire: [], smoke: [], cracks: [], gateMat };
+        }
+
+        // ★ v1.2: 성문 파손 단계별 균열 데칼 · 불길 · 연기 (온전함 → 균열 → 불타/쪼개짐 → 붕괴)
+        if (gateLeaves && gateLeaves.length === 2 && gateFx) {
+          const crackTex = makeTex("gateCrack", 64, (g, S) => drawCrackTex(g, S), true, 1, 1);
+          const crackMat = new THREE.MeshBasicMaterial({ map: crackTex, transparent: true, depthWrite: false, opacity: 0.92, color: 0x1c120a });
+          const addCrack = (leaf, yy, w, h, stage, seed) => {
+            const meshes = [];
+            for (const sx of [0.205, -0.205]) {
+              const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), crackMat);
+              m.position.set(sx, yy, (seed % 2 ? 0.28 : -0.28));
+              m.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
+              m.rotation.z = (seed * 0.37) % 0.5 - 0.25;
+              m.visible = false; m.renderOrder = 2;
+              leaf.add(m); meshes.push(m);
+            }
+            gateFx.cracks.push({ stage, meshes });
+          };
+          gateLeaves.forEach((lv, li) => {
+            addCrack(lv, 0.28, 1.25, 1.75, 1, li + 1);
+            addCrack(lv, -0.33, 1.55, 2.1, 2, li + 3);
+          });
+          const flameTex2 = makeTex("flame", 64, (g, S) => drawFlameTex(g, S), true, 1, 1);
+          for (const fdef of [[-0.95, 1.05, 1.05], [0.35, 0.75, 0.85], [1.1, 1.35, 0.8]]) {
+            const fm = new THREE.SpriteMaterial({ map: flameTex2, color: 0xffffff, transparent: true, opacity: 0.92, depthWrite: false, blending: THREE.AdditiveBlending });
+            const f = new THREE.Sprite(fm);
+            f.position.set(wx - sign * 0.95, fdef[1], fdef[0]);
+            f.userData.seed = fdef[0] * 3.1 + 1.1; f.userData.bw = 0.95 * fdef[2]; f.userData.bh = 1.55 * fdef[2];
+            f.visible = false; worldGroup.add(f); gateFx.fire.push(f);
+          }
+          for (const sdef of [[-0.5, 2.6], [0.6, 3.2]]) {
+            const sm = new THREE.SpriteMaterial({ map: getAtmoDotTex(), color: 0x3a3632, transparent: true, opacity: 0.34, depthWrite: false });
+            const s2 = new THREE.Sprite(sm);
+            s2.position.set(wx - sign * 0.8, sdef[1], sdef[0]); s2.scale.set(2.4, 2.0, 1); s2.visible = false;
+            worldGroup.add(s2); gateFx.smoke.push(s2);
+          }
+        }
+
+        // ★ v1.2: 성문으로 이어지는 짓밟힌 접근로 (수레바퀴 자국·발자국·가장자리 페이드)
+        {
+          const roadTex = makeTex("approachRoad", 128, (g, S) => drawApproachRoadTex(g, S), true, 1, 1);
+          roadTex.wrapS = THREE.ClampToEdgeWrapping;
+          const segs = 30, len = 27.5, endX = 2.0;
+          const rPos = [], rUv = [], rIdx = [];
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const x = wx - sign * (endX + (len - endX) * (1 - t));
+            const halfW = (2.5 + 4.0 * (1 - t)) + Math.sin(t * Math.PI) * 0.8;
+            for (let sIdx = 0; sIdx < 2; sIdx++) {
+              const zz = (sIdx === 0 ? -1 : 1) * halfW;
+              rPos.push(x, terrainHeight(x, zz) + 0.045, zz);
+              rUv.push(sIdx, t * 5.2);
+            }
+            if (i < segs) { const a = i * 2; rIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+          }
+          const rGeo = new THREE.BufferGeometry();
+          rGeo.setAttribute("position", new THREE.Float32BufferAttribute(rPos, 3));
+          rGeo.setAttribute("uv", new THREE.Float32BufferAttribute(rUv, 2));
+          rGeo.setIndex(rIdx); rGeo.computeVertexNormals();
+          const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, transparent: true, depthWrite: false, roughness: 0.97, metalness: 0.0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+          const road = new THREE.Mesh(rGeo, roadMat); road.receiveShadow = true; worldGroup.add(road);
+        }
+
+        // ★ v1.2: 성 밖 목책(철갑목)·말뚝·보급 상자·술통 — 정점색 병합 1메시
+        {
+          const propParts = [];
+          const pbake = (geoP, c, x, y, z, rx, ry, rz) => {
+            const gg = geoP.index ? geoP.toNonIndexed() : geoP.clone();
+            const mat4 = new THREE.Matrix4().compose(new THREE.Vector3(x || 0, y || 0, z || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), new THREE.Vector3(1, 1, 1));
+            gg.applyMatrix4(mat4);
+            const n = gg.attributes.position.count, col = new THREE.Color(c), arr = new Float32Array(n * 3);
+            for (let i2 = 0; i2 < n; i2++) { arr[i2 * 3] = col.r; arr[i2 * 3 + 1] = col.g; arr[i2 * 3 + 2] = col.b; }
+            gg.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+            return gg;
+          };
+          const gLog = new THREE.CylinderGeometry(0.085, 0.10, 2.1, 6);
+          const gLogS = new THREE.CylinderGeometry(0.065, 0.08, 1.5, 6);
+          const gStake = new THREE.ConeGeometry(0.075, 0.95, 5);
+          const gCrate = new THREE.BoxGeometry(0.72, 0.56, 0.72);
+          const gCrateS = new THREE.BoxGeometry(0.5, 0.4, 0.5);
+          const gBarrel = new THREE.CylinderGeometry(0.27, 0.31, 0.72, 8);
+          const gHoop = new THREE.TorusGeometry(0.295, 0.022, 4, 10);
+          const W1 = 0x6a4728, W2 = 0x8a6238, W3 = 0x54361c, IRONP = 0x3a3f46;
+          for (const bdef of [[-8.6, 7.6], [8.6, 7.6], [-4.2, 12.6], [4.2, 12.6]]) {
+            const bz = bdef[0], bx = wx - sign * bdef[1], by = terrainHeight(bx, bz);
+            for (const off of [-0.55, 0.55]) {
+              propParts.push(pbake(gLog, W1, bx + off, by + 0.55, bz, 0.72, 0, 0));
+              propParts.push(pbake(gLog, W2, bx + off, by + 0.55, bz, -0.72, 0, 0));
+            }
+            propParts.push(pbake(gLogS, W3, bx, by + 0.62, bz, 0, 0, Math.PI / 2));
+            propParts.push(pbake(gStake, 0xd6d2c6, bx - sign * 0.55, by + 0.84, bz, 0, 0, -sign * 0.72));
+          }
+          for (const sideZ of [-1, 1]) for (let k = 0; k < 5; k++) {
+            const sz = sideZ * (5.6 + k * 1.35), sx = wx - sign * (4.6 + (k % 2) * 0.5), sy = terrainHeight(sx, sz);
+            propParts.push(pbake(gStake, 0x7a5a36, sx, sy + 0.34, sz, 0.85, 0, 0));
+          }
+          for (const cdef of [[-9.2, 20.5, 2], [8.8, 21.5, 1], [-11.5, 22.5, 1], [10.8, 19.2, 2]]) {
+            const cz = cdef[0], cx = wx - sign * cdef[1], cy = terrainHeight(cx, cz);
+            propParts.push(pbake(gCrate, W2, cx, cy + 0.28, cz, 0, 0.3, 0));
+            propParts.push(pbake(gCrate, W3, cx + 0.25, cy + 0.28, cz - 0.85, 0, -0.4, 0));
+            if (cdef[2] > 1) propParts.push(pbake(gCrateS, W1, cx - 0.08, cy + 0.76, cz + 0.05, 0, 0.7, 0));
+            propParts.push(pbake(gBarrel, 0x6f4c2a, cx - 0.95, cy + 0.36, cz + 0.55, 0, 0, 0));
+            propParts.push(pbake(gHoop, IRONP, cx - 0.95, cy + 0.52, cz + 0.55, Math.PI / 2, 0, 0));
+            propParts.push(pbake(gHoop, IRONP, cx - 0.95, cy + 0.2, cz + 0.55, Math.PI / 2, 0, 0));
+          }
+          const propGeo = sMerge(propParts);
+          const propMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, metalness: 0.04 });
+          const props = new THREE.Mesh(propGeo, propMat); props.castShadow = true; props.receiveShadow = true; worldGroup.add(props);
+        }
+      }
+
+      // ★ v1.2: 대기 입자 — 들판은 부유하는 흙먼지·꽃가루, 공성전은 바람에 날리는 불티 (Points 1 드로우콜)
+      {
+        const n = 150;
+        const aPos = new Float32Array(n * 3), aCol = new Float32Array(n * 3), aSp = new Float32Array(n);
+        const siegeAt = isSiege();
+        for (let i = 0; i < n; i++) {
+          aPos[i * 3] = (seededRand(i * 2.7 + 1) - 0.5) * 60;
+          aPos[i * 3 + 1] = 0.5 + seededRand(i * 4.1 + 3) * (siegeAt ? 5.0 : 3.4);
+          aPos[i * 3 + 2] = (seededRand(i * 6.3 + 5) - 0.5) * 38;
+          if (siegeAt) { aCol[i * 3] = 1.0; aCol[i * 3 + 1] = 0.52 + seededRand(i) * 0.28; aCol[i * 3 + 2] = 0.2; }
+          else { aCol[i * 3] = 0.97; aCol[i * 3 + 1] = 0.93; aCol[i * 3 + 2] = 0.76; }
+          aSp[i] = 0.25 + seededRand(i * 3.3 + 9) * 0.55;
+        }
+        const ag = new THREE.BufferGeometry();
+        ag.setAttribute("position", new THREE.BufferAttribute(aPos, 3));
+        ag.setAttribute("color", new THREE.BufferAttribute(aCol, 3));
+        const am = new THREE.PointsMaterial({ size: siegeAt ? 0.13 : 0.085, map: getAtmoDotTex(), transparent: true, opacity: siegeAt ? 0.85 : 0.5, depthWrite: false, vertexColors: true, sizeAttenuation: true, blending: siegeAt ? THREE.AdditiveBlending : THREE.NormalBlending });
+        atmo = new THREE.Points(ag, am); atmo.frustumCulled = false; atmo.visible = settings.quality !== "low";
+        atmo.userData = { base: aPos.slice(), sp: aSp, n, siege: siegeAt };
+        fxGroup.add(atmo);
       }
 
       // 6) 선택 & 이동 타겟 링
@@ -3568,7 +4094,7 @@
     // ★ v1.0: 7세기 삼국 병사 — 촘촘한 철투구·볏·찰갑 3단 겹판·견갑·외투·세력별 방패 문양·창끝 광채
     //   정적 파트를 정점색 단일 지오메트리로 병합 → 보병 1명 = 드로우콜 1, 기병 = 몸체 1 + 다리 4
     const SGEO = {}, SMERGE = {};
-    let SMAT_SOLDIER = null, SMAT_HORSE_LEG = null, SMAT_SOLDIER_HIT = null;
+    let SMAT_SOLDIER = null, SMAT_HORSE_LEG = null, SMAT_SOLDIER_HIT = null;   // SMAT_SOLDIER_ROUT는 v1.2 상태 블록 참조
     function sGeo(key, make) { if (!SGEO[key]) SGEO[key] = make(); return SGEO[key]; }
     function sBake(geo, colorHex, x, y, z, rx, rz) {
       const g = geo.index ? geo.toNonIndexed() : geo.clone();
@@ -3597,7 +4123,7 @@
       const F = FACTIONS[fk] || FACTIONS.goguryeo;
       const key = typeKey + "|" + colorHex + "|" + darkHex + "|" + (officer ? 1 : 0) + "|" + (fk || "");
       if (SMERGE[key]) return SMERGE[key];
-      const C = { body: colorHex, bodyD: darkHex, skin: 0xe8c49c, steel: 0xf1f5fb, steelD: 0x6f7a88, leather: 0x5b3c22, wood: 0x7c5330, woodL: 0x9c7446, horseC: 0x6d4a2c, horseD: 0x452d1a, cloth: 0xe9e0c9, plume: 0xd9433a, gold: F.emblem, emblem: F.emblem, emblem2: F.emblem2, cloak: F.cloak };
+      const C = { body: colorHex, bodyD: darkHex, skin: 0xe8c49c, steel: 0xf1f5fb, steelD: 0x6f7a88, leather: 0x5b3c22, wood: 0x7c5330, woodL: 0x9c7446, horseC: 0x7d5836, horseD: 0x33200f, cloth: 0xe9e0c9, plume: 0xd9433a, gold: F.emblem, emblem: F.emblem, emblem2: F.emblem2, cloak: F.cloak };
       const gLegs = sGeo("legs", () => new THREE.BoxGeometry(0.21, 0.30, 0.13));
       const gSkirt = sGeo("skirt", () => new THREE.CylinderGeometry(0.165, 0.225, 0.17, 8, 1, true));
       const gTorso = sGeo("torso", () => new THREE.CylinderGeometry(0.118, 0.148, 0.28, 8));
@@ -3639,10 +4165,16 @@
       const gSaddle = sGeo("saddle", () => new THREE.BoxGeometry(0.30, 0.07, 0.30));
       const gHorse = sGeo("horse", () => new THREE.BoxGeometry(0.28, 0.30, 0.56));
       const gChest = sGeo("chest", () => new THREE.BoxGeometry(0.26, 0.32, 0.24));
+      // ★ v1.2 디테일 부품: 투구 능선 · 세력색 전포 · 창 광채 · 창술 · 마갑
+      const gRidge = sGeo("ridge", () => new THREE.BoxGeometry(0.03, 0.085, 0.25));
+      const gTab = sGeo("tab", () => new THREE.BoxGeometry(0.21, 0.25, 0.034));
+      const gGlint = sGeo("glint", () => new THREE.SphereGeometry(0.028, 4, 3));
+      const gTassel = sGeo("tassel", () => new THREE.ConeGeometry(0.058, 0.15, 5));
+      const gCapa = sGeo("capa", () => new THREE.BoxGeometry(0.05, 0.30, 0.48));
       const parts = [];
       const P = (geo, c, x, y, z, rx, rz) => parts.push(sBake(geo, c, x, y, z, rx, rz));
 
-      const addArmorDetails = (by, zBack) => {
+      const addArmorDetails = (by, zBack, mounted) => {
         // 찰갑 3단 겹판
         for (let li = 0; li < 3; li++) P(gLam, li % 2 ? C.bodyD : C.steelD, 0, by + 0.03 + li * 0.055, 0);
         // 어깨 장식 견갑 + 금장
@@ -3653,6 +4185,10 @@
         P(gCheek, C.steelD, 0.088, by + 0.215, 0.015); P(gCheek, C.steelD, -0.088, by + 0.215, 0.015);
         // 세력 외투(망토)
         P(gCape, C.cloak, 0, by + 0.01, zBack, -0.14);
+        // ★ v1.2: 세력색 전포(戰袍) + 금장 — 병종·세력 색 대비를 또렷하게
+        if (!mounted) { P(gTab, C.body, 0, by - 0.155, 0.195, 0.10); P(gEmblemS, C.gold, 0, by - 0.125, 0.219, 0.10); }
+        P(gTab, C.body, 0, by - 0.155, zBack - 0.045, -0.10);
+        P(gEmblemS, C.gold, 0, by - 0.125, zBack - 0.069, -0.10);
       };
       if (typeKey === "cav") {
         P(gHorse, C.horseC, 0, 0.56, 0.12);
@@ -3663,6 +4199,10 @@
         P(gEar, C.horseD, 0.045, 1.07, 0.48); P(gEar, C.horseD, -0.045, 1.07, 0.48);
         P(gMane, C.horseD, 0, 0.90, 0.35, -0.42);
         P(gTail, C.horseD, 0, 0.62, -0.44, 0.7);
+        // ★ v1.2: 세력색 마갑(軍旗天)과 금장, 이마 장식
+        P(gCapa, C.body, 0.158, 0.56, 0.02); P(gCapa, C.body, -0.158, 0.56, 0.02);
+        P(gEmblemS, C.gold, 0.186, 0.58, 0.02); P(gEmblemS, C.gold, -0.186, 0.58, 0.02);
+        P(gEmblemS, C.gold, 0, 0.83, 0.47, -0.42);
         P(gSaddleC, C.body, 0, 0.74, 0);
         P(gSaddle, C.leather, 0, 0.80, 0);
         P(gTorso, C.bodyD, 0, 1.02, 0);
@@ -3672,11 +4212,14 @@
         P(gHelm, C.steel, 0, 1.275, 0);
         P(gBrim, C.steelD, 0, 1.235, 0);
         P(gSpike, C.steel, 0, 1.39, 0);
-        addArmorDetails(0.96, -0.16);
+        P(gRidge, C.plume, 0, 1.33, 0);
+        addArmorDetails(0.96, -0.16, true);
         if (officer) P(gPlume, C.plume, 0, 1.48, 0, 0.18); else P(gCrest, C.plume, 0, 1.40, -0.01, 0.15);
         const lr = 0.62;
         P(gShaft, C.wood, 0.19, 0.95 + 0.72 * Math.cos(lr), 0.02 + 0.72 * Math.sin(lr), lr);
-        P(gSpearH, 0xf4f8ff, 0.19, 0.95 + 1.46 * Math.cos(lr), 0.02 + 1.46 * Math.sin(lr), lr);
+        P(gSpearH, 0xffffff, 0.19, 0.95 + 1.46 * Math.cos(lr), 0.02 + 1.46 * Math.sin(lr), lr);
+        P(gTassel, C.plume, 0.19, 0.95 + 1.32 * Math.cos(lr), 0.02 + 1.32 * Math.sin(lr), lr);
+        P(gGlint, 0xffffff, 0.19, 0.95 + 1.55 * Math.cos(lr), 0.02 + 1.55 * Math.sin(lr), lr);
       } else {
         P(gLegs, C.bodyD, 0, 0.15, 0);
         P(gSkirt, C.bodyD, 0, 0.285, 0);
@@ -3688,12 +4231,15 @@
         P(gHelm, C.steel, 0, 0.71, 0);
         P(gBrim, C.steelD, 0, 0.665, 0);
         P(gSpike, C.steel, 0, 0.825, 0);
-        addArmorDetails(0.38, -0.145);
+        P(gRidge, C.plume, 0, 0.795, 0);
+        addArmorDetails(0.38, -0.145, false);
         if (officer) P(gPlume, C.plume, 0, 0.91, 0, 0.16); else P(gCrest, C.plume, 0, 0.845, -0.01, 0.14);
         if (typeKey === "spear") {
           const rx = 0.30;
           P(gShaft, C.wood, 0.185, 0.62 * Math.cos(rx), 0.05 + 0.62 * Math.sin(rx), rx);
-          P(gSpearH, 0xf4f8ff, 0.185, 1.31 * Math.cos(rx), 0.05 + 1.31 * Math.sin(rx), rx);
+          P(gSpearH, 0xffffff, 0.185, 1.31 * Math.cos(rx), 0.05 + 1.31 * Math.sin(rx), rx);
+          P(gTassel, C.plume, 0.185, 1.16 * Math.cos(rx), 0.05 + 1.16 * Math.sin(rx), rx);
+          P(gGlint, 0xffffff, 0.185, 1.40 * Math.cos(rx), 0.05 + 1.40 * Math.sin(rx), rx);
           P(gHilt, C.steelD, 0.185, 1.10 * Math.cos(rx), 0.05 + 1.10 * Math.sin(rx), rx);
           P(gScab, C.leather, -0.165, 0.40, 0.02, 0.25, 0.35);
         } else if (typeKey === "shield") {
@@ -3707,7 +4253,9 @@
           else if (fk === "silla") { P(gEmblemS, C.emblem2, 0.03, 0.44, 0.268, -0.06, Math.PI / 4); }
           else if (fk === "tang") { P(gEmblemS, C.emblem2, 0.03, 0.44, 0.268, -0.06); P(gBoss, C.gold, 0.03, 0.44, 0.285); }
           else { P(gEmblemS, C.emblem2, 0.03, 0.44, 0.268, -0.06); P(gBoss, C.gold, 0.03, 0.44, 0.285); }
-          P(gSword, C.steel, 0.215, 0.57, 0.16, 0.55);
+          // ★ v1.2: 방패 모서리 금장 못 4개 + 번쩍이는 검날
+          for (const ox of [-0.095, 0.095]) for (const oy of [-0.2, 0.2]) P(gBoss, C.gold, 0.03 + ox, 0.43 + oy, 0.252, -0.06);
+          P(gSword, 0xffffff, 0.215, 0.57, 0.16, 0.55);
           P(gHilt, C.leather, 0.205, 0.43, 0.11, 0.55);
         } else if (typeKey === "archer") {
           P(gBow, C.wood, -0.19, 0.47, 0.13);
@@ -3723,12 +4271,12 @@
       return merged;
     }
     function createSoldierMesh(typeKey, colorHex, darkHex, officer, fk) {
-      if (!SMAT_SOLDIER) SMAT_SOLDIER = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.58, metalness: 0.24 });
+      if (!SMAT_SOLDIER) SMAT_SOLDIER = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.47, metalness: 0.34 });
       const grp = new THREE.Group();
       const body = new THREE.Mesh(soldierBodyGeo(typeKey, colorHex, darkHex, officer, fk), SMAT_SOLDIER);
       body.castShadow = true; grp.add(body); grp.userData.body = body;
       if (typeKey === "cav") {
-        if (!SMAT_HORSE_LEG) SMAT_HORSE_LEG = new THREE.MeshStandardMaterial({ color: 0x452d1a, flatShading: true, roughness: 0.9 });
+        if (!SMAT_HORSE_LEG) SMAT_HORSE_LEG = new THREE.MeshStandardMaterial({ color: 0x33200f, flatShading: true, roughness: 0.9 });
         const gHLeg = sGeo("hleg", () => { const g = new THREE.CylinderGeometry(0.042, 0.028, 0.46, 5); g.translate(0, -0.23, 0); return g; });
         const legs = [];
         for (const q of [[0.095, 0.27], [-0.095, 0.27], [0.095, -0.26], [-0.095, -0.26]]) { const lg = new THREE.Mesh(gHLeg, SMAT_HORSE_LEG); lg.position.set(q[0], 0.46, q[1]); grp.add(lg); legs.push(lg); }
@@ -3812,7 +4360,7 @@
       gateLeaves = null; gateMesh = null; gateAiCd = 0;
       const gateMul = (isSiege() && activeBattleMeta && activeBattleMeta.defense && camp) ? (1 + 0.12 * policy().industry) : 1;
       const gateHp = Math.round((380 + (cfg.wallLv || 2) * 140) * gateMul);
-      gate = isSiege() ? { x: wallXPos(), z: 0, hp: gateHp, maxHp: gateHp, ownerTeam: cfg.siegeSide==="defend"?"ally":"enemy", open: false, openAmt: 0, broken: false, leaves: null, lblEl: null } : null;
+      gate = isSiege() ? { x: wallXPos(), z: 0, hp: gateHp, maxHp: gateHp, ownerTeam: cfg.siegeSide==="defend"?"ally":"enemy", open: false, openAmt: 0, broken: false, leaves: null, lblEl: null, calledHalf: false, calledBroken: false, vStage: 0 } : null;
       if (gate) { gate.lblEl = document.createElement("div"); gate.lblEl.className = "sq-lbl gate"; labelLayer.appendChild(gate.lblEl); }
       buildLowPolyWorld();
       clearGroup(unitsGroup); labelLayer.innerHTML = "";
@@ -3820,6 +4368,9 @@
       squads = []; arrows = []; particles = []; floats = []; ladders = []; selectedIds = new Set();
       resetFxPool(); resetArrowPool();
       battleTime = 0; totalDmgDealt = 0; markerFade = 0;
+      // ★ v1.2 전투 연출 상태 초기화
+      shakeT = 0; shakeAmp = 0; aiCmdT = 0; aiCmdIdx = 0; brazierEmberT = 0.3; calloutLog.length = 0; aiCmdLog.length = 0; for (const k in calloutCd) delete calloutCd[k];
+      const cbEl = document.getElementById("calloutBanner"); if (cbEl) { cbEl.className = "callout-banner"; cbEl.textContent = ""; }
       camTarget = { tx: 0, tz: 0, yaw: 0.42, pitch: 0.60, dist: 48 };
 
       document.getElementById("allyLabel").style.color = FACTIONS[cfg.faction].hex;
@@ -3911,7 +4462,7 @@
 
     // ================= ★ v1.1 전투 연출: 불똥·먼지 풀, 화살비(화살 풀) =================
     const fxParts = [];
-    const fxPool = { sparks: [], dust: [] };
+    const fxPool = { sparks: [], dust: [], embers: [], scorch: [], stuck: [], scorchShift: 0, stuckShift: 0 };
     let dustTex = null;
     function initFxPool() {
       if (fxPool.sparks.length) return;
@@ -3920,8 +4471,11 @@
       for (let i = 0; i < 36; i++) { const m = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 1, depthWrite: false })); m.visible = false; fxGroup.add(m); fxPool.sparks.push(m); }
       const dg = new THREE.PlaneGeometry(1, 1); dg.rotateX(-Math.PI / 2);
       for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ map: dustTex, transparent: true, opacity: 0, depthWrite: false, color: 0xd9c9a8 })); m.visible = false; fxGroup.add(m); fxPool.dust.push(m); }
+      // ★ v1.2 불티(엠버) 풀
+      const eg = new THREE.BoxGeometry(0.055, 0.055, 0.055);
+      for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending })); m.visible = false; fxGroup.add(m); fxPool.embers.push(m); }
     }
-    function resetFxPool() { fxParts.length = 0; fxPool.sparks.length = 0; fxPool.dust.length = 0; }
+    function resetFxPool() { fxParts.length = 0; fxPool.sparks.length = 0; fxPool.dust.length = 0; fxPool.embers.length = 0; fxPool.scorch.length = 0; fxPool.stuck.length = 0; fxPool.scorchShift = 0; fxPool.stuckShift = 0; }
     function spawnSparks(x, y, z, n, col) {
       initFxPool();
       for (let i = 0; i < (n || 4); i++) {
@@ -3943,12 +4497,60 @@
         fxParts.push({ mesh: m, kind: "dust", vel: new THREE.Vector3((Math.random() - 0.5) * 0.5, 0.22 + Math.random() * 0.22, (Math.random() - 0.5) * 0.5), life: 0.45 + Math.random() * 0.25, maxLife: 0.7, size0: s0 });
       }
     }
+    // ★ v1.2 불티: 위로 피어오르며 흩어지는 주홍 불똥
+    function spawnEmbers(x, y, z, n) {
+      initFxPool();
+      for (let i = 0; i < (n || 2); i++) {
+        const m = fxPool.embers.find(q => !q.visible); if (!m) break;
+        m.visible = true; m.material.opacity = 0.95; m.scale.setScalar(0.8 + Math.random() * 0.6);
+        m.position.set(x + (Math.random() - 0.5) * 1.2, y + Math.random() * 0.5, z + (Math.random() - 0.5) * 1.2);
+        fxParts.push({ mesh: m, kind: "ember", vel: new THREE.Vector3((Math.random() - 0.5) * 1.1, 0.9 + Math.random() * 1.3, (Math.random() - 0.5) * 1.1), life: 0.7 + Math.random() * 0.6, maxLife: 1.3, seed: Math.random() * 6.28 });
+      }
+    }
+    // ★ v1.2 잿자국(스코치 크레이터): 투석탄 착탄 자리 — 전투 내내 남는 전장 흔적
+    function spawnScorch(x, z) {
+      initFxPool();
+      const cap = settings.quality === "low" ? 5 : 12;
+      let m = fxPool.scorch.find(q => !q.visible);
+      if (!m) {
+        if (fxPool.scorch.length >= cap) m = fxPool.scorch[(fxPool.scorchShift++) % cap];
+        else {
+          const sg2 = new THREE.PlaneGeometry(1, 1); sg2.rotateX(-Math.PI / 2);
+          m = new THREE.Mesh(sg2, new THREE.MeshBasicMaterial({ map: makeTex("scorch", 64, (g, S) => drawScorchTex(g, S), true, 1, 1), transparent: true, depthWrite: false, opacity: 0.95, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+          m.renderOrder = 1; fxGroup.add(m); fxPool.scorch.push(m);
+        }
+      }
+      m.visible = true;
+      const sc = 2.2 + Math.random() * 0.9;
+      m.scale.set(sc, 1, sc);
+      m.position.set(x, terrainHeight(x, z) + 0.065, z);
+      m.rotation.y = Math.random() * 6.28;
+    }
+    // ★ v1.2 꽂힌 화살: 화살비가 떨어진 자리에 비스듬히 박혀 남는다 (풀링)
+    function spawnStuckArrow(x, z) {
+      if (isSiege() && Math.abs(x - wallXPos()) < 1.6) return;
+      initFxPool();
+      const cap = settings.quality === "low" ? 10 : 26;
+      let m = fxPool.stuck.find(q => !q.visible);
+      if (!m) {
+        if (fxPool.stuck.length >= cap) m = fxPool.stuck[(fxPool.stuckShift++) % cap];
+        else {
+          if (!ARROW_MAT) ARROW_MAT = new THREE.MeshBasicMaterial({ vertexColors: true });
+          m = new THREE.Mesh(getArrowGeo(), ARROW_MAT); m.frustumCulled = false; fxGroup.add(m); fxPool.stuck.push(m);
+        }
+      }
+      m.visible = true;
+      m.position.set(x, terrainHeight(x, z) + 0.17, z);
+      m.rotation.set(0, 0, 0);
+      m.rotateY(Math.random() * 6.28); m.rotateX(1.02 + Math.random() * 0.34);
+    }
     function updateFxParts(dt) {
       for (let i = fxParts.length - 1; i >= 0; i--) {
         const p = fxParts[i]; p.life -= dt;
         if (p.life <= 0) { p.mesh.visible = false; fxParts.splice(i, 1); continue; }
         const k = Math.max(0, p.life / p.maxLife);
         if (p.kind === "spark") { p.vel.y -= 6.0 * dt; p.mesh.position.addScaledVector(p.vel, dt); p.mesh.material.opacity = Math.min(1, k * 1.7); p.mesh.scale.setScalar(0.55 + k * 0.7); }
+        else if (p.kind === "ember") { p.vel.y += 0.35 * dt; p.vel.x += Math.sin(animT * 3.1 + p.seed) * 0.9 * dt; p.mesh.position.addScaledVector(p.vel, dt); p.mesh.material.opacity = Math.min(1, k * 1.5); p.mesh.scale.setScalar(0.45 + k * 0.6); }
         else { p.mesh.position.addScaledVector(p.vel, dt); const sc = p.size0 * (1 + (1 - k) * 1.5); p.mesh.scale.set(sc, 1, sc); p.mesh.material.opacity = 0.42 * k; }
       }
     }
@@ -3996,7 +4598,9 @@
     }
 
     function applyDamage(atkSq, defSq, isRanged=false, isBoulder=false, dmgMul=1, quiet=false) {
-      if (defSq.dead || atkSq.dead) return;
+      if (defSq.dead || atkSq.dead || defSq.routing) return;
+      // ★ v1.2: 근접 공격은 같은 높이 구역(성벽 위·성 안·성 밖)끼리만 — 원거리(궁·투석기)만 고저차 교전 허용
+      if (!isRanged && !isBoulder && !sameMeleeTier(atkSq, defSq)) return;
       const tA = UNIT_TYPES[atkSq.type], tD = UNIT_TYPES[defSq.type];
       let atkMul=1.0, dtMul=1.0;
       if(atkSq.type==="cav"&&defSq.type==="shield"){atkMul=1.2;dtMul=0.5;}
@@ -4006,6 +4610,24 @@
       if(defSq.onWall&&!isBoulder)atkMul*=0.6;
       if(atkSq.onWall&&isRanged)atkMul*=0.50;
       if(defSq.climbP>0&&defSq.climbP<1)atkMul*=0.85;
+
+      // ★ v1.2 측후방 기습 + 기병 돌격 보너스
+      let flank = 0, chargeBurst = false;
+      if (!isRanged && !isBoulder) {
+        const fa = facingDot(atkSq, defSq);
+        if (fa < -0.25) flank = 2; else if (fa < 0.4) flank = 1;
+        if (flank > 0) { atkMul *= flank === 2 ? 1.32 : 1.18; dtMul = Math.min(dtMul, 0.72); }
+        if (atkSq.type === "cav" && (atkSq.chargeRun || 0) >= 0.45 && (atkSq.chargeCd || 0) <= 0) {
+          chargeBurst = true; atkSq.chargeCd = 2.2; atkSq.chargeRun = 0;
+          atkMul *= 1.5;
+          const label = (atkSq.team === "enemy" ? "적 기병 " : "") + (flank === 2 ? "후방 돌격!" : flank === 1 ? "측면 돌격!" : "돌격!");
+          callout(label, "charge", 1.5);
+          addShake(0.22, 0.28);
+          playSfx("cav", 0.78);
+        } else if (flank > 0) {
+          callout(flank === 2 ? "후방 기습!" : "측면 기습!", "charge", 2.6);
+        }
+      }
 
       const raw = Math.max(3, tA.atk*atkMul - tD.def*0.4) * dmgMul;
       defSq.hp -= raw; defSq.men = Math.max(0, Math.ceil((defSq.hp/defSq.maxHp)*defSq.maxMen));
@@ -4017,38 +4639,60 @@
         atkSq.atkT = 0.42; atkSq.atkSeed = Math.random() * 6.28;
         defSq.atkT = Math.max(defSq.atkT || 0, 0.42); defSq.atkSeed = Math.random() * 6.28;
       }
+      // ★ v1.2 기병 돌격 충격: 넉백 + 흙먼지 기둥 + 불티
+      if (chargeBurst) {
+        const kx = defSq.x - atkSq.x, kz = defSq.z - atkSq.z, kd = Math.hypot(kx, kz) || 1;
+        const nx = defSq.x + (kx / kd) * 0.95, nz = defSq.z + (kz / kd) * 0.95;
+        const sameSide = !isSiege() || gateOpenNow() || ((nx - wallXPos()) * interiorSign() >= 0) === ((defSq.x - wallXPos()) * interiorSign() >= 0);
+        if (sameSide) { defSq.x = Math.max(-29, Math.min(29, nx)); defSq.z = Math.max(-18, Math.min(18, nz)); }
+        defSq.hitT = 0.34;
+        spawnDust(defSq.x, unitY(defSq), defSq.z, 4, 1.1);
+        spawnSparks((atkSq.x + defSq.x) / 2, unitY(defSq) + 0.9, (atkSq.z + defSq.z) / 2, 8, 0xffc46a);
+        spawnEmbers((atkSq.x + defSq.x) / 2, unitY(defSq) + 0.8, (atkSq.z + defSq.z) / 2, 3);
+      }
       // 근접전 '챙/탁' · 원거리 착탄은 가끔만 (스로틀 + 낮은 음량으로 이어폰 피로 방지)
       if(isBoulder) playSfx("siege", 0.55);
       else if(!isRanged) { playSfx("hit", 0.5 + Math.random()*0.35); if(atkSq.type==="cav" && Math.random()<0.45) playSfx("cav", 0.32); }
       else if(!quiet && Math.random()<0.35) playSfx("hit", 0.3);
       if (!quiet || Math.random() < 0.16) spawnFloat(defSq.x, unitY(defSq)+2.6, defSq.z, `-${Math.max(1, Math.round(raw))}`, defSq.team==="enemy"?"#ffe375":"#ff8b85");
-      // 불똥·먼지 (근접 교전 충돌감)
+      // 불똥·먼지·불티 (근접 교전 충돌감 + 치열한 난전의 먼지 구름)
       if (!isRanged && !isBoulder) {
-        spawnSparks((atkSq.x + defSq.x) / 2, unitY(defSq) + 0.85, (atkSq.z + defSq.z) / 2, 4);
-        if (Math.random() < 0.55) spawnDust(defSq.x, unitY(defSq), defSq.z, 1, 0.45);
+        const mx = (atkSq.x + defSq.x) / 2, mz = (atkSq.z + defSq.z) / 2, my = unitY(defSq);
+        spawnSparks(mx, my + 0.85, mz, chargeBurst ? 8 : 4);
+        if (Math.random() < 0.55) spawnDust(defSq.x, my, defSq.z, 1, 0.45);
+        if (Math.random() < 0.16) spawnDust(mx, my, mz, 1, 0.9);
+        if (Math.random() < 0.12) spawnEmbers(mx, my + 0.6, mz, 2);
       }
       if(!isRanged&&!isBoulder){atkSq.hp-=Math.max(1.5,tD.atk*0.2*dtMul);atkSq.men=Math.max(0,Math.ceil((atkSq.hp/atkSq.maxHp)*atkSq.maxMen));if(atkSq.soldiers.length)atkSq.soldiers.forEach((m,i)=>{m.visible=i<atkSq.men;});}
-      defSq.morale=Math.max(0,defSq.morale-raw*0.32);
-      if(defSq.morale<=15&&!defSq.routing&&defSq.hp>0){defSq.routing=true;showToast(`${tD.name} 사기 붕괴!`);}
-      if(defSq.hp<=0){defSq.hp=0;defSq.dead=true;defSq.men=0;defSq.deathT=0.9;defSq.deathDir=Math.random()<0.5?-1:1;defSq.deathY=unitY(defSq);defSq.lblEl.style.display="none";if(defSq.shadow)defSq.shadow.visible=false;selectedIds.delete(defSq.id);spawnDust(defSq.x,unitY(defSq),defSq.z,3,0.8);}
-      if(atkSq.hp<=0){atkSq.hp=0;atkSq.dead=true;atkSq.men=0;atkSq.deathT=0.9;atkSq.deathDir=Math.random()<0.5?-1:1;atkSq.deathY=unitY(atkSq);atkSq.lblEl.style.display="none";if(atkSq.shadow)atkSq.shadow.visible=false;selectedIds.delete(atkSq.id);spawnDust(atkSq.x,unitY(atkSq),atkSq.z,3,0.8);}
+      // ★ v1.2 사기: 피해 비례 + 측후방·돌격 충격, 병력 손실 단계별 동요
+      const engine = (defSq.type === "ram" || defSq.type === "catapult");
+      if (!engine && !defSq.dead) {
+        const mor = raw * 0.30 + (flank === 2 ? 12 : flank === 1 ? 6 : 0) + (chargeBurst ? 16 : 0) + (isBoulder ? 10 : 0);
+        damageMorale(defSq, mor);
+        const mf = defSq.men / defSq.maxMen;
+        if (!defSq.routing) {
+          if ((defSq.lossStage || 0) < 1 && mf < 0.5) { defSq.lossStage = 1; damageMorale(defSq, 10); }
+          else if ((defSq.lossStage || 0) < 2 && mf < 0.25) { defSq.lossStage = 2; damageMorale(defSq, 16); }
+        }
+      }
+      if(defSq.hp<=0){defSq.hp=0;defSq.dead=true;defSq.men=0;defSq.routing=false;defSq.deathT=0.9;defSq.deathDir=Math.random()<0.5?-1:1;defSq.deathY=unitY(defSq);defSq.lblEl.style.display="none";if(defSq.shadow)defSq.shadow.visible=false;selectedIds.delete(defSq.id);spawnDust(defSq.x,unitY(defSq),defSq.z,3,0.8);}
+      if(atkSq.hp<=0){atkSq.hp=0;atkSq.dead=true;atkSq.men=0;atkSq.routing=false;atkSq.deathT=0.9;atkSq.deathDir=Math.random()<0.5?-1:1;atkSq.deathY=unitY(atkSq);atkSq.lblEl.style.display="none";if(atkSq.shadow)atkSq.shadow.visible=false;selectedIds.delete(atkSq.id);spawnDust(atkSq.x,unitY(atkSq),atkSq.z,3,0.8);}
     }
 
+    // ★ v1.2 AI 지휘 박자: 한 번에 1~2개 부대만 새 목표를 내린다 (쉬움 2.8초 · 보통 1.8초 · 어려움 1.1초)
     function stepAI() {
-      const enemies=squads.filter(s=>s.team==="enemy"&&!s.dead&&!s.routing), allies=squads.filter(s=>s.team==="ally"&&!s.dead);
-      if(!allies.length||!enemies.length){finishBattle(allies.length>0);return;}
-      for(const e of enemies){
-        if(e.onWall&&e.type==="archer")continue;
-        const groundFoes = allies.filter(a=>!a.dead&&!a.onWall).sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z));
-        if(e.onWall && !isDefenderSide(e.team)) {
-          const wallFoe = allies.some(a=>!a.dead && a.onWall && Math.abs(a.z-e.z)<5.2);
-          if(!wallFoe && groundFoes[0] && isInteriorPoint(groundFoes[0].x) && groundFoes[0].x !== 0) { startWallDescent(e, groundFoes[0].x, groundFoes[0].z, groundFoes[0].id); continue; }
-          if(wallFoe){ const wf=allies.filter(a=>!a.dead&&a.onWall).sort((a,b)=>Math.abs(a.z-e.z)-Math.abs(b.z-e.z))[0]; if(wf)e.targetEnemyId=wf.id; continue; }
-        }
-        const t=allies.sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0];if(t)e.targetEnemyId=t.id;
+      const enemies = squads.filter(s => s.team === "enemy" && !s.dead && !s.routing);
+      const allies = squads.filter(s => s.team === "ally" && !s.dead && !s.routing);
+      if (!allies.length || !enemies.length) { finishBattle(allies.length > 0); return; }
+      const cad = AI_CADENCE[aiDiff] || AI_CADENCE.normal;
+      // 1) 무효 목표 정리 (죽은 적·패주·다른 높이 구역의 근접 적) — 이건 즉시 해제
+      for (const e of enemies) {
+        const cur = e.targetEnemyId ? squads.find(s => s.id === e.targetEnemyId) : null;
+        const rangedE = e.type === "archer" || e.type === "catapult";
+        if (!cur || cur.dead || cur.routing || (!rangedE && !sameMeleeTier(e, cur))) e.targetEnemyId = null;
       }
-      // 수비 AI: 성문 열기/돌격 (적 공성병기가 문 앞에 몰렸을 때)
-      if (gateAiCd > 0) gateAiCd -= 0.9;
+      // 2) 수비 AI: 성문 열기/돌격 (적 공성병기가 문 앞에 몰렸을 때)
+      if (gateAiCd > 0) gateAiCd -= 0.3;
       if (isSiege() && isDefenderSide("enemy") && gate && gate.hp > 0 && gateAiCd <= 0) {
         gateAiCd = 5.5;
         if (gate.open) {
@@ -4058,11 +4702,76 @@
         } else {
           const nearFoes = squads.filter(s => s.team === "ally" && !s.dead && !s.routing && !s.onWall && (s.x - gate.x) * interiorSign() < 0 && Math.abs(s.x - gate.x) < 12 && Math.abs(s.z) < 11);
           const defs = squads.filter(s => s.team === "enemy" && !s.dead && !s.routing && !s.onWall && (s.type === "cav" || s.type === "shield" || s.type === "spear"));
-          if (nearFoes.length && defs.length >= 2 && Math.random() < 0.45) {
+          if (nearFoes.length && defs.length >= 2 && Math.random() < 0.45 && aiCmdT <= 0) {
             gate.open = true; showToast("🚪 적 수비대가 성문을 열고 돌격!"); playSfx("gate", 0.5);
-            const tgt = nearFoes.sort((a,b)=>Math.hypot(a.x-gate.x,a.z)-Math.hypot(b.x-gate.x,b.z))[0];
+            const tgt = nearFoes.sort((a, b) => Math.hypot(a.x - gate.x, a.z) - Math.hypot(b.x - gate.x, b.z))[0];
             defs.forEach(d => { d.targetEnemyId = tgt.id; d.moveOrder = false; });
+            aiCmdT = cad.win;
+            aiCmdLog.push({ t: Math.round(battleTime * 10) / 10, id: "gateSortie", tgt: tgt.id });
           }
+        }
+      }
+      // 3) 지휘 박자: 창(window)이 남았으면 새 명령을 내리지 않는다
+      if (aiCmdT > 0) return;
+      aiCmdT = cad.win;
+      let orders = cad.maxOrders;
+      const n = enemies.length;
+      for (let k = 0; k < n && orders > 0; k++) {
+        const e = enemies[(aiCmdIdx + k) % n];
+        if (e.onWall && e.type === "archer") continue;
+        const rangedE = e.type === "archer" || e.type === "catapult";
+        if (e.onWall && !isDefenderSide(e.team)) {
+          // 성벽 위 적(공격측): 성벽 위 아군이 있으면 교전, 없으면 안쪽 지면 아군이 있을 때 계단으로 하강
+          const wallFoes = allies.filter(a => a.onWall);
+          const wallFoe = wallFoes.some(a => Math.abs(a.z - e.z) < 5.2);
+          const groundFoes = allies.filter(a => !a.onWall).sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z));
+          if (!wallFoe && groundFoes[0] && isInteriorPoint(groundFoes[0].x) && groundFoes[0].x !== 0) {
+            startWallDescent(e, groundFoes[0].x, groundFoes[0].z, groundFoes[0].id);
+            aiCmdIdx = (aiCmdIdx + k + 1) % n; orders--;
+            continue;
+          }
+          if (wallFoe) {
+            const wf = wallFoes.sort((a, b) => Math.abs(a.z - e.z) - Math.abs(b.z - e.z))[0];
+            if (wf && e.targetEnemyId !== wf.id) { e.targetEnemyId = wf.id; aiCmdLog.push({ t: Math.round(battleTime * 10) / 10, id: e.id, tgt: wf.id }); aiCmdIdx = (aiCmdIdx + k + 1) % n; orders--; }
+          }
+          continue;
+        }
+        const foes = allies.filter(a => rangedE || sameMeleeTier(e, a));
+        if (!foes.length) {
+          // ★ v1.2 같은 높이 적이 없다 — 공격측은 사다리(보병) 또는 성문(기병·공성무기)으로 유도
+          if (isSiege() && !isDefenderSide(e.team) && zoneOf(e) === 0 && !(e.climbP > 0 && e.climbP < 1) && !e.desc) {
+            if (isInfantryType(e.type)) {
+              startLadderClimb(e, nearestWallZ(e.z));
+              aiCmdLog.push({ t: Math.round(battleTime * 10) / 10, id: e.id, tgt: "ladder" });
+              aiCmdIdx = (aiCmdIdx + k + 1) % n; orders--;
+            } else if (e.type === "ram" || e.type === "cav") {
+              const gxT = wallXPos() - interiorSign() * 1.6;
+              if (!e.moveOrder || Math.abs((e.targetX || 0) - gxT) > 0.6) {
+                e.targetEnemyId = null; e.moveOrder = true; e.targetX = gxT; e.targetZ = 0; e.aiOrderT = battleTime;
+                aiCmdLog.push({ t: Math.round(battleTime * 10) / 10, id: e.id, tgt: "gate" });
+                aiCmdIdx = (aiCmdIdx + k + 1) % n; orders--;
+              }
+            }
+          }
+          continue;
+        }
+        foes.sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z));
+        const t = foes[0];
+        let doOrder = false;
+        if (!e.targetEnemyId) doOrder = true;
+        else if (e.targetEnemyId !== t.id) {
+          // 목표 교체는 '훨씬 가까운 적'이 나타났을 때만 — 난이도별 성향 (쉬움 = 교체 안 함)
+          const cur = squads.find(s => s.id === e.targetEnemyId);
+          const dNew = Math.hypot(t.x - e.x, t.z - e.z), dCur = cur ? Math.hypot(cur.x - e.x, cur.z - e.z) : 999;
+          if (cad.switchEager > 0 && dNew < dCur * cad.switchEager) doOrder = true;
+        }
+        if (doOrder) {
+          e.targetEnemyId = t.id;
+          e.aiOrderT = battleTime;
+          aiCmdLog.push({ t: Math.round(battleTime * 10) / 10, id: e.id, tgt: t.id });
+          if (aiCmdLog.length > 140) aiCmdLog.shift();
+          aiCmdIdx = (aiCmdIdx + k + 1) % n;
+          orders--;
         }
       }
     }
@@ -4206,10 +4915,19 @@
       cam.tx+=(camTarget.tx-cam.tx)*0.2; cam.tz+=(camTarget.tz-cam.tz)*0.2; cam.yaw+=(camTarget.yaw-cam.yaw)*0.2; cam.pitch+=(camTarget.pitch-cam.pitch)*0.2; cam.dist+=(camTarget.dist-cam.dist)*0.2;
       camera.position.set(cam.tx + Math.sin(cam.yaw)*Math.cos(cam.pitch)*cam.dist, Math.sin(cam.pitch)*cam.dist + 2, cam.tz + Math.cos(cam.yaw)*Math.cos(cam.pitch)*cam.dist);
       camera.lookAt(cam.tx, 1.0, cam.tz);
+      // ★ v1.2 카메라 마이크로 셰이크 (돌격·투석 착탄·성문 강타·붕괴·패주)
+      if (shakeT > 0) {
+        shakeT = Math.max(0, shakeT - rawDt);
+        const sk = shakeT / Math.max(0.01, shakeDur), sa = shakeAmp * sk * sk;
+        camera.position.x += (Math.random() - 0.5) * 2 * sa;
+        camera.position.y += (Math.random() - 0.5) * 1.4 * sa;
+        camera.position.z += (Math.random() - 0.5) * 2 * sa;
+        camera.rotation.z += (Math.random() - 0.5) * 0.02 * sa;
+      }
 
       const dt = rawDt * (paused ? 0 : gameSpeed);
       if (battleRunning && dt > 0) {
-        battleTime += dt; aiTimer -= dt; if (aiTimer <= 0) { stepAI(); aiTimer = aiDiff==="hard"?0.8:1.3; }
+        battleTime += dt; aiTimer -= dt; aiCmdT = Math.max(0, aiCmdT - dt); if (aiTimer <= 0) { stepAI(); aiTimer = 0.30; }
         for (const sq of squads) {
           if (sq.dead) continue;
           const t = UNIT_TYPES[sq.type]; sq.cd -= dt; sq.moving = false;
@@ -4247,7 +4965,18 @@
             }
             continue;
           }
-          if (sq.routing) { sq.x += (sq.team === "ally" ? -1 : 1) * t.speed * 1.15 * dt; continue; }
+          if (sq.routing) {
+            // ★ v1.2 패주: 같은 높이 구역을 유지한 채 진영 밖으로 도주, 경계에 닿으면 이탈
+            sq.moving = true;
+            if (sq.onWall) {
+              sq.x = wallXPos(); sq.z += Math.sign(sq.z || 1) * t.speed * 1.15 * dt;
+              if (Math.abs(sq.z) > 16.5) { sq.dead = true; sq.routedOut = true; sq.men = 0; sq.hp = 0; sq.routing = false; sq.deathT = 0; sq.group.visible = false; if (sq.shadow) sq.shadow.visible = false; sq.lblEl.style.display = "none"; selectedIds.delete(sq.id); }
+              continue;
+            }
+            sq.x += (sq.team === "ally" ? -1 : 1) * t.speed * 1.25 * dt;
+            if (sq.x < -30.5 || sq.x > 30.5) { sq.dead = true; sq.routedOut = true; sq.men = 0; sq.hp = 0; sq.routing = false; sq.deathT = 0; sq.group.visible = false; if (sq.shadow) sq.shadow.visible = false; sq.lblEl.style.display = "none"; selectedIds.delete(sq.id); }
+            continue;
+          }
 
           // 3) 닫힌 성문 공격 (열리거나 파괴되면 통과 가능)
           //    성 내부로 진격 중인 보병은 성문을 두드리지 않고 성벽 사다리로 올라간다 (공성무기·기병만 성문 강타)
@@ -4263,7 +4992,11 @@
               playSfx(sq.type === "ram" ? "gate" : "siege", 0.75);
               spawnFloat(gate.x, 3.5, 0, `성문 -${Math.round(gd)}`, "#ffdf88");
               if (sq.type === "cav" && Math.random() < 0.4) playSfx("cav", 0.3);
-              if (gate.hp <= 0) { gate.broken = true; gate.open = true; if (gateMesh) gateMesh.visible = false; playSfx("gate", 0.95); showToast("💥 성문 돌파! 아군·적군 모두 성문으로 통과 가능!"); renderDock(); }
+              // ★ v1.2 성문 강타 충격: 화면 흔들림 + 먼지·파편
+              addShake(sq.type === "ram" ? 0.22 : sq.type === "catapult" ? 0.16 : 0.09, 0.24);
+              spawnDust(gate.x - interiorSign() * 0.7, 1.5, (Math.random() - 0.5) * 1.8, sq.type === "ram" ? 3 : 1, 0.7);
+              if (sq.type === "ram") spawnSparks(gate.x - interiorSign() * 0.4, 1.6, 0, 3, 0xffc46a);
+              if (gate.hp <= 0) { onGateBroken(); showToast("💥 성문 돌파! 아군·적군 모두 성문으로 통과 가능!"); renderDock(); }
             }
             continue;
           }
@@ -4299,12 +5032,7 @@
             // 닫힌 성문: 수비측은 성 밖으로 나갈 수 없다
             if (isDefenderSide(sq.team)) { sq.x = wx + sign * 1.55; sq.z = Math.max(-14, Math.min(14, nz)); return; }
             // 공격측 보병: 사다리를 걸고 자동 등반
-            if (isInfantryType(sq.type)) {
-              const lz = nearestWallZ((sq.z + nz) / 2);
-              const bx = wx - sign * 1.7, tx = wx - sign * 0.15;
-              if (!ladders.some(l => Math.abs(l.z - lz) < 1.7)) { addLadder3D(bx, tx, lz); showToast(`🪜 ${t.name} 사다리 설치 — 성벽 등반!`); }
-              sq.x = wx - sign * 1.35; sq.z = lz; sq.climbP = 0.02; sq.moveOrder = false; sq.moving = true; return;
-            }
+            if (isInfantryType(sq.type)) { startLadderClimb(sq, nearestWallZ((sq.z + nz) / 2)); return; }
             // 기병·공성무기는 성벽을 넘지 못한다
             sq.x = wx - sign * 1.7; sq.z = Math.max(-14, Math.min(14, nz)); return;
           };
@@ -4324,10 +5052,39 @@
             if (d > 0.35) { const spd = t.speed * groundSpeedMul(sq); tryMove(sq.x + (dx / d) * spd * dt, sq.z + (dz / d) * spd * dt, dt); sq.moving = true; if (sq.type === "cav" && Math.random() < 0.07) playSfx("cav", 0.22); continue; }
             else sq.moveOrder = false;
           }
-          let tgt = sq.targetEnemyId ? squads.find(s => s.id === sq.targetEnemyId && !s.dead) : null;
+          // ★ v1.2 교전 규칙: 근접 병종은 같은 높이 구역(성벽 위/성 안/성 밖)의 적만 상대한다 — 원거리(궁·투석기)만 고저차 사격
+          const isRangedSq = sq.type === "archer" || sq.type === "catapult";
+          const validFoe = (s2) => s2 && !s2.dead && !s2.routing && s2.id !== sq.id;
+          let tgt = sq.targetEnemyId ? squads.find(s2 => s2.id === sq.targetEnemyId && validFoe(s2)) : null;
+          if (tgt && !isRangedSq && !sameMeleeTier(sq, tgt)) {
+            // 다른 높이의 적 — 같은 급의 적으로 전환, 없으면 사다리·계단·열린 성문으로 유도 (허공 휘두르기 방지)
+            const foeZ = tgt.z, foeX = tgt.x, foeZone = zoneOf(tgt);
+            sq.targetEnemyId = null; tgt = null;
+            const alt = squads.filter(s2 => validFoe(s2) && s2.team !== sq.team && sameMeleeTier(sq, s2))
+              .sort((a, b) => Math.hypot(a.x - sq.x, a.z - sq.z) - Math.hypot(b.x - sq.x, b.z - sq.z))[0];
+            if (alt) { sq.targetEnemyId = alt.id; tgt = alt; }
+            else if (isSiege()) {
+              const wx2 = wallXPos(), sign2 = interiorSign(), myZone = zoneOf(sq);
+              if (sq.onWall) { sq.moveOrder = false; }   // 성벽 위 근접병은 성벽을 지키며 같은 높이 적을 기다린다
+              else if (myZone === 0 && isInfantryType(sq.type) && !isDefenderSide(sq.team) && foeZone === 2) {
+                startLadderClimb(sq, nearestWallZ(foeZ)); continue;   // 공격측 보병 → 사다리 등반
+              } else if (myZone === 0 && foeZone === 1) {
+                if (gateOpenNow()) { sq.moveOrder = true; sq.targetX = foeX; sq.targetZ = foeZ; }
+                else if (!isDefenderSide(sq.team)) { sq.moveOrder = true; sq.targetX = wx2 - sign2 * 1.6; sq.targetZ = 0; }   // 성문 강타로 유도
+                else sq.moveOrder = false;
+              } else if (myZone === 1 && foeZone === 0) {
+                if (gateOpenNow()) { sq.moveOrder = true; sq.targetX = foeX; sq.targetZ = foeZ; }
+                else sq.moveOrder = false;
+              } else if (myZone === 0 && foeZone === 2) {
+                sq.moveOrder = true; sq.targetX = wx2 - sign2 * 1.6; sq.targetZ = 0;   // 기병·공성무기 → 성문 앞으로
+              } else if (myZone === 1 && foeZone === 2) {
+                sq.moveOrder = false;
+              }
+            }
+          }
           if (!tgt) {
-            const near = squads.filter(s => s.team !== sq.team && !s.dead).sort((a, b) => Math.hypot(a.x - sq.x, a.z - sq.z) - Math.hypot(b.x - sq.x, b.z - sq.z))[0];
-            if (near && Math.hypot(near.x - sq.x, near.z - sq.z) <= (sq.type === "archer" || sq.type === "catapult" ? t.range + 2 : 5.5 + 1.35)) tgt = near;
+            const near = squads.filter(s2 => s2.team !== sq.team && validFoe(s2) && (isRangedSq || sameMeleeTier(sq, s2))).sort((a, b) => Math.hypot(a.x - sq.x, a.z - sq.z) - Math.hypot(b.x - sq.x, b.z - sq.z))[0];
+            if (near && Math.hypot(near.x - sq.x, near.z - sq.z) <= (isRangedSq ? t.range + 2 : 5.5 + 1.35)) tgt = near;
           }
           if (tgt) {
             const d = Math.hypot(tgt.x - sq.x, tgt.z - sq.z);
@@ -4361,7 +5118,26 @@
                 if (sq.type === "cav" && Math.random() < 0.07) playSfx("cav", 0.24);
               }
             }
+          } else if (!isRangedSq && isSiege() && !sq.onWall && !sq.desc && !(sq.climbP > 0 && sq.climbP < 1) && zoneOf(sq) === 0 && !isDefenderSide(sq.team) && !sq.moveOrder && sq.team === "ally") {
+            // ★ v1.2: 같은 높이 적이 없고 성벽 위에 적이 있으면 스스로 사다리를 걸고 오른다 / 기병·충차는 성문으로
+            const wallFoe = squads.some(s2 => s2.team !== sq.team && !s2.dead && !s2.routing && s2.onWall && Math.abs(s2.z - sq.z) < 7);
+            const groundFoe = squads.some(s2 => s2.team !== sq.team && !s2.dead && !s2.routing && !s2.onWall && zoneOf(s2) === 0 && Math.hypot(s2.x - sq.x, s2.z - sq.z) < 9);
+            if (isInfantryType(sq.type)) { if (wallFoe && !groundFoe) startLadderClimb(sq, nearestWallZ(sq.z)); }
+            else if ((sq.type === "ram" || sq.type === "cav") && !groundFoe) { sq.targetEnemyId = null; sq.moveOrder = true; sq.targetX = wallXPos() - interiorSign() * 1.6; sq.targetZ = 0; }
           }
+        }
+        // ★ v1.2 기병 돌격 감지: 프레임당 실제 이동 속도로 돌진 지속 시간 누적 + 돌진 흙먼지
+        for (const sq of squads) {
+          if (sq.dead) continue;
+          const pdx = sq.x - (sq.px === undefined ? sq.x : sq.px), pdz = sq.z - (sq.pz === undefined ? sq.z : sq.pz);
+          sq.px = sq.x; sq.pz = sq.z;
+          if (sq.type !== "cav" || sq.routing || sq.onWall || sq.desc) { sq.chargeRun = 0; continue; }
+          if ((sq.chargeCd || 0) > 0) sq.chargeCd = Math.max(0, sq.chargeCd - dt);
+          const spdC = dt > 0 ? Math.hypot(pdx, pdz) / dt : 0;
+          if (spdC > 2.5) {
+            sq.chargeRun = Math.min(3, (sq.chargeRun || 0) + dt);
+            if (sq.chargeRun > 0.35 && Math.random() < 0.22) spawnDust(sq.x, unitY(sq), sq.z, 1, 0.7);
+          } else sq.chargeRun = Math.max(0, (sq.chargeRun || 0) - dt * 1.8);
         }
         for (let i = arrows.length - 1; i >= 0; i--) {
           const a = arrows[i];
@@ -4385,12 +5161,25 @@
                 const cdv = Math.round(55 * cdm); gate.hp = Math.max(0, gate.hp - cdv);
                 playSfx("siege", 0.7); spawnFloat(gate.x, 3.5, 0, `투석 -${cdv}`, "#ffdf88");
                 spawnDust(gate.x, 0.6, 0, 2, 0.8); spawnSparks(gate.x, 1.4, 0, 3, 0xffd27a);
-                if (gate.hp <= 0) { gate.broken = true; gate.open = true; if (gateMesh) gateMesh.visible = false; playSfx("gate", 0.95); showToast("💥 성문 돌파!"); }
+                addShake(0.30, 0.30); spawnEmbers(gate.x - interiorSign() * 0.5, 1.5, 0, 3);
+                if (gate.hp <= 0) { onGateBroken(); showToast("💥 성문 돌파!"); }
               }
             } else if (a.toSq) {
               applyDamage(a.fromSq, a.toSq, true, !!a.boulder, a.dmgMul || 1, !!a.volley);
               spawnDust(a.tx, a.ty, a.tz, a.volley ? 1 : 2, a.volley ? 0.34 : 0.8);
               if (a.volley && Math.random() < 0.30) spawnSparks(a.tx, a.ty + 0.25, a.tz, 1, 0xd9c9a8);
+              if (a.volley) {
+                // ★ v1.2 전장 흔적: 꽂힌 화살 (풀링, 전투 내내 남음)
+                if (Math.random() < 0.5 && !a.toSq.onWall) spawnStuckArrow(a.tx, a.tz);
+              } else if (a.boulder) {
+                // ★ v1.2 투석탄 착탄: 화면 흔들림 + 잿자국(스코치) + 먼지·불티
+                const gy = terrainHeight(a.tx, a.tz);
+                addShake(0.34, 0.34);
+                spawnScorch(a.tx, a.tz);
+                spawnDust(a.tx, gy, a.tz, 5, 1.5);
+                spawnEmbers(a.tx, gy + 0.3, a.tz, 4);
+                callout("투석 명중!", "danger", 1.4);
+              }
             }
             arrows.splice(i, 1);
           }
@@ -4420,10 +5209,16 @@
         for (let i = 0; i < pos.count; i++) {
           const bx = base[i * 3], by = base[i * 3 + 1];
           const k = Math.max(0, Math.min(1, (bx + 0.56) / 1.12));
-          pos.setZ(i, base[i * 3 + 2] + Math.sin(animT * 5.2 + by * 2.4 + bx * 3.1 + b.phase) * 0.17 * k);
+          // ★ v1.2: 겹파동 + 끝단 흔들림 — 살아있는 천의 물결
+          const wv = Math.sin(animT * 5.8 + by * 2.6 + bx * 3.4 + b.phase) * 0.20 + Math.sin(animT * 9.6 + by * 5.2 + b.phase * 1.7) * 0.055;
+          pos.setZ(i, base[i * 3 + 2] + wv * k);
+          pos.setY(i, base[i * 3 + 1] - k * k * 0.05 + Math.sin(animT * 4.2 + bx * 4.4 + b.phase) * 0.035 * k);
         }
         pos.needsUpdate = true;
       }
+
+      // ★ v1.2 대기 입자·화로 불꽃·성문 파손 단계 갱신
+      updateGateFx(rawDt);
 
       // 3D 모델 위치·보행 애니메이션 & 라벨·접촉 그림자 동기화
       let selCenter = null;
@@ -4468,11 +5263,14 @@
         }
         const flash = (sq.hitFlashT || 0) > 0;
         if (flash && !SMAT_SOLDIER_HIT) SMAT_SOLDIER_HIT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.45, metalness: 0.2, emissive: 0xff4a33, emissiveIntensity: 0.95 });
+        // ★ v1.2 패주 부대: 하얗게 번쩍이는 깨진 사기 연출
+        if (sq.routing && !SMAT_SOLDIER_ROUT) SMAT_SOLDIER_ROUT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.6, metalness: 0.1, emissive: 0xffffff, emissiveIntensity: 0.6 });
+        if (SMAT_SOLDIER_ROUT) SMAT_SOLDIER_ROUT.emissiveIntensity = 0.28 + 0.5 * (0.5 + 0.5 * Math.sin(animT * 22));
         if (sq.soldiers.length) sq.soldiers.forEach((m, i) => {
           const bx = m.userData.bx || 0, bz = m.userData.bz || 0;
           const vary = 0.72 + 0.28 * Math.sin(i * 2.17 + (sq.atkSeed || 0));
           const jt = sq.hitT > 0 ? Math.sin(animT * 42 + i * 1.7) * 0.045 * (sq.hitT / 0.26) : 0;
-          if (m.userData.body) { const wantM = flash ? SMAT_SOLDIER_HIT : SMAT_SOLDIER; if (m.userData.body.material !== wantM) m.userData.body.material = wantM; }
+          if (m.userData.body) { const wantM = flash ? SMAT_SOLDIER_HIT : (sq.routing ? SMAT_SOLDIER_ROUT : SMAT_SOLDIER); if (m.userData.body.material !== wantM) m.userData.body.material = wantM; }
           if (m.userData.legs) {   // 기병: 질주 다리 + 돌진 상체 기울기
             const g = sq.moving ? 0.62 : (sq.atkT > 0 ? 0.22 : 0.05), ph = animT * 14 + i * 1.3;
             m.userData.legs[0].rotation.x = Math.sin(ph) * g; m.userData.legs[1].rotation.x = Math.sin(ph + Math.PI) * g;
@@ -4506,12 +5304,16 @@
         const sp = toScreen(sq.x, y + 2.35, sq.z);
         if (sp) {
           sq.lblEl.style.display = "block"; sq.lblEl.style.left = sp.x + "px"; sq.lblEl.style.top = sp.y + "px";
-          sq.lblEl.className = "sq-lbl" + (sq.team === "enemy" ? " enemy" : "") + (sq.onWall ? " wall" : "") + (lockSq && lockSq.id === sq.id ? " targeted" : "");
+          sq.lblEl.className = "sq-lbl" + (sq.team === "enemy" ? " enemy" : "") + (sq.onWall ? " wall" : "") + (lockSq && lockSq.id === sq.id ? " targeted" : "") + (sq.routing ? " routing" : (sq.morale < 45 ? " shaken" : ""));
           const cnt = (sq.type === "ram" || sq.type === "catapult") ? "" : ` ${sq.men}명`;
           const act = (sq.climbP > 0 && sq.climbP < 1) ? `<div class="act-line">🪜 등반 ${Math.round(sq.climbP * 100)}%</div>`
             : sq.desc ? `<div class="act-line">${sq.desc.phase === "toStair" ? "🪜 계단으로 이동" : sq.desc.phase === "down" ? "⬇ 계단 하강" : "⬇ 성 안 진입"}</div>`
             : (sq.afterClimb && isSiege() && !sq.onWall ? `<div class="act-line">🪜 사다리로 이동</div>` : "");
-          sq.lblEl.innerHTML = `${UNIT_TYPES[sq.type].ico}${UNIT_TYPES[sq.type].name}${cnt}${sq.onWall ? "🧱" : ""}${act}<div class="hpbar"><i style="width:${Math.max(0, sq.hp / sq.maxHp * 100)}%"></i></div>`;
+          // ★ v1.2 사기 바 + 상태 표시 (동요 / 패주!)
+          const showMor = sq.type !== "ram" && sq.type !== "catapult";
+          const morHtml = showMor ? `<div class="mbar"><i style="width:${Math.max(0, Math.min(100, sq.morale))}%"></i></div>` : "";
+          const cue = sq.routing ? `<div class="state-cue">🏳 패주!</div>` : (showMor && sq.morale < 45 ? `<div class="state-cue" style="color:#ffb37a">동요</div>` : "");
+          sq.lblEl.innerHTML = `${UNIT_TYPES[sq.type].ico}${UNIT_TYPES[sq.type].name}${cnt}${sq.onWall ? "🧱" : ""}${act}<div class="hpbar"><i style="width:${Math.max(0, sq.hp / sq.maxHp * 100)}%"></i></div>${morHtml}${cue}`;
         } else sq.lblEl.style.display = "none";
       }
       if (gate && gate.lblEl) {
@@ -4685,6 +5487,8 @@
       DPR = Math.min(devicePixelRatio || 1, low ? 1.0 : 1.75);
       renderer.setPixelRatio(DPR); renderer.setSize(W, H);
       sun.castShadow = !low; renderer.shadowMap.enabled = !low;
+      rimLight.intensity = low ? 0.22 : 0.40; coolFill.intensity = low ? 0.16 : 0.28;
+      if (atmo) atmo.visible = !low;
       const ms = low ? 1024 : 2048;
       if (sun.shadow.mapSize.x !== ms) {
         sun.shadow.mapSize.set(ms, ms);
@@ -4950,7 +5754,7 @@
       river: {
         id: "river", name: "하천 도하", badge: "🌊 하천 도하", desc: "중앙 하천 + 나무다리 2곳 — 길목 사수에 유리",
         height(x, z) { const d = Math.abs(x - riverCenter(z)); let h = d < 2.4 ? -Math.cos((d / 2.4) * (Math.PI / 2)) * 1.1 : 0; h += Math.sin(x * 0.12) * Math.cos(z * 0.12) * 0.22; return h; },
-        colorAt(x, z, h) { if (Math.abs(x - riverCenter(z)) < 2.0) return 0x9a8c62; if (h > 0.2) return 0x769853; return 0x88aa62; },
+        colorAt(x, z, h) { const d = Math.abs(x - riverCenter(z)); if (d < 2.0) return 0x9a8c62; if (d < 3.2) return 0xb0a170; if (h > 0.2) return 0x769853; return 0x88aa62; },
         showWater: true, bridges: [{ z: 1, w: 5.6, d: 2.7 }, { z: -9, w: 5.6, d: 2.7 }],
         isBridge(x, z) { return (Math.abs(z - 1) < 1.5 || Math.abs(z + 9) < 1.3) && Math.abs(x - riverCenter(z)) < 2.8; },
         isWater(x, z) { return !this.isBridge(x, z) && Math.abs(x - riverCenter(z)) < 1.9; },
@@ -4969,7 +5773,7 @@
       valley: {
         id: "valley", name: "산악 협곡", badge: "⛰ 산악 협곡", desc: "양쪽 높은 능선 + 좁은 계곡 — 궁병 고지 사거리 ↑",
         height(x, z) { const sz = Math.abs(z); let h = sz > 4.6 ? Math.min(4.6, Math.pow((sz - 4.6) / 8.5, 1.25) * 5.2) : 0; h += Math.exp(-((x + 13) ** 2 + (z + 9) ** 2) / 58) * 0.3 + Math.sin(x * 0.13) * Math.cos(z * 0.17) * 0.16; return h; },
-        colorAt(x, z, h) { return h > 2.6 ? 0x5d7a44 : h > 1.1 ? 0x6c8c4b : 0x88aa62; },
+        colorAt(x, z, h) { return h > 3.4 ? 0x878573 : h > 2.6 ? 0x5d7a44 : h > 1.1 ? 0x6c8c4b : 0x88aa62; },
         showWater: false, bridges: [], archerHighBonus: true,
         speedMul(sq) { return terrainHeight(sq.x, sq.z) > 2.2 && sq.type === "cav" ? 0.72 : 1; },
         decor(worldGroup, gh) {
@@ -4985,7 +5789,7 @@
       hills: {
         id: "hills", name: "구릉 초원", badge: "⛰ 구릉 초원", desc: "완만한 두 구릉 — 고지 점령이 승부처",
         height(x, z) { let h = Math.exp(-((x + 13) ** 2 + (z + 9) ** 2) / 58) * 3.2 + Math.exp(-((x - 14) ** 2 + (z - 8) ** 2) / 62) * 3.0; h += Math.sin(x * 0.12) * Math.cos(z * 0.12) * 0.24; return h; },
-        colorAt(x, z, h) { return h > 1.8 ? 0x648347 : h > 0.7 ? 0x769853 : 0x88aa62; },
+        colorAt(x, z, h) { return h > 2.7 ? 0x8d8b7a : h > 1.8 ? 0x648347 : h > 0.7 ? 0x769853 : 0x88aa62; },
         showWater: false, bridges: [], archerHighBonus: true,
         decor(worldGroup, gh) {
           const leafMat = new THREE.MeshStandardMaterial({ color: 0x396b3b, flatShading: true });
@@ -5386,6 +6190,114 @@
       });
     }
 
+    // ★ v1.2 구휼(救恤): 군량 80(부족 시 금 60)으로 민심 +14 · 전쟁 피로 −10 · 민란 기운 진정, 2계절 쿨다운
+    function applyRelief() {
+      if (!camp) return { ok: false, msg: "캠페인 없음" };
+      if ((camp.reliefCd || 0) > 0) return { ok: false, msg: `구휼은 아직 준비 중입니다 (대기 ${camp.reliefCd}계절)` };
+      let paid = "";
+      if (camp.food >= 80) { camp.food -= 80; paid = "군량 80"; }
+      else if (camp.gold >= 60) { camp.gold -= 60; paid = "금 60"; }
+      else return { ok: false, msg: "구휼에는 군량 80 또는 금 60이 필요합니다." };
+      const wasUnrest = camp.unrest || 0;
+      camp.order = Math.min(100, camp.order + 14);
+      camp.warFatigue = Math.max(0, (camp.warFatigue || 0) - 10);
+      camp.unrest = 0;
+      camp.reliefCd = 2;
+      diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · 내치: 구휼 개창 (${paid}) — 민심 +14 · 전쟁 피로 −10${wasUnrest ? " · 민란 기운 진정" : ""}`);
+      return { ok: true, msg: `구휼 실시! (${paid} → 민심 +14 · 전쟁 피로 −10${wasUnrest ? " · 민란 기운 진정" : ""} · 쿨다운 2계절)` };
+    }
+    // ★ v1.2 계절 궁중 변고 — 2지선다 (2턴째부터 계절 넘김 시 35% 확률, 다른 모달·침공·엔딩과 겹치지 않음)
+    const SEASON_EVENTS = [
+      { id: "drought", ico: "🌾", title: "가뭄 (흉년)", desc: "긴 가뭄으로 논밭이 말라 갈라집니다. 곳간이 비어 가는데 백성들의 원성이 높습니다.",
+        choices: [
+          { label: "① 창고를 열어 백성을 먹인다", hint: "군량 −70 → 민심 +10", can: c => c.food >= 70, apply: c => { c.food -= 70; c.order = Math.min(100, c.order + 10); return "가뭄 속 구휼 — 민심 +10"; } },
+          { label: "② 세금을 독촉해 곡식을 걷는다", hint: "군량 +60 · 민심 −9", apply: c => { c.food += 60; c.order = Math.max(0, c.order - 9); return "독촉 징수 — 군량 +60 · 민심 −9"; } }
+        ] },
+      { id: "harvest", ico: "🌾", title: "대풍 (풍년)", desc: "올해는 비와 햇볕이 고루 들어 들판이 황금빛으로 물들었습니다.",
+        choices: [
+          { label: "① 곳간에 차곡차곡 비축한다", hint: "군량 +120", apply: c => { c.food += 120; return "풍년 비축 — 군량 +120"; } },
+          { label: "② 풍년 잔치를 열어 백성을 위로한다", hint: "군량 +50 · 민심 +9", apply: c => { c.food += 50; c.order = Math.min(100, c.order + 9); return "풍년 잔치 — 군량 +50 · 민심 +9"; } }
+        ] },
+      { id: "plague", ico: "🦠", title: "역병", desc: "성안에 역병이 돌기 시작했습니다. 환자가 늘어 백성들이 불안해합니다.",
+        choices: [
+          { label: "① 약재를 사서 방역한다", hint: "금 −50 → 민심 +6 · 전쟁 피로 −4", can: c => c.gold >= 50, apply: c => { c.gold -= 50; c.order = Math.min(100, c.order + 6); c.warFatigue = Math.max(0, (c.warFatigue || 0) - 4); return "방역 성공 — 민심 +6"; } },
+          { label: "② 성문을 봉쇄하고 방치한다", hint: "금 0 · 민심 −9", apply: c => { c.order = Math.max(0, c.order - 9); return "봉쇄 — 민심 −9"; } }
+        ] },
+      { id: "caravan", ico: "🐫", title: "변방 상단 도착", desc: "서역과 당을 오가는 상단이 변방에 당도해 교역을 청합니다.",
+        choices: [
+          { label: "① 세를 받고 장삿길을 열어준다", hint: "금 +55 · 민심 −4", apply: c => { c.gold += 55; c.order = Math.max(0, c.order - 4); return "교역세 — 금 +55 · 민심 −4"; } },
+          { label: "② 백성에게 곡식을 싸게 푼다", hint: "군량 +70 · 금 −20", can: c => c.gold >= 20, apply: c => { c.gold -= 20; c.food += 70; return "싼 곡식 — 군량 +70"; } }
+        ] },
+      { id: "bandits", ico: "🏴", title: "산적 출몰", desc: "산적 떼가 변경 마을을 약탈하고 있습니다. 백성들이 군사를 애타게 기다립니다.",
+        choices: [
+          { label: "① 군사를 보내 토벌한다", hint: "군량 −45 → 민심 +9 · 전쟁 피로 +3", can: c => c.food >= 45, apply: c => { c.food -= 45; c.order = Math.min(100, c.order + 9); c.warFatigue = Math.min(100, (c.warFatigue || 0) + 3); return "산적 토벌 — 민심 +9"; } },
+          { label: "② 눈감고 지나간다", hint: "민심 −8", apply: c => { c.order = Math.max(0, c.order - 8); return "방치 — 민심 −8"; } }
+        ] },
+      { id: "artisan", ico: "🔨", title: "명장·장인 방문", desc: "이름 높은 성벽 장인이 성문을 두드립니다. 대가가 만만치 않습니다.",
+        choices: [
+          { label: "① 장인을 우대해 성벽을 손본다", hint: "금 −50 → 가장 약한 국경 성벽 +1 (최대 3)", can: c => c.gold >= 50, apply: c => { c.gold -= 50; const t = boostWallCity(c); return t ? `${t.name} 성벽 Lv.${t.wall}(으)로 보강` : "보강할 성벽이 없어 금만 지출"; } },
+          { label: "② 장인 대신 명장을 보내 군사를 훈련시킨다", hint: "금 −40 → 최대 도시 병력 +30명", can: c => c.gold >= 40, apply: c => { c.gold -= 40; const t = addGarrison(c, 12, 10, 8, 0); return t ? `${t.name}에 병력 30명 합류` : "훈련 완료"; } }
+        ] },
+      { id: "wallreq", ico: "🧱", title: "성벽 보수 요청", desc: "변경 관리들이 낡은 성벽 보수를 청합니다. 지금은 일꾼이 부족합니다.",
+        choices: [
+          { label: "① 금을 들여 보수 공사를 벌인다", hint: "금 −70 → 국경 성벽 +1 (최대 3)", can: c => c.gold >= 70, apply: c => { c.gold -= 70; const t = boostWallCity(c); return t ? `${t.name} 성벽 Lv.${t.wall}(으)로 보강` : "보강할 성벽이 없어 금만 지출"; } },
+          { label: "② 백성을 동원한다", hint: "군량 −50 → 국경 성벽 +1 · 민심 −5", can: c => c.food >= 50, apply: c => { c.food -= 50; c.order = Math.max(0, c.order - 5); const t = boostWallCity(c); return t ? `${t.name} 성벽 보강 · 민심 −5` : "동원 완료 · 민심 −5"; } }
+        ] },
+      { id: "temple", ico: "🏯", title: "사찰 중창 불사", desc: "큰 절에서 중창 불사를 청합니다. 백성들의 마음이 불사에 쏠려 있습니다.",
+        choices: [
+          { label: "① 시주를 내어 불사를 돕는다", hint: "금 −45 → 민심 +10", can: c => c.gold >= 45, apply: c => { c.gold -= 45; c.order = Math.min(100, c.order + 10); return "중창 불사 — 민심 +10"; } },
+          { label: "② 국고가 부족해 거절한다", hint: "민심 −3", apply: c => { c.order = Math.max(0, c.order - 3); return "거절 — 민심 −3"; } }
+        ] }
+    ];
+    function boostWallCity(c) {
+      const own = c.cities.filter(x => x.owner === c.faction && (x.wall || 0) < 3);
+      if (!own.length) return null;
+      const border = own.filter(x => x.links.some(id => { const d = c.cities.find(z => z.id === id); return d && d.owner !== c.faction; }));
+      const pool = border.length ? border : own;
+      pool.sort((a, b) => (a.wall || 0) - (b.wall || 0) || totalTroops(a.army) - totalTroops(b.army));
+      pool[0].wall = Math.min(3, (pool[0].wall || 1) + 1);
+      return pool[0];
+    }
+    function addGarrison(c, sp, sh, ar, cv) {
+      const own = c.cities.filter(x => x.owner === c.faction);
+      if (!own.length) return null;
+      own.sort((a, b) => totalTroops(b.army) - totalTroops(a.army));
+      const t = own[0];
+      t.army.spear += sp; t.army.shield += sh; t.army.archer += ar; t.army.cav += cv;
+      return t;
+    }
+    let lastSeasonEventId = null;
+    function maybeSeasonEvent(force) {
+      if (!camp || appMode !== "map") return false;
+      if (!force && camp.stats && (camp.stats.turns || 0) < 2) return false;
+      const ov = document.getElementById("modalOverlay");
+      if (ov && ov.classList.contains("open")) return false;
+      if (!force && Math.random() > 0.35) return false;
+      if (!camp.cities.some(c => c.owner === camp.faction)) return false;
+      const pool = SEASON_EVENTS.filter(e => e.choices.some(ch => !ch.can || ch.can(camp)));
+      if (!pool.length) return false;
+      let ev = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && ev.id === lastSeasonEventId) ev = pool[(pool.indexOf(ev) + 1) % pool.length];
+      lastSeasonEventId = ev.id;
+      camp.seasonEventTurns = (camp.seasonEventTurns || 0) + 1;
+      openSeasonEventModal(ev);
+      return true;
+    }
+    function openSeasonEventModal(ev) {
+      const item = (c, i) => { const ok = !c.can || c.can(camp); return `<button class="opt-card" data-ev="${i}" style="text-align:left;${ok ? "" : "opacity:.42;cursor:default"}" ${ok ? "" : "disabled"}>${c.label}<br/><span style="font-size:9.5px;color:#b9b1a0">${c.hint || ""}${ok ? "" : " · 자원 부족"}</span></button>`; };
+      openModal(`<h2>${ev.ico} ${ev.title}</h2>\n        <p>${ev.desc}</p>\n        <div style="display:flex;flex-direction:column;gap:6px">${ev.choices.map(item).join("")}</div>`);
+      document.querySelectorAll("[data-ev]").forEach(b => b.onclick = () => {
+        const c = ev.choices[+b.dataset.ev];
+        if (!c) return;
+        if (c.can && !c.can(camp)) { showToast("자원이 부족합니다."); return; }
+        const res = c.apply(camp) || "";
+        camp.stats = camp.stats || { won: 0, lost: 0, casualties: 0, turns: 0 };
+        camp.stats.events = (camp.stats.events || 0) + 1;
+        diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · 궁중 변고: ${ev.title} — ${res}`);
+        saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); closeModal();
+        if (res) showToast(`📜 ${ev.title}: ${res}`);
+      });
+    }
     // ================= ★ v0.9: 내치 모달 (정책 3트랙 · 전쟁 피로도 · 군량 보급) =================
     function openDomesticModal() {
       if (!camp) return;
@@ -5418,6 +6330,8 @@
           ${track("commerce", "💰", "상업", "금화 수입 +18%/Lv · 교역 협정 수입 +20%/Lv", `금 +${18 * pol.commerce}% · 교역 +${20 * pol.commerce}%`)}
           ${track("industry", "🔨", "공업", "성벽 증축 −15%/Lv · 공성무기 동행 −12%/Lv · 수비 성문 내구 +12%/Lv · 공성력 +14%/Lv", `성벽비 −${15 * pol.industry}% · 공성무기 ${ramCost()}금 · 성문/공성력 +${12 * pol.industry}%`)}
           <div class="cp-row"><button class="sm-btn" id="pF">🌾 비상 농업장려 (50금 → 식량+90)</button><button class="sm-btn" id="pC">🏮 백성위로 (60금 → 민심+14)</button></div>
+          <button class="sm-btn gold" id="pR" style="width:100%;padding:8px 6px" title="군량 80(부족 시 금 60) · 민심 +14 · 전쟁 피로 −10 · 민란 진정 · 2계절 쿨다운" ${(camp.reliefCd || 0) > 0 ? "disabled" : ""}>🍚 구휼 · 창고 열기 — 군량 80 또는 금 60 → 민심 +14 · 피로 −10 · 민란 진정${(camp.reliefCd || 0) > 0 ? ` · 대기 ${camp.reliefCd}계절` : ""}</button>
+          ${(camp.unrest > 0 || camp.order <= 30) ? `<div class="pol-desc" style="color:#ffb37a">🔥 민란 기운${camp.unrest ? ` ${camp.unrest}/3` : ""} — 민심이 25 이하로 떨어지면 소요가 일어납니다. 구휼로 진정하세요.</div>` : ""}
           <div style="min-height:15px;font-size:10.5px;font-weight:800;color:#7ef0bd">${msg || ""}</div>
           <button class="cta sec" id="mC">닫기</button>`);
         document.getElementById("mC").onclick = closeModal;
@@ -5433,11 +6347,28 @@
         });
         document.getElementById("pF").onclick = () => { if (camp.gold < 50) return showToast("금화 부족"); camp.gold -= 50; camp.food += 90; saveCampaign(); updateMapHud(); draw("✅ 비상 농업장려: 식량 +90"); };
         document.getElementById("pC").onclick = () => { if (camp.gold < 60) return showToast("금화 부족"); camp.gold -= 60; camp.order = Math.min(100, camp.order + 14); saveCampaign(); updateMapHud(); draw("✅ 백성위로: 민심 +14"); };
+        document.getElementById("pR").onclick = () => { const r = applyRelief(); if (!r.ok) return showToast(r.msg); saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); showToast("🍚 " + r.msg); draw("✅ " + r.msg); };
       };
       draw("");
     }
 
     // ================= ★ v0.9: 외교 모달 (관계 5단계 · 선전포고 · 강화 · 교역 · 동맹 · 왜 원군 · 연표) =================
+    // ★ v1.2 외교 도발: 관계 −30(수치 환산) · 대상 2계절 격노(침공 유도) · 대상별 2계절 쿨다운 · 명분(전쟁 피로·민심) 손실 없음
+    const REL_NUM = { war: 0, hostile: 15, neutral: 40, friendly: 65, alliance: 90 };
+    function relFromNum(n) { return n >= 80 ? "alliance" : n >= 55 ? "friendly" : n >= 30 ? "neutral" : n > 0 ? "hostile" : "war"; }
+    function provokeFaction(f) {
+      if (!camp || f === camp.faction || f === "wa") return null;
+      camp.provokedCd = camp.provokedCd || {}; camp.provoked = camp.provoked || {};
+      if ((camp.provokedCd[f] || 0) > 0) return { blocked: true, cd: camp.provokedCd[f] };
+      const before = getRelation(camp.faction, f);
+      if (before === "war") return { blocked: true, war: true };
+      const cur = REL_NUM[before] !== undefined ? REL_NUM[before] : 40;
+      const after = relFromNum(Math.max(6, cur - 30));
+      setRelation(camp.faction, f, after);
+      camp.provoked[f] = 2; camp.provokedCd[f] = 2;
+      diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · ${FACTIONS[f].name}에 도발 사신을 보내 분노를 샀습니다`);
+      return { before, after };
+    }
     function openDiplomacyModal() {
       if (!camp) return;
       const draw = (msg) => {
@@ -5451,18 +6382,22 @@
             btns.push(`<button class="sm-btn" data-act="peace" data-f="${f}" ${!(rel === "war" || rel === "hostile") ? "disabled" : ""}>🕊 강화(휴전)</button>`);
             btns.push(`<button class="sm-btn ${tr ? "gold" : ""}" data-act="trade" data-f="${f}" ${tr || rel === "war" || rel === "hostile" ? "disabled" : ""}>📜 교역${tr ? " ✓" : " (30금)"}</button>`);
             btns.push(`<button class="sm-btn gold" data-act="ally" data-f="${f}" ${rel === "alliance" ? "disabled" : ""}>🤝 동맹${rel === "neutral" ? " (80금)" : ""}</button>`);
+            // ★ v1.2 도발: 관계 −30 · 침공 유도 · 명분 손실 없음 · 대상별 2계절 쿨다운
+            const pcd = (camp.provokedCd && camp.provokedCd[f]) || 0;
+            const prov = (camp.provoked && camp.provoked[f]) || 0;
+            btns.push(`<button class="sm-btn red" data-act="provoke" data-f="${f}" title="관계 -30 · 침공 유도 · 명분 손실 없음 · 대상별 2계절 쿨다운" ${rel === "war" || pcd > 0 ? "disabled" : ""}>😤 도발${pcd > 0 ? ` (대기 ${pcd}계절)` : prov > 0 ? ` · 격노 ${prov}계절` : ""}</button>`);
           } else {
             btns.push(`<button class="sm-btn ${tr ? "gold" : ""}" data-act="trade" data-f="wa" ${tr ? "disabled" : ""}>📜 왜 교역${tr ? " ✓" : " (40금)"}</button>`);
             btns.push(`<button class="sm-btn gold" data-act="warein" data-f="wa" ${camp.waCd > 0 ? "disabled" : ""}>⛵ 왜 원군 요청 (90금 → +40명)${camp.waCd > 0 ? ` · 대기 ${camp.waCd}계절` : ""}</button>`);
           }
           return `<div class="diplo-row">
-            <div class="diplo-head"><span><span class="dot" style="background:${FACTIONS[f].dot}"></span>${fname}${tr ? ` <span style="font-size:9px;color:#9fe0ff">교역 협정 중</span>` : ""}</span><span class="rel-badge" style="color:${ri.color}">${ri.ico} ${ri.name}</span></div>
+            <div class="diplo-head"><span><span class="dot" style="background:${FACTIONS[f].dot}"></span>${fname}${tr ? ` <span style="font-size:9px;color:#9fe0ff">교역 협정 중</span>` : ""}${(!isWa && (camp.provoked && camp.provoked[f])) ? ` <span style="font-size:9px;color:#ffb37a">😤 격노 ${camp.provoked[f]}계절</span>` : ""}</span><span class="rel-badge" style="color:${ri.color}">${ri.ico} ${ri.name}</span></div>
             <div class="diplo-btns">${btns.join("")}</div>
           </div>`;
         }).join("");
         const logs = (camp.diploLog || []).slice(-14).reverse().map(l => `<div><span class="lg-y">${l.y}년 ${SEASONS[l.s] || ""}</span>${l.t.replace(/^\d+년\s*\S+\s*·\s*/, "")}</div>`).join("") || `<div style="color:#9aa4b2">아직 외교 소식이 없습니다.</div>`;
         openModal(`<h2>🤝 외교 · 동맹과 전쟁</h2>
-          <p style="font-size:10px;color:#c9bfae">관계가 <b>전쟁 중</b>이면 AI가 매 계절 52%, <b>적대</b> 30%, <b>중립</b> 10% 확률로 출병합니다. 선전포고하면 상대의 동맹국이 자동으로 참전합니다.</p>
+          <p style="font-size:10px;color:#c9bfae">관계가 <b>전쟁 중</b>이면 AI가 매 계절 52%, <b>적대</b> 30%, <b>중립</b> 10% 확률로 출병합니다. 선전포고하면 상대의 동맹국이 자동으로 참전합니다.<br/><span style="color:#ffb37a">😤 도발: 관계 −30 · 다음 계절 침공 유도(요새·길목으로 끌어들여 역습) · 전쟁 피로·민심 손실 없음 · 대상별 2계절 쿨다운</span></p>
           <div style="display:flex;flex-direction:column;gap:5px">${rows}</div>
           <div class="lbl">📜 외교 연표 · 소식 로그</div>
           <div class="log-box">${logs}</div>
@@ -5499,6 +6434,12 @@
             setRelation(camp.faction, f, "alliance");
             scLog(`${FACTIONS[camp.faction].name}–${fname} 동맹 체결!`);
             m = `🤝 ${fname}와 동맹 체결! 이제 어느 쪽이 선전포고를 받으면 자동으로 참전합니다.`;
+          } else if (act === "provoke") {
+            const res = provokeFaction(f);
+            if (!res) return;
+            if (res.blocked) { showToast(res.war ? "이미 전쟁 중인 상대입니다." : `도발 사신이 아직 돌아오지 않았습니다 (대기 ${res.cd}계절).`); return; }
+            showToast(`😤 ${fname}에 도발 사신 파견 — 관계 ${REL_INFO[res.before].name} → ${REL_INFO[res.after].name}`);
+            m = `😤 ${fname}에 도발 사신을 보냈습니다 (관계 ${REL_INFO[res.before].name} → ${REL_INFO[res.after].name}). 다음 계절 격노한 침공을 유도합니다 — 성벽·길목에서 맞이하세요!`;
           } else if (act === "warein") {
             if (getRelation(camp.faction, "wa") === "war" || getRelation(camp.faction, "wa") === "hostile") return showToast("왜(倭)와 적대 관계입니다.");
             if (camp.gold < 90 || camp.waCd > 0) return showToast("금화 부족 또는 재요청 대기 중");
@@ -5684,6 +6625,11 @@
       money: camp ? Math.floor(camp.gold) : null, year: camp ? camp.year : null, season: camp ? camp.seasonIdx : null,
       scenario: camp ? camp.scenario : null, scenarioDone: camp ? camp.scenarioDone.slice() : [],
       selectedCityId, selectedPassId, mapActionMode, selectedIds: [...selectedIds],
+      provoked: camp ? Object.assign({}, camp.provoked) : null, provokedCd: camp ? Object.assign({}, camp.provokedCd) : null,
+      reliefCd: camp ? camp.reliefCd : null, unrest: camp ? camp.unrest : null, order: camp ? Math.round(camp.order) : null,
+      food: camp ? Math.floor(camp.food) : null, fatigue: camp ? Math.round(camp.warFatigue) : null, seasonEventTurns: camp ? (camp.seasonEventTurns || 0) : null,
+      relations: camp ? FACTIONS_WAR.concat(["wa"]).filter(f => f !== camp.faction).reduce((o, f) => { o[f] = getRelation(camp.faction, f); return o; }, {}) : null,
+      diploLog: camp ? (camp.diploLog || []).slice(-6) : [],
       mapCam: mCam ? { x: Math.round(mCam.x), y: Math.round(mCam.y), zoom: Math.round(mCam.zoom * 1000) / 1000 } : null,
       cities: camp ? camp.cities.map(c => ({ id: c.id, name: c.name, short: c.short, owner: c.owner, x: Math.round(c.x), y: Math.round(c.y), links: c.links.slice(), sea: c.links.filter(l => isSeaEdge(c.id, l)), army: totalTroops(c.army) })) : [],
       passes: camp ? camp.passes.map(p => ({ id: p.id, name: p.name, owner: p.owner, a: p.a, b: p.b, army: totalTroops(p.army) })) : [],
@@ -5728,12 +6674,44 @@
           return {
             t: Math.round(battleTime * 10) / 10, paused, gameSpeed, arrows: arrows.length, volleys: arrows.filter(a => a.volley).length, fx: fxParts.length,
             arrowPool: arrowPool.length, lockVisible: !!(lockRing && lockRing.visible), lineVisible: !!(atkLine && atkLine.visible),
-            squads: squads.map(s => ({ id: s.id, team: s.team, type: s.type, x: Math.round(s.x * 100) / 100, z: Math.round(s.z * 100) / 100, y: Math.round(unitY(s) * 100) / 100, onWall: !!s.onWall, climbP: Math.round((s.climbP || 0) * 100) / 100, desc: s.desc ? s.desc.phase : null, men: s.men, maxMen: s.maxMen, dead: !!s.dead, routing: !!s.routing, moving: !!s.moving, atkT: Math.round((s.atkT || 0) * 100) / 100, hitT: Math.round((s.hitT || 0) * 100) / 100, targetEnemyId: s.targetEnemyId, afterClimb: s.afterClimb || null, screen: (() => { const p = toScreen(s.x, unitY(s) + 0.6, s.z); return p ? { x: Math.round(p.x), y: Math.round(p.y) } : null; })() }))
+            shakeT: Math.round(shakeT * 100) / 100, aiCmdT: Math.round(aiCmdT * 100) / 100, gateStage: gate ? gate.vStage : null,
+            squads: squads.map(s => ({ id: s.id, team: s.team, type: s.type, x: Math.round(s.x * 100) / 100, z: Math.round(s.z * 100) / 100, y: Math.round(unitY(s) * 100) / 100, onWall: !!s.onWall, climbP: Math.round((s.climbP || 0) * 100) / 100, desc: s.desc ? s.desc.phase : null, men: s.men, maxMen: s.maxMen, dead: !!s.dead, routing: !!s.routing, morale: Math.round(s.morale), zone: zoneOf(s), chargeRun: Math.round((s.chargeRun || 0) * 100) / 100, moving: !!s.moving, atkT: Math.round((s.atkT || 0) * 100) / 100, hitT: Math.round((s.hitT || 0) * 100) / 100, targetEnemyId: s.targetEnemyId, afterClimb: s.afterClimb || null, screen: (() => { const p = toScreen(s.x, unitY(s) + 0.6, s.z); return p ? { x: Math.round(p.x), y: Math.round(p.y) } : null; })() }))
           };
         },
         wallClimbBtnVisible() { const b = document.getElementById("wallClimbBtn"); return !!b && !b.classList.contains("hidden"); },
         mapLook(x, y, zoom) { if (!mCam) return null; mCam.x = x; mCam.y = y; if (zoom) { const b = mapZoomBounds(); mCam.zoom = Math.max(b[0], Math.min(b[1], zoom)); } drawMap(); return { x: mCam.x, y: mCam.y, zoom: mCam.zoom }; },
-        mapPanBy(dx, dy) { if (!mCam) return null; mCam.x += dx; mCam.y += dy; drawMap(); return { x: mCam.x, y: mCam.y, zoom: mCam.zoom }; }
+        mapPanBy(dx, dy) { if (!mCam) return null; mCam.x += dx; mCam.y += dy; drawMap(); return { x: mCam.x, y: mCam.y, zoom: mCam.zoom }; },
+        // ★ v1.2 검증 훅
+        provokeOn(f) { return provokeFaction(f); },
+        openDiplo() { openDiplomacyModal(); },
+        openDomestic() { openDomesticModal(); },
+        relief() { return applyRelief(); },
+        maybeSeasonEvent(force) { return maybeSeasonEvent(!!force); },
+        openSeasonEventById(id) { const ev = SEASON_EVENTS.find(e => e.id === id); if (!ev) return false; openSeasonEventModal(ev); return true; },
+        seasonEventIds() { return SEASON_EVENTS.map(e => e.id); },
+        gateInfo() { return gate ? { hp: Math.round(gate.hp), maxHp: gate.maxHp, vStage: gate.vStage, calledHalf: !!gate.calledHalf, calledBroken: !!gate.calledBroken, broken: !!gate.broken } : null; },
+        damageGate(n) { if (gate) gate.hp = Math.max(0, gate.hp - n); },
+        fxInfo() {
+          return {
+            embers: fxParts.filter(p => p.kind === "ember").length, fxParts: fxParts.length,
+            scorch: fxPool.scorch.filter(m => m.visible).length, stuck: fxPool.stuck.filter(m => m.visible).length,
+            atmo: !!(atmo && atmo.visible), braziers: braziers.length,
+            callouts: calloutLog.slice(-14), shakeT: Math.round(shakeT * 100) / 100, shakeAmp: Math.round(shakeAmp * 100) / 100,
+            calloutShown: (document.getElementById("calloutBanner") || {}).textContent || "",
+            cracksVisible: gateFx ? gateFx.cracks.reduce((a, c) => a + c.meshes.filter(m => m.visible).length, 0) : 0,
+            fireVisible: gateFx ? gateFx.fire.filter(f => f.visible).length : 0
+          };
+        },
+        aiInfo() { return { diff: aiDiff, cmdT: Math.round(aiCmdT * 100) / 100, win: (AI_CADENCE[aiDiff] || AI_CADENCE.normal).win, log: aiCmdLog.slice(-18) }; },
+        teleport(id, x, z, onWall) { const s = squads.find(q => q.id === id); if (!s) return false; s.x = x; s.z = z; if (onWall !== undefined) s.onWall = !!onWall; s.px = undefined; s.pz = undefined; return true; },
+        setMorale(id, v) { const s = squads.find(q => q.id === id); if (!s) return false; s.morale = v; return true; },
+        hurt(id, dmg) { const s = squads.find(q => q.id === id); if (!s) return false; s.hp = Math.max(0.1, s.hp - dmg); s.men = Math.max(1, Math.ceil((s.hp / s.maxHp) * s.maxMen)); return true; },
+        orderMove(id, x, z) { const s = squads.find(q => q.id === id); if (!s) return false; s.targetEnemyId = null; s.moveOrder = true; s.targetX = x; s.targetZ = z; return true; },
+        forceRout(id) { const s = squads.find(q => q.id === id); if (!s) return false; damageMorale(s, 200); return !!s.routing; },
+        sameTier(a, b) { const s1 = squads.find(q => q.id === a), s2 = squads.find(q => q.id === b); if (!s1 || !s2) return null; return { same: sameMeleeTier(s1, s2), za: zoneOf(s1), zb: zoneOf(s2), ya: Math.round(unitY(s1) * 100) / 100, yb: Math.round(unitY(s2) * 100) / 100 }; },
+        zoneOf(id) { const s = squads.find(q => q.id === id); return s ? zoneOf(s) : null; },
+        moraleOf(id) { const s = squads.find(q => q.id === id); return s ? Math.round(s.morale) : null; },
+        stateOf(id) { const s = squads.find(q => q.id === id); if (!s) return null; return { id: s.id, team: s.team, type: s.type, x: Math.round(s.x * 100) / 100, z: Math.round(s.z * 100) / 100, zone: zoneOf(s), onWall: s.onWall, men: s.men, maxMen: s.maxMen, hp: Math.round(s.hp), morale: Math.round(s.morale), routing: !!s.routing, dead: !!s.dead, targetEnemyId: s.targetEnemyId, climbP: Math.round((s.climbP || 0) * 100) / 100, desc: s.desc ? s.desc.phase : null, chargeRun: Math.round((s.chargeRun || 0) * 100) / 100 }; }
       };
     }
 
