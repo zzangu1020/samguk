@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.3" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.4" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.3 (전술 지휘·성벽 수성·지도 가독성·전체화면 안정화)</title>
+  <title>삼국결전 3D · v1.4 (확장 전장·패주병 재집결·생산 대기열·항복 권고·인트로 개편)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -495,6 +495,190 @@
     .sq-lbl.gate.danger .hpbar i { background: #ff6b5e; }
     .sq-lbl.gate.burning { color: #ffb37a; animation: gateBurn 0.7s ease-in-out infinite; }
     @keyframes gateBurn { 0%,100% { text-shadow: 0 0 6px rgba(255,120,40,0.65), 0 1px 3px rgba(0,0,0,0.92); } 50% { text-shadow: 0 0 14px rgba(255,170,60,1), 0 1px 3px rgba(0,0,0,0.92); } }
+    /* ================= v1.4 additions ================= */
+    /* ── 인트로(타이틀) 3단계 · 한지·먹·금박 · 전환 모션 ── */
+    .title-panel.v14 { position: relative; max-width: 900px; max-height: 95vh; padding: 12px 18px 14px; gap: 8px;
+      background: linear-gradient(165deg, rgba(24,18,11,0.94) 0%, rgba(13,12,10,0.96) 46%, rgba(20,14,9,0.95) 100%);
+      border: 1.5px solid rgba(242,196,100,0.72); overflow: hidden;
+      box-shadow: 0 26px 70px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(255,230,160,0.10), inset 0 0 90px rgba(242,196,100,0.06); }
+    .title-panel.v14::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(242,196,100,0.28); border-radius: 10px; pointer-events: none; z-index: 2; }
+    .intro-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .intro-bg .ink-hill { position: absolute; bottom: -6%; left: -8%; right: -8%; height: 46%; opacity: 0.55; will-change: transform; transition: transform 0.25s ease-out; background:
+       radial-gradient(60% 100% at 22% 100%, rgba(8,9,10,0.95), rgba(8,9,10,0) 70%),
+       radial-gradient(52% 100% at 64% 100%, rgba(10,10,9,0.9), rgba(10,10,9,0) 72%),
+       radial-gradient(40% 80% at 92% 100%, rgba(12,11,8,0.85), rgba(12,11,8,0) 70%); }
+    .intro-bg .sun-disc { position: absolute; top: -26%; right: -8%; width: 52%; aspect-ratio: 1; border-radius: 50%;
+       background: radial-gradient(circle, rgba(224,88,52,0.30) 0%, rgba(224,88,52,0.12) 38%, rgba(224,88,52,0) 68%); animation: introSun 16s ease-in-out infinite alternate; }
+    .intro-bg .mist { position: absolute; left: -20%; width: 140%; height: 36%; border-radius: 50%; filter: blur(26px); opacity: 0.36;
+       background: radial-gradient(closest-side, rgba(226,206,160,0.30), rgba(226,206,160,0)); animation: introMist 26s linear infinite; }
+    .intro-bg .mist.m2 { top: 52%; animation-duration: 42s; animation-delay: -12s; opacity: 0.22; }
+    .intro-bg .mist.m1 { top: 12%; animation-duration: 30s; }
+    .intro-bg .mote { position: absolute; bottom: -6%; width: 4px; height: 4px; border-radius: 50%; background: #ffb45a; opacity: 0;
+       box-shadow: 0 0 8px 2px rgba(255,150,60,0.65); animation: introMote linear infinite; }
+    @keyframes introSun { from { transform: translateY(0) scale(1); } to { transform: translateY(4%) scale(1.06); } }
+    @keyframes introMist { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+    @keyframes introMote { 0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.8); } 12% { opacity: 0.9; } 70% { opacity: 0.55; } 100% { opacity: 0; transform: translate3d(var(--mx, 40px), -78vh, 0) scale(0.4); } }
+    .title-panel.v14 .title-head, .title-panel.v14 .menu-stage { position: relative; z-index: 1; }
+    .intro-seal { width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+      background: linear-gradient(160deg, #a52a22, #6c1712); border: 2px solid #f2c464; color: #ffe7a8; font-weight: 900; font-size: 14px; letter-spacing: -1px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.55), inset 0 0 10px rgba(0,0,0,0.35); text-shadow: 0 1px 2px rgba(0,0,0,0.7); line-height: 1.05; text-align: center; }
+    .title-brand { display: flex; align-items: center; gap: 10px; }
+    .title-brand h1 { margin: 0; font-size: 22px; letter-spacing: 1px;
+      background: linear-gradient(180deg, #fff3c8 0%, #f2c464 52%, #c8912f 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.7)); }
+    .title-brand .sub { font-size: 10px; color: #c8bda6; margin-top: 2px; letter-spacing: 0.2px; }
+    .title-brand h1 .ver { -webkit-text-fill-color: #ffe6a6; color: #ffe6a6; font-size: 10.5px; background: rgba(242,196,100,0.16); border: 1px solid rgba(242,196,100,0.55); border-radius: 999px; padding: 1px 7px; vertical-align: middle; margin-left: 6px; letter-spacing: 0; }
+    .menu-stage { min-height: 0; display: flex; flex-direction: column; }
+    .menu-view.v14 { gap: 9px; min-height: 0; overflow-y: auto; }
+    .menu-view.slide-in { animation: menuSlideIn 0.30s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+    .menu-view.slide-back { animation: menuSlideBack 0.30s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+    @keyframes menuSlideIn { 0% { opacity: 0; transform: translateX(38px) scale(0.985); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes menuSlideBack { 0% { opacity: 0; transform: translateX(-38px) scale(0.985); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+    .step-bar { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 900; color: #c9b686; letter-spacing: 0.3px; }
+    .step-bar .st { padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); color: #9e968a; }
+    .step-bar .st.on { border-color: #f2c464; color: #ffe7a8; background: rgba(242,196,100,0.18); }
+    .step-bar .st.done { border-color: rgba(242,196,100,0.45); color: #d8c28f; }
+    .step-bar .arr { opacity: 0.5; }
+    .menu-step-title.v14 { font-size: 13.5px; letter-spacing: 0.4px; color: #ffe4a0; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+    .menu-step-sub { font-size: 10px; color: #b9ae98; margin-top: -5px; }
+    .v14-main .main-menu-btns { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .menu-big.v14 { position: relative; min-height: 118px; border-radius: 14px; overflow: hidden; gap: 5px;
+      background: linear-gradient(180deg, rgba(54,40,22,0.88), rgba(20,16,11,0.94)); border: 1.5px solid rgba(242,196,100,0.42);
+      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s; }
+    .menu-big.v14::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 85% at 50% -18%, rgba(255,220,140,0.20), rgba(255,220,140,0) 58%); pointer-events: none; }
+    .menu-big.v14:hover { transform: translateY(-3px); border-color: #ffe39a; box-shadow: 0 10px 26px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,227,154,0.25); }
+    .menu-big.v14 .mb-ico { font-size: 30px; }
+    .menu-big.v14 .mb-t { font-size: 16px; letter-spacing: 0.5px; }
+    .menu-big.v14 .mb-d { font-size: 9.5px; color: #c5bca6; }
+    .menu-big.v14.scenario { background: linear-gradient(180deg, rgba(96,34,28,0.86), rgba(32,16,12,0.94)); }
+    .menu-big.v14.free { background: linear-gradient(180deg, rgba(22,74,52,0.86), rgba(12,28,22,0.94)); border-color: rgba(126,224,178,0.46); }
+    .menu-big.v14.skirmish { background: linear-gradient(180deg, rgba(30,54,92,0.86), rgba(13,20,34,0.94)); border-color: rgba(126,178,245,0.46); }
+    .menu-big.v14.event { background: linear-gradient(180deg, rgba(74,48,92,0.86), rgba(24,16,32,0.94)); border-color: rgba(196,160,255,0.46); }
+    .menu-big.v14.settings { background: linear-gradient(180deg, rgba(62,55,40,0.86), rgba(24,22,18,0.94)); }
+    .nation-grid.v14 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .nation-card.v14 { position: relative; min-height: 150px; padding: 12px 11px 11px; gap: 5px; border-radius: 14px; overflow: hidden;
+      border: 1.5px solid rgba(255,255,255,0.14); background: linear-gradient(180deg, rgba(38,32,24,0.86), rgba(16,14,11,0.94));
+      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s; }
+    .nation-card.v14::before { content: ""; position: absolute; inset: 0; background: radial-gradient(95% 70% at 50% 0%, var(--nc, rgba(242,196,100,0.24)), rgba(0,0,0,0) 66%); opacity: 0.9; pointer-events: none; }
+    .nation-card.v14:hover, .nation-card.v14.active { transform: translateY(-3px); border-color: var(--nc-line, #f2c464); box-shadow: 0 12px 28px rgba(0,0,0,0.5), inset 0 0 0 1px var(--nc-line, #f2c464); }
+    .nation-card.v14 .nc-seal { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #fff4d6;
+      background: var(--nc-seal, #7a1e19); border: 2px solid rgba(255,230,170,0.75); box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 0 12px rgba(0,0,0,0.35); text-shadow: 0 2px 3px rgba(0,0,0,0.6); position: relative; z-index: 1; }
+    .nation-card.v14 b { position: relative; z-index: 1; font-size: 17px; color: #fff0c4; letter-spacing: 0.5px; }
+    .nation-card.v14 span { position: relative; z-index: 1; font-size: 10px; color: #e6dcc8; font-weight: 800; line-height: 1.35; }
+    .nation-card.v14 em { position: relative; z-index: 1; font-size: 9.5px; color: #bfb49e; font-style: normal; line-height: 1.38; }
+    .nation-card.v14 .nc-tag { display: inline-block; align-self: flex-start; font-size: 8.5px; font-weight: 900; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.35); color: #efe3c4; }
+    .nation-card.v14[data-f="goguryeo"] { --nc: rgba(220,70,60,0.26); --nc-line: #ff9d96; --nc-seal: #8f1f1a; }
+    .nation-card.v14[data-f="baekje"] { --nc: rgba(46,160,110,0.26); --nc-line: #7be5b3; --nc-seal: #14533a; }
+    .nation-card.v14[data-f="silla"] { --nc: rgba(140,90,210,0.28); --nc-line: #d2b0ff; --nc-seal: #4b2676; }
+    .nation-card.v14[data-f="tang"] { --nc: rgba(60,120,210,0.28); --nc-line: #91c7ff; --nc-seal: #1d4377; }
+    .diff-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .diff-card { position: relative; text-align: left; padding: 12px 12px 11px; border-radius: 14px; cursor: pointer; color: var(--ink); display: flex; flex-direction: column; gap: 5px; min-height: 104px;
+      border: 1.5px solid rgba(255,255,255,0.15); background: linear-gradient(180deg, rgba(40,34,25,0.86), rgba(16,14,11,0.94)); transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s; }
+    .diff-card:hover { transform: translateY(-2px); border-color: rgba(255,227,154,0.8); }
+    .diff-card.active { border-color: var(--dc, #f2c464); box-shadow: 0 10px 26px rgba(0,0,0,0.5), inset 0 0 0 1px var(--dc, #f2c464); background: linear-gradient(180deg, rgba(84,58,22,0.6), rgba(24,18,12,0.94)); }
+    .diff-card .dc-head { display: flex; align-items: center; gap: 7px; font-size: 15.5px; font-weight: 900; color: #ffe8aa; }
+    .diff-card .dc-ico { font-size: 20px; }
+    .diff-card .dc-stars { font-size: 10px; letter-spacing: 2px; color: var(--dc, #f2c464); }
+    .diff-card .dc-desc { font-size: 10px; color: #cfc6b4; line-height: 1.42; font-weight: 700; }
+    .diff-card[data-diff="easy"] { --dc: #7ef0bd; }
+    .diff-card[data-diff="normal"] { --dc: #f2c464; }
+    .diff-card[data-diff="hard"] { --dc: #ff8b7d; }
+    .diff-layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 12px; min-height: 0; overflow: hidden; }
+    .diff-layout .pane { min-height: 0; }
+    .diff-foot { display: flex; gap: 8px; align-items: center; margin-top: auto; padding-top: 4px; }
+    .diff-foot .menu-back { padding: 9px 14px; font-size: 12px; }
+    .diff-foot .cta { flex: 1; padding: 11px 14px; font-size: 14px; letter-spacing: 0.5px; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+    .sc-summary { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.32); border: 1px solid rgba(242,196,100,0.32); border-radius: 10px; padding: 6px 9px; font-size: 10.5px; color: #eadfc6; margin-top: 8px; line-height: 1.45; }
+    .sc-summary .nc-seal.sm { width: 30px; height: 30px; font-size: 14px; border-radius: 8px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff4d6; border: 2px solid rgba(255,230,170,0.75); background: #333; }
+    .era-list.v14 { max-height: 128px; }
+    @media (max-width: 720px) {
+      .nation-grid.v14 { grid-template-columns: repeat(2, 1fr); }
+      .diff-cards { grid-template-columns: 1fr; }
+      .diff-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-height: 430px) and (orientation: landscape) {
+      .title-panel.v14 { padding: 7px 12px 8px; gap: 5px; }
+      .title-brand h1 { font-size: 18px; }
+      .intro-seal { width: 34px; height: 34px; font-size: 11px; border-radius: 8px; }
+      .title-brand .sub { display: none; }
+      .menu-step-title.v14 { font-size: 12px; }
+      .menu-step-sub { display: none; }
+      .menu-big.v14 { min-height: 70px; padding: 7px 6px; }
+      .menu-big.v14 .mb-ico { font-size: 20px; }
+      .menu-big.v14 .mb-t { font-size: 13px; }
+      .nation-card.v14 { min-height: 78px; padding: 7px 8px; gap: 2px; }
+      .nation-card.v14 .nc-seal { width: 28px; height: 28px; font-size: 14px; border-radius: 8px; }
+      .nation-card.v14 b { font-size: 13px; }
+      .nation-card.v14 em { display: none; }
+      .nation-card.v14 span { font-size: 9px; }
+      .diff-card { min-height: 64px; padding: 7px 8px; gap: 2px; }
+      .diff-card .dc-head { font-size: 13px; }
+      .diff-card .dc-desc { font-size: 9px; }
+      .diff-layout { grid-template-columns: 0.82fr 1.18fr; }
+      .era-list.v14 { max-height: 86px; }
+      .sc-summary { margin-top: 5px; font-size: 9.5px; padding: 4px 7px; }
+      .diff-foot .cta { padding: 7px 12px; font-size: 12px; }
+      .diff-foot .menu-back { padding: 7px 10px; font-size: 11px; }
+      .step-bar { font-size: 9px; }
+    }
+    /* ── v1.4 전투 HUD: 준비 시간 배너 · 재집결 표시 ── */
+    .prep-banner { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 24; pointer-events: none;
+      padding: 8px 22px; border-radius: 14px; font-size: 18px; font-weight: 900; letter-spacing: 1px; white-space: nowrap;
+      color: #ffe9a8; background: linear-gradient(180deg, rgba(24,18,10,0.9), rgba(12,10,7,0.94)); border: 1.5px solid rgba(242,196,100,0.85);
+      box-shadow: 0 10px 34px rgba(0,0,0,0.6), 0 0 26px rgba(242,196,100,0.22); text-shadow: 0 2px 2px rgba(0,0,0,0.8); }
+    .prep-banner b { color: #fff6d6; font-size: 24px; margin: 0 4px; }
+    .prep-banner.hidden { display: none !important; }
+    .prep-banner.go { animation: prepGo 0.9s ease-out forwards; }
+    @keyframes prepGo { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -64%) scale(0.96); } }
+    .sq-lbl .state-cue.rally { color: #8fd8ff; }
+    .sq-lbl.enemy .state-cue.rally { color: #ffb0a6; }
+    .sq-lbl .state-cue.chased { color: #ffb37a; }
+    @media (max-height: 430px) { .prep-banner { font-size: 14px; padding: 6px 16px; } .prep-banner b { font-size: 19px; } }
+    /* ── v1.4 생산 대기열 ── */
+    .prod-q { display: flex; flex-direction: column; gap: 3px; background: rgba(0,0,0,0.30); border: 1px solid rgba(92,229,168,0.34); border-radius: 8px; padding: 5px 6px; }
+    .prod-q-title { display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; font-weight: 900; color: #9df0c8; }
+    .prod-q-title span { color: #cfc2a4; font-weight: 800; }
+    .pq-row { display: grid; grid-template-columns: 16px 1fr auto 18px; align-items: center; gap: 4px; font-size: 9.5px; color: #e8e1cf; }
+    .pq-row .pq-ico { text-align: center; font-size: 12px; }
+    .pq-row .pq-name { font-weight: 800; white-space: nowrap; }
+    .pq-row .pq-turns { color: #9df0c8; font-weight: 900; font-size: 9px; white-space: nowrap; }
+    .pq-row .pq-bar { grid-column: 2 / 4; height: 3.5px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
+    .pq-row .pq-bar i { display: block; height: 100%; background: linear-gradient(90deg, #38c98e, #9df0c8); }
+    .pq-row .pq-x { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(255,130,120,0.55); background: rgba(120,30,26,0.55); color: #ffd2cc; font-size: 9px; font-weight: 900; cursor: pointer; padding: 0; line-height: 1; }
+    .rec-row { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 7px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); border-radius: 9px; padding: 5px 8px; }
+    .rec-row .rec-ico { font-size: 18px; text-align: center; }
+    .rec-row .rec-info { display: flex; flex-direction: column; gap: 1px; font-size: 11px; }
+    .rec-row .rec-info b { color: #fff2d2; font-size: 11.5px; }
+    .rec-row .rec-info small { font-size: 9px; color: #bfb6a2; font-weight: 700; }
+    .rec-row .rec-turns { color: #9df0c8; font-weight: 900; }
+    .rec-queue-box { display: flex; flex-direction: column; gap: 3px; background: rgba(0,0,0,0.28); border: 1px solid rgba(92,229,168,0.3); border-radius: 9px; padding: 6px 7px; }
+    /* ── v1.4 외교 모달: 연혁 잘림 수정 (2단 레이아웃 + 낮은 가로 뷰포트 대응) ── */
+    .modal-card > * { flex-shrink: 0; }
+    .modal-card.diplo { max-width: 780px; }
+    .modal-card.diplo .diplo-layout { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 10px; align-items: stretch; }
+    .modal-card.diplo .diplo-list { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .modal-card.diplo .diplo-side { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; }
+    .modal-card.diplo .log-box { max-height: 190px; min-height: 104px; }
+    .modal-card.diplo .diplo-power { font-size: 9px; color: #c9bfae; font-weight: 700; margin-left: 4px; }
+    @media (max-width: 700px) {
+      .modal-card.diplo .diplo-layout { grid-template-columns: 1fr; }
+      .modal-card.diplo .log-box { max-height: 120px; }
+    }
+    @media (max-height: 560px) and (orientation: landscape) {
+      .modal-card.diplo { max-width: 900px; max-height: 97vh; padding: 7px 12px; gap: 5px; }
+      .modal-card.diplo h2 { font-size: 13.5px; }
+      .modal-card.diplo p.diplo-intro { font-size: 8.8px !important; line-height: 1.35; }
+      .modal-card.diplo .diplo-layout { grid-template-columns: 1.16fr 0.84fr; gap: 8px; }
+      .modal-card.diplo .diplo-list { max-height: calc(97vh - 136px); overflow-y: auto; padding-right: 3px; }
+      .modal-card.diplo .diplo-side { height: calc(97vh - 136px); }
+      .modal-card.diplo .diplo-side .lbl { margin-top: 0; }
+      .modal-card.diplo .log-box { flex: 1; max-height: none; min-height: 96px; height: auto; font-size: 9.2px; line-height: 1.5; }
+      .modal-card.diplo .diplo-row { padding: 4px 6px; gap: 3px; }
+      .modal-card.diplo .diplo-head { font-size: 10.5px; }
+      .modal-card.diplo .diplo-btns .sm-btn { padding: 4px 3px; font-size: 9px; flex: 1 1 28%; }
+      .modal-card.diplo #mC { padding: 6px 10px; font-size: 11px; }
+      .modal-card.diplo .diplo-msg { min-height: 11px !important; font-size: 9.5px !important; }
+    }
   </style>
 </head>
 <body>
@@ -505,162 +689,133 @@
   <div class="status-toast" id="toast"></div>
   <div class="rotate-hint">🔄 폰을 가로로 돌리면 전장이 훨씬 넓게 보여요!</div>
 
-  <!-- ================= 타이틀 화면 (v1.0 · 대분류 → 중분류 2단 메뉴) ================= -->
+  <!-- ================= 타이틀 화면 (v1.4 · 3단계 인트로: 모드 → 나라 → 난이도) ================= -->
   <div class="overlay open" id="startOverlay">
-    <div class="title-panel v10">
+    <div class="title-panel v14">
+      <div class="intro-bg" aria-hidden="true"><div class="sun-disc"></div><i class="mist m1"></i><i class="mist m2"></i><div class="ink-hill"></div><div id="introMotes"></div></div>
       <div class="title-head">
         <div class="title-brand">
-          <h1>삼국결전 3D <span class="ver">v1.3</span></h1>
-          <div class="sub">7세기 삼국쟁패 · 32거점 확장 지도 · 3단계 전술 태세(고수/경계/자유) · 성벽 궁병 수성 · 전체화면(웹앱)</div>
+          <div class="intro-seal">三國<br/>決戰</div>
+          <div>
+            <h1>삼국결전 3D <span class="ver">v1.4</span></h1>
+            <div class="sub">7세기 삼국쟁패 · 확장 전장(1.45×) · 패주병 재집결 · 병력 생산 대기열 · 외교 항복 권고</div>
+          </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
           <button class="menu-link" id="btnTitleFullscreen" style="white-space:nowrap;font-size:10.5px;padding:6px 12px">⛶ 전체화면</button>
-          <button class="menu-back hidden" id="menuBackBtn">← 돌아가기</button>
+          <button class="menu-back hidden" id="menuBackBtn">← 이전</button>
         </div>
       </div>
-
-      <!-- 대분류 -->
-      <div class="menu-view menu-main" id="menuMain">
-        <div class="main-menu-btns">
-          <button class="menu-big scenario" id="btnMainScenario"><span class="mb-ico">📜</span><span class="mb-t">시나리오 모드</span><span class="mb-d">역사 사건과 함께 삼국쟁패</span></button>
-          <button class="menu-big free" id="btnMainFree"><span class="mb-ico">🗺️</span><span class="mb-t">자유 모드</span><span class="mb-d">고구려 · 백제 · 신라 · 당</span></button>
-          <button class="menu-big settings" id="btnMainSettings"><span class="mb-ico">⚙</span><span class="mb-t">설정</span><span class="mb-d">음악 · 효과음 · 화질</span></button>
-        </div>
-        <button class="cta resume-btn hidden" id="resumeCampaignBtn">▶ 이어하기 <span id="resumeInfo"></span></button>
-        <div class="menu-mini-links">
-          <button class="menu-link" id="btnMainEvent">⚔ 역사 전투</button>
-          <button class="menu-link" id="btnMainSkirmish">🏹 빠른 야전</button>
-        </div>
-      </div>
-
-      <!-- 중분류: 시나리오 모드 (1단계 세력 → 2단계 시대·난이도) -->
-      <div class="menu-view hidden" id="menuScenario">
-        <div id="scStep1">
-          <div class="menu-step-title">1단계 · 플레이할 세력을 선택하세요</div>
-          <div class="nation-grid" id="scFactionRow">
-            <button class="nation-card" data-f="goguryeo"><b>🔴 고구려</b><span>만주 · 요동 · 백두산 · 영동 북부</span><em>강철 기병과 산성, 연개소문의 시대</em></button>
-            <button class="nation-card" data-f="baekje"><span><b>🟢 백제</b></span><span>금강 · 남해 · 산둥 항로</span><em>수군과 외교, 의자왕의 남진</em></button>
-            <button class="nation-card" data-f="silla"><b>🟣 신라</b><span>낙동강 · 한강 · 영동</span><em>나당동맹과 김유신의 칼</em></button>
+      <div class="menu-stage">
+        <!-- 1단계: 타이틀 & 모드 선택 -->
+        <div class="menu-view menu-main v14 v14-main" id="menuMain">
+          <div class="main-menu-btns">
+            <button class="menu-big v14 scenario" id="btnMainScenario"><span class="mb-ico">📜</span><span class="mb-t">시나리오 모드</span><span class="mb-d">역사 사건과 함께 삼국쟁패</span></button>
+            <button class="menu-big v14 free" id="btnMainFree"><span class="mb-ico">🗺️</span><span class="mb-t">자유 모드</span><span class="mb-d">고구려 · 백제 · 신라 · 당</span></button>
+            <button class="menu-big v14 skirmish" id="btnMainSkirmish"><span class="mb-ico">🏹</span><span class="mb-t">빠른 야전</span><span class="mb-d">5가지 지형 실시간 3D 전투</span></button>
+            <button class="menu-big v14 event" id="btnMainEvent"><span class="mb-ico">⚔</span><span class="mb-t">역사 전투</span><span class="mb-d">사료로 검증한 주요 결전</span></button>
+            <button class="menu-big v14 settings" id="btnMainSettings"><span class="mb-ico">⚙</span><span class="mb-t">설정</span><span class="mb-d">음악 · 효과음 · 화질</span></button>
+            <button class="menu-big v14 resume hidden" id="resumeCampaignBtn" style="border-color:rgba(242,196,100,0.75)"><span class="mb-ico">▶</span><span class="mb-t">이어하기</span><span class="mb-d" id="resumeInfo"></span></button>
           </div>
-          <div class="lore-box" style="margin-top:8px;font-size:10px;color:#c9bfae">시대를 고르면 그 시점의 직전 역사 사건은 이미 지나간 것으로 처리되고, 선택한 핵심 사건부터 바로 펼쳐집니다.</div>
         </div>
-        <div id="scStep2" class="hidden">
-          <div class="sc2-head"><button class="menu-link" id="scStepBack">← 세력 다시 고르기</button><span class="sc-picked" id="scPickedName"></span></div>
-          <div class="sc2-grid">
+
+        <!-- 2단계: 나라 선택 -->
+        <div class="menu-view v14 hidden" id="menuNation">
+          <div class="step-bar"><span class="st done">1 모드</span><span class="arr">▸</span><span class="st on">2 나라</span><span class="arr">▸</span><span class="st">3 난이도</span></div>
+          <div class="menu-step-title v14" id="nationTitle">2단계 · 어느 나라로 천하를 노리시겠습니까?</div>
+          <div class="menu-step-sub" id="nationSub">4국의 문장과 특색을 살펴보고 선택하세요.</div>
+          <div class="nation-grid v14" id="scFactionRow">
+            <button class="nation-card v14" data-f="goguryeo"><div class="nc-seal">高</div><b>고구려</b><span>만주 · 요동 · 백두산 · 영동 북부</span><em>강철 기병과 산성, 연개소문의 시대. 기병 돌격과 산성 방어에 강합니다.</em><span class="nc-tag">🐎 기병 · 산성</span></button>
+            <button class="nation-card v14" data-f="baekje"><div class="nc-seal">百</div><b>백제</b><span>금강 · 남해 · 산둥 항로</span><em>수군과 외교, 의자왕의 남진. 교역 수입과 해로 원군이 강점입니다.</em><span class="nc-tag">⚓ 수군 · 외교</span></button>
+            <button class="nation-card v14" data-f="silla"><div class="nc-seal">新</div><b>신라</b><span>낙동강 · 한강 · 영동</span><em>나당동맹과 김유신의 칼. 궁병과 유연한 동맹으로 버팁니다.</em><span class="nc-tag">🏹 궁병 · 동맹</span></button>
+            <button class="nation-card v14" data-f="tang"><div class="nc-seal">唐</div><b>당나라</b><span>하북 · 산둥 · 중원 대륙</span><em>대륙의 제국. 압도적 물량과 성벽으로 동방을 압박합니다.</em><span class="nc-tag">🏰 대제국</span></button>
+          </div>
+        </div>
+
+        <!-- 3단계: 난이도 & 출정 -->
+        <div class="menu-view v14 hidden" id="menuDifficulty">
+          <div class="step-bar"><span class="st done">1 모드</span><span class="arr">▸</span><span class="st done">2 나라</span><span class="arr">▸</span><span class="st on">3 난이도</span></div>
+          <div class="menu-step-title v14">3단계 · 난이도를 고르고 출정하세요</div>
+          <div class="diff-layout">
             <div class="pane">
+              <div class="diff-cards" id="diffCards">
+                <button class="diff-card" data-diff="easy"><div class="dc-head"><span class="dc-ico">🌱</span>초급</div><div class="dc-stars">★☆☆</div><div class="dc-desc">적이 소극적이고 생산이 느립니다. 처음 삼국을 통일해 볼 때 추천합니다.</div></button>
+                <button class="diff-card active" data-diff="normal"><div class="dc-head"><span class="dc-ico">⚔</span>중급</div><div class="dc-stars">★★☆</div><div class="dc-desc">적이 꾸준히 징집하고 취약한 거점을 노려 다면으로 침공합니다. 표준 난이도.</div></button>
+                <button class="diff-card" data-diff="hard"><div class="dc-head"><span class="dc-ico">🔥</span>상급</div><div class="dc-stars">★★★</div><div class="dc-desc">적이 대규모로 몰아치고 빈틈을 가차 없이 파고듭니다. 한 치도 방심할 수 없습니다.</div></button>
+              </div>
+              <div class="sc-summary" id="diffSummary"></div>
+            </div>
+            <div class="pane" id="eraPane">
+              <div class="lbl">시나리오 시작 시기 · 핵심 사건</div>
               <div class="lore-box" id="scInfoBox"></div>
-              <div class="lbl">2단계 · 시작 시기 / 핵심 사건</div>
-              <div class="era-list" id="scEraList"></div>
+              <div class="era-list v14" id="scEraList"></div>
+              <div class="lore-box" id="scLoreBox"></div>
+            </div>
+          </div>
+          <div class="diff-foot">
+            <button class="menu-back" id="diffBackBtn">← 이전</button>
+            <button class="cta" id="startBattleBtn">출정하기!</button>
+          </div>
+        </div>
+
+        <!-- 설정 -->
+        <div class="menu-view v14 hidden" id="menuSettings">
+          <div class="menu-step-title v14">⚙ 설정</div>
+          <div class="settings-grid">
+            <div class="set-row"><span>🎵 배경음악 (BGM)</span><button class="tgl" id="setBgmOn">ON</button><input type="range" id="setBgmVol" min="0" max="100" value="35" /></div>
+            <div class="set-row"><span>🔊 효과음 (SFX)</span><button class="tgl" id="setSfxOn">ON</button><input type="range" id="setSfxVol" min="0" max="100" value="85" /></div>
+            <div class="set-row"><span>⛶ 전체화면 (웹앱)<br/><span style="font-size:9px;color:#c9bfae;font-weight:600">홈 화면에 추가하면 앱처럼 열림</span></span><button class="tgl" id="setFullscreen">전체화면</button></div>
+            <div class="set-row"><span>🖼 화질 (모바일 최적화)</span><button class="tgl" id="setQuality">고화질</button><span style="font-size:9.5px;color:#c9bfae;font-weight:600">절약: 해상도·그림자 경량</span></div>
+            <div class="set-row"><span>🗑 저장 데이터 초기화<br/><span style="font-size:9px;color:#c9bfae;font-weight:600">진행 중 캠페인·완료 기록·설정을 모두 삭제</span></span><button class="sm-btn red" id="setReset" style="min-width:76px">초기화</button></div>
+            <div id="setMsg" style="min-height:15px;font-size:10.5px;font-weight:800;color:#7ef0bd"></div>
+          </div>
+        </div>
+
+        <!-- 보조: 역사 전투 -->
+        <div class="menu-view v14 hidden" id="menuEvent">
+          <div class="menu-step-title v14">⚔ 역사 전투 · 사료로 검증한 주요 결전</div>
+          <div class="mode-two-col">
+            <div class="pane">
+              <div id="eventList" style="display:flex;flex-direction:column;gap:4px;max-height:190px;overflow-y:auto;"></div>
             </div>
             <div class="pane">
+              <div class="lore-box" id="evLoreBox"></div>
               <div class="lbl">난이도</div>
               <div class="pill-row">
                 <button class="pill" data-diff="easy">초급</button>
                 <button class="pill active" data-diff="normal">중급</button>
-                <button class="pill" data-diff="hard">고급</button>
+                <button class="pill" data-diff="hard">상급</button>
               </div>
-              <div class="lore-box" id="scLoreBox"></div>
-              <div class="lbl sc-ev-lbl">계절마다 불어닥치는 역사 사건</div>
-              <div class="sc-ev-list" id="scEventList"></div>
               <div style="margin-top:auto;padding-top:4px;">
-                <button class="cta" id="startScenarioBtn">📜 출진 → 전략 지도</button>
+                <button class="cta" id="startEventBtn">부대 수·인원 편성 → 3D 출진</button>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- 중분류: 자유 모드 -->
-      <div class="menu-view hidden" id="menuFree">
-        <div class="menu-step-title">자유 모드 · 세력과 난이도를 고르세요</div>
-        <div class="mode-two-col">
-          <div class="pane">
-            <div class="lbl">플레이 세력 (642년 정세)</div>
-            <div class="pill-row four" id="sbFactionRow">
-              <button class="pill active" data-f="goguryeo">🔴 고구려</button>
-              <button class="pill" data-f="baekje">🟢 백제</button>
-              <button class="pill" data-f="silla">🟣 신라</button>
-              <button class="pill" data-f="tang">🔵 당</button>
+        <!-- 보조: 빠른 야전 -->
+        <div class="menu-view v14 hidden" id="menuSkirmish">
+          <div class="menu-step-title v14">🏹 빠른 야전 · 5가지 지형 무작위 3D 전투</div>
+          <div class="mode-two-col">
+            <div class="pane">
+              <div class="lbl">아군 세력</div>
+              <div class="pill-row" id="skAllyRow">
+                <button class="pill active" data-f="goguryeo">고구려</button>
+                <button class="pill" data-f="baekje">백제</button>
+                <button class="pill" data-f="silla">신라</button>
+              </div>
+              <div class="lbl">상대 세력</div>
+              <div class="pill-row" id="skEnemyRow">
+                <button class="pill active" data-e="tang">당나라</button>
+                <button class="pill" data-e="sui">수나라</button>
+                <button class="pill" data-e="wa">왜(倭)</button>
+              </div>
             </div>
-            <div class="lore-box">
-              <b>확장 고지도 (32거점 · 3관문)</b><br/>
-              • <b>고구려·만주</b>: 졸본(환런)·국내(집안)·신성(푸순)·요동·안시·비사(다롄)·책성(훈춘)<br/>
-              • <b>강원·영동</b>: 한성(한산주)·우수주(춘천)·북원(원주)·하슬라(강릉)·비열홀(안변)<br/>
-              • <b>당 내지</b>: 유주(범양)·평주(노룡)·계주(탁군)·영주·래주·등주·낙양·장안<br/>
-              • <b>⚓ 해로</b>: 등주 ↔ 래주·건안·비사·백강 ↔ 왜(倭) 원군항
-            </div>
-          </div>
-          <div class="pane">
-            <div class="lbl">AI 난이도</div>
-            <div class="pill-row">
-              <button class="pill" data-diff="easy">초급</button>
-              <button class="pill" data-diff="normal">중급</button>
-              <button class="pill" data-diff="hard">고급</button>
-            </div>
-            <div style="margin-top:auto;padding-top:5px;">
-              <button class="cta" id="startCampaignBtn">🗺 캠페인 시작 → 전략 지도</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 중분류: 설정 -->
-      <div class="menu-view hidden" id="menuSettings">
-        <div class="menu-step-title">⚙ 설정</div>
-        <div class="settings-grid">
-          <div class="set-row"><span>🎵 배경음악 (BGM)</span><button class="tgl" id="setBgmOn">ON</button><input type="range" id="setBgmVol" min="0" max="100" value="35" /></div>
-          <div class="set-row"><span>🔊 효과음 (SFX)</span><button class="tgl" id="setSfxOn">ON</button><input type="range" id="setSfxVol" min="0" max="100" value="85" /></div>
-          <div class="set-row"><span>⛶ 전체화면 (웹앱)<br/><span style="font-size:9px;color:#c9bfae;font-weight:600">홈 화면에 추가하면 앱처럼 열림</span></span><button class="tgl" id="setFullscreen">전체화면</button></div>
-          <div class="set-row"><span>🖼 화질 (모바일 최적화)</span><button class="tgl" id="setQuality">고화질</button><span style="font-size:9.5px;color:#c9bfae;font-weight:600">절약: 해상도·그림자 경량</span></div>
-          <div class="set-row"><span>🗑 저장 데이터 초기화<br/><span style="font-size:9px;color:#c9bfae;font-weight:600">진행 중 캠페인·완료 기록·설정을 모두 삭제</span></span><button class="sm-btn red" id="setReset" style="min-width:76px">초기화</button></div>
-          <div id="setMsg" style="min-height:15px;font-size:10.5px;font-weight:800;color:#7ef0bd"></div>
-        </div>
-      </div>
-
-      <!-- 보조: 역사 전투 -->
-      <div class="menu-view hidden" id="menuEvent">
-        <div class="menu-step-title">⚔ 역사 전투 · 사료로 검증한 주요 결전</div>
-        <div class="mode-two-col">
-          <div class="pane">
-            <div id="eventList" style="display:flex;flex-direction:column;gap:4px;max-height:190px;overflow-y:auto;"></div>
-          </div>
-          <div class="pane">
-            <div class="lore-box" id="evLoreBox"></div>
-            <div class="lbl">난이도</div>
-            <div class="pill-row">
-              <button class="pill" data-diff="easy">초급</button>
-              <button class="pill active" data-diff="normal">중급</button>
-              <button class="pill" data-diff="hard">고급</button>
-            </div>
-            <div style="margin-top:auto;padding-top:4px;">
-              <button class="cta" id="startEventBtn">부대 수·인원 편성 → 3D 출진</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 보조: 빠른 야전 -->
-      <div class="menu-view hidden" id="menuSkirmish">
-        <div class="menu-step-title">🏹 빠른 야전 · 5가지 지형 무작위 3D 전투</div>
-        <div class="mode-two-col">
-          <div class="pane">
-            <div class="lbl">아군 세력</div>
-            <div class="pill-row" id="skAllyRow">
-              <button class="pill active" data-f="goguryeo">고구려</button>
-              <button class="pill" data-f="baekje">백제</button>
-              <button class="pill" data-f="silla">신라</button>
-            </div>
-            <div class="lbl">상대 세력</div>
-            <div class="pill-row" id="skEnemyRow">
-              <button class="pill active" data-e="tang">당나라</button>
-              <button class="pill" data-e="sui">수나라</button>
-              <button class="pill" data-e="wa">왜(倭)</button>
-            </div>
-          </div>
-          <div class="pane">
-            <div class="lore-box"><b>진짜 로우폴리 3D 야전</b><br/>실제 입체 3D 병사가 철투구·찰갑·장방패·각궁·기마 창기병으로 대열을 이뤄 싸웁니다. 매번 <b>5가지 야전 지형</b>(대평원·하천 도하·산악 협곡·구릉 초원·갈대 습지) 중 하나가 펼쳐집니다.</div>
-            <div style="margin-top:auto;padding-top:4px;">
-              <button class="cta" id="startSkirmishBtn">부대 수·인원 편성 → 3D 야전</button>
+            <div class="pane">
+              <div class="lore-box"><b>진짜 로우폴리 3D 야전</b><br/>실제 입체 3D 병사가 철투구·찰갑·장방패·각궁·기마 창기병으로 대열을 이뤄 싸웁니다. 매번 <b>5가지 야전 지형</b>(대평원·하천 도하·산악 협곡·구릉 초원·갈대 습지) 중 하나가 펼쳐집니다. 전장은 <b>1.45배 확장</b>되어 우회·매복·예비대가 실제로 통합니다.</div>
+              <div style="margin-top:auto;padding-top:4px;">
+                <button class="cta" id="startSkirmishBtn">부대 수·인원 편성 → 3D 야전</button>
+              </div>
             </div>
           </div>
         </div>
@@ -697,7 +852,7 @@
     <div class="map-legend">
       <div><span class="dot" style="background:#b93832"></span>고구려 <span class="dot" style="background:#26855a;margin-left:4px"></span>백제 <span class="dot" style="background:#7446b0;margin-left:4px"></span>신라</div>
       <div><span class="dot" style="background:#2d6ab8"></span>당나라 <span class="dot" style="background:#c47a2b;margin-left:4px"></span>왜(원군) <span class="dot" style="background:#8a5d32;margin-left:4px"></span>반란</div>
-      <div>🏔 길목 주둔 · 🪵 행군 군대(같은 목적지 묶음 · 탭하면 상세) · ⚓ 해로 · 서쪽으로 끌면 하북·산둥·장안</div>
+      <div>🏔 길목 주둔 · 🪵 행군 묶음(탭=상세) · ⚓ 해로 · ⚒ 거점 생산 대기열 배지 · 서쪽으로 끌면 하북·산둥·장안</div>
     </div>
     <div class="city-panel hidden" id="cityPanel"></div>
   </div>
@@ -731,6 +886,7 @@
       </div>
     </div>
     <div class="terrain-badge" id="terrainBadge" style="display:none"></div>
+    <div class="prep-banner hidden" id="prepBanner"></div>
     <div class="tactical-hint hidden" id="tacticalHint">⏸ 일시정지 — 부대를 선택하고 땅·적·성벽을 탭하면 <b>점선 예상 경로</b>가 그려지고 재생 시 그대로 실행됩니다</div>
     <div class="minimap-wrap"><canvas id="minimap" width="106" height="70"></canvas></div>
     <div class="form-bar">
@@ -775,6 +931,11 @@
     const miniCanvas = document.getElementById("minimap"), mmCtx = miniCanvas.getContext("2d");
     const labelLayer = document.getElementById("labelLayer");
     let W = innerWidth, H = innerHeight, DPR = Math.min(devicePixelRatio || 1, 1.75);
+    // ★ v1.4 전장 확장: 전장 반폭·반높이 1.45배 (x ±46.4 · z ±30.45). 야전 지형 프리셋은 기준 좌표(64×42, x/BS)로 평가된다.
+    const BS = 1.45, BFX = 32 * BS, BFZ = 21 * BS;
+    const CAM_MIN_DIST = 14, CAM_MAX_DIST = 120, CAM_HOME = { tx: 0, tz: 0, yaw: 0.42, pitch: 0.60, dist: 78 };
+    const PREP_TIME = 2.5;   // ★ v1.4 개전 전 배치·준비 시간(초) — 이 동안 양군 모두 제자리에서 진형 정비, 이동·공격·AI 명령 없음
+    let prepLeft = 0;
 
     // ================= Three.js 렌더러 & 조명 =================
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -789,9 +950,9 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x9bc7e6);
-    scene.fog = new THREE.Fog(0xa8cfe8, 56, 150);
+    scene.fog = new THREE.Fog(0xa8cfe8, 104, 275);
 
-    const camera = new THREE.PerspectiveCamera(44, W / H, 0.5, 260);
+    const camera = new THREE.PerspectiveCamera(44, W / H, 0.5, 380);
 
     // 조명 (따뜻한 햇살 + 하늘/지면 반사광)
     const hemi = new THREE.HemisphereLight(0xbfe0ff, 0x53653e, 0.62);
@@ -800,9 +961,9 @@
     sun.position.set(24, 38, 18);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.near = 5; sun.shadow.camera.far = 130;
-    sun.shadow.camera.left = -36; sun.shadow.camera.right = 36;
-    sun.shadow.camera.top = 28; sun.shadow.camera.bottom = -28;
+    sun.shadow.camera.near = 5; sun.shadow.camera.far = 230;
+    sun.shadow.camera.left = -56; sun.shadow.camera.right = 56;
+    sun.shadow.camera.top = 44; sun.shadow.camera.bottom = -44;
     sun.shadow.bias = -0.0008;
     scene.add(sun);
     // ★ v1.2: 따뜻한 태양 림라이트 + 차가운 하늘 필 라이트 — 모델 실루엣과 금속 광택을 살린다
@@ -1060,13 +1221,19 @@
     };
 
     const UNIT_TYPES = {
-      spear:    { name: "창병",   ico: "🔱", hpPerMan: 4.0, atk: 16, def: 4, range: 2.7, speed: 2.38, cooldown: 1.40, defSize: 20, cost: 2 },
-      shield:   { name: "방패병", ico: "🛡️", hpPerMan: 5.0, atk: 11, def: 8, range: 2.4, speed: 1.87, cooldown: 1.55, defSize: 30, cost: 2 },
-      archer:   { name: "궁병",   ico: "🏹", hpPerMan: 2.9, atk: 13, def: 2, range: 14.0, speed: 2.09, cooldown: 1.90, defSize: 20, cost: 3 },
-      cav:      { name: "기병",   ico: "🐎", hpPerMan: 5.2, atk: 21, def: 4, range: 3.0, speed: 4.10, cooldown: 1.32, defSize: 20, cost: 4 },
-      ram:      { name: "충차",   ico: "🪵", hpPerMan: 280, atk: 8,  def: 10, range: 2.9, speed: 1.30, cooldown: 2.8, defSize: 1, cost: 0 },
-      catapult: { name: "투석기", ico: "🪨", hpPerMan: 180, atk: 28, def: 3, range: 20.5, speed: 0.94, cooldown: 4.8, defSize: 1, cost: 0 }
+      // ★ v1.4: 묵직한 전선 유지 — 이동 -17%, 공격 간격 +16~18%, 공격력 -12% (우회·예비대가 통할 리듬)
+      spear:    { name: "창병",   ico: "🔱", hpPerMan: 4.0, atk: 14.0, def: 4, range: 2.7, speed: 1.98, cooldown: 1.62, defSize: 20, cost: 1.5 },
+      shield:   { name: "방패병", ico: "🛡️", hpPerMan: 5.0, atk: 9.6,  def: 8, range: 2.4, speed: 1.56, cooldown: 1.80, defSize: 30, cost: 2.25 },
+      archer:   { name: "궁병",   ico: "🏹", hpPerMan: 2.9, atk: 11.4, def: 2, range: 14.0, speed: 1.74, cooldown: 2.20, defSize: 20, cost: 3.5 },
+      cav:      { name: "기병",   ico: "🐎", hpPerMan: 5.2, atk: 18.5, def: 4, range: 3.0, speed: 3.42, cooldown: 1.55, defSize: 20, cost: 5.5 },
+      ram:      { name: "충차",   ico: "🪵", hpPerMan: 280, atk: 8,  def: 10, range: 2.9, speed: 1.08, cooldown: 3.2, defSize: 1, cost: 0 },
+      catapult: { name: "투석기", ico: "🪨", hpPerMan: 180, atk: 28, def: 3, range: 20.5, speed: 0.80, cooldown: 5.5, defSize: 1, cost: 0 }
     };
+
+    // ★ v1.4 병력 생산 대기열 — 병종별 생산 시간(턴/계절) · 20명 1주문 단가 · 거점별 최대 대기 수
+    const PROD_TURNS = { spear: 1, shield: 1, archer: 2, cav: 3 };   // 창병·방패병 1턴 · 궁병 2턴 · 기병 3턴
+    const PROD_COST = { spear: 30, shield: 45, archer: 70, cav: 110 };   // 단가 재조정: 창 저렴 · 방 중저 · 궁 중 · 기 높게
+    const PROD_BATCH = 20, PROD_QUEUE_MAX = 3;
 
     // ================= 주요 사건 =================
     const EVENTS = [
@@ -1316,13 +1483,14 @@
     }
     function newCampaign(faction, extraAlly = null, scenarioId = null, era = null) {
       const cities = JSON.parse(JSON.stringify(INITIAL_CITIES));
+      for (const c of cities) c.prodQueue = [];
       const passes = JSON.parse(JSON.stringify(INITIAL_PASSES));
       camp = {
         faction, scenario: scenarioId || null, year: 642, seasonIdx: 0, gold: 450, food: 380, taxRate: "normal", order: 74,
         cities, passes, relations: Object.assign({}, BASE_RELATIONS), trades: {}, diploLog: [], policies: { agri: 0, commerce: 0, industry: 0 },
         warFatigue: 8, foughtThisSeason: false, scenarioDone: [], marching: [], waCd: 0, marchSeq: 0, startEra: era ? era.id : null,
         stats: { won: 0, lost: 0, casualties: 0, turns: 0 }, ending: null, sandbox: false,
-        provoked: {}, provokedCd: {}, reliefCd: 0, unrest: 0, seasonEventTurns: 0   // ★ v1.2 외교 도발·구휼·변고
+        provoked: {}, provokedCd: {}, reliefCd: 0, unrest: 0, seasonEventTurns: 0, surrenderCd: {}   // ★ v1.2 도발·구휼·변고 + v1.4 항복 권고 쿨다운
       };
       if (extraAlly) setRelation(faction, extraAlly, "alliance");
       if (scenarioId && SCENARIOS[scenarioId]) {
@@ -1348,6 +1516,7 @@
         const def = CITY_DEF[c.id];
         if (def) { c.x = def.x; c.y = def.y; c.name = def.name; c.short = def.short; c.pin = def.pin ? def.pin.slice() : null; c.lblPref = def.lblPref; c.links = def.links.slice(); c.note = def.note || c.note; }
         if (!c.army) c.army = { spear: 0, shield: 0, archer: 0, cav: 0 };
+        if (!Array.isArray(c.prodQueue)) c.prodQueue = [];
       }
       for (const p of (s.passes || [])) { const def = INITIAL_PASSES.find(d => d.id === p.id); if (def) { p.x = def.x; p.y = def.y; } if (!p.army) p.army = { spear: 0, shield: 0, archer: 0, cav: 0 }; }
       s.marching = s.marching || [];
@@ -1375,7 +1544,7 @@
       s.startYear = s.startYear || 642; s.startSeasonIdx = s.startSeasonIdx || 0;
       if (s.ending === undefined) s.ending = null;
       s.sandbox = !!s.sandbox;
-      s.provoked = s.provoked || {}; s.provokedCd = s.provokedCd || {};
+      s.provoked = s.provoked || {}; s.provokedCd = s.provokedCd || {}; s.surrenderCd = s.surrenderCd || {};
       s.reliefCd = s.reliefCd || 0; s.unrest = s.unrest || 0; s.seasonEventTurns = s.seasonEventTurns || 0;
       if (s.lastBattle === undefined) s.lastBattle = null;
       return s;
@@ -2304,6 +2473,16 @@
           fg: sel ? "#ffe9a8" : "#f7eed9", dot: FACTIONS[c.owner].dot, lw: sel ? 2 : 1.3,
           pref: c.lblPref || "b", compactText: c.short || c.name, must: sel
         });
+        // ★ v1.4 생산 대기열 배지 — 거점 위 작은 아이콘/뱃지 (첫 주문 병종·인원·남은 턴)
+        if (Array.isArray(c.prodQueue) && c.prodQueue.length) {
+          const q0 = c.prodQueue[0], qn = c.prodQueue.length, qt = UNIT_TYPES[q0.type];
+          jobs.push({ kind: "prod", id: "prod_" + c.id, ax: p.sx, ay: p.sy, s,
+            pri: (c.owner === camp.faction ? 1800 : 240) + qn * 30,
+            text: `⚒ ${qt.ico} ${qt.name} ${q0.men} · ${q0.turnsLeft}턴${qn > 1 ? ` +${qn - 1}` : ""}`,
+            compactText: `⚒${qt.ico}${q0.turnsLeft}턴${qn > 1 ? "+" + (qn - 1) : ""}`,
+            fs: Math.max(9.2, mapLabelFs(z) - 0.4), bg: "rgba(10,32,26,0.94)", border: "rgba(92,229,168,0.9)", fg: "#c9ffe8", lw: 1.2,
+            pref: "farB", trySlots: ["farB", "farR", "farL", "farT", "outB", "outR", "outL", "outT", "b", "t"], must: false });
+        }
       }
       // 7b) ★ v1.3 침공·전투 경보 배지 — 위험 거점에 붉은 맥동 링 + ⚔/🏁 배지
       for (const al of mapAlerts) {
@@ -2450,7 +2629,7 @@
       if (c) { focusCityOnMap(c); showToast(`⚠ ${a.text}`); }
     };
 
-    function openModal(html){const mc=document.getElementById("modalCard");mc.classList.remove("ending","defeat");mc.innerHTML=html;mc.scrollTop=0;document.getElementById("modalOverlay").classList.add("open");}
+    function openModal(html){const mc=document.getElementById("modalCard");mc.classList.remove("ending","defeat","diplo");mc.innerHTML=html;mc.scrollTop=0;document.getElementById("modalOverlay").classList.add("open");}
     function closeModal(){document.getElementById("modalOverlay").classList.remove("open");}
     function showResultModal(title, body, cb){
       openModal(`<h2>${title}</h2><p>${body}</p><button class="cta" id="mRst">확인</button>`);
@@ -2528,27 +2707,77 @@
       playSfx(won ? "win" : "horn", 0.8);
     }
 
-    // ★ v0.8: 병력 생산 모달 — 클릭 즉시 모달 내용(금화·보유 병력)을 다시 그린다
+    // ★ v1.4 병력 생산 대기열: 주문 → 대기열 등록(금화 선차감) → 매 계절 1턴 진행 → 병종별 턴 뒤 합류. 취소 시 100% 환불
+    function queueOrder(c, type, opts) {
+      if (!camp || !c || PROD_COST[type] === undefined) return { ok: false, msg: "알 수 없는 병종" };
+      c.prodQueue = Array.isArray(c.prodQueue) ? c.prodQueue : [];
+      if (c.prodQueue.length >= PROD_QUEUE_MAX) return { ok: false, msg: `대기열이 가득 찼습니다 (최대 ${PROD_QUEUE_MAX}건)` };
+      const free = !!(opts && opts.free);
+      const cost = free ? 0 : PROD_COST[type];
+      if (!free && camp.gold < cost) return { ok: false, msg: "금화 부족" };
+      if (!free) camp.gold -= cost;
+      const item = { type, men: PROD_BATCH, turnsLeft: PROD_TURNS[type], turns: PROD_TURNS[type], owner: c.owner, cost };
+      c.prodQueue.push(item);
+      camp.warFatigue = Math.min(100, (camp.warFatigue || 0) + 0.4);   // 대규모 징집은 피로도를 조금 높인다
+      return { ok: true, item, cost };
+    }
+    function queueCancel(c, idx) {
+      if (!camp || !c || !Array.isArray(c.prodQueue)) return { ok: false };
+      const it = c.prodQueue[idx]; if (!it) return { ok: false };
+      c.prodQueue.splice(idx, 1);
+      const refund = it.cost || 0;
+      if (refund > 0) camp.gold += refund;   // 대기 중 취소 시 금 100% 환불
+      return { ok: true, refund, item: it };
+    }
+    function tickProduction(notes) {
+      if (!camp) return;
+      for (const c of camp.cities) {
+        if (!Array.isArray(c.prodQueue) || !c.prodQueue.length) continue;
+        for (let i = c.prodQueue.length - 1; i >= 0; i--) {
+          const it = c.prodQueue[i];
+          if (it.owner && it.owner !== c.owner) { c.prodQueue.splice(i, 1); continue; }   // 거점이 함락되면 이전 주인의 주문은 소멸
+          it.turnsLeft = (it.turnsLeft || 0) - 1;
+          if (it.turnsLeft <= 0) {
+            c.prodQueue.splice(i, 1);
+            c.army[it.type] = (c.army[it.type] || 0) + it.men;
+            if (c.owner === camp.faction && notes) notes.push(`⚒ ${c.name} ${UNIT_TYPES[it.type].name} +${it.men}명 완성`);
+          }
+        }
+      }
+    }
     function openRecruitModal(c){
       const draw=(msg)=>{
+        c.prodQueue = Array.isArray(c.prodQueue) ? c.prodQueue : [];
+        const qN = c.prodQueue.length;
         const rows=ARMY_KINDS.map(k=>{
-          const t=UNIT_TYPES[k], cost=20*t.cost, can=camp.gold>=cost;
-          return `<div class="prep-row" style="grid-template-columns:1fr auto 66px"><span><b>${t.ico} ${t.name}</b> <span style="color:#b4becc;font-size:9.5px">보유 ${c.army[k]}명</span></span><span style="font-weight:800;color:${can?"#ffe7a2":"#ff8b85"}">${cost}금</span><button class="sm-btn rec-btn ${can?"gold":""}" data-add="${k}" ${can?"":"disabled"}>+20명</button></div>`;
+          const t=UNIT_TYPES[k], cost=PROD_COST[k], can=camp.gold>=cost && qN<PROD_QUEUE_MAX;
+          return `<div class="rec-row"><span class="rec-ico">${t.ico}</span><div class="rec-info"><b>${t.name} +${PROD_BATCH}명</b><small><span class="rec-turns">${PROD_TURNS[k]}턴</span> 소요 · ${cost}금 · 보유 ${c.army[k]}명</small></div><button class="sm-btn gold rec-btn" data-add="${k}" ${can?"":"disabled"}>${qN>=PROD_QUEUE_MAX?"대기열 가득":"주문"}</button></div>`;
         }).join("");
-        openModal(`<h2>🏛 병력 생산 · ${c.name}</h2>
+        const qHtml = c.prodQueue.length
+          ? c.prodQueue.map((it,i)=>`<div class="pq-row"><span class="pq-ico">${UNIT_TYPES[it.type].ico}</span><span class="pq-name">${UNIT_TYPES[it.type].name} ${it.men}명</span><span class="pq-turns">${it.turnsLeft}턴 남음</span><button class="pq-x" data-qcancel="${i}" title="취소 · ${it.cost||0}금 100% 환불">✕</button><div class="pq-bar"><i style="width:${Math.round((1 - it.turnsLeft/Math.max(1,it.turns))*100)}%"></i></div></div>`).join("")
+          : `<div style="font-size:9.5px;color:#9aa4b2">대기 중인 주문이 없습니다.</div>`;
+        openModal(`<h2>🏛 병력 생산 대기열 · ${c.name}</h2>
           <div class="stat-line"><span>보유 금화</span><b>${Math.floor(camp.gold)} 금</b></div>
-          <div class="stat-line"><span>총병력</span><b>${totalTroops(c.army)}명</b></div>
+          <div class="stat-line"><span>총병력</span><b>${totalTroops(c.army)}명</b><span style="font-size:9.5px;color:#9df0c8;font-weight:800">대기열 ${qN}/${PROD_QUEUE_MAX}</span></div>
+          <div class="rec-queue-box"><div class="prod-q-title"><span>⚒ 생산 대기열</span><span>매 계절 1턴 진행 · 완성 시 합류</span></div>${qHtml}</div>
           <div style="display:flex;flex-direction:column;gap:4px">${rows}</div>
+          <p style="font-size:9.5px;color:#bfb6a2;line-height:1.45">주문하면 금화가 먼저 차감되고 <b>병종별 생산 시간</b>(창병·방패병 1턴 · 궁병 2턴 · 기병 3턴) 뒤 거점에 합류합니다. 대기 중 취소하면 금 100% 환불.</p>
           <div style="min-height:15px;font-size:10.5px;font-weight:800;color:#7ef0bd">${msg||""}</div>
           <button class="cta sec" id="mC">닫기</button>`);
         document.getElementById("mC").onclick=closeModal;
         document.querySelectorAll(".rec-btn").forEach(b=>b.onclick=()=>{
-          const tp=b.dataset.add, cost=20*UNIT_TYPES[tp].cost;
-          if(camp.gold<cost)return showToast("금화 부족");
-          camp.gold-=cost; c.army[tp]+=20; camp.warFatigue=Math.min(100,(camp.warFatigue||0)+0.5);   // 대규모 징집은 피로도를 조금 높인다
+          const tp=b.dataset.add, res=queueOrder(c, tp);
+          if(!res.ok) return showToast(res.msg);
           saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
-          showToast(`${UNIT_TYPES[tp].name} +20명 징집! (−${cost}금)`);
-          draw(`✅ ${UNIT_TYPES[tp].ico} ${UNIT_TYPES[tp].name} +20명 징집 완료 (−${cost}금 · 잔여 ${Math.floor(camp.gold)}금)`);
+          showToast(`⚒ ${UNIT_TYPES[tp].name} ${PROD_BATCH}명 주문 (−${res.cost}금 · ${PROD_TURNS[tp]}턴)`);
+          draw(`✅ ${UNIT_TYPES[tp].ico} ${UNIT_TYPES[tp].name} ${PROD_BATCH}명 주문 완료 — ${PROD_TURNS[tp]}턴 남음 (−${res.cost}금 · 잔여 ${Math.floor(camp.gold)}금)`);
+        });
+        document.querySelectorAll("[data-qcancel]").forEach(b=>b.onclick=()=>{
+          const res=queueCancel(c, Number(b.dataset.qcancel));
+          if(!res.ok) return;
+          saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
+          showToast(`↩ 생산 취소 — ${UNIT_TYPES[res.item.type].name} ${res.item.men}명 · ${res.refund}금 환불`);
+          draw(`↩ 주문 취소 · ${res.refund}금 환불 (잔여 ${Math.floor(camp.gold)}금)`);
         });
       };
       draw("");
@@ -2603,12 +2832,15 @@
       const c=camp.cities.find(x=>x.id===selectedCityId);
       if(!c){p.classList.add("hidden");syncHudPanelState();return;} p.classList.remove("hidden");syncHudPanelState();
       const f=FACTIONS[c.owner], isMine=c.owner===camp.faction;
+      const pq=Array.isArray(c.prodQueue)?c.prodQueue:[];
+      const pqHtml=isMine&&pq.length?`<div class="prod-q"><div class="prod-q-title"><span>⚒ 생산 대기열</span><span>${pq.length}/${PROD_QUEUE_MAX} · 매 계절 1턴</span></div>${pq.map((it,i)=>`<div class="pq-row"><span class="pq-ico">${UNIT_TYPES[it.type].ico}</span><span class="pq-name">${UNIT_TYPES[it.type].name} ${it.men}명</span><span class="pq-turns">${it.turnsLeft}턴 남음</span><button class="pq-x" data-cp-qcancel="${i}" title="취소 · ${it.cost||0}금 100% 환불">✕</button><div class="pq-bar"><i style="width:${Math.round((1-it.turnsLeft/Math.max(1,it.turns))*100)}%"></i></div></div>`).join("")}</div>`:"";
       const adjPasses=camp.passes.filter(ps=>ps.a===c.id||ps.b===c.id);
       const passBtns=(isMine&&adjPasses.length)?`<div class="cp-row">${adjPasses.map(ps=>{const t=totalTroops(ps.army), enemy=ps.owner&&ps.owner!==camp.faction&&t>0, ours=ps.owner===camp.faction&&t>0; return `<button class="sm-btn ${enemy?"red":(ours?"":"gold")}" data-city-pass="${ps.id}">${enemy?"⚔":(ours?"🏔":"🙋")} ${ps.name}${t>0?" "+(ours?"주둔 ":"")+t+"명":""}</button>`;}).join("")}</div>`:"";
       p.innerHTML=`
         <div class="cp-head"><div><div class="cp-title">${c.name} <span style="font-size:10.5px;color:${f.hex}">(${f.name})</span></div><div class="cp-sub">${c.note} · 성벽 Lv.${c.wall}</div></div><button class="mini-btn" id="cpClose" style="width:24px;height:24px">×</button></div>
         <div class="garrison-grid"><div class="g-box">🔱 창<b>${c.army.spear}</b></div><div class="g-box">🛡️ 방<b>${c.army.shield}</b></div><div class="g-box">🏹 궁<b>${c.army.archer}</b></div><div class="g-box">🐎 기<b>${c.army.cav}</b></div></div>
-        ${isMine?`<div class="cp-row"><button class="sm-btn gold" id="cpRecruit">병력 생산</button><button class="sm-btn" id="cpWallUp">성벽 증축 (${c.wall>=3?"최대":wallUpgradeCost(c)+"금"})</button></div><button class="sm-btn red" id="cpMarch">인접 거점 출진</button>`:`<div style="font-size:10px;color:#ffdca0">인접 아군 거점에서 [출진]하세요.</div>`}
+        ${pqHtml}
+        ${isMine?`<div class="cp-row"><button class="sm-btn gold" id="cpRecruit">병력 생산${pq.length?` (${pq.length}/${PROD_QUEUE_MAX})`:""}</button><button class="sm-btn" id="cpWallUp">성벽 증축 (${c.wall>=3?"최대":wallUpgradeCost(c)+"금"})</button></div><button class="sm-btn red" id="cpMarch">인접 거점 출진</button>`:`<div style="font-size:10px;color:#ffdca0">인접 아군 거점에서 [출진]하세요.</div>`}
         ${passBtns}`;
       layoutMapHud(); // 패널 내용·높이가 확정된 뒤 실측 (이름표가 패널 밑에 깔리지 않게)
       document.getElementById("cpClose").onclick=()=>{selectedCityId=null;p.classList.add("hidden");syncHudPanelState();drawMap();};
@@ -2617,6 +2849,7 @@
         document.getElementById("cpRecruit").onclick=()=>openRecruitModal(c);
         document.getElementById("cpWallUp").onclick=()=>{if(c.wall>=3)return;const cost=wallUpgradeCost(c);if(camp.gold<cost)return showToast("금화 부족");camp.gold-=cost;c.wall++;saveCampaign();updateMapHud();drawMap();renderCityPanel();showToast(`성벽 Lv.${c.wall} 증축! (−${cost}금${policy().industry?" · 공업 할인":""})`);};
         document.getElementById("cpMarch").onclick=()=>{if(totalTroops(c.army)<15)return showToast("병력 부족");mapActionMode="move_from";moveFromId=c.id;drawMap();showToast("노란 점선 거점을 클릭하세요!");};
+        p.querySelectorAll("[data-cp-qcancel]").forEach(b=>b.onclick=()=>{const res=queueCancel(c, Number(b.dataset.cpQcancel)); if(!res.ok)return; saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); showToast(`↩ 생산 취소 — ${UNIT_TYPES[res.item.type].name} ${res.item.men}명 · ${res.refund}금 환불`);});
       }
     }
 
@@ -3117,10 +3350,11 @@
     }
 
     // ★ v1.1 AI 세력: 난이도별 적극성 — 대규모 징집 · 변경 증원 · 후방→전선 수송 · 다면 침공 · 빈틈 노림
+    // ★ v1.4 생산 대기열 도입에 맞춘 AI 프로파일 — 중급(표준) 전면 상향: 생산 효율↑ · 다면 침공 4전선 · 집중 출병(focus) · 취약 거점 우선
     const AI_PROFILE = {
-      easy:   { recruit: 0.70, capMul: 0.82, maxFront: 1, perFaction: 1, sendFrac: 0.50, needRatio: 1.05, rearHelp: 0.30, prob: { war: 0.48, hostile: 0.18, neutral: 0.04 } },
-      normal: { recruit: 1.18, capMul: 1.06, maxFront: 3, perFaction: 2, sendFrac: 0.62, needRatio: 0.80, rearHelp: 0.70, prob: { war: 0.90, hostile: 0.55, neutral: 0.22 } },
-      hard:   { recruit: 1.46, capMul: 1.28, maxFront: 5, perFaction: 3, sendFrac: 0.72, needRatio: 0.66, rearHelp: 0.95, prob: { war: 0.97, hostile: 0.76, neutral: 0.38 } }
+      easy:   { recruit: 0.86, capMul: 0.86, maxFront: 1, perFaction: 1, sendFrac: 0.52, needRatio: 1.05, rearHelp: 0.32, aiOrders: 1, focus: 0.10, prob: { war: 0.50, hostile: 0.20, neutral: 0.04 } },
+      normal: { recruit: 1.52, capMul: 1.16, maxFront: 4, perFaction: 3, sendFrac: 0.68, needRatio: 0.76, rearHelp: 0.88, aiOrders: 2, focus: 0.40, prob: { war: 0.95, hostile: 0.62, neutral: 0.30 } },
+      hard:   { recruit: 1.80, capMul: 1.36, maxFront: 5, perFaction: 3, sendFrac: 0.75, needRatio: 0.64, rearHelp: 0.95, aiOrders: 2, focus: 0.55, prob: { war: 0.98, hostile: 0.78, neutral: 0.40 } }
     };
     function aiSeason() {
       const notes = [];
@@ -3128,19 +3362,27 @@
       const stamp = `${camp.year}년 ${SEASONS[camp.seasonIdx]}`;
       const AI = ["tang", "goguryeo", "baekje", "silla"].filter(f => f !== camp.faction);
       const isBorderCity = (c, f) => c.links.some(id => { const d = camp.cities.find(x => x.id === id); return d && d.owner !== f && getRelation(f, d.owner) !== "alliance" && getRelation(f, d.owner) !== "friendly"; });
-      // 1) 징집: 전쟁 중·변경일수록 빠르게 충원 (수도·대성일수록 cap↑)
+      // 1) ★ v1.4 징집: 플레이어와 같은 생산 대기열 규칙 — 주문한 병력은 병종별 턴(1/2/3) 뒤 거점에 합류
+      const AI_MIX = [["spear", 0.32], ["shield", 0.30], ["archer", 0.22], ["cav", 0.16]];
+      const aiPickUnit = () => { let r = Math.random(); for (const [k, w] of AI_MIX) { if (r < w) return k; r -= w; } return "spear"; };
       for (const f of AI) {
         const atWar = FACTIONS_WAR.some(o => o !== f && getRelation(f, o) === "war");
         for (const c of camp.cities.filter(c => c.owner === f)) {
+          c.prodQueue = Array.isArray(c.prodQueue) ? c.prodQueue : [];
+          if (c.prodQueue.length >= PROD_QUEUE_MAX) continue;
           const border = isBorderCity(c, f);
           const cap = Math.round((78 + c.income * 2.6) * prof.capMul);
-          const tt = totalTroops(c.army);
+          const queued = c.prodQueue.reduce((a, it) => a + it.men, 0);
+          const tt = totalTroops(c.army) + queued;
           if (tt >= cap) continue;
           const grow = (border ? 1.0 : 0.62) * (atWar ? 1.18 : 0.92) * prof.recruit;
-          const add = Math.max(0, Math.min(cap - tt, Math.round((5 + c.income * 0.15) * grow)));
-          if (add <= 0) continue;
-          const sp = Math.round(add * 0.32), sh = Math.round(add * 0.30), ar = Math.round(add * 0.22), cv = Math.max(0, add - sp - sh - ar);
-          c.army.spear += sp; c.army.shield += sh; c.army.archer += ar; c.army.cav += cv;
+          const want = Math.max(0, Math.min(cap - tt, Math.round((5 + c.income * 0.15) * grow)));
+          if (want <= 0) continue;
+          const orders = Math.min(prof.aiOrders || 1, Math.max(1, Math.ceil(want / PROD_BATCH)));
+          for (let oi = 0; oi < orders && c.prodQueue.length < PROD_QUEUE_MAX; oi++) {
+            const k = aiPickUnit();
+            c.prodQueue.push({ type: k, men: PROD_BATCH, turnsLeft: PROD_TURNS[k], turns: PROD_TURNS[k], owner: f, cost: 0, ai: true });
+          }
         }
       }
       // 2) 변경 증원: 후방의 큰 수비대 일부를 가장 약한 인접 변경 도시로 즉시 전진 배치
@@ -3148,7 +3390,7 @@
         for (const c of camp.cities.filter(c => c.owner === f)) {
           if (isBorderCity(c, f)) continue;
           const tt = totalTroops(c.army);
-          if (tt < 100) continue;
+          if (tt < (prof === AI_PROFILE.easy ? 100 : 78)) continue;
           let weakest = null, wScore = Infinity;
           for (const id of c.links) {
             const d = camp.cities.find(x => x.id === id);
@@ -3184,7 +3426,10 @@
               const defEff = totalTroops(d.army) * (1 + 0.12 * d.wall) + 8;
               const ratio = defEff / (tt * prof.sendFrac);
               if (ratio > 1 / prof.needRatio) continue;   // 너무 강한 목표는 피한다
-              cands.push({ from: c, to: d, tt, defEff, ratio, rel });
+              // ★ v1.4 집중 출병: 이미 같은 목표로 행군 중이면 점수를 낮춰(우선) 후속 부대를 겹쳐 보낸다 · 빈틈(수비 얇은 거점) 노림
+              const stacked = camp.marching.some(m => m.owner === f && m.toId === d.id) ? (1 - 0.35 * (prof.focus || 0)) : 1;
+              const weakBonus = (totalTroops(d.army) < 40 ? 0.86 : 1) * (d.owner === camp.faction ? 0.94 : 1);
+              cands.push({ from: c, to: d, tt, defEff, ratio, rel, score: ratio * stacked * weakBonus });
             }
           }
           if (!cands.length) break;
@@ -3193,8 +3438,9 @@
             const pool = cands.filter(c => c.rel === tier);
             if (!pool.length) continue;
             if (Math.random() > prof.prob[tier]) continue;
-            pool.sort((a, b) => a.ratio - b.ratio);
-            pick = pool[Math.floor(Math.random() * Math.min(2, pool.length))];
+            pool.sort((a, b) => a.score - b.score);
+            const pi = (Math.random() < (prof.focus || 0)) ? 0 : Math.floor(Math.random() * Math.min(2, pool.length));
+            pick = pool[pi];
             break;
           }
           if (!pick) break;
@@ -3407,6 +3653,7 @@
       if(foodShort){for(const c of own)for(const k of ARMY_KINDS)c.army[k]=Math.max(0,Math.round(c.army[k]*0.92));}
       camp.seasonIdx++; if(camp.seasonIdx>=4){camp.seasonIdx=0;camp.year++;}
       const notes=[`${camp.year}년 ${SEASONS[camp.seasonIdx]} · 금 +${gIn}${tradeIn?`(교역 +${tradeIn})`:""} · 식량 +${fIn}−${upkeep}${foodShort?" ⚠ 고갈!":""}`];
+      tickProduction(notes);   // ★ v1.4: 생산 대기열 1턴 진행 → 완성분 거점 합류 (플레이어·AI 공통)
       if(foodShort)notes.push("🌾 군량 고갈! 민심 −8 · 탈영 8%");
       if(orderD!==0)notes.push(`민심 ${orderD>0?"+":""}${orderD}`);
       if(fatigue>50)notes.push(`⚔ 전쟁 피로 ${Math.round(fatigue)}`);
@@ -3421,6 +3668,7 @@
       // ★ v1.2 도발 격노·쿨다운 감소 (이번 계절 AI 반응에 반영된 뒤)
       if(camp.provoked){ for(const k of Object.keys(camp.provoked)){ camp.provoked[k]=(camp.provoked[k]||0)-1; if(camp.provoked[k]<=0) delete camp.provoked[k]; } }
       if(camp.provokedCd){ for(const k of Object.keys(camp.provokedCd)){ camp.provokedCd[k]=(camp.provokedCd[k]||0)-1; if(camp.provokedCd[k]<=0) delete camp.provokedCd[k]; } }
+      if(camp.surrenderCd){ for(const k of Object.keys(camp.surrenderCd)){ camp.surrenderCd[k]=(camp.surrenderCd[k]||0)-1; if(camp.surrenderCd[k]<=0) delete camp.surrenderCd[k]; } }
       saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
       const all=notes.concat(aiNotes);
       showToast(all.length>3?all.slice(0,3).join(" · ")+" …":all.join(" · "));
@@ -3443,6 +3691,9 @@
 
     // ================= 진짜 THREE.JS 로우폴리 3D 월드 =================
     let activeBattle = EVENTS[1], squads = [], arrows = [], particles = [], floats = [], ladders = [];
+    // ★ v1.4 패주병 재집결: 적과 14 이상 벌어지면 5.5초 집결 타이머 → 같은 병종 6명 이상 모이면 부대로 복귀(사기 55)
+    const RALLY_TIME = 5.5, RALLY_SAFE_DIST = 14, RALLY_MIN = 6, RALLY_MERGE_DIST = 16;
+    let rallyRings = [], routGraceT = -1;
     let selectedIds = new Set(), gate = null, gateMesh = null, gateLeaves = null, selectionRing = null, markerRing = null, markerFade = 0, lockRing = null, atkLine = null;
     // ★ v1.3 전술 예고선(일시정지 명령)·경계/사거리 점선 원·성벽 계단 표식
     let planLine = null, planMarks = [], rangeRings = [], stairLbls = [], planFlashT = 0;
@@ -3519,6 +3770,7 @@
       if (!sq || sq.routing || sq.dead) return;
       if (sq.type === "ram" || sq.type === "catapult") return;
       sq.routing = true; sq.morale = 0; sq.targetEnemyId = null; sq.moveOrder = false; sq.afterClimb = null;
+      sq.rallyT = 0; sq.rallyPaused = false; sq.rallied = false; sq.guardChasing = false; sq.guardReturn = false; sq.manualAttack = false; sq.chargeRun = 0;
       callout(sq.team === "enemy" ? "적 부대 패주!" : "아군 부대 패주!", sq.team === "enemy" ? "charge" : "danger", 0.9);
       addShake(0.18, 0.28);
       spawnDust(sq.x, unitY(sq), sq.z, 3, 0.9);
@@ -3527,6 +3779,42 @@
         if (o === sq || o.dead || o.routing || o.team !== sq.team) continue;
         if (Math.hypot(o.x - sq.x, o.z - sq.z) < 7) damageMorale(o, 16);
       }
+    }
+    // ★ v1.4 재집결 완료: 같은 편·같은 병종 패주병을 하나의 부대로 합쳐 전장에 복귀 (사기 55 · 6명 미만이면 흩어짐)
+    function reconveneSquad(sq) {
+      if (!sq || sq.dead || !sq.routing) return;
+      const team = sq.team, type = sq.type;
+      let menSum = sq.men, hpSum = sq.hp;
+      const merged = [];
+      for (const o of squads) {
+        if (o === sq || o.dead || o.team !== team || o.type !== type) continue;
+        if (Math.hypot(o.x - sq.x, o.z - sq.z) > RALLY_MERGE_DIST) continue;
+        const readyToJoin = (o.rallied && !o.routing) || (o.routing && o.rallyT >= RALLY_TIME * 0.6);
+        if (!readyToJoin) continue;
+        if (menSum + o.men > sq.maxMen) continue;
+        menSum += o.men; hpSum += o.hp; merged.push(o);
+      }
+      for (const o of merged) {
+        o.dead = true; o.men = 0; o.hp = 0; o.routing = false; o.deathT = 0;
+        o.group.visible = false; if (o.shadow) o.shadow.visible = false; o.lblEl.style.display = "none"; selectedIds.delete(o.id);
+      }
+      if (menSum < RALLY_MIN) {
+        sq.dead = true; sq.routedOut = true; sq.men = 0; sq.hp = 0; sq.routing = false; sq.deathT = 0;
+        sq.group.visible = false; if (sq.shadow) sq.shadow.visible = false; sq.lblEl.style.display = "none"; selectedIds.delete(sq.id);
+        if (team === "ally") showToast(`🏳 패주병이 뿔뿔이 흩어졌습니다 (${menSum}명)`);
+        return;
+      }
+      sq.men = Math.min(sq.maxMen, menSum);
+      sq.hp = Math.max(1, Math.min(sq.maxHp, hpSum));
+      sq.men = Math.max(1, Math.min(sq.maxMen, Math.ceil((sq.hp / sq.maxHp) * sq.maxMen)));
+      sq.routing = false; sq.rallied = true; sq.rallyT = 0; sq.rallyPaused = false;
+      sq.morale = 55; sq.targetEnemyId = null; sq.moveOrder = false; sq.afterClimb = null; sq.manualAttack = false; sq.guardChasing = false; sq.guardReturn = false;
+      sq.stance = "hold"; sq.guardAnchor = null; sq.cd = 0.4; sq.desc = null;
+      if (sq.soldiers.length) sq.soldiers.forEach((m, i) => { m.visible = i < sq.men; });
+      routGraceT = -1;
+      if (team === "ally") { showToast(`🔵 재집결 완료! 아군 ${UNIT_TYPES[type].name} ${sq.men}명 부대 복귀 (사기 55)`); callout("재집결 완료!", "charge", 1.2); }
+      else { callout("적 부대 재집결!", "danger", 2.4); }
+      playSfx("drum", team === "ally" ? 0.55 : 0.4);
     }
     function onGateBroken() {
       if (!gate) return;
@@ -3549,17 +3837,26 @@
     function isDefenderSide(team) { return isSiege() && ((activeBattle.siegeSide==="defend"&&team==="ally")||(activeBattle.siegeSide==="attack"&&team==="enemy")); }
     function riverCenter(z) { return Math.sin(z * 0.14) * 3.0; }
     function curTerrain() { return (!isSiege() && activeBattle && activeBattle.terrain) ? activeBattle.terrain : null; }
-    function isBridge(x, z) { const T = curTerrain(); return !!(T && T.isBridge && T.isBridge(x, z)); }
-    function isRiver(x, z) { const T = curTerrain(); return !!(T && T.isWater && T.isWater(x, z)); }
+    function isBridge(x, z) { const T = curTerrain(); return !!(T && T.isBridge && T.isBridge(x / BS, z / BS)); }
+    function isRiver(x, z) { const T = curTerrain(); return !!(T && T.isWater && T.isWater(x / BS, z / BS)); }
     function terrainHeight(x, z) {
       if (isSiege()) {
         const wx = wallXPos(), inside = activeBattle.siegeSide==="defend"?(x<wx?1.0:0):(x>wx?1.0:0);
-        return inside + Math.sin(x*0.14)*Math.cos(z*0.14)*0.18;
+        return inside + Math.sin(x*0.09)*Math.cos(z*0.09)*0.18;
       }
       const T = curTerrain();
-      return T ? T.height(x, z) : 0;
+      return T ? T.height(x / BS, z / BS) : 0;   // ★ v1.4: 프리셋 기준 좌표로 평가 → 지형 특징이 1.45배로 함께 확장
     }
-    function groundSpeedMul(sq) { const T = curTerrain(); if (!T) return 1; return T.speedMul ? T.speedMul(sq) : 1; }
+    // ★ v1.4 지형별 이동 보정 (기준 좌표로 판정 — 프리셋 speedMul 대체)
+    function groundSpeedMul(sq) {
+      const T = curTerrain(); if (!T) return 1;
+      const bx = sq.x / BS, bz = sq.z / BS;
+      if (T.id === "river") return T.isWater(bx, bz) ? 0.6 : 1;
+      if (T.id === "marsh") { if (sq.type === "ram" || sq.type === "catapult") return 1; const p = T.poolAt(bx, bz); return p > 0.25 ? (sq.type === "archer" ? 0.78 : 0.55) : 1; }
+      if (T.id === "valley") return terrainHeight(sq.x, sq.z) > 2.2 && sq.type === "cav" ? 0.72 : 1;
+      if (T.id === "plains") return sq.type === "cav" ? 1.14 : 1;
+      return 1;
+    }
     function interiorSign() { return activeBattle && activeBattle.siegeSide === "defend" ? -1 : 1; }
     function isInteriorPoint(x) { if (!isSiege()) return false; const wx = wallXPos(); return interiorSign() > 0 ? x > wx + 2.5 : x < wx - 2.5; }
     function gateOpenNow() { return !!(gate && (gate.open || gate.broken || gate.hp <= 0)); }
@@ -3589,8 +3886,8 @@
     function startWallDescent(sq, gx, gz, resumeEnemyId) {
       if (!isSiege() || !sq.onWall) return false;
       const sign = interiorSign(), wx = wallXPos();
-      let tx = gx; if (sign > 0) tx = Math.max(wx + 3.4, Math.min(29, gx)); else tx = Math.min(wx - 3.4, Math.max(-29, gx));
-      const tz = Math.max(-18.5, Math.min(18.5, gz));
+      let tx = gx; if (sign > 0) tx = Math.max(wx + 3.4, Math.min(BFX - 2, gx)); else tx = Math.min(wx - 3.4, Math.max(-(BFX - 2), gx));
+      const tz = Math.max(-(BFZ - 2.5), Math.min(BFZ - 2.5, gz));
       const sz = sq.z >= 0 ? 11.6 : -11.6;              // 가장 가까운 안쪽 계단
       const footX = wx + sign * 2.7, footY = terrainHeight(footX, sz);
       sq.desc = {
@@ -3642,7 +3939,7 @@
         for (let i = 0; i < n; i++) {
           const s0 = sp[i];
           let x = base[i * 3] + Math.sin(animT * 0.35 * s0 + i) * 1.6 + animT * (si ? 0.35 : 0.55) * s0;
-          if (x > 30) x = -30 + ((x + 30) % 60);
+          if (x > 30 * BS) x = -30 * BS + ((x + 30 * BS) % (60 * BS));
           let y = base[i * 3 + 1] + Math.sin(animT * (si ? 1.15 : 0.5) * s0 + i * 1.3) * (si ? 0.7 : 0.35);
           if (si) y = 0.4 + (((y - 0.4) + animT * 0.4 * s0 + i * 0.37) % 4.8);
           const z = base[i * 3 + 2] + Math.cos(animT * 0.4 * s0 + i * 2.1) * 1.4;
@@ -4046,7 +4343,7 @@
       const terrBump = makeTex("terrainBump", 256, (g, S) => drawTerrainTex(g, S, true), false, 10, 7);
 
       // 1) Low-poly terrain mesh with vertex colors + blended grass/dirt/stone texture & bump
-      const geo = new THREE.PlaneGeometry(64, 42, 42, 28);
+      const geo = new THREE.PlaneGeometry(64 * BS, 42 * BS, 58, 40);   // ★ v1.4 확장 전장
       geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, colors = [];
       const T = curTerrain();
@@ -4081,12 +4378,17 @@
           const bm = new THREE.Mesh(new THREE.BoxGeometry(br.w || 5.6, 0.35, br.d || 2.7), new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodBump, bumpScale: 0.08, color: 0xc7a27a, roughness: 0.86 }));
           bm.position.set(bx, 0.18, br.z); bm.castShadow = true; bm.receiveShadow = true; worldGroup.add(bm);
         }
-        if (T.decor) T.decor(worldGroup, terrainHeight);
+        if (T.decor) {
+          // ★ v1.4: 프리셋 장식 좌표(기준 64×42)를 BS배 확장 배치 — 높이는 확장 지형에서 자동 정합
+          const DI = (g2, geo2, mat2, positions, cast) => { for (const p2 of positions) { p2[0] *= BS; p2[2] *= BS; } return instanced(g2, geo2, mat2, positions, cast); };
+          T.decor(worldGroup, (x, z) => terrainHeight(x * BS, z * BS), DI);
+        }
       }
 
       // 3) 원경 로우폴리 산봉우리
       const mMat = new THREE.MeshStandardMaterial({ color: 0x5c7258, flatShading: true, roughness: 1 });
-      for (const [mx, mz, r, mh] of [[-34,-18,8,12],[-16,-22,10,14],[10,-22,9,13],[33,-16,8,11],[-34,16,7,9],[33,17,8,10]]) {
+      for (const [mx0, mz0, r0, mh0] of [[-34,-18,8,12],[-16,-22,10,14],[10,-22,9,13],[33,-16,8,11],[-34,16,7,9],[33,17,8,10]]) {
+        const mx = mx0 * BS, mz = mz0 * BS, r = r0 * BS * 0.9, mh = mh0 * BS * 0.72;
         const m = new THREE.Mesh(new THREE.ConeGeometry(r, mh, 6), mMat);
         m.position.set(mx, mh*0.38 - 1, mz); worldGroup.add(m);
       }
@@ -4104,18 +4406,19 @@
         else if (side === 1) { cx = (seededRand(cl * 2.3 + 21) - 0.5) * 56; cz = 12.8 + seededRand(cl * 4.1 + 23) * 6.4; }
         else if (side === 2) { cx = -(25 + seededRand(cl * 2.9 + 31) * 5); cz = (seededRand(cl * 6.1 + 33) - 0.5) * 34; }
         else { cx = 25 + seededRand(cl * 2.9 + 41) * 5; cz = (seededRand(cl * 6.1 + 43) - 0.5) * 34; }
+        cx *= BS; cz *= BS;   // ★ v1.4 확장
         for (let k = 0; k < 3; k++) {
-          const px = cx + (seededRand(cl * 17.1 + k * 7.3 + 3) - 0.5) * 4.6, pz = cz + (seededRand(cl * 13.7 + k * 5.9 + 5) - 0.5) * 4.2;
+          const px = cx + (seededRand(cl * 17.1 + k * 7.3 + 3) - 0.5) * 4.6 * BS, pz = cz + (seededRand(cl * 13.7 + k * 5.9 + 5) - 0.5) * 4.2 * BS;
           if (isRiver(px, pz)) continue;
-          const h = terrainHeight(px, pz), sc = 0.82 + seededRand(cl * 7.3 + k * 2.1 + 9) * 0.55;
+          const h = terrainHeight(px, pz), sc = (0.82 + seededRand(cl * 7.3 + k * 2.1 + 9) * 0.55) * 1.15;
           tTrunks.push([px, h + 0.65 * sc, pz, 0, 0, 0, sc]);
           tL1.push([px, h + 1.95 * sc, pz, 0, seededRand(cl * 3 + k) * 6, 0, sc]);
           tL2.push([px, h + 3.0 * sc, pz, 0, seededRand(cl * 5 + k) * 6, 0, sc]);
         }
         for (let k = 0; k < 2; k++) {
-          const rx = cx + (seededRand(cl * 23.1 + k * 4.7 + 7) - 0.5) * 6.2, rz = cz + (seededRand(cl * 19.3 + k * 6.1 + 9) - 0.5) * 5.2;
+          const rx = cx + (seededRand(cl * 23.1 + k * 4.7 + 7) - 0.5) * 6.2 * BS, rz = cz + (seededRand(cl * 19.3 + k * 6.1 + 9) - 0.5) * 5.2 * BS;
           if (!isRiver(rx, rz)) rPts.push([rx, terrainHeight(rx, rz) + 0.22, rz, seededRand(cl + k) * 2, seededRand(cl * 2 + k) * 6, 0, 0.6 + seededRand(cl * 5 + k * 3) * 0.7]);
-          const sx = cx + (seededRand(cl * 29.3 + k * 8.1 + 11) - 0.5) * 7.0, sz = cz + (seededRand(cl * 31.7 + k * 7.9 + 13) - 0.5) * 5.8;
+          const sx = cx + (seededRand(cl * 29.3 + k * 8.1 + 11) - 0.5) * 7.0 * BS, sz = cz + (seededRand(cl * 31.7 + k * 7.9 + 13) - 0.5) * 5.8 * BS;
           if (!isRiver(sx, sz)) sPts.push([sx, terrainHeight(sx, sz) + 0.28, sz, 0, seededRand(cl + k * 2) * 6, 0, 0.75 + seededRand(cl * 3 + k * 5) * 0.55]);
         }
       }
@@ -4129,16 +4432,16 @@
       {
         const tuftMat = new THREE.MeshStandardMaterial({ color: 0x5a7f3d, flatShading: true, roughness: 0.96 });
         const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x6e9347, flatShading: true, roughness: 0.96 });
-        const tuftN = settings.quality === "low" ? 70 : 220;
+        const tuftN = settings.quality === "low" ? 120 : 360;
         const gPts = [], gPts2 = [];
         let made = 0;
         for (let i = 0; i < tuftN * 3 && made < tuftN; i++) {
-          const x = (seededRand(i * 3.37 + 51) - 0.5) * 58, z = (seededRand(i * 5.11 + 53) - 0.5) * 37;
+          const x = (seededRand(i * 3.37 + 51) - 0.5) * 58 * BS, z = (seededRand(i * 5.11 + 53) - 0.5) * 37 * BS;
           if (isRiver(x, z)) continue;
           if (isSiege() && Math.abs(x - wallXPos()) < 4.4) continue;
-          if (Math.abs(x) < 11 && Math.abs(z) < 7) continue;
+          if (Math.abs(x) < 11 * BS && Math.abs(z) < 7 * BS) continue;
           const y = terrainHeight(x, z) + 0.15;
-          (i % 2 ? gPts : gPts2).push([x, y, z, 0, seededRand(i * 1.7) * 6, 0, 0.7 + seededRand(i * 2.1 + 5) * 0.65]);
+          (i % 2 ? gPts : gPts2).push([x, y, z, 0, seededRand(i * 1.7) * 6, 0, (0.7 + seededRand(i * 2.1 + 5) * 0.65) * 1.12]);
           made++;
         }
         instanced(worldGroup, sGeo("grassTuft", () => new THREE.ConeGeometry(0.15, 0.46, 4)), tuftMat, gPts, false);
@@ -4233,7 +4536,7 @@
           addBanner(defFk, wx, 7.25, tz, worldGroup, tz * 0.1);
         }
         // 공격군 진영 깃발 (성 밖)
-        addBanner(atkFk, wx - sign * 12.0, terrainHeight(wx - sign * 12.0, 5.2), 5.2, worldGroup, 1.7);
+        addBanner(atkFk, wx - sign * 24.0, terrainHeight(wx - sign * 24.0, 8.5), 8.5, worldGroup, 1.7);
 
         // ★ v1.2: 성문·성벽 위 화로(횃불) — 불꽃 스프라이트 깜빡임 + 성문 앞 점광원
         {
@@ -4303,12 +4606,12 @@
         {
           const roadTex = makeTex("approachRoad", 128, (g, S) => drawApproachRoadTex(g, S), true, 1, 1);
           roadTex.wrapS = THREE.ClampToEdgeWrapping;
-          const segs = 30, len = 27.5, endX = 2.0;
+          const segs = 44, len = 27.5 * BS, endX = 2.0;
           const rPos = [], rUv = [], rIdx = [];
           for (let i = 0; i <= segs; i++) {
             const t = i / segs;
             const x = wx - sign * (endX + (len - endX) * (1 - t));
-            const halfW = (2.5 + 4.0 * (1 - t)) + Math.sin(t * Math.PI) * 0.8;
+            const halfW = (2.5 + 4.0 * (1 - t)) * 1.24 + Math.sin(t * Math.PI) * 0.8;
             for (let sIdx = 0; sIdx < 2; sIdx++) {
               const zz = (sIdx === 0 ? -1 : 1) * halfW;
               rPos.push(x, terrainHeight(x, zz) + 0.045, zz);
@@ -4344,7 +4647,7 @@
           const gBarrel = new THREE.CylinderGeometry(0.27, 0.31, 0.72, 8);
           const gHoop = new THREE.TorusGeometry(0.295, 0.022, 4, 10);
           const W1 = 0x6a4728, W2 = 0x8a6238, W3 = 0x54361c, IRONP = 0x3a3f46;
-          for (const bdef of [[-8.6, 7.6], [8.6, 7.6], [-4.2, 12.6], [4.2, 12.6]]) {
+          for (const bdef of [[-8.6, 10.4], [8.6, 10.4], [-4.2, 16.4], [4.2, 16.4]]) {
             const bz = bdef[0], bx = wx - sign * bdef[1], by = terrainHeight(bx, bz);
             for (const off of [-0.55, 0.55]) {
               propParts.push(pbake(gLog, W1, bx + off, by + 0.55, bz, 0.72, 0, 0));
@@ -4357,7 +4660,7 @@
             const sz = sideZ * (5.6 + k * 1.35), sx = wx - sign * (4.6 + (k % 2) * 0.5), sy = terrainHeight(sx, sz);
             propParts.push(pbake(gStake, 0x7a5a36, sx, sy + 0.34, sz, 0.85, 0, 0));
           }
-          for (const cdef of [[-9.2, 20.5, 2], [8.8, 21.5, 1], [-11.5, 22.5, 1], [10.8, 19.2, 2]]) {
+          for (const cdef of [[-9.2, 29.7, 2], [8.8, 31.2, 1], [-11.5, 32.6, 1], [10.8, 27.8, 2]]) {
             const cz = cdef[0], cx = wx - sign * cdef[1], cy = terrainHeight(cx, cz);
             propParts.push(pbake(gCrate, W2, cx, cy + 0.28, cz, 0, 0.3, 0));
             propParts.push(pbake(gCrate, W3, cx + 0.25, cy + 0.28, cz - 0.85, 0, -0.4, 0));
@@ -4378,9 +4681,9 @@
         const aPos = new Float32Array(n * 3), aCol = new Float32Array(n * 3), aSp = new Float32Array(n);
         const siegeAt = isSiege();
         for (let i = 0; i < n; i++) {
-          aPos[i * 3] = (seededRand(i * 2.7 + 1) - 0.5) * 60;
+          aPos[i * 3] = (seededRand(i * 2.7 + 1) - 0.5) * 60 * BS;
           aPos[i * 3 + 1] = 0.5 + seededRand(i * 4.1 + 3) * (siegeAt ? 5.0 : 3.4);
-          aPos[i * 3 + 2] = (seededRand(i * 6.3 + 5) - 0.5) * 38;
+          aPos[i * 3 + 2] = (seededRand(i * 6.3 + 5) - 0.5) * 38 * BS;
           if (siegeAt) { aCol[i * 3] = 1.0; aCol[i * 3 + 1] = 0.52 + seededRand(i) * 0.28; aCol[i * 3 + 2] = 0.2; }
           else { aCol[i * 3] = 0.97; aCol[i * 3 + 1] = 0.93; aCol[i * 3 + 2] = 0.76; }
           aSp[i] = 0.25 + seededRand(i * 3.3 + 9) * 0.55;
@@ -4394,6 +4697,26 @@
         fxGroup.add(atmo);
       }
 
+      // ★ v1.4 패주병 재집결 링 (점선 원 풀, 반지름 1 단위 지오메트리 → 부대별 scale)
+      rallyRings = [];
+      {
+        const RD = 28, TWO = Math.PI * 2, th = 0.085, dashFrac = 0.5;
+        const rg = new THREE.BufferGeometry();
+        rg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(RD * 6 * 3), 3));
+        const rpos = rg.attributes.position;
+        for (let i = 0; i < RD; i++) {
+          const a0 = i / RD * TWO, a1 = a0 + TWO / RD * dashFrac;
+          const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+          const ri = 1 - th, ro = 1 + th, b = i * 18;
+          rpos.setXYZ(b, c0 * ri, 0, s0 * ri); rpos.setXYZ(b + 1, c0 * ro, 0, s0 * ro); rpos.setXYZ(b + 2, c1 * ro, 0, s1 * ro);
+          rpos.setXYZ(b + 3, c0 * ri, 0, s0 * ri); rpos.setXYZ(b + 4, c1 * ro, 0, s1 * ro); rpos.setXYZ(b + 5, c1 * ri, 0, s1 * ri);
+        }
+        rpos.needsUpdate = true; rg.computeBoundingSphere();
+        for (let i = 0; i < 14; i++) {
+          const ring = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: 0x58c8ff, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false, toneMapped: false, side: THREE.DoubleSide }));
+          ring.frustumCulled = false; ring.visible = false; ring.renderOrder = 4; fxGroup.add(ring); rallyRings.push(ring);
+        }
+      }
       // 6) 선택 & 이동 타겟 링
       selectionRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.75, 24), new THREE.MeshBasicMaterial({ color: 0xffe066, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
       selectionRing.rotation.x = -Math.PI/2; selectionRing.visible = false; fxGroup.add(selectionRing);
@@ -4677,7 +5000,7 @@
         id, team, type: typeKey, faction: fk, x, z, men: cnt, maxMen: cnt, hp, maxHp: hp, morale: 100,
         targetX: x, targetZ: z, targetEnemyId: null, moveOrder: false,
         stance: "hold", guardAnchor: null, guardChasing: false, guardReturn: false, manualAttack: false,
-        moving: false, cd: Math.random()*0.4, routing: false, dead: false,
+        moving: false, cd: Math.random()*0.4, routing: false, dead: false, rallyT: 0, rallyPaused: false, rallied: false,
         onWall: false, climbP: 0, desc: null, animFire: 0, group, soldiers, lblEl, shadow: sh, gateWay: null,
         atkT: 0, hitT: 0, hitFlashT: 0, deathT: 0, deathDir: 1, atkSeed: Math.random() * 6.28
       });
@@ -4712,18 +5035,18 @@
       }
       squads = []; arrows = []; particles = []; floats = []; ladders = []; selectedIds = new Set();
       resetFxPool(); resetArrowPool();
-      battleTime = 0; totalDmgDealt = 0; markerFade = 0;
+      battleTime = 0; totalDmgDealt = 0; markerFade = 0; routGraceT = -1;
       // ★ v1.2 전투 연출 상태 초기화
-      shakeT = 0; shakeAmp = 0; aiCmdT = 0; aiCmdIdx = 0; brazierEmberT = 0.3; calloutLog.length = 0; aiCmdLog.length = 0; for (const k in calloutCd) delete calloutCd[k];
+      shakeT = 0; shakeAmp = 0; aiCmdT = 0; aiCmdIdx = 0; aiTimer = 0; brazierEmberT = 0.3; calloutLog.length = 0; aiCmdLog.length = 0; for (const k in calloutCd) delete calloutCd[k];
       const cbEl = document.getElementById("calloutBanner"); if (cbEl) { cbEl.className = "callout-banner"; cbEl.textContent = ""; }
-      camTarget = { tx: 0, tz: 0, yaw: 0.42, pitch: 0.60, dist: 48 };
+      camTarget = { ...CAM_HOME }; cam.tx = 0; cam.tz = 0; cam.dist = CAM_HOME.dist; cam.yaw = CAM_HOME.yaw; cam.pitch = CAM_HOME.pitch;
 
       document.getElementById("allyLabel").style.color = FACTIONS[cfg.faction].hex;
       document.getElementById("enemyLabel").style.color = FACTIONS[cfg.enemy].hex;
 
-      // ★ v0.8: 전열 간격 확대 — 공성 성벽 궁병 사거리(18) 밖(-18.5 ↔ 성벽 2.5 = 21)
-      const aSlots = [[-18.5,-6],[-18.5,0],[-18.5,6],[-21.5,-8.5],[-21.5,-3],[-21.5,3],[-21.5,8.5],[-24.5,0],[-23.5,-11],[-23.5,11],[-20.5,12],[-20.5,-12]];
-      const eSlots = [[18.5,6],[18.5,0],[18.5,-6],[21.5,8.5],[21.5,3],[21.5,-3],[21.5,-8.5],[24.5,0],[23.5,11],[23.5,-11],[20.5,12],[20.5,-12]];
+      // ★ v1.4 확장 전장(±46.4 × ±30.45): 진형 간격을 넓혀(±30~38) 우회·예비대·기동 공간을 확보
+      const aSlots = [[-30,-10],[-30,0],[-30,10],[-34,-16],[-34,-5.5],[-34,5.5],[-34,16],[-38,0],[-37,-21],[-37,21],[-32,21],[-32,-21]];
+      const eSlots = [[30,10],[30,0],[30,-10],[34,16],[34,5.5],[34,-5.5],[34,-16],[38,0],[37,21],[37,-21],[32,-21],[32,21]];
       activeBattle.allyStartMen = (cfg.allySpec||[]).reduce((a,x)=>a+((x.t==="ram"||x.t==="catapult")?0:x.m),0);
       (cfg.allySpec||[]).forEach((sp,i)=>spawnSquad("a"+(i+1),"ally",sp.t,cfg.faction,aSlots[i%aSlots.length][0],aSlots[i%aSlots.length][1],sp.m));
       (cfg.enemySpec||[]).forEach((sp,i)=>spawnSquad("e"+(i+1),"enemy",sp.t,cfg.enemy,eSlots[i%eSlots.length][0],eSlots[i%eSlots.length][1],sp.m));
@@ -4732,21 +5055,22 @@
         // ★ v1.3 공성 스폰 원칙
         //   · 수비측 = 궁병만 성벽 위 / 근접 보병(창·방패)·기병·공성무기는 성 안 지면의 '성문 안쪽 방어선'
         //   · 공격측 = 전원 성 밖 지상 (성벽 궁병 사거리 16 밖에서 출발)
-        const wzs = [-8, -3, 3, 8];
+        const wzs = [-12, -6, 0, 6, 12];
         const defs = squads.filter(s => isDefenderSide(s.team));
         defs.filter(s => s.type === "archer").forEach((s, i) => {
           s.x = wx; s.z = wzs[i % wzs.length]; s.onWall = true; s.climbP = 0; s.desc = null;
           s.stance = "hold"; s.guardAnchor = null; s.targetEnemyId = null; s.moveOrder = false;
         });
         const defGround = defs.filter(s => s.type !== "archer");
-        const gRowZ = [-6.4, -3.2, 0, 3.2, 6.4];
+        const gRowZ = [-9.6, -4.8, 0, 4.8, 9.6];
         defGround.forEach((s, i) => {
-          const row = Math.floor(i / gRowZ.length), zz = gRowZ[i % gRowZ.length] + (row % 2 ? 0.8 : 0);
-          s.x = wx + sign * (8.6 + row * 2.4); s.z = Math.max(-12.5, Math.min(12.5, zz));
+          const row = Math.floor(i / gRowZ.length), zz = gRowZ[i % gRowZ.length] + (row % 2 ? 1.1 : 0);
+          s.x = wx + sign * (10.5 + row * 3.0); s.z = Math.max(-18.5, Math.min(18.5, zz));
           s.onWall = false; s.climbP = 0; s.desc = null; s.afterClimb = null;
           s.stance = "hold"; s.guardAnchor = null; s.targetEnemyId = null; s.moveOrder = false;
         });
-        const atkSlots = [[18.5,-6],[18.5,0],[18.5,6],[21.5,8.5],[21.5,3],[21.5,-3],[21.5,-8.5],[24.5,0],[24.5,-11],[24.5,11],[22,-12],[22,12]];
+        // ★ v1.4: 공격측은 성벽에서 27~37거리(성벽 궁병 사거리 16 밖) — 1.45배 확장된 진영에서 전열을 갖추고 시작
+        const atkSlots = [[27,-10],[27,0],[27,10],[31,15],[31,5],[31,-5],[31,-15],[35,0],[35,-20],[35,20],[32,-22],[32,22]];
         squads.filter(s => !isDefenderSide(s.team)).forEach((s, i) => {
           const sl = atkSlots[i % atkSlots.length];
           s.x = wx - sign * sl[0]; s.z = sl[1];
@@ -4760,7 +5084,9 @@
       const eMul = aiDiff==="easy"?0.65:aiDiff==="hard"?1.08:0.85;
       for (const s of squads) if (s.team==="enemy") { s.maxHp=Math.round(s.maxHp*eMul); s.hp=s.maxHp; }
 
-      paused = false; gameSpeed = 1; battleRunning = true; updateStanceBtn();
+      paused = false; gameSpeed = 1; battleRunning = true; prepLeft = PREP_TIME; updateStanceBtn();
+      const pb0 = document.getElementById("prepBanner");
+      if (pb0) { pb0.classList.remove("hidden", "go"); pb0.innerHTML = `⚔ 전열 정비 — <b>${Math.ceil(PREP_TIME)}</b>초 후 전투 개시`; }
       document.getElementById("pauseBtn").textContent = "⏸"; document.getElementById("speedBtn").textContent = "1×";
       document.getElementById("sfxBtn").textContent = settings.sfxOn ? "🔊" : "🔇";
       const tbEl = document.getElementById("terrainBadge");
@@ -4768,7 +5094,7 @@
       else { tbEl.style.display = "block"; tbEl.innerHTML = `${activeBattle.terrain.badge}<small>${activeBattle.terrain.desc}</small>`; }
       renderDock(); updateBalanceBar(); updateWallButtons();
       playSfx("horn", 0.55); playSfx("drum", 0.85);
-      showToast(`${cfg.title}${isSiege() ? "" : " · " + activeBattle.terrain.name} 개전!`);
+      showToast(`${cfg.title}${isSiege() ? "" : " · " + activeBattle.terrain.name} — 전열 정비 ${PREP_TIME}초 후 개전`);
     }
 
     // ★ v0.9: 전장 ⚡ 자동 결산 — 현재 남은 병력·성벽 이점으로 즉시 승부
@@ -5014,7 +5340,7 @@
         const kx = defSq.x - atkSq.x, kz = defSq.z - atkSq.z, kd = Math.hypot(kx, kz) || 1;
         const nx = defSq.x + (kx / kd) * 0.95, nz = defSq.z + (kz / kd) * 0.95;
         const sameSide = !isSiege() || gateOpenNow() || ((nx - wallXPos()) * interiorSign() >= 0) === ((defSq.x - wallXPos()) * interiorSign() >= 0);
-        if (sameSide) { defSq.x = Math.max(-29, Math.min(29, nx)); defSq.z = Math.max(-18, Math.min(18, nz)); }
+        if (sameSide) { defSq.x = Math.max(-(BFX - 2), Math.min(BFX - 2, nx)); defSq.z = Math.max(-(BFZ - 2), Math.min(BFZ - 2, nz)); }
         defSq.hitT = 0.34;
         spawnDust(defSq.x, unitY(defSq), defSq.z, 4, 1.1);
         spawnSparks((atkSq.x + defSq.x) / 2, unitY(defSq) + 0.9, (atkSq.z + defSq.z) / 2, 8, 0xffc46a);
@@ -5051,9 +5377,19 @@
 
     // ★ v1.2 AI 지휘 박자: 한 번에 1~2개 부대만 새 목표를 내린다 (쉬움 2.8초 · 보통 1.8초 · 어려움 1.1초)
     function stepAI() {
-      const enemies = squads.filter(s => s.team === "enemy" && !s.dead && !s.routing);
-      const allies = squads.filter(s => s.team === "ally" && !s.dead && !s.routing);
-      if (!allies.length || !enemies.length) { finishBattle(allies.length > 0); return; }
+      const aliveE = squads.filter(s => s.team === "enemy" && !s.dead), aliveA = squads.filter(s => s.team === "ally" && !s.dead);
+      const enemies = aliveE.filter(s => !s.routing), allies = aliveA.filter(s => !s.routing);
+      if (!aliveA.length || !aliveE.length) { finishBattle(aliveA.length > 0); return; }   // 한쪽 전멸
+      // ★ v1.4: 한쪽이 전부 패주 — 6.5초 유예(재집결 기회). 그 안에 재집결하면 전투 속행, 아니면 결판
+      if (!allies.length || !enemies.length) {
+        if (routGraceT < 0) {
+          routGraceT = 6.5;
+          callout(allies.length ? "적군 전선 붕괴!" : "아군 전선 붕괴…", allies.length ? "charge" : "danger", 0);
+          showToast(allies.length ? "🏳 적군이 모두 패주! 14 안으로 추격하면 재집결을 막습니다 (6.5초)" : "🏳 아군이 모두 패주했습니다…");
+        }
+        return;
+      }
+      routGraceT = -1;
       const cad = AI_CADENCE[aiDiff] || AI_CADENCE.normal;
       // 1) 무효 목표 정리 (죽은 적·패주·다른 높이 구역의 근접 적) — 이건 즉시 해제
       for (const e of enemies) {
@@ -5148,7 +5484,7 @@
 
     function survivingMen(team) {
       const out = { spear: 0, shield: 0, archer: 0, cav: 0 };
-      for (const s of squads) if (s.team === team && !s.dead && out[s.type] !== undefined) out[s.type] += s.men;
+      for (const s of squads) if (s.team === team && !s.dead && !s.routing && out[s.type] !== undefined) out[s.type] += s.men;
       return out;
     }
     function finishBattle(win) {
@@ -5239,9 +5575,10 @@
       return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H };
     }
     function drawMinimap(){
+      const MX = 106 / (BFX * 2), MZ = 70 / (BFZ * 2);
       mmCtx.fillStyle="#243a21"; mmCtx.fillRect(0,0,106,70);
-      if(isSiege()){mmCtx.fillStyle="#b0a99c";mmCtx.fillRect(((wallXPos()+32)/64)*106-2,4,4,62);}
-      for(const s of squads){if(s.dead)continue;mmCtx.fillStyle=s.team==="ally"?"#ff7770":"#6db4ff";mmCtx.fillRect(((s.x+32)/64)*106-2,((s.z+21)/42)*70-2,4,4);}
+      if(isSiege()){mmCtx.fillStyle="#b0a99c";mmCtx.fillRect(((wallXPos()+BFX)*MX)-2,4,4,62);}
+      for(const s of squads){if(s.dead)continue;mmCtx.fillStyle=s.team==="ally"?"#ff7770":"#6db4ff";mmCtx.fillRect(((s.x+BFX)*MX)-2,((s.z+BFZ)*MZ)-2,4,4);}
     }
 
     let lastTime = performance.now(), dockTick = 0;
@@ -5399,7 +5736,31 @@
 
       const dt = rawDt * (paused ? 0 : gameSpeed);
       if (battleRunning && dt > 0) {
-        battleTime += dt; aiTimer -= dt; aiCmdT = Math.max(0, aiCmdT - dt); if (aiTimer <= 0) { stepAI(); aiTimer = 0.30; }
+        battleTime += dt;
+        // ★ v1.4 배치·준비 시간: 양군 모두 제자리에서 진형 정비 — AI 명령·이동·공격·화살 모두 정지 (공성전 근접 돌격 버그 완전 근절)
+        if (prepLeft > 0) {
+          prepLeft -= dt;
+          const pbEl = document.getElementById("prepBanner");
+          if (pbEl && !pbEl.classList.contains("hidden")) pbEl.innerHTML = `⚔ 전열 정비 — <b>${Math.max(0, Math.ceil(prepLeft))}</b>초 후 전투 개시`;
+          if (prepLeft <= 0) {
+            prepLeft = 0;
+            if (pbEl) { pbEl.classList.add("go"); pbEl.innerHTML = "⚔ 전투 개시!"; setTimeout(() => { pbEl.classList.add("hidden"); pbEl.classList.remove("go"); }, 850); }
+            callout("전투 개시!", "charge", 0);
+            playSfx("horn", 0.5); playSfx("drum", 0.8);
+          }
+        }
+        if (prepLeft > 0) {
+          for (const sq of squads) { if (!sq.dead) sq.moving = false; }
+        } else {
+        if (routGraceT >= 0) {
+          routGraceT -= dt;
+          if (routGraceT <= 0) {
+            const aa = squads.filter(s => s.team === "ally" && !s.dead).reduce((a, s) => a + s.men, 0);
+            const ee = squads.filter(s => s.team === "enemy" && !s.dead).reduce((a, s) => a + s.men, 0);
+            routGraceT = -1; finishBattle(aa >= ee);
+          }
+        }
+        aiTimer -= dt; aiCmdT = Math.max(0, aiCmdT - dt); if (aiTimer <= 0) { stepAI(); aiTimer = 0.30; }
         for (const sq of squads) {
           if (sq.dead) continue;
           const t = UNIT_TYPES[sq.type]; sq.cd -= dt; sq.moving = false;
@@ -5438,15 +5799,39 @@
             continue;
           }
           if (sq.routing) {
-            // ★ v1.2 패주: 같은 높이 구역을 유지한 채 진영 밖으로 도주, 경계에 닿으면 이탈
+            // ★ v1.4 패주병 재집결: 같은 높이 구역을 유지한 채 적에게서 멀어지고,
+            //  추격이 끊겨 14 이상 벌어지면 집결 타이머가 차오른다. 적이 14 안으로 붙으면 타이머 정지·급속 감소(추격 방해).
             sq.moving = true;
+            let nearFoe = Infinity, fx2 = 0, fz2 = 0;
+            for (const o of squads) {
+              if (o.dead || o.routing || o.team === sq.team) continue;
+              if (sq.onWall !== !!o.onWall) continue;   // 성벽 위/지면은 추격으로 보지 않는다
+              if (isSiege()) { const sg0 = interiorSign(), wx0 = wallXPos(); if (((o.x - wx0) * sg0 >= 0) !== ((sq.x - wx0) * sg0 >= 0)) continue; }
+              const dd = Math.hypot(o.x - sq.x, o.z - sq.z);
+              if (dd < nearFoe) { nearFoe = dd; fx2 = o.x; fz2 = o.z; }
+            }
+            sq.rallyPaused = nearFoe <= RALLY_SAFE_DIST;
+            if (sq.rallyPaused) sq.rallyT = Math.max(0, sq.rallyT - dt * 2.2);
+            else sq.rallyT = Math.min(RALLY_TIME, sq.rallyT + dt);
+            if (sq.rallyT >= RALLY_TIME) { reconveneSquad(sq); continue; }
             if (sq.onWall) {
-              sq.x = wallXPos(); sq.z += Math.sign(sq.z || 1) * t.speed * 1.15 * dt;
-              if (Math.abs(sq.z) > 16.5) { sq.dead = true; sq.routedOut = true; sq.men = 0; sq.hp = 0; sq.routing = false; sq.deathT = 0; sq.group.visible = false; if (sq.shadow) sq.shadow.visible = false; sq.lblEl.style.display = "none"; selectedIds.delete(sq.id); }
+              sq.x = wallXPos(); sq.z = Math.sign(sq.z || 1) * Math.min(15.2, Math.abs(sq.z) + t.speed * 1.15 * dt);
               continue;
             }
-            sq.x += (sq.team === "ally" ? -1 : 1) * t.speed * 1.25 * dt;
-            if (sq.x < -30.5 || sq.x > 30.5) { sq.dead = true; sq.routedOut = true; sq.men = 0; sq.hp = 0; sq.routing = false; sq.deathT = 0; sq.group.visible = false; if (sq.shadow) sq.shadow.visible = false; sq.lblEl.style.display = "none"; selectedIds.delete(sq.id); }
+            let fdx = 0, fdz = 0;
+            if (nearFoe < 999) { fdx = sq.x - fx2; fdz = sq.z - fz2; const l = Math.hypot(fdx, fdz) || 1; fdx /= l; fdz /= l; }
+            // 적에게서 멀어지는 방향 + 자기 진영 쪽(후방)으로 — 확장 전장 경계에서 멈춰 재집결을 기다린다
+            fdx = fdx * 0.85 + (sq.team === "ally" ? -0.45 : 0.45); fdz *= 0.85;
+            const fl = Math.hypot(fdx, fdz) || 1;
+            let nx = sq.x + (fdx / fl) * t.speed * 1.22 * dt, nz = sq.z + (fdz / fl) * t.speed * 1.22 * dt;
+            if (isSiege()) {
+              const wx2 = wallXPos(), sgn = interiorSign();
+              const side0 = (sq.x - wx2) * sgn >= 0 ? 1 : -1;   // 성벽을 넘지 못하고 자기 구역 안에서만 도주
+              if (side0 > 0 && (nx - wx2) * sgn < 2.0) nx = wx2 + sgn * 2.0;
+              if (side0 < 0 && (nx - wx2) * sgn > -2.0) nx = wx2 - sgn * 2.0;
+            }
+            sq.x = Math.max(-(BFX - 1.6), Math.min(BFX - 1.6, nx));
+            sq.z = Math.max(-(BFZ - 1.6), Math.min(BFZ - 1.6, nz));
             continue;
           }
 
@@ -5693,6 +6078,7 @@
           }
         }
         dockTick += dt; if (dockTick >= 0.25) { dockTick = 0; renderDock(); updateBalanceBar(); }
+        }   // end else (준비 시간 종료 후 전투 진행)
       }
 
       // 성문 2짝 여닫힘 애니메이션
@@ -5820,9 +6206,27 @@
           // ★ v1.2 사기 바 + 상태 표시 (동요 / 패주!)
           const showMor = sq.type !== "ram" && sq.type !== "catapult";
           const morHtml = showMor ? `<div class="mbar"><i style="width:${Math.max(0, Math.min(100, sq.morale))}%"></i></div>` : "";
-          const cue = sq.routing ? `<div class="state-cue">🏳 패주!</div>` : (showMor && sq.morale < 45 ? `<div class="state-cue" style="color:#ffb37a">동요</div>` : "");
+          const cue = sq.routing
+            ? (sq.rallyPaused ? `<div class="state-cue chased">⚠ 추격당하는 중!</div>` : `<div class="state-cue rally">${sq.team === "ally" ? "🔵" : "🔴"} 재집결 중… ${Math.round(Math.max(0, sq.rallyT) / RALLY_TIME * 100)}%</div>`)
+            : (showMor && sq.morale < 45 ? `<div class="state-cue" style="color:#ffb37a">동요</div>` : "");
           sq.lblEl.innerHTML = `${UNIT_TYPES[sq.type].ico}${UNIT_TYPES[sq.type].name}${cnt}${sq.onWall ? "🧱" : ""}${act}<div class="hpbar"><i style="width:${Math.max(0, sq.hp / sq.maxHp * 100)}%"></i></div>${morHtml}${cue}`;
         } else sq.lblEl.style.display = "none";
+      }
+      // ★ v1.4 패주병 집결 링: 패주 부대 발밑 점선 링(아군 파랑 · 적군 빨강), 집결 진행에 따라 링이 좁혀진다
+      {
+        let rk = 0;
+        for (const sq of squads) {
+          if (!sq || sq.dead || !sq.routing) continue;
+          if (rk >= rallyRings.length) break;
+          const ring = rallyRings[rk++];
+          const ry = sq.onWall ? 3.76 : terrainHeight(sq.x, sq.z) + 0.14;
+          const prog = Math.max(0, Math.min(1, sq.rallyT / RALLY_TIME));
+          const rad = 2.3 - prog * 0.9 + Math.sin(animT * 6) * 0.06;
+          ring.visible = true; ring.position.set(sq.x, ry, sq.z); ring.scale.set(rad, 1, rad);
+          ring.material.color.setHex(sq.team === "ally" ? 0x58c8ff : 0xff6b5e);
+          ring.material.opacity = sq.rallyPaused ? (0.22 + 0.10 * Math.sin(animT * 9)) : (0.55 + 0.35 * prog + 0.10 * Math.sin(animT * 7));
+        }
+        for (; rk < rallyRings.length; rk++) rallyRings[rk].visible = false;
       }
       if (gate && gate.lblEl) {
         const gone = gate.broken || gate.hp <= 0;
@@ -5885,10 +6289,10 @@
     dom.addEventListener("pointermove", e=>{
       if(appMode!=="battle"||!ptrs.has(e.pointerId))return;
       const prev=ptrs.get(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(lastPinch>0)camTarget.dist=Math.max(16,Math.min(74,camTarget.dist-(d-lastPinch)*0.08));lastPinch=d;dragMoved=true;return;}
+      if(ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(lastPinch>0)camTarget.dist=Math.max(CAM_MIN_DIST,Math.min(CAM_MAX_DIST,camTarget.dist-(d-lastPinch)*0.08));lastPinch=d;dragMoved=true;return;}
       const dx=e.clientX-prev.x, dy=e.clientY-prev.y;
       if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>9)dragMoved=true;
-      if(dragMoved){const sp=0.045*(cam.dist/32),cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);camTarget.tx=Math.max(-28,Math.min(28,camTarget.tx-(dx*cy+dy*sy)*sp));camTarget.tz=Math.max(-18,Math.min(18,camTarget.tz-(-dx*sy+dy*cy)*sp));}
+      if(dragMoved){const sp=0.045*(cam.dist/32),cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);camTarget.tx=Math.max(-(BFX-6),Math.min(BFX-6,camTarget.tx-(dx*cy+dy*sy)*sp));camTarget.tz=Math.max(-(BFZ-5),Math.min(BFZ-5,camTarget.tz-(-dx*sy+dy*cy)*sp));}
     });
     // ★ v1.1 공격 타겟팅 보조: 부대의 '머리부터 발끝+이름표'까지 화면상 거리로 관대하게 판정
     function screenDistToUnit(s, sx, sy) {
@@ -5933,7 +6337,7 @@
       raycaster.setFromCamera(new THREE.Vector2((sx/W)*2-1,-(sy/H)*2+1),camera);
       const pt=new THREE.Vector3();
       if(raycaster.ray.intersectPlane(groundPlane,pt)){
-        const gx=Math.max(-30,Math.min(30,pt.x)), gz=Math.max(-19,Math.min(19,pt.z));
+        const gx=Math.max(-(BFX-1.5),Math.min(BFX-1.5,pt.x)), gz=Math.max(-(BFZ-1.5),Math.min(BFZ-1.5,pt.z));
         const list=[...selectedIds].map(id=>squads.find(x=>x.id===id)).filter(x=>x&&!x.dead);
         const wx=wallXPos(), sign=interiorSign();
         const nearWall=isSiege()&&Math.abs(gx-wx)<3.6;
@@ -5947,7 +6351,7 @@
           if(sq.onWall&&inside&&isInfantryType(sq.type)){ if(sq.stance==="guard") sq.guardAnchor={ x:gx, z:tz, onWall:false }; startWallDescent(sq,gx,tz,null); climbOrdered=true; return; }
           if(atkSide&&!sq.onWall&&inside&&isInfantryType(sq.type)&&!(sq.climbP>0&&sq.climbP<1)){
             const giz=Math.max(-15.2,Math.min(15.2,tz));
-            sq.afterClimb = { x: sign>0 ? Math.max(wx+3.6,Math.min(29,gx)) : Math.min(wx-3.6,Math.max(-29,gx)), z: giz };
+            sq.afterClimb = { x: sign>0 ? Math.max(wx+3.6,Math.min(BFX-2,gx)) : Math.min(wx-3.6,Math.max(-(BFX-2),gx)), z: giz };
             sq.moveOrder=true; sq.targetX=wx+sign*3.0; sq.targetZ=tz; climbOrdered=true; return;
           }
           sq.afterClimb=null;
@@ -5965,7 +6369,7 @@
       }
     });
     dom.addEventListener("pointercancel",e=>ptrs.delete(e.pointerId));
-    dom.addEventListener("wheel",e=>{if(appMode!=="battle")return;e.preventDefault();camTarget.dist=Math.max(16,Math.min(74,camTarget.dist+e.deltaY*0.03));},{passive:false});
+    dom.addEventListener("wheel",e=>{if(appMode!=="battle")return;e.preventDefault();camTarget.dist=Math.max(CAM_MIN_DIST,Math.min(CAM_MAX_DIST,camTarget.dist+e.deltaY*0.03));},{passive:false});
 
     document.getElementById("wallDeployBtn").onclick=()=>{
       if(!isSiege())return;
@@ -5979,7 +6383,7 @@
     document.getElementById("gateToggleBtn").onclick=()=>toggleGate();
     document.getElementById("gateSortieBtn").onclick=()=>orderGateSortie();
     document.getElementById("autoResolveBtn").onclick=()=>quickResolveBattle();
-    miniCanvas.addEventListener("click",e=>{const r=miniCanvas.getBoundingClientRect();camTarget.tx=((e.clientX-r.left)/r.width)*64-32;camTarget.tz=((e.clientY-r.top)/r.height)*42-21;});
+    miniCanvas.addEventListener("click",e=>{const r=miniCanvas.getBoundingClientRect();camTarget.tx=Math.max(-(BFX-6),Math.min(BFX-6,((e.clientX-r.left)/r.width)*(BFX*2)-BFX));camTarget.tz=Math.max(-(BFZ-5),Math.min(BFZ-5,((e.clientY-r.top)/r.height)*(BFZ*2)-BFZ));});
     document.getElementById("pauseBtn").onclick=()=>{paused=!paused;document.getElementById("pauseBtn").textContent=paused?"▶":"⏸";};
     document.getElementById("speedBtn").onclick=()=>{gameSpeed=gameSpeed===0.5?1:gameSpeed===1?2:0.5;document.getElementById("speedBtn").textContent=gameSpeed+"×";};
     document.getElementById("sfxBtn").onclick=()=>{settings.sfxOn=!settings.sfxOn;saveSettings();document.getElementById("sfxBtn").textContent=settings.sfxOn?"🔊":"🔇";if(settings.sfxOn){ensureAudio();playSfx("drum",0.6);}};
@@ -6003,9 +6407,9 @@
     document.getElementById("formWingBtn").onclick=()=>applyFormation("wing");
     document.getElementById("rotLBtn").onclick=()=>camTarget.yaw-=0.4;
     document.getElementById("rotRBtn").onclick=()=>camTarget.yaw+=0.4;
-    document.getElementById("zoomInBtn").onclick=()=>camTarget.dist=Math.max(16,camTarget.dist-6);
-    document.getElementById("zoomOutBtn").onclick=()=>camTarget.dist=Math.min(74,camTarget.dist+6);
-    document.getElementById("resetCamBtn").onclick=()=>{camTarget={tx:0,tz:0,yaw:0.42,pitch:0.60,dist:48};};
+    document.getElementById("zoomInBtn").onclick=()=>camTarget.dist=Math.max(CAM_MIN_DIST,camTarget.dist-9);
+    document.getElementById("zoomOutBtn").onclick=()=>camTarget.dist=Math.min(CAM_MAX_DIST,camTarget.dist+9);
+    document.getElementById("resetCamBtn").onclick=()=>{camTarget={...CAM_HOME};};
 
     // ================= ★ v1.0: 설정 (BGM·SFX·화질 고화질/절약·저장 초기화) =================
     const SETTINGS_KEY = "samguk_settings_v10", OLD_SETTINGS_KEY = "samguk_settings_v09";
@@ -6274,7 +6678,7 @@
         colorAt(x, z, h) { return h > 0.22 ? 0x86a95f : (h < -0.12 ? 0x7d9c58 : 0x8fb267); },
         showWater: false, bridges: [],
         speedMul(sq) { return sq.type === "cav" ? 1.14 : 1; },
-        decor(worldGroup, gh) {
+        decor(worldGroup, gh, DI) {
           const grassMat = new THREE.MeshStandardMaterial({ color: 0x6f9148, flatShading: true, roughness: 0.95 });
           const rockMat = new THREE.MeshStandardMaterial({ color: 0x8b8a80, flatShading: true, roughness: 0.95 });
           const gp = [];
@@ -6283,9 +6687,9 @@
             if (Math.abs(x) < 17 || Math.abs(z) < 8) continue;
             gp.push([x, gh(x, z) + 0.22, z, 0, seededRand(i) * 6, 0, 0.8 + seededRand(i + 2) * 0.6]);
           }
-          instanced(worldGroup, new THREE.ConeGeometry(0.16, 0.5, 4), grassMat, gp, false);
+          DI(worldGroup, new THREE.ConeGeometry(0.16, 0.5, 4), grassMat, gp, false);
           const rp = [[-6, -11, 0.5], [8, 12, 0.6], [-12, 13, 0.4], [15, -12, 0.45]].map(q => [q[0], gh(q[0], q[1]) + q[2] * 0.4, q[1], 0, 0, 0, q[2] * 2]);
-          instanced(worldGroup, new THREE.DodecahedronGeometry(0.5, 0), rockMat, rp, true);
+          DI(worldGroup, new THREE.DodecahedronGeometry(0.5, 0), rockMat, rp, true);
         }
       },
       river: {
@@ -6296,7 +6700,7 @@
         isBridge(x, z) { return (Math.abs(z - 1) < 1.5 || Math.abs(z + 9) < 1.3) && Math.abs(x - riverCenter(z)) < 2.8; },
         isWater(x, z) { return !this.isBridge(x, z) && Math.abs(x - riverCenter(z)) < 1.9; },
         speedMul(sq) { return this.isWater(sq.x, sq.z) ? 0.6 : 1; },
-        decor(worldGroup, gh) {
+        decor(worldGroup, gh, DI) {
           const reeds = new THREE.MeshStandardMaterial({ color: 0x5c7d3a, flatShading: true });
           const rp = [];
           for (let i = 0; i < 26; i++) {
@@ -6304,7 +6708,7 @@
             if (this.isBridge(x, z)) continue;
             rp.push([x, gh(x, z) + 0.3, z, 0, 0, 0, 1]);
           }
-          instanced(worldGroup, new THREE.ConeGeometry(0.09, 0.6, 3), reeds, rp, false);
+          DI(worldGroup, new THREE.ConeGeometry(0.09, 0.6, 3), reeds, rp, false);
         }
       },
       valley: {
@@ -6313,14 +6717,14 @@
         colorAt(x, z, h) { return h > 3.4 ? 0x878573 : h > 2.6 ? 0x5d7a44 : h > 1.1 ? 0x6c8c4b : 0x88aa62; },
         showWater: false, bridges: [], archerHighBonus: true,
         speedMul(sq) { return terrainHeight(sq.x, sq.z) > 2.2 && sq.type === "cav" ? 0.72 : 1; },
-        decor(worldGroup, gh) {
+        decor(worldGroup, gh, DI) {
           const pineMat = new THREE.MeshStandardMaterial({ color: 0x39613a, flatShading: true });
           const trunk = new THREE.MeshStandardMaterial({ color: 0x63442a, flatShading: true });
           const pts = [[-22, -12], [-14, -13], [-4, -13], [6, -12], [15, -13], [22, -11], [-20, 12], [-10, 13], [2, 12], [12, 13], [21, 12]];
-          instanced(worldGroup, new THREE.CylinderGeometry(0.16, 0.2, 0.9, 5), trunk, pts.map(q => [q[0], gh(q[0], q[1]) + 0.45, q[1], 0, 0, 0, 1]), false);
-          instanced(worldGroup, new THREE.ConeGeometry(0.9, 1.9, 6), pineMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.6, q[1], 0, 0, 0, 1]), true);
+          DI(worldGroup, new THREE.CylinderGeometry(0.16, 0.2, 0.9, 5), trunk, pts.map(q => [q[0], gh(q[0], q[1]) + 0.45, q[1], 0, 0, 0, 1]), false);
+          DI(worldGroup, new THREE.ConeGeometry(0.9, 1.9, 6), pineMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.6, q[1], 0, 0, 0, 1]), true);
           const rockMat = new THREE.MeshStandardMaterial({ color: 0x86857c, flatShading: true });
-          instanced(worldGroup, new THREE.DodecahedronGeometry(0.55, 0), rockMat, [[-18, -8], [16, 8], [-6, 10], [10, -11]].map(q => [q[0], gh(q[0], q[1]) + 0.25, q[1], 0, 0, 0, 1]), false);
+          DI(worldGroup, new THREE.DodecahedronGeometry(0.55, 0), rockMat, [[-18, -8], [16, 8], [-6, 10], [10, -11]].map(q => [q[0], gh(q[0], q[1]) + 0.25, q[1], 0, 0, 0, 1]), false);
         }
       },
       hills: {
@@ -6328,12 +6732,12 @@
         height(x, z) { let h = Math.exp(-((x + 13) ** 2 + (z + 9) ** 2) / 58) * 3.2 + Math.exp(-((x - 14) ** 2 + (z - 8) ** 2) / 62) * 3.0; h += Math.sin(x * 0.12) * Math.cos(z * 0.12) * 0.24; return h; },
         colorAt(x, z, h) { return h > 2.7 ? 0x8d8b7a : h > 1.8 ? 0x648347 : h > 0.7 ? 0x769853 : 0x88aa62; },
         showWater: false, bridges: [], archerHighBonus: true,
-        decor(worldGroup, gh) {
+        decor(worldGroup, gh, DI) {
           const leafMat = new THREE.MeshStandardMaterial({ color: 0x396b3b, flatShading: true });
           const trunkMat = new THREE.MeshStandardMaterial({ color: 0x69472c, flatShading: true });
           const pts = [[-4, -12], [4, -13], [-2, 12], [5, 12]];
-          instanced(worldGroup, new THREE.CylinderGeometry(0.18, 0.24, 1.1, 5), trunkMat, pts.map(q => [q[0], gh(q[0], q[1]) + 0.55, q[1], 0, 0, 0, 1]), false);
-          instanced(worldGroup, new THREE.ConeGeometry(1.0, 1.9, 6), leafMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.7, q[1], 0, 0, 0, 1]), true);
+          DI(worldGroup, new THREE.CylinderGeometry(0.18, 0.24, 1.1, 5), trunkMat, pts.map(q => [q[0], gh(q[0], q[1]) + 0.55, q[1], 0, 0, 0, 1]), false);
+          DI(worldGroup, new THREE.ConeGeometry(1.0, 1.9, 6), leafMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.7, q[1], 0, 0, 0, 1]), true);
         }
       },
       marsh: {
@@ -6345,7 +6749,7 @@
         showWater: true, waterY: -0.55, bridges: [],
         isWater() { return false; },
         speedMul(sq) { if (sq.type === "ram" || sq.type === "catapult") return 1; const p = this.poolAt(sq.x, sq.z); if (p > 0.25) return sq.type === "archer" ? 0.78 : 0.55; return 1; },
-        decor(worldGroup, gh) {
+        decor(worldGroup, gh, DI) {
           const reedMat = new THREE.MeshStandardMaterial({ color: 0x7d8f4c, flatShading: true });
           const tipMat = new THREE.MeshStandardMaterial({ color: 0xc9b47a, flatShading: true });
           const rp = [], tp = [];
@@ -6355,8 +6759,8 @@
             rp.push([x, gh(x, z) + 0.5, z, 0, 0, (seededRand(i) - 0.5) * 0.25, 1]);
             if (i % 4 === 0) tp.push([x, gh(x, z) + 1.05, z, 0, 0, 0, 1]);
           }
-          instanced(worldGroup, new THREE.ConeGeometry(0.05, 1.0, 3), reedMat, rp, false);
-          instanced(worldGroup, new THREE.CylinderGeometry(0.035, 0.035, 0.2, 4), tipMat, tp, false);
+          DI(worldGroup, new THREE.ConeGeometry(0.05, 1.0, 3), reedMat, rp, false);
+          DI(worldGroup, new THREE.CylinderGeometry(0.035, 0.035, 0.2, 4), tipMat, tp, false);
         }
       }
     };
@@ -6907,13 +7311,67 @@
       const border = camp.cities.some(c => c.owner === f && c.links.some(id => { const d = camp.cities.find(x => x.id === id); return d && d.owner === camp.faction; }));
       return { before, after, border };
     }
+    // ★ v1.4 항복 권고: 전쟁·적대 세력 대상 · 압도적 우위(전력비) 시 무혈 항복(거점/국토 접수) · 실패 시 관계 하락·민심/피로 영향 · 대상별 2계절 쿨다운
+    function factionPower(f) {
+      let p = 0;
+      for (const c of camp.cities) if (c.owner === f) p += armyPower(c.army) + (c.wall || 0) * 26;
+      for (const ps of camp.passes) if (ps.owner === f) p += armyPower(ps.army) * 1.25;
+      return p;
+    }
+    function surrenderChance(f) {
+      const myPow = factionPower(camp.faction), foePow = Math.max(1, factionPower(f));
+      const ratio = myPow / foePow;
+      const rel = getRelation(camp.faction, f);
+      let p = Math.min(0.92, Math.max(0.03, (ratio - 1.0) * 0.34));
+      if (rel === "war") p += 0.05;
+      return { myPow, foePow, ratio, p: Math.min(0.94, p) };
+    }
+    function adviseSurrender(f, opts) {
+      if (!camp || f === camp.faction || f === "wa") return { ok: false, blocked: true, reason: "target", msg: "항복 권고 대상이 아닙니다." };
+      camp.surrenderCd = camp.surrenderCd || {};
+      const rel = getRelation(camp.faction, f), fname = FACTIONS[f].name;
+      if (rel !== "war" && rel !== "hostile") return { ok: false, blocked: true, reason: "not_hostile", msg: `${fname}와는 적대 관계가 아닙니다 (전쟁·적대 상태에서만 항복 권고 가능).` };
+      const cd = camp.surrenderCd[f] || 0;
+      if (cd > 0) return { ok: false, blocked: true, reason: "cd", cd, msg: `항복 권고 사신이 아직 돌아오지 않았습니다 (대기 ${cd}계절).` };
+      const sc = surrenderChance(f);
+      const borderCities = camp.cities.filter(c => c.owner === f && c.links.some(id => { const d = camp.cities.find(x => x.id === id); return d && d.owner === camp.faction; }));
+      const canWhole = sc.ratio >= 2.3 && borderCities.length <= 2;
+      if (!borderCities.length && !canWhole) return { ok: false, blocked: true, reason: "no_border", ratio: sc.ratio, msg: "국경이 맞닿지 않아 항복을 받아낼 수 없습니다. (전력 2.3배 이상이면 국토 전체 접수 가능)" };
+      const roll = (opts && typeof opts.roll === "number") ? opts.roll : Math.random();
+      camp.surrenderCd[f] = 2;
+      const stamp = `${camp.year}년 ${SEASONS[camp.seasonIdx]}`;
+      if (roll < sc.p) {
+        const gained = [];
+        if (canWhole) {
+          for (const c of camp.cities.filter(c => c.owner === f)) { c.owner = camp.faction; c.prodQueue = []; gained.push(c.name); }
+          for (const ps of camp.passes) if (ps.owner === f) { ps.owner = camp.faction; ps.army = { spear: 0, shield: 0, archer: 0, cav: 0 }; }
+          setRelation(camp.faction, f, "neutral");
+          diploLog(`${stamp} · 🏳 ${fname}, 국토 전체 항복 — ${gained.join("·")} 무혈 접수!`);
+        } else {
+          borderCities.sort((a, b) => (totalTroops(a.army) + a.wall * 28) - (totalTroops(b.army) + b.wall * 28));
+          const c = borderCities[0]; c.owner = camp.faction; c.prodQueue = []; gained.push(c.name);
+          diploLog(`${stamp} · 🏳 ${fname}, 항복 권고 수락 — ${c.name} 무혈 접수!`);
+        }
+        camp.order = Math.min(100, camp.order + 3);
+        return { ok: true, accepted: true, gained, ratio: sc.ratio, prob: sc.p, roll, whole: canWhole };
+      }
+      const curN = REL_NUM[rel] !== undefined ? REL_NUM[rel] : 40;
+      const after = relFromNum(Math.max(0, curN - 18));
+      setRelation(camp.faction, f, after);
+      camp.order = Math.max(0, camp.order - 3);
+      camp.warFatigue = Math.min(100, (camp.warFatigue || 0) + 2);
+      diploLog(`${stamp} · 🏳 ${fname}, 항복 권고 거절 — 관계 ${REL_INFO[rel].name} → ${REL_INFO[after].name} (민심 −3 · 피로 +2)`);
+      return { ok: true, accepted: false, ratio: sc.ratio, prob: sc.p, roll, after, before: rel };
+    }
     function openDiplomacyModal() {
       if (!camp) return;
       const draw = (msg) => {
         const others = ["goguryeo", "baekje", "silla", "tang", "wa"].filter(f => f !== camp.faction);
+        const myPow = factionPower(camp.faction);
         const rows = others.map(f => {
           const rel = getRelation(camp.faction, f), ri = REL_INFO[rel] || REL_INFO.neutral;
           const tr = hasTrade(camp.faction, f), fname = FACTIONS[f].name, isWa = f === "wa";
+          const ratio = isWa ? 0 : myPow / Math.max(1, factionPower(f));
           const btns = [];
           if (!isWa) {
             btns.push(`<button class="sm-btn red" data-act="war" data-f="${f}" ${rel === "war" ? "disabled" : ""}>⚔ 선전포고</button>`);
@@ -6924,23 +7382,29 @@
             const pcd = (camp.provokedCd && camp.provokedCd[f]) || 0;
             const prov = (camp.provoked && camp.provoked[f]) || 0;
             btns.push(`<button class="sm-btn red" data-act="provoke" data-f="${f}" title="관계 -30 · 침공 유도 · 명분 손실 없음 · 대상별 2계절 쿨다운" ${rel === "war" || pcd > 0 ? "disabled" : ""}>😤 도발${pcd > 0 ? ` (대기 ${pcd}계절)` : prov > 0 ? ` · 격노 ${prov}계절` : ""}</button>`);
+            // ★ v1.4 항복 권고
+            const scd = (camp.surrenderCd && camp.surrenderCd[f]) || 0;
+            const canAdv = (rel === "war" || rel === "hostile") && scd <= 0;
+            btns.push(`<button class="sm-btn gold" data-act="surrender" data-f="${f}" title="압도적 우위 시 무혈 항복(거점·국토 접수) · 거절 시 관계 하락 · 쿨다운 2계절" ${canAdv ? "" : "disabled"}>🏳 항복 권고${scd > 0 ? ` (대기 ${scd}계절)` : ""}</button>`);
           } else {
             btns.push(`<button class="sm-btn ${tr ? "gold" : ""}" data-act="trade" data-f="wa" ${tr ? "disabled" : ""}>📜 왜 교역${tr ? " ✓" : " (40금)"}</button>`);
             btns.push(`<button class="sm-btn gold" data-act="warein" data-f="wa" ${camp.waCd > 0 ? "disabled" : ""}>⛵ 왜 원군 요청 (90금 → +40명)${camp.waCd > 0 ? ` · 대기 ${camp.waCd}계절` : ""}</button>`);
           }
           return `<div class="diplo-row">
-            <div class="diplo-head"><span><span class="dot" style="background:${FACTIONS[f].dot}"></span>${fname}${tr ? ` <span style="font-size:9px;color:#9fe0ff">교역 협정 중</span>` : ""}${(!isWa && (camp.provoked && camp.provoked[f])) ? ` <span style="font-size:9px;color:#ffb37a">😤 격노 ${camp.provoked[f]}계절</span>` : ""}</span><span class="rel-badge" style="color:${ri.color}">${ri.ico} ${ri.name}</span></div>
+            <div class="diplo-head"><span><span class="dot" style="background:${FACTIONS[f].dot}"></span>${fname}${tr ? ` <span style="font-size:9px;color:#9fe0ff">교역 협정 중</span>` : ""}${(!isWa && (camp.provoked && camp.provoked[f])) ? ` <span style="font-size:9px;color:#ffb37a">😤 격노 ${camp.provoked[f]}계절</span>` : ""}${!isWa ? `<span class="diplo-power">전력비 ${ratio.toFixed(1)}×</span>` : ""}</span><span class="rel-badge" style="color:${ri.color}">${ri.ico} ${ri.name}</span></div>
             <div class="diplo-btns">${btns.join("")}</div>
           </div>`;
         }).join("");
-        const logs = (camp.diploLog || []).slice(-14).reverse().map(l => `<div><span class="lg-y">${l.y}년 ${SEASONS[l.s] || ""}</span>${l.t.replace(/^\d+년\s*\S+\s*·\s*/, "")}</div>`).join("") || `<div style="color:#9aa4b2">아직 외교 소식이 없습니다.</div>`;
+        const logs = (camp.diploLog || []).slice(-16).reverse().map(l => `<div><span class="lg-y">${l.y}년 ${SEASONS[l.s] || ""}</span>${l.t.replace(/^\d+년\s*\S+\s*·\s*/, "")}</div>`).join("") || `<div style="color:#9aa4b2">아직 외교 소식이 없습니다.</div>`;
         openModal(`<h2>🤝 외교 · 동맹과 전쟁</h2>
-          <p style="font-size:10px;color:#c9bfae">관계가 <b>전쟁 중</b>이면 AI가 매 계절 52%, <b>적대</b> 30%, <b>중립</b> 10% 확률로 출병합니다. 선전포고하면 상대의 동맹국이 자동으로 참전합니다.<br/><span style="color:#ffb37a">😤 도발: 관계 −30 · 다음 계절 침공 유도(요새·길목으로 끌어들여 역습) · 전쟁 피로·민심 손실 없음 · 대상별 2계절 쿨다운</span></p>
-          <div style="display:flex;flex-direction:column;gap:5px">${rows}</div>
-          <div class="lbl">📜 외교 연표 · 소식 로그</div>
-          <div class="log-box">${logs}</div>
-          <div style="min-height:14px;font-size:10.5px;font-weight:800;color:#7ef0bd">${msg || ""}</div>
+          <p class="diplo-intro" style="font-size:10px;color:#c9bfae">관계가 <b>전쟁 중</b>이면 AI가 매 계절 52%, <b>적대</b> 30%, <b>중립</b> 10% 확률로 출병합니다. 선전포고하면 상대의 동맹국이 자동으로 참전합니다.<br/><span style="color:#ffb37a">😤 도발: 관계 −30 · 다음 계절 침공 유도 · 대상별 2계절 쿨다운</span> · <span style="color:#ffe7a2">🏳 항복 권고: 아군 전력이 압도적일 때 무혈 항복(전력비 1.0배↑ 확률 상승, 2.3배↑·국경 거점 2개↓면 국토 전체 접수) · 거절 시 관계 −18·민심 −3·피로 +2 · 2계절 쿨다운</span></p>
+          <div class="diplo-layout">
+            <div class="diplo-list">${rows}</div>
+            <div class="diplo-side"><div class="lbl">📜 외교 연표 · 소식 로그</div><div class="log-box">${logs}</div></div>
+          </div>
+          <div class="diplo-msg" style="min-height:14px;font-size:10.5px;font-weight:800;color:#7ef0bd">${msg || ""}</div>
           <button class="cta sec" id="mC">닫기</button>`);
+        document.getElementById("modalCard").classList.add("diplo");
         document.getElementById("mC").onclick = closeModal;
         document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
           const act = b.dataset.act, f = b.dataset.f, fname = FACTIONS[f].name;
@@ -6978,6 +7442,17 @@
             if (res.blocked) { showToast(res.war ? "이미 전쟁 중인 상대입니다." : `도발 사신이 아직 돌아오지 않았습니다 (대기 ${res.cd}계절).`); return; }
             showToast(`😤 ${fname}에 도발 사신 파견 — 관계 ${REL_INFO[res.before].name} → ${REL_INFO[res.after].name}`);
             m = `😤 ${fname}에 도발 사신을 보냈습니다 (관계 ${REL_INFO[res.before].name} → ${REL_INFO[res.after].name}). ` + (res.border ? "다음 계절 격노한 침공을 유도합니다 — 성벽·길목에서 맞이하세요!" : "다만 국경이 맞닿지 않아 당장의 침공은 어렵습니다 (국경이 이어지면 즉시 격노 출병).");
+          } else if (act === "surrender") {
+            const res = adviseSurrender(f);
+            if (res.blocked) { showToast(res.msg); return; }
+            if (res.accepted) {
+              showToast(`🏳 ${fname} 항복 수락! ${res.gained.join("·")} 무혈 접수`);
+              m = `🏳 ${fname}, 항복 권고 수락 — <b>${res.gained.join(" · ")}</b> 무혈 접수! (전력비 ${res.ratio.toFixed(1)}× · 성공 확률 ${Math.round(res.prob * 100)}%)`;
+              saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); draw(m); checkCampaignEnd();
+              return;
+            }
+            showToast(`🏳 ${fname} 항복 권고 거절 — 관계 악화`);
+            m = `🏳 ${fname}, 항복 권고를 거절했습니다 — 관계 ${REL_INFO[res.before].name} → ${REL_INFO[res.after].name} · 민심 −3 · 전쟁 피로 +2 (전력비 ${res.ratio.toFixed(1)}× · 성공 확률 ${Math.round(res.prob * 100)}%)`;
           } else if (act === "warein") {
             if (getRelation(camp.faction, "wa") === "war" || getRelation(camp.faction, "wa") === "hostile") return showToast("왜(倭)와 적대 관계입니다.");
             if (camp.gold < 90 || camp.waCd > 0) return showToast("금화 부족 또는 재요청 대기 중");
@@ -7006,8 +7481,9 @@
       { id: "663_baekgang", year: 663, season: 1, label: "663년 · 백강 전투", desc: "백제 부흥군과 왜(倭) 수군이 백강 하구에서 격돌한다." },
       { id: "675_maeso", year: 675, season: 2, label: "675년 · 매소성 대격돌", desc: "나당전쟁의 향방을 가른 매소성 전투." }
     ];
-    let scStep = 1, menuView = "main", pickedScenarioEra = SCENARIO_ERAS[0].id;
-    const MENU_VIEW_IDS = { main: "menuMain", scenario: "menuScenario", free: "menuFree", settings: "menuSettings", event: "menuEvent", skirmish: "menuSkirmish" };
+    // ★ v1.4 3단계 인트로: 모드(1) → 나라(2) → 난이도·출정(3)
+    let scStep = 1, menuView = "main", menuDir = "fwd", chosenMode = "scenario", pickedScenarioEra = SCENARIO_ERAS[0].id;
+    const MENU_VIEW_IDS = { main: "menuMain", nation: "menuNation", difficulty: "menuDifficulty", settings: "menuSettings", event: "menuEvent", skirmish: "menuSkirmish" };
 
     function renderEventList() {
       const clears = loadClears(), box = document.getElementById("eventList"); if (!box) return; box.innerHTML = "";
@@ -7020,21 +7496,61 @@
       const ev = EVENTS[pickedEventIdx];
       const lb = document.getElementById("evLoreBox"); if (lb) lb.innerHTML = `<b>${ev.year} ${ev.title}</b><br/>${ev.lore}<div class="lore-src">출처: ${ev.src}</div>`;
     }
-    function renderScenarioStep() {
-      const step1 = document.getElementById("scStep1"), step2 = document.getElementById("scStep2"); if (!step1) return;
-      step1.classList.toggle("hidden", scStep !== 1); step2.classList.toggle("hidden", scStep !== 2);
-      document.querySelectorAll("#scFactionRow [data-f]").forEach(x => x.classList.toggle("active", x.dataset.f === pickedScenarioFaction));
-      if (scStep !== 2) return;
-      const sc = SCENARIOS[pickedScenarioFaction]; if (!sc) return;
-      const pn = document.getElementById("scPickedName"); if (pn) pn.textContent = sc.title;
-      const ib = document.getElementById("scInfoBox"); if (ib) ib.innerHTML = `<b>${sc.title}</b><br/>${sc.desc}`;
-      const lb = document.getElementById("scLoreBox"); if (lb) lb.innerHTML = `<b>${sc.subtitle}</b><br/>${sc.tips}`;
-      const el = document.getElementById("scEventList"); if (el) el.innerHTML = sc.events.map(e => `<div class="sc-ev"><span class="sc-ev-y">${e.y}년 ${SEASONS[e.s]}</span><span>${e.title}</span></div>`).join("");
-      const eraBox = document.getElementById("scEraList");
-      if (eraBox) {
-        eraBox.innerHTML = SCENARIO_ERAS.map(era => `<button class="era-card ${era.id === pickedScenarioEra ? "picked" : ""}" data-era="${era.id}"><b>${era.label}</b><small>${era.desc}</small></button>`).join("");
-        eraBox.querySelectorAll("[data-era]").forEach(b => b.onclick = () => { pickedScenarioEra = b.dataset.era; renderScenarioStep(); });
+    function renderIntroMotes() {
+      const box = document.getElementById("introMotes"); if (!box || box.childElementCount) return;
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement("i"); el.className = "mote";
+        el.style.left = (4 + (i * 37) % 92) + "%";
+        el.style.animationDuration = (7 + (i % 5) * 1.9) + "s";
+        el.style.animationDelay = (-(i * 1.3)) + "s";
+        el.style.setProperty("--mx", ((i % 2 ? 1 : -1) * (18 + (i * 11) % 46)) + "px");
+        box.appendChild(el);
       }
+    }
+    function animateMenuView(el, dir) {
+      if (!el) return;
+      el.classList.remove("slide-in", "slide-back");
+      void el.offsetWidth;
+      el.classList.add(dir === "back" ? "slide-back" : "slide-in");
+    }
+    function renderNationStep() {
+      const isSc = chosenMode === "scenario";
+      document.querySelectorAll("#scFactionRow .nation-card").forEach(card => {
+        const f = card.dataset.f;
+        card.classList.toggle("hidden", isSc && f === "tang");
+        card.classList.toggle("active", f === (isSc ? pickedScenarioFaction : pickedSandboxFaction));
+      });
+      const t = document.getElementById("nationTitle"), sub = document.getElementById("nationSub");
+      if (t) t.textContent = isSc ? "2단계 · 어느 나라의 역사를 이끌겠습니까?" : "2단계 · 어느 나라로 천하를 노리시겠습니까?";
+      if (sub) sub.textContent = isSc ? "시나리오 모드는 고구려 · 백제 · 신라 3국의 역사 사건과 함께 진행됩니다." : "642년 정세 — 4국의 문장과 특성을 살펴보고 선택하세요.";
+    }
+    function renderDifficultyStep() {
+      const isSc = chosenMode === "scenario";
+      const fac = isSc ? pickedScenarioFaction : pickedSandboxFaction;
+      const F = FACTIONS[fac] || FACTIONS.goguryeo;
+      const eraPane = document.getElementById("eraPane"); if (eraPane) eraPane.classList.toggle("hidden", !isSc);
+      document.querySelectorAll("#diffCards .diff-card").forEach(b => b.classList.toggle("active", b.dataset.diff === aiDiff));
+      document.querySelectorAll("[data-diff]").forEach(x => { if (x.classList.contains("pill")) x.classList.toggle("active", x.dataset.diff === aiDiff); });
+      const dname = aiDiff === "easy" ? "초급" : aiDiff === "hard" ? "상급" : "중급";
+      const darkHex = "#" + ("000000" + (F.dark || 0x333333).toString(16)).slice(-6);
+      const sum = document.getElementById("diffSummary");
+      if (sum) {
+        if (isSc) {
+          const sc = SCENARIOS[fac] || {};
+          sum.innerHTML = `<div class="nc-seal sm" style="background:${darkHex}">${F.mark}</div><div><b style="color:${F.hex}">${F.name}</b> 시나리오 · 난이도 <b>${dname}</b><br/><span style="color:#b9ae98;font-size:9.5px">${sc.subtitle || ""}</span></div>`;
+          const ib = document.getElementById("scInfoBox"); if (ib) ib.innerHTML = `<b>${sc.title || ""}</b><br/>${sc.desc || ""}`;
+          const lb = document.getElementById("scLoreBox"); if (lb) lb.innerHTML = `<b>${sc.subtitle || ""}</b><br/>${sc.tips || ""}`;
+          const el = document.getElementById("scEraList");
+          if (el) {
+            el.innerHTML = SCENARIO_ERAS.map(era => `<button class="era-card ${era.id === pickedScenarioEra ? "picked" : ""}" data-era="${era.id}"><b>${era.label}</b><small>${era.desc}</small></button>`).join("");
+            el.querySelectorAll("[data-era]").forEach(b => b.onclick = () => { pickedScenarioEra = b.dataset.era; renderDifficultyStep(); });
+          }
+        } else {
+          sum.innerHTML = `<div class="nc-seal sm" style="background:${darkHex}">${F.mark}</div><div><b style="color:${F.hex}">${F.name}</b> 자유 모드 · 642년 봄 · 난이도 <b>${dname}</b><br/><span style="color:#b9ae98;font-size:9.5px">32거점 · 3관문 · 왜(倭) 원군 해로</span></div>`;
+        }
+      }
+      const go = document.getElementById("startBattleBtn");
+      if (go) go.textContent = isSc ? `📜 출정하기 — ${F.name} 시나리오` : `🗺 출정하기 — ${F.name} 자유 모드`;
     }
     function renderSettingsPanel() {
       const g = (id) => document.getElementById(id); if (!g("setBgmOn")) return;
@@ -7049,11 +7565,18 @@
       const sv = loadCampaign(); btn.classList.toggle("hidden", !sv);
       if (sv) { const info = document.getElementById("resumeInfo"); if (info) info.textContent = `— ${sv.year || 642}년 ${SEASONS[sv.seasonIdx || 0]} · ${FACTIONS[sv.faction] ? FACTIONS[sv.faction].name : sv.faction}`; }
     }
-    function showMenuView(name) {
-      menuView = name;
-      Object.keys(MENU_VIEW_IDS).forEach(k => { const el = document.getElementById(MENU_VIEW_IDS[k]); if (el) el.classList.toggle("hidden", k !== name); });
+    function showMenuView(name, dir) {
+      menuView = name; menuDir = dir || "fwd";
+      Object.keys(MENU_VIEW_IDS).forEach(k => {
+        const el = document.getElementById(MENU_VIEW_IDS[k]); if (!el) return;
+        const on = k === name; el.classList.toggle("hidden", !on);
+        if (on) animateMenuView(el, menuDir);
+        else el.classList.remove("slide-in", "slide-back");
+      });
       const back = document.getElementById("menuBackBtn"); if (back) back.classList.toggle("hidden", name === "main");
-      if (name === "scenario") { scStep = 1; renderScenarioStep(); }
+      scStep = name === "main" ? 1 : name === "nation" ? 2 : name === "difficulty" ? 3 : 0;
+      if (name === "nation") renderNationStep();
+      else if (name === "difficulty") renderDifficultyStep();
       else if (name === "event") renderEventList();
       else if (name === "settings") renderSettingsPanel();
       else if (name === "main") updateResumeButton();
@@ -7067,41 +7590,62 @@
       document.getElementById("terrainBadge").style.display = "none";
       document.getElementById("startOverlay").classList.add("open");
       const sb = document.getElementById("sfxBtn"); if (sb) sb.textContent = settings.sfxOn ? "🔊" : "🔇";
-      renderEventList(); showMenuView("main"); updateFullscreenUi();
+      renderIntroMotes(); renderEventList(); showMenuView("main"); updateFullscreenUi();
       BGM.setMode("map");
     }
+    // ★ v1.4 인트로 배경 패럴랙스 (먹빛 산 그림자가 시선을 따라 미세하게 흐른다)
+    {
+      const tpEl = document.querySelector(".title-panel.v14");
+      if (tpEl) tpEl.addEventListener("pointermove", (e) => {
+        const r = tpEl.getBoundingClientRect(); if (!r.width || !r.height) return;
+        const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+        const hill = tpEl.querySelector(".ink-hill");
+        if (hill) hill.style.transform = `translate(${(-px * 14).toFixed(1)}px, ${(-py * 5).toFixed(1)}px)`;
+      });
+    }
 
-    // 대분류 버튼
-    document.getElementById("btnMainScenario").onclick = () => showMenuView("scenario");
-    document.getElementById("btnMainFree").onclick = () => showMenuView("free");
+    // 대분류 버튼 — 1단계 모드 선택 → 2단계 나라 → 3단계 난이도·출정
+    document.getElementById("btnMainScenario").onclick = () => { chosenMode = "scenario"; showMenuView("nation"); };
+    document.getElementById("btnMainFree").onclick = () => { chosenMode = "free"; showMenuView("nation"); };
     document.getElementById("btnMainSettings").onclick = () => showMenuView("settings");
     document.getElementById("btnMainEvent").onclick = () => showMenuView("event");
     document.getElementById("btnMainSkirmish").onclick = () => showMenuView("skirmish");
     document.getElementById("menuBackBtn").onclick = () => {
-      if (menuView === "scenario" && scStep === 2) { scStep = 1; renderScenarioStep(); return; }
-      showMenuView("main");
+      if (menuView === "nation") showMenuView("main", "back");
+      else if (menuView === "difficulty") showMenuView("nation", "back");
+      else showMenuView("main", "back");
     };
-    document.getElementById("scStepBack").onclick = () => { scStep = 1; renderScenarioStep(); };
-    // 시나리오 1단계 세력 → 2단계
-    document.querySelectorAll("#scFactionRow [data-f]").forEach(card => card.onclick = () => { pickedScenarioFaction = card.dataset.f; scStep = 2; renderScenarioStep(); });
-    document.querySelectorAll("[data-diff]").forEach(p => p.onclick = () => { aiDiff = p.dataset.diff; document.querySelectorAll("[data-diff]").forEach(x => x.classList.toggle("active", x.dataset.diff === aiDiff)); });
-    document.querySelectorAll("#sbFactionRow .pill").forEach(p => p.onclick = () => { pickedSandboxFaction = p.dataset.f; document.querySelectorAll("#sbFactionRow .pill").forEach(x => x.classList.toggle("active", x === p)); });
+    document.getElementById("diffBackBtn").onclick = () => showMenuView("nation", "back");
+    // 2단계 나라 카드 → 3단계 난이도
+    document.querySelectorAll("#scFactionRow .nation-card").forEach(card => card.onclick = () => {
+      const f = card.dataset.f;
+      if (chosenMode === "scenario") { if (f === "tang") return; pickedScenarioFaction = f; }
+      else pickedSandboxFaction = f;
+      showMenuView("difficulty");
+    });
+    document.querySelectorAll("#diffCards .diff-card").forEach(b => b.onclick = () => { aiDiff = b.dataset.diff; renderDifficultyStep(); });
+    document.querySelectorAll("[data-diff]").forEach(p => p.onclick = () => { aiDiff = p.dataset.diff; document.querySelectorAll("[data-diff]").forEach(x => x.classList.toggle("active", x.dataset.diff === aiDiff)); if (menuView === "difficulty") renderDifficultyStep(); });
     document.querySelectorAll("#skAllyRow .pill").forEach(p => p.onclick = () => { skAlly = p.dataset.f; document.querySelectorAll("#skAllyRow .pill").forEach(x => x.classList.toggle("active", x === p)); });
     document.querySelectorAll("#skEnemyRow .pill").forEach(p => p.onclick = () => { skEnemy = p.dataset.e; document.querySelectorAll("#skEnemyRow .pill").forEach(x => x.classList.toggle("active", x === p)); });
 
-    document.getElementById("startScenarioBtn").onclick = () => {
+    // 3단계 출정하기! — 모드에 따라 시나리오 / 자유 캠페인 시작
+    document.getElementById("startBattleBtn").onclick = () => {
       unlockAudio();
-      const era = SCENARIO_ERAS.find(e => e.id === pickedScenarioEra) || SCENARIO_ERAS[0];
-      newCampaign(pickedScenarioFaction, null, pickedScenarioFaction, era);
-      openMapView();
-      setTimeout(() => {
-        if (!camp || appMode !== "map") return;
-        const ev = nextScenarioEvent();
-        if (ev) showScenarioEvent(ev, afterSeasonContinuation);
-        else if (SCENARIOS[camp.scenario]) showToast(`${camp.year}년 ${SEASONS[camp.seasonIdx]} — ${SCENARIOS[camp.scenario].name} 시나리오 시작 (다음 역사 사건은 다음 계절부터)`);
-      }, 340);
+      if (chosenMode === "scenario") {
+        const era = SCENARIO_ERAS.find(e => e.id === pickedScenarioEra) || SCENARIO_ERAS[0];
+        newCampaign(pickedScenarioFaction, null, pickedScenarioFaction, era);
+        openMapView();
+        setTimeout(() => {
+          if (!camp || appMode !== "map") return;
+          const ev = nextScenarioEvent();
+          if (ev) showScenarioEvent(ev, afterSeasonContinuation);
+          else if (SCENARIOS[camp.scenario]) showToast(`${camp.year}년 ${SEASONS[camp.seasonIdx]} — ${SCENARIOS[camp.scenario].name} 시나리오 시작 (다음 역사 사건은 다음 계절부터)`);
+        }, 340);
+      } else {
+        newCampaign(pickedSandboxFaction);
+        openMapView();
+      }
     };
-    document.getElementById("startCampaignBtn").onclick = () => { unlockAudio(); newCampaign(pickedSandboxFaction); openMapView(); };
     document.getElementById("resumeCampaignBtn").onclick = () => { unlockAudio(); const sv = loadCampaign(); if (sv) { camp = normalizeCamp(sv); openMapView(); } };
     document.getElementById("startEventBtn").onclick = () => {
       const ev = EVENTS[pickedEventIdx];
@@ -7158,7 +7702,7 @@
 
     // 디버그/검증용 읽기 전용 상태 훅 (게임 동작에 영향 없음)
     window.__sg = () => ({
-      mode: appMode, menu: menuView, scStep, scenarioEra: pickedScenarioEra, audio: audioCtx ? audioCtx.state : null, fullscreen: isFullscreenNow(),
+      mode: appMode, menu: menuView, scStep, chosenMode, aiDiff, scenarioEra: pickedScenarioEra, audio: audioCtx ? audioCtx.state : null, fullscreen: isFullscreenNow(),
       bgm: BGM.mode, quality: settings.quality, dpr: Math.round(DPR * 100) / 100,
       money: camp ? Math.floor(camp.gold) : null, year: camp ? camp.year : null, season: camp ? camp.seasonIdx : null,
       scenario: camp ? camp.scenario : null, scenarioDone: camp ? camp.scenarioDone.slice() : [],
@@ -7222,7 +7766,12 @@
         checkEnd() { return checkCampaignEnd(); },
         endTurn() { endTurn(); },
         setAllArmy(n) { if (!camp) return; camp.cities.forEach(c => { ARMY_KINDS.forEach(k => c.army[k] = n); }); },
-        giveGold(n) { if (camp) camp.gold = n; updateMapHud(); },
+        giveGold(n) { if (camp) camp.gold = n; updateMapHud(); return camp.gold; },
+        queueInfo(id) { if (!camp) return null; const list = id ? [camp.cities.find(c => c.id === id)].filter(Boolean) : camp.cities; return list.map(c => ({ id: c.id, name: c.name, owner: c.owner, army: totalTroops(c.army), queue: (c.prodQueue || []).map(it => ({ type: it.type, men: it.men, turnsLeft: it.turnsLeft, turns: it.turns, owner: it.owner, cost: it.cost })) })); },
+        prodOrder(id, type, free) { if (!camp) return null; const c = camp.cities.find(x => x.id === id); const res = queueOrder(c, type, { free: !!free }); if (res.ok) { saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); } return res.ok ? { ok: true, cost: res.cost, gold: Math.floor(camp.gold) } : res; },
+        prodCancel(id, idx) { if (!camp) return null; const c = camp.cities.find(x => x.id === id); const res = queueCancel(c, idx); if (res.ok) { saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); } return res.ok ? { ok: true, refund: res.refund, gold: Math.floor(camp.gold) } : res; },
+        openRecruit(id) { if (!camp) return false; const c = camp.cities.find(x => x.id === id); if (!c) return false; openRecruitModal(c); return true; },
+        prodInfo() { if (!camp) return null; return { max: PROD_QUEUE_MAX, turns: PROD_TURNS, cost: PROD_COST, queueTotal: camp.cities.reduce((a, c) => a + (c.prodQueue || []).length, 0), aiQueues: camp.cities.filter(c => c.owner !== camp.faction && (c.prodQueue || []).length).length }; },
         resolveQuick(atk, def, opts) { const bd = resolveQuickBattle(atk, def, opts); return { atkWins: bd.atkWins, atkRem: bd.atkRem, defRem: bd.defRem, atkLeft: bd.atkLeft, defLeft: bd.defLeft, q: bd.q, keep: bd.keep, atkStart: bd.atkStart, defStart: bd.defStart, breakdown: bd.breakdown }; },
         quickSim(atk, def, opts, trials) {
           const T = trials || 200; let aw = 0, aLoss = 0, dLoss = 0, aLeft = 0, dLeft = 0, aStart = 0, dStart = 0;
@@ -7242,10 +7791,10 @@
         aiSeason() { return aiSeason(); },
         battleInfo() {
           return {
-            t: Math.round(battleTime * 10) / 10, paused, gameSpeed, arrows: arrows.length, volleys: arrows.filter(a => a.volley).length, fx: fxParts.length,
+            t: Math.round(battleTime * 10) / 10, paused, gameSpeed, prepLeft: Math.round(prepLeft * 100) / 100, prepDone: prepLeft <= 0, field: { bs: BS, hx: BFX, hz: BFZ }, routGraceT: Math.round(routGraceT * 10) / 10, rallyRingsVisible: rallyRings.filter(r => r.visible).length, arrows: arrows.length, volleys: arrows.filter(a => a.volley).length, fx: fxParts.length,
             arrowPool: arrowPool.length, lockVisible: !!(lockRing && lockRing.visible), lineVisible: !!(atkLine && atkLine.visible),
             shakeT: Math.round(shakeT * 100) / 100, aiCmdT: Math.round(aiCmdT * 100) / 100, gateStage: gate ? gate.vStage : null,
-            squads: squads.map(s => ({ id: s.id, team: s.team, type: s.type, x: Math.round(s.x * 100) / 100, z: Math.round(s.z * 100) / 100, y: Math.round(unitY(s) * 100) / 100, onWall: !!s.onWall, climbP: Math.round((s.climbP || 0) * 100) / 100, desc: s.desc ? s.desc.phase : null, men: s.men, maxMen: s.maxMen, dead: !!s.dead, routing: !!s.routing, morale: Math.round(s.morale), zone: zoneOf(s), chargeRun: Math.round((s.chargeRun || 0) * 100) / 100, moving: !!s.moving, atkT: Math.round((s.atkT || 0) * 100) / 100, hitT: Math.round((s.hitT || 0) * 100) / 100, targetEnemyId: s.targetEnemyId, afterClimb: s.afterClimb || null, stance: stanceOfSq(s), guardChasing: !!s.guardChasing, guardReturn: !!s.guardReturn, manualAttack: !!s.manualAttack, anchor: s.guardAnchor ? { x: Math.round(s.guardAnchor.x * 100) / 100, z: Math.round(s.guardAnchor.z * 100) / 100, onWall: !!s.guardAnchor.onWall } : null, screen: (() => { const p = toScreen(s.x, unitY(s) + 0.6, s.z); return p ? { x: Math.round(p.x), y: Math.round(p.y) } : null; })() }))
+            squads: squads.map(s => ({ id: s.id, team: s.team, type: s.type, x: Math.round(s.x * 100) / 100, z: Math.round(s.z * 100) / 100, y: Math.round(unitY(s) * 100) / 100, onWall: !!s.onWall, climbP: Math.round((s.climbP || 0) * 100) / 100, desc: s.desc ? s.desc.phase : null, men: s.men, maxMen: s.maxMen, dead: !!s.dead, routing: !!s.routing, rallied: !!s.rallied, rallyT: Math.round((s.rallyT || 0) * 100) / 100, rallyPaused: !!s.rallyPaused, morale: Math.round(s.morale), zone: zoneOf(s), chargeRun: Math.round((s.chargeRun || 0) * 100) / 100, moving: !!s.moving, atkT: Math.round((s.atkT || 0) * 100) / 100, hitT: Math.round((s.hitT || 0) * 100) / 100, targetEnemyId: s.targetEnemyId, afterClimb: s.afterClimb || null, stance: stanceOfSq(s), guardChasing: !!s.guardChasing, guardReturn: !!s.guardReturn, manualAttack: !!s.manualAttack, anchor: s.guardAnchor ? { x: Math.round(s.guardAnchor.x * 100) / 100, z: Math.round(s.guardAnchor.z * 100) / 100, onWall: !!s.guardAnchor.onWall } : null, screen: (() => { const p = toScreen(s.x, unitY(s) + 0.6, s.z); return p ? { x: Math.round(p.x), y: Math.round(p.y) } : null; })() }))
           };
         },
         wallClimbBtnVisible() { const b = document.getElementById("wallClimbBtn"); return !!b && !b.classList.contains("hidden"); },
@@ -7253,6 +7802,10 @@
         mapPanBy(dx, dy) { if (!mCam) return null; mCam.x += dx; mCam.y += dy; drawMap(); return { x: mCam.x, y: mCam.y, zoom: mCam.zoom }; },
         // ★ v1.2 검증 훅
         provokeOn(f) { return provokeFaction(f); },
+        surrenderAdvise(f, roll) { const res = adviseSurrender(f, { roll }); if (res.ok) { saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); } return res; },
+        surrenderInfo(f) { const sc = surrenderChance(f); return { ratio: Math.round(sc.ratio * 100) / 100, prob: Math.round(sc.p * 1000) / 1000, cd: (camp.surrenderCd && camp.surrenderCd[f]) || 0, relation: getRelation(camp.faction, f), myPow: Math.round(sc.myPow), foePow: Math.round(sc.foePow), border: camp.cities.filter(c => c.owner === f && c.links.some(id => { const d = camp.cities.find(x => x.id === id); return d && d.owner === camp.faction; })).map(c => c.name) }; },
+        diplomacyDom() { const mc = document.getElementById("modalCard"); if (!mc) return null; const box = mc.querySelector(".log-box"); const list = mc.querySelector(".diplo-list"); const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), scrollH: el.scrollHeight, clientH: el.clientHeight }; }; return { open: document.getElementById("modalOverlay").classList.contains("open"), card: r(mc), log: r(box), list: r(list), logLines: box ? box.children.length : 0, logVisibleLinePx: box ? Math.round(box.clientHeight / 14.5) : 0, cardClass: mc.className, btns: mc.querySelectorAll("[data-act]").length, hasSurrenderBtn: !!mc.querySelector('[data-act="surrender"]') }; },
+        clickSurrender(f) { const b = document.querySelector(`[data-act="surrender"][data-f="${f}"]`); if (!b) return false; b.click(); return true; },
         openDiplo() { openDiplomacyModal(); },
         openDomestic() { openDomesticModal(); },
         relief() { return applyRelief(); },
@@ -7278,6 +7831,8 @@
         hurt(id, dmg) { const s = squads.find(q => q.id === id); if (!s) return false; s.hp = Math.max(0.1, s.hp - dmg); s.men = Math.max(1, Math.ceil((s.hp / s.maxHp) * s.maxMen)); return true; },
         orderMove(id, x, z) { const s = squads.find(q => q.id === id); if (!s) return false; s.targetEnemyId = null; s.moveOrder = true; s.targetX = x; s.targetZ = z; return true; },
         forceRout(id) { const s = squads.find(q => q.id === id); if (!s) return false; damageMorale(s, 200); return !!s.routing; },
+        rallyInfo() { return { time: RALLY_TIME, safeDist: RALLY_SAFE_DIST, minMen: RALLY_MIN, graceT: Math.round(routGraceT * 10) / 10, ringsVisible: rallyRings.filter(r => r.visible).length,
+          routing: squads.filter(s => s.routing && !s.dead).map(s => ({ id: s.id, team: s.team, type: s.type, men: s.men, x: Math.round(s.x * 10) / 10, z: Math.round(s.z * 10) / 10, rallyT: Math.round((s.rallyT || 0) * 100) / 100, paused: !!s.rallyPaused })) }; },
         sameTier(a, b) { const s1 = squads.find(q => q.id === a), s2 = squads.find(q => q.id === b); if (!s1 || !s2) return null; return { same: sameMeleeTier(s1, s2), za: zoneOf(s1), zb: zoneOf(s2), ya: Math.round(unitY(s1) * 100) / 100, yb: Math.round(unitY(s2) * 100) / 100 }; },
         zoneOf(id) { const s = squads.find(q => q.id === id); return s ? zoneOf(s) : null; },
         moraleOf(id) { const s = squads.find(q => q.id === id); return s ? Math.round(s.morale) : null; },
