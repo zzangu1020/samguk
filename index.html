@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.4.1" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.4.2" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.4.1 (성벽 양끝·절벽 마감 핫픽스)</title>
+  <title>삼국결전 3D · v1.4.2 (사기 리밸런스·게이지·병력 단가 인하)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -288,6 +288,22 @@
     .u-cnt { font-size: 8px; color: #ffe59e; font-weight: 700; }
     .u-hp { width: 92%; height: 3.5px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; }
     .u-hp i { display: block; height: 100%; background: var(--green); }
+    /* ★ v1.4.2 하단 부대 카드 사기 바 + 숫자(사기 82) */
+    .u-mor-row { display: flex; align-items: center; justify-content: center; gap: 2px; width: 96%; margin-top: 1px; }
+    .u-mbar { flex: 1 1 auto; min-width: 16px; height: 4px; border-radius: 999px; background: rgba(0,0,0,0.72);
+      border: 1px solid rgba(0,0,0,0.95); box-shadow: 0 0 0 1px rgba(255,255,255,0.26); overflow: hidden; }
+    .u-mbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #ffe785, #f2b93b); }
+    .u-mnum { font-size: 7.5px; font-weight: 900; line-height: 1; color: #ffe58c; white-space: nowrap; }
+    .u-card.mor-shaken { border-color: rgba(255,138,58,0.9); }
+    .u-card.mor-shaken .u-mbar i { background: linear-gradient(180deg, #ffb057, #ff7a26); }
+    .u-card.mor-shaken .u-mnum { color: #ffb066; }
+    .u-card.mor-crisis { border-color: #ff6b5e; }
+    .u-card.mor-crisis .u-mbar i { background: linear-gradient(180deg, #ff7263, #e02f22); }
+    .u-card.mor-crisis .u-mnum { color: #ff877c; }
+    .u-card.mor-crisis .u-mor-row { animation: morCardPulse 0.5s ease-in-out infinite; }
+    .u-card.mor-routing .u-mbar i { background: #9aa4b2; }
+    .u-card.mor-routing .u-mnum { color: #cfd6df; }
+    @keyframes morCardPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
     .status-toast {
       position: fixed; left: 50%; top: calc(var(--topbar-b, 52px) + 10px);
@@ -455,11 +471,20 @@
       100% { opacity: 0; transform: translate(-50%, -10px) scale(0.98); }
     }
     @media (max-height: 430px) { .callout-banner { font-size: 19px; top: 11%; } }
-    /* 사기 바 · 동요/패주 표시 */
-    .sq-lbl .mbar { width: 46px; height: 2.5px; margin: 1px auto 0; border-radius: 999px; background: rgba(0,0,0,0.65); overflow: hidden; }
-    .sq-lbl .mbar i { display: block; height: 100%; background: #ffd166; }
-    .sq-lbl.shaken .mbar i { background: #ff8a3a; }
+    /* 사기 바 · 동요/패주 표시 (★ v1.4.2: 52×5px 또렷한 게이지 · 색 단계 · 숫자) */
+    .sq-lbl .mor { display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 1.5px; }
+    .sq-lbl .mbar { width: 52px; height: 5px; margin: 0; border-radius: 999px; background: rgba(0,0,0,0.78);
+      border: 1px solid rgba(0,0,0,0.95); box-shadow: 0 0 0 1px rgba(255,255,255,0.32), 0 1px 3px rgba(0,0,0,0.75); overflow: hidden; }
+    .sq-lbl .mbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #ffe785, #f2b93b); box-shadow: 0 0 4px rgba(255,210,90,0.55); }
+    .sq-lbl .mnum { font-size: 8.5px; font-weight: 900; line-height: 1; min-width: 13px; text-align: left; color: #ffe58c; text-shadow: 0 1px 2px rgba(0,0,0,0.95); }
+    .sq-lbl.mor-shaken .mbar i { background: linear-gradient(180deg, #ffb057, #ff7a26); box-shadow: 0 0 5px rgba(255,140,50,0.6); }
+    .sq-lbl.mor-shaken .mnum { color: #ffb066; }
+    .sq-lbl.mor-crisis .mbar { box-shadow: 0 0 0 1px rgba(255,96,76,0.9), 0 0 8px rgba(255,70,50,0.75); }
+    .sq-lbl.mor-crisis .mbar i { background: linear-gradient(180deg, #ff7263, #e02f22); box-shadow: 0 0 6px rgba(255,70,50,0.8); }
+    .sq-lbl.mor-crisis .mnum { color: #ff877c; }
     .sq-lbl .state-cue { font-size: 8.5px; font-weight: 900; margin-top: 1px; letter-spacing: 0.3px; text-shadow: 0 1px 3px rgba(0,0,0,0.95); }
+    .sq-lbl .state-cue.shaken-cue { color: #ffb37a; }
+    .sq-lbl .state-cue.crisis-cue { color: #ff7c70; }
     .sq-lbl.routing { color: #ffffff; }
     .sq-lbl.routing .hpbar i { background: #d8d8d8; }
     /* ================= v1.3 additions ================= */
@@ -701,8 +726,8 @@
         <div class="title-brand">
           <div class="intro-seal">三國<br/>決戰</div>
           <div>
-            <h1>삼국결전 3D <span class="ver">v1.4.1</span></h1>
-            <div class="sub">7세기 삼국쟁패 · 확장 전장(1.45×) · 성벽 양끝 절벽·각루 마감 · 패주병 재집결 · 생산 대기열 · 항복 권고</div>
+            <h1>삼국결전 3D <span class="ver">v1.4.2</span></h1>
+            <div class="sub">7세기 삼국쟁패 · 사기 게이지·패주 리밸런스 · 성벽 수비 사기 보너스 · 병력 생산 단가 인하 · 패주병 재집결 · 생산 대기열</div>
           </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -1237,7 +1262,7 @@
 
     // ★ v1.4 병력 생산 대기열 — 병종별 생산 시간(턴/계절) · 20명 1주문 단가 · 거점별 최대 대기 수
     const PROD_TURNS = { spear: 1, shield: 1, archer: 2, cav: 3 };   // 창병·방패병 1턴 · 궁병 2턴 · 기병 3턴
-    const PROD_COST = { spear: 40, shield: 55, archer: 85, cav: 130 };   // 단가 재조정: 창 저렴 · 방 중저 · 궁 중 · 기 높게
+    const PROD_COST = { spear: 30, shield: 45, archer: 65, cav: 100 };   // ★ v1.4.2 단가 인하(생산 턴 유지): 창 30 · 방 45 · 궁 65 · 기 100 (20명 단위)
     const PROD_BATCH = 20, PROD_QUEUE_MAX = 3;
 
     // ================= 주요 사건 =================
@@ -3711,8 +3736,12 @@
 
     // ================= 진짜 THREE.JS 로우폴리 3D 월드 =================
     let activeBattle = EVENTS[1], squads = [], arrows = [], particles = [], floats = [], ladders = [];
-    // ★ v1.4 패주병 재집결: 적과 14 이상 벌어지면 5.5초 집결 타이머 → 같은 병종 6명 이상 모이면 부대로 복귀(사기 55)
+    // ★ v1.4 패주병 재집결: 적과 14 이상 벌어지면 5.5초 집결 타이머 → 같은 병종 6명 이상 모이면 부대로 복귀(★ v1.4.2 사기 75)
     const RALLY_TIME = 5.5, RALLY_SAFE_DIST = 14, RALLY_MIN = 6, RALLY_MERGE_DIST = 16;
+    // ★ v1.4.2 사기 리밸런스 상수 — 패주 임계 0 · 피격 계수 0.14 · 성벽 위 피해 ×0.65 · 비전투 자연 회복 +2.5/s(3초 후)
+    const MORALE_WALL_MUL = 0.65, MORALE_HIT_COEF = 0.14, MORALE_FLANK_SIDE = 3, MORALE_FLANK_REAR = 6, MORALE_CHARGE = 9, MORALE_BOULDER = 6;
+    const MORALE_LOSS_HALF = 6, MORALE_LOSS_QUARTER = 10, MORALE_DOMINO = 6, MORALE_RECONVENE = 75;
+    const MORALE_REGEN_DELAY = 3, MORALE_REGEN_PER_SEC = 2.5;
     let rallyRings = [], routGraceT = -1;
     let selectedIds = new Set(), gate = null, gateMesh = null, gateLeaves = null, selectionRing = null, markerRing = null, markerFade = 0, lockRing = null, atkLine = null;
     // ★ v1.3 전술 예고선(일시정지 명령)·경계/사거리 점선 원·성벽 계단 표식
@@ -3781,11 +3810,15 @@
       if (!ladders.some(l => Math.abs(l.z - lz) < 1.7)) { addLadder3D(bx, tx, lz); showToast(`🪜 ${UNIT_TYPES[sq.type].name} 사다리 설치 — 성벽 등반!`); }
       sq.x = wx - sign * 1.35; sq.z = lz; sq.climbP = 0.02; sq.moveOrder = false; sq.moving = true; sq.targetEnemyId = null;
     }
+    // ★ v1.4.2 사기 게이지 색 단계: 안정(>50) 금빛 · 동요(21~50) 주황 · 위기(≤20) 빨강 (상태 문구는 동요 ≤40 · 위기 ≤20)
+    function moraleColorTier(m) { return m <= 20 ? "crisis" : m <= 50 ? "shaken" : "steady"; }
     function damageMorale(sq, amt) {
       if (!sq || sq.dead || sq.routing) return;
       if (sq.type === "ram" || sq.type === "catapult") return;
+      // ★ v1.4.2 성벽 위(zone 2 또는 onWall) 수비군은 받는 사기 피해 ×0.65 — 성벽의 전술적 가치 회복
+      if (isSiege() && (zoneOf(sq) === 2 || sq.onWall)) amt *= MORALE_WALL_MUL;
       sq.morale = Math.max(0, Math.min(100, (sq.morale === undefined ? 100 : sq.morale) - amt));
-      if (sq.morale <= 15) triggerRout(sq);
+      if (sq.morale <= 0) triggerRout(sq);   // ★ v1.4.2 패주 임계값 15 → 0 (실질 사기 100 전체 활용)
     }
     function triggerRout(sq) {
       if (!sq || sq.routing || sq.dead) return;
@@ -3795,13 +3828,13 @@
       callout(sq.team === "enemy" ? "적 부대 패주!" : "아군 부대 패주!", sq.team === "enemy" ? "charge" : "danger", 0.9);
       addShake(0.18, 0.28);
       spawnDust(sq.x, unitY(sq), sq.z, 3, 0.9);
-      // 근처 같은 편 부대도 사기가 흔들린다 (−16)
+      // ★ v1.4.2 도미노 패주 피해 완화: 인접 아군 패주 시 반경 7 내 −6 (성벽 위 궁병 연쇄 붕괴 방지)
       for (const o of squads) {
         if (o === sq || o.dead || o.routing || o.team !== sq.team) continue;
-        if (Math.hypot(o.x - sq.x, o.z - sq.z) < 7) damageMorale(o, 16);
+        if (Math.hypot(o.x - sq.x, o.z - sq.z) < 7) damageMorale(o, MORALE_DOMINO);
       }
     }
-    // ★ v1.4 재집결 완료: 같은 편·같은 병종 패주병을 하나의 부대로 합쳐 전장에 복귀 (사기 55 · 6명 미만이면 흩어짐)
+    // ★ v1.4 재집결 완료: 같은 편·같은 병종 패주병을 하나의 부대로 합쳐 전장에 복귀 (★ v1.4.2 사기 75 · 6명 미만이면 흩어짐)
     function reconveneSquad(sq) {
       if (!sq || sq.dead || !sq.routing) return;
       const team = sq.team, type = sq.type;
@@ -3829,11 +3862,13 @@
       sq.hp = Math.max(1, Math.min(sq.maxHp, hpSum));
       sq.men = Math.max(1, Math.min(sq.maxMen, Math.ceil((sq.hp / sq.maxHp) * sq.maxMen)));
       sq.routing = false; sq.rallied = true; sq.rallyT = 0; sq.rallyPaused = false;
-      sq.morale = 55; sq.targetEnemyId = null; sq.moveOrder = false; sq.afterClimb = null; sq.manualAttack = false; sq.guardChasing = false; sq.guardReturn = false;
+      sq.morale = MORALE_RECONVENE; sq.noHitT = 0; sq.targetEnemyId = null; sq.moveOrder = false; sq.afterClimb = null; sq.manualAttack = false; sq.guardChasing = false; sq.guardReturn = false;
+      // ★ v1.4.2: 이미 잃은 병력 비율에 맞춰 lossStage를 재조정 — 복귀 직후 같은 손실 단계로 또 사기가 깎이지 않게
+      { const mr = sq.men / Math.max(1, sq.maxMen); sq.lossStage = mr < 0.25 ? 2 : mr < 0.5 ? 1 : 0; }
       sq.stance = "hold"; sq.guardAnchor = null; sq.cd = 0.4; sq.desc = null;
       if (sq.soldiers.length) sq.soldiers.forEach((m, i) => { m.visible = i < sq.men; });
       routGraceT = -1;
-      if (team === "ally") { showToast(`🔵 재집결 완료! 아군 ${UNIT_TYPES[type].name} ${sq.men}명 ${merged.length ? `${merged.length + 1}부대 합류 ` : ""}복귀 (사기 55)`); callout("재집결 완료!", "charge", 1.2); }
+      if (team === "ally") { showToast(`🔵 재집결 완료! 아군 ${UNIT_TYPES[type].name} ${sq.men}명 ${merged.length ? `${merged.length + 1}부대 합류 ` : ""}복귀 (사기 75)`); callout("재집결 완료!", "charge", 1.2); }
       else { callout("적 부대 재집결!", "danger", 2.4); }
       playSfx("drum", team === "ally" ? 0.55 : 0.4);
     }
@@ -5124,7 +5159,7 @@
         stance: "hold", guardAnchor: null, guardChasing: false, guardReturn: false, manualAttack: false,
         moving: false, cd: Math.random()*0.4, routing: false, dead: false, rallyT: 0, rallyPaused: false, rallied: false,
         onWall: false, climbP: 0, desc: null, animFire: 0, group, soldiers, lblEl, shadow: sh, gateWay: null,
-        atkT: 0, hitT: 0, hitFlashT: 0, deathT: 0, deathDir: 1, atkSeed: Math.random() * 6.28
+        atkT: 0, hitT: 0, hitFlashT: 0, deathT: 0, deathDir: 1, atkSeed: Math.random() * 6.28, noHitT: 0, lossStage: 0
       });
     }
 
@@ -5452,7 +5487,7 @@
       if(defSq.soldiers.length) defSq.soldiers.forEach((m,i)=>{ m.visible = i < defSq.men; });
       if(atkSq.team==="ally") totalDmgDealt += raw;
       // 피격 반응(노크백·흰 번쩍) · 공격 모션 타이머
-      defSq.hitT = 0.26; defSq.hitFlashT = 0.10;
+      defSq.hitT = 0.26; defSq.hitFlashT = 0.10; defSq.noHitT = 0;   // ★ v1.4.2 피격 시각 기록(자연 사기 회복 타이머 초기화)
       if (!isRanged && !isBoulder) {
         atkSq.atkT = 0.42; atkSq.atkSeed = Math.random() * 6.28;
         defSq.atkT = Math.max(defSq.atkT || 0, 0.42); defSq.atkSeed = Math.random() * 6.28;
@@ -5481,16 +5516,17 @@
         if (Math.random() < 0.16) spawnDust(mx, my, mz, 1, 0.9);
         if (Math.random() < 0.12) spawnEmbers(mx, my + 0.6, mz, 2);
       }
-      if(!isRanged&&!isBoulder){atkSq.hp-=Math.max(1.5,tD.atk*0.2*dtMul);atkSq.men=Math.max(0,Math.ceil((atkSq.hp/atkSq.maxHp)*atkSq.maxMen));if(atkSq.soldiers.length)atkSq.soldiers.forEach((m,i)=>{m.visible=i<atkSq.men;});}
+      if(!isRanged&&!isBoulder){atkSq.hp-=Math.max(1.5,tD.atk*0.2*dtMul);atkSq.men=Math.max(0,Math.ceil((atkSq.hp/atkSq.maxHp)*atkSq.maxMen));if(atkSq.soldiers.length)atkSq.soldiers.forEach((m,i)=>{m.visible=i<atkSq.men;});atkSq.noHitT=0;}
       // ★ v1.2 사기: 피해 비례 + 측후방·돌격 충격, 병력 손실 단계별 동요
       const engine = (defSq.type === "ram" || defSq.type === "catapult");
       if (!engine && !defSq.dead) {
-        const mor = raw * 0.30 + (flank === 2 ? 12 : flank === 1 ? 6 : 0) + (chargeBurst ? 16 : 0) + (isBoulder ? 10 : 0);
+        // ★ v1.4.2 사기 피해 완화: raw × 0.14 · 측면 3 / 후방 6 · 돌격 9 · 투석 6 · 병력 손실 6 / 10
+        const mor = raw * MORALE_HIT_COEF + (flank === 2 ? MORALE_FLANK_REAR : flank === 1 ? MORALE_FLANK_SIDE : 0) + (chargeBurst ? MORALE_CHARGE : 0) + (isBoulder ? MORALE_BOULDER : 0);
         damageMorale(defSq, mor);
         const mf = defSq.men / defSq.maxMen;
         if (!defSq.routing) {
-          if ((defSq.lossStage || 0) < 1 && mf < 0.5) { defSq.lossStage = 1; damageMorale(defSq, 10); }
-          else if ((defSq.lossStage || 0) < 2 && mf < 0.25) { defSq.lossStage = 2; damageMorale(defSq, 16); }
+          if ((defSq.lossStage || 0) < 1 && mf < 0.5) { defSq.lossStage = 1; damageMorale(defSq, MORALE_LOSS_HALF); }
+          else if ((defSq.lossStage || 0) < 2 && mf < 0.25) { defSq.lossStage = 2; damageMorale(defSq, MORALE_LOSS_QUARTER); }
         }
       }
       if(defSq.hp<=0){defSq.hp=0;defSq.dead=true;defSq.men=0;defSq.routing=false;defSq.deathT=0.9;defSq.deathDir=Math.random()<0.5?-1:1;defSq.deathY=unitY(defSq);defSq.lblEl.style.display="none";if(defSq.shadow)defSq.shadow.visible=false;selectedIds.delete(defSq.id);spawnDust(defSq.x,unitY(defSq),defSq.z,3,0.8);}
@@ -5690,8 +5726,12 @@
       const dock=document.getElementById("unitDock"); dock.innerHTML=""; const seen={};
       for(const s of squads.filter(x=>x.team==="ally")){
         seen[s.type]=(seen[s.type]||0)+1; const t=UNIT_TYPES[s.type], d=document.createElement("div");
-        d.className="u-card"+(selectedIds.has(s.id)?" selected":"")+(s.dead?" dead":"");
-        d.innerHTML=`<div class="u-ico">${t.ico}</div><div class="u-name">${t.name}${seen[s.type]}${s.onWall?"🧱":""}</div><div class="u-cnt">${(s.type==="ram"||s.type==="catapult")?"1대":s.men+"/"+s.maxMen}</div><div class="u-hp"><i style="width:${Math.max(0,s.hp/s.maxHp*100)}%"></i></div>`;
+        // ★ v1.4.2 카드에도 사기 바 + 숫자(사기 82) — 색 단계 동일
+        const showMor = s.type!=="ram" && s.type!=="catapult";
+        const morV = Math.max(0, Math.min(100, Math.round(s.morale)));
+        const morTier = showMor ? (s.routing ? "routing" : moraleColorTier(s.morale)) : null;
+        d.className="u-card"+(selectedIds.has(s.id)?" selected":"")+(s.dead?" dead":"")+(morTier&&morTier!=="steady"?" mor-"+morTier:"");
+        d.innerHTML=`<div class="u-ico">${t.ico}</div><div class="u-name">${t.name}${seen[s.type]}${s.onWall?"🧱":""}</div><div class="u-cnt">${(s.type==="ram"||s.type==="catapult")?"1대":s.men+"/"+s.maxMen}</div><div class="u-hp"><i style="width:${Math.max(0,s.hp/s.maxHp*100)}%"></i></div>`+(showMor?`<div class="u-mor-row"><span class="u-mbar"><i style="width:${morV}%"></i></span><b class="u-mnum">사기 ${morV}</b></div>`:"");
         d.onclick=()=>{selectedIds=new Set([s.id]);renderDock();}; dock.appendChild(d);
       }
       updateWallButtons();
@@ -5900,6 +5940,9 @@
           if (sq.dead) continue;
           const t = UNIT_TYPES[sq.type]; sq.cd -= dt; sq.moving = false;
           if (sq.animFire > 0) sq.animFire = Math.max(0, sq.animFire - rawDt);
+          // ★ v1.4.2 자연 사기 회복: 최근 3초간 피격 없음 + 패주 중 아님 → 초당 +2.5 (상한 100)
+          sq.noHitT = (sq.noHitT || 0) + dt;
+          if (!sq.routing && sq.morale < 100 && sq.noHitT >= MORALE_REGEN_DELAY && sq.type !== "ram" && sq.type !== "catapult") sq.morale = Math.min(100, sq.morale + MORALE_REGEN_PER_SEC * dt);
           // 1) 하강 애니메이션 (계단 경유 3단계 — 지면에 붙어서만 이동)
           if (sq.desc) {
             const d = sq.desc; d.t += dt; sq.moving = true;
@@ -6345,17 +6388,21 @@
         const sp = toScreen(sq.x, y + 2.35, sq.z);
         if (sp) {
           sq.lblEl.style.display = "block"; sq.lblEl.style.left = sp.x + "px"; sq.lblEl.style.top = sp.y + "px";
-          sq.lblEl.className = "sq-lbl" + (sq.team === "enemy" ? " enemy" : "") + (sq.onWall ? " wall" : "") + (lockSq && lockSq.id === sq.id ? " targeted" : "") + (sq.routing ? " routing" : (sq.morale < 45 ? " shaken" : ""));
+          const morShown = sq.type !== "ram" && sq.type !== "catapult";
+          const morTier = (morShown && !sq.routing) ? moraleColorTier(sq.morale) : "steady";
+          sq.lblEl.className = "sq-lbl" + (sq.team === "enemy" ? " enemy" : "") + (sq.onWall ? " wall" : "") + (lockSq && lockSq.id === sq.id ? " targeted" : "") + (sq.routing ? " routing" : "") + ((morShown && morTier !== "steady") ? " mor-" + morTier : "");
           const cnt = (sq.type === "ram" || sq.type === "catapult") ? "" : ` ${sq.men}명`;
           const act = (sq.climbP > 0 && sq.climbP < 1) ? `<div class="act-line">🪜 등반 ${Math.round(sq.climbP * 100)}%</div>`
             : sq.desc ? `<div class="act-line">${sq.desc.phase === "toStair" ? "🪜 계단으로 이동" : sq.desc.phase === "down" ? "⬇ 계단 하강" : "⬇ 성 안 진입"}</div>`
             : (sq.afterClimb && isSiege() && !sq.onWall ? `<div class="act-line">🪜 사다리로 이동</div>` : "");
-          // ★ v1.2 사기 바 + 상태 표시 (동요 / 패주!)
-          const showMor = sq.type !== "ram" && sq.type !== "catapult";
-          const morHtml = showMor ? `<div class="mbar"><i style="width:${Math.max(0, Math.min(100, sq.morale))}%"></i></div>` : "";
+          // ★ v1.4.2 사기 게이지(52×5px · 색 단계 · 숫자) + 상태 표시 (동요 ≤40 / 위기 ≤20 / 패주)
+          const showMor = morShown;
+          const morV = Math.max(0, Math.min(100, Math.round(sq.morale)));
+          const morPulse = morTier === "crisis" ? (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(animT * 9))) : 1;
+          const morHtml = showMor ? `<div class="mor"><span class="mbar"${morPulse < 1 ? ` style="opacity:${morPulse.toFixed(2)}"` : ""}><i style="width:${morV}%"></i></span><b class="mnum">${morV}</b></div>` : "";
           const cue = sq.routing
             ? (sq.rallyPaused ? `<div class="state-cue chased">⚠ 추격당하는 중!</div>` : `<div class="state-cue rally">${sq.team === "ally" ? "🔵" : "🔴"} 재집결 중… ${Math.round(Math.max(0, sq.rallyT) / RALLY_TIME * 100)}%</div>`)
-            : (showMor && sq.morale < 45 ? `<div class="state-cue" style="color:#ffb37a">동요</div>` : "");
+            : (showMor && sq.morale <= 20 ? `<div class="state-cue crisis-cue">위기!</div>` : (showMor && sq.morale <= 40 ? `<div class="state-cue shaken-cue">동요</div>` : ""));
           sq.lblEl.innerHTML = `${UNIT_TYPES[sq.type].ico}${UNIT_TYPES[sq.type].name}${cnt}${sq.onWall ? "🧱" : ""}${act}<div class="hpbar"><i style="width:${Math.max(0, sq.hp / sq.maxHp * 100)}%"></i></div>${morHtml}${cue}`;
         } else sq.lblEl.style.display = "none";
       }
@@ -7996,6 +8043,13 @@
         sameTier(a, b) { const s1 = squads.find(q => q.id === a), s2 = squads.find(q => q.id === b); if (!s1 || !s2) return null; return { same: sameMeleeTier(s1, s2), za: zoneOf(s1), zb: zoneOf(s2), ya: Math.round(unitY(s1) * 100) / 100, yb: Math.round(unitY(s2) * 100) / 100 }; },
         zoneOf(id) { const s = squads.find(q => q.id === id); return s ? zoneOf(s) : null; },
         moraleOf(id) { const s = squads.find(q => q.id === id); return s ? Math.round(s.morale) : null; },
+        // ★ v1.4.2 검증 훅: 사기 피해·단계·상수
+        hurtMorale(id, amt) { const s = squads.find(q => q.id === id); if (!s) return null; const b = s.morale; damageMorale(s, amt); return { before: Math.round(b * 100) / 100, after: Math.round(s.morale * 100) / 100, routing: !!s.routing, tier: moraleColorTier(s.morale) }; },
+        moraleTierOf(id) { const s = squads.find(q => q.id === id); return s ? moraleColorTier(s.morale) : null; },
+        moraleCfg() { return { wallMul: MORALE_WALL_MUL, hitCoef: MORALE_HIT_COEF, flankSide: MORALE_FLANK_SIDE, flankRear: MORALE_FLANK_REAR, charge: MORALE_CHARGE, boulder: MORALE_BOULDER, lossHalf: MORALE_LOSS_HALF, lossQuarter: MORALE_LOSS_QUARTER, domino: MORALE_DOMINO, reconvene: MORALE_RECONVENE, regenDelay: MORALE_REGEN_DELAY, regenPerSec: MORALE_REGEN_PER_SEC }; },
+        setNoHit(id, t) { const s = squads.find(q => q.id === id); if (!s) return false; s.noHitT = t; return true; },
+        setHp(id, hp) { const s = squads.find(q => q.id === id); if (!s) return false; s.hp = Math.max(1, Math.min(s.maxHp, hp)); s.men = Math.max(1, Math.ceil((s.hp / s.maxHp) * s.maxMen)); return true; },
+        hitOnce(atkId, defId, opts) { const a = squads.find(q => q.id === atkId), d = squads.find(q => q.id === defId); if (!a || !d) return null; const o = opts || {}; const m0 = d.morale, h0 = d.hp; applyDamage(a, d, !!o.ranged, !!o.boulder, o.dmgMul === undefined ? 1 : o.dmgMul, !!o.quiet); return { moraleBefore: Math.round(m0 * 100) / 100, moraleAfter: Math.round(d.morale * 100) / 100, hpBefore: Math.round(h0 * 100) / 100, hpAfter: Math.round(d.hp * 100) / 100, routed: !!d.routing, dead: !!d.dead }; },
         stateOf(id) { const s = squads.find(q => q.id === id); if (!s) return null; return { id: s.id, team: s.team, type: s.type, x: Math.round(s.x * 100) / 100, z: Math.round(s.z * 100) / 100, zone: zoneOf(s), onWall: s.onWall, men: s.men, maxMen: s.maxMen, hp: Math.round(s.hp), morale: Math.round(s.morale), routing: !!s.routing, dead: !!s.dead, targetEnemyId: s.targetEnemyId, climbP: Math.round((s.climbP || 0) * 100) / 100, desc: s.desc ? s.desc.phase : null, chargeRun: Math.round((s.chargeRun || 0) * 100) / 100, stance: stanceOfSq(s), guardChasing: !!s.guardChasing, guardReturn: !!s.guardReturn, anchor: s.guardAnchor || null, moveOrder: !!s.moveOrder, manualAttack: !!s.manualAttack }; }
       };
     }
