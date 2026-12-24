@@ -7774,7 +7774,14 @@
 
     // ★ v1.1 라이브 검증용 훅 — URL 에 ?debug=1 이 있을 때만 열린다 (일반 플레이에는 존재하지 않음)
     if (new URLSearchParams(location.search).has("debug")) {
+      // ★ v1.4 검증용: 콘솔 에러 0 확인을 위한 페이지 에러 수집 (debug=1 에서만)
+      window.__sgErrors = [];
+      addEventListener("error", (e) => { try { window.__sgErrors.push(String(e.message || (e.error && e.error.message) || "error")); } catch (_) {} });
+      addEventListener("unhandledrejection", (e) => { try { window.__sgErrors.push("rejection:" + String(e.reason)); } catch (_) {} });
       window.__sgTest = {
+        errors() { return (window.__sgErrors || []).slice(-30); },
+        clearErrors() { window.__sgErrors = []; return true; },
+        aiProfile() { return JSON.parse(JSON.stringify(AI_PROFILE[aiDiff] || {})); },
         // ★ v1.3 검증 훅
         startNewCampaign(f) { newCampaign(f || "goguryeo"); openMapView(); return true; },
         setStance(ids, st) {
