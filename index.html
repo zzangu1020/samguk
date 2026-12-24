@@ -511,7 +511,7 @@
       <div class="title-head">
         <div class="title-brand">
           <h1>삼국결전 3D <span class="ver">v1.3</span></h1>
-          <div class="sub">7세기 삼국쟁패 · 32거점 확장 지도 · 전술 지휘(위치 사수/자유 교전) · 성벽 궁병 수성 · 전체화면(웹앱)</div>
+          <div class="sub">7세기 삼국쟁패 · 32거점 확장 지도 · 3단계 전술 태세(고수/경계/자유) · 성벽 궁병 수성 · 전체화면(웹앱)</div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
           <button class="menu-link" id="btnTitleFullscreen" style="white-space:nowrap;font-size:10.5px;padding:6px 12px">⛶ 전체화면</button>
@@ -4410,12 +4410,12 @@
       const plgeo = new THREE.BufferGeometry();
       plgeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(PR_V * 3), 3));
       plgeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(PR_V * 3), 3));
-      planLine = new THREE.Mesh(plgeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+      planLine = new THREE.Mesh(plgeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, toneMapped: false, side: THREE.DoubleSide }));
       planLine.userData = { maxVerts: PR_V, maxDash: PR_DASH };
       planLine.frustumCulled = false; planLine.visible = false; planLine.renderOrder = 6; fxGroup.add(planLine);
       planMarks = [];
       for (let i = 0; i < 8; i++) {
-        const mk = new THREE.Mesh(new THREE.RingGeometry(0.58, 0.98, 28), new THREE.MeshBasicMaterial({ color: 0x7dffc4, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false }));
+        const mk = new THREE.Mesh(new THREE.RingGeometry(0.58, 0.98, 28), new THREE.MeshBasicMaterial({ color: 0x1fffb0, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, toneMapped: false }));
         mk.rotation.x = -Math.PI / 2; mk.visible = false; mk.renderOrder = 6; fxGroup.add(mk); planMarks.push(mk);
       }
       // ★ v1.3 경계 반경 · 성벽 궁병 사거리: 선택 시 얇은 점선 원 (대시 쿼드 56개 · 두께 ≈ 0.14유닛)
@@ -4423,7 +4423,7 @@
       for (let i = 0; i < 4; i++) {
         const RD = 56, segs = RD * 6;
         const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(segs * 3), 3));
-        const ring = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.92, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+        const ring = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: 0xffa726, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, toneMapped: false, side: THREE.DoubleSide }));
         ring.frustumCulled = false; ring.visible = false; ring.renderOrder = 5; fxGroup.add(ring); rangeRings.push(ring);
       }
     }
@@ -5285,14 +5285,14 @@
         return;
       }
       let v = 0, segN = 0, mkN = 0;
-      const COL = { move: [0.36, 1.0, 0.72], atk: [1.0, 0.36, 0.32], wall: [0.36, 0.76, 1.0] };
+      const COL = { move: [0.06, 1.0, 0.56], atk: [1.0, 0.16, 0.10], wall: [0.10, 0.62, 1.0] };
       const addSeg = (x1, y1, z1, x2, y2, z2, colKey) => {
         if (v + 6 > maxV) return;
         const len = Math.hypot(x2 - x1, y2 - y1, z2 - z1); if (len < 0.05) return;
         segN++;
         const dashes = Math.max(1, Math.min(maxDash, Math.round(len / 0.85)));
         const dx = (x2 - x1) / len, dy = (y2 - y1) / len, dz = (z2 - z1) / len;
-        let ux = -dz, uz = dx; const ul = Math.hypot(ux, uz) || 1; ux = ux / ul * 0.09; uz = uz / ul * 0.09;
+        let ux = -dz, uz = dx; const ul = Math.hypot(ux, uz) || 1; ux = ux / ul * 0.11; uz = uz / ul * 0.11;
         const col = COL[colKey] || COL.move;
         for (let i = 0; i < dashes; i++) {
           if (v + 6 > maxV) break;
@@ -5311,23 +5311,23 @@
         if (!sq) continue;
         const sx = sq.x, sy = unitY(sq) + 0.34, sz = sq.z;
         if (sq.climbP > 0 && sq.climbP < 1) {
-          addSeg(sx, sy, sz, wallXPos(), 3.98, sq.z, "wall"); addMark(wallXPos(), 3.8, sq.z, 0x58c8ff);
+          addSeg(sx, sy, sz, wallXPos(), 3.98, sq.z, "wall"); addMark(wallXPos(), 3.8, sq.z, 0x38c8ff);
         } else if (sq.desc) {
           const d = sq.desc, fy = terrainHeight(d.footX, d.sz) + 0.32, ty2 = terrainHeight(d.tx, d.tz) + 0.32;
           addSeg(sx, sy, sz, d.wx, 3.98, d.sz, "wall"); addSeg(d.wx, 3.98, d.sz, d.footX, fy, d.sz, "wall"); addSeg(d.footX, fy, d.sz, d.tx, ty2, d.tz, "wall");
-          addMark(d.tx, terrainHeight(d.tx, d.tz) + 0.14, d.tz, 0x58c8ff);
+          addMark(d.tx, terrainHeight(d.tx, d.tz) + 0.14, d.tz, 0x38c8ff);
         } else if (sq.targetEnemyId) {
           const e = squads.find(x => x.id === sq.targetEnemyId && !x.dead);
-          if (e) { addSeg(sx, sy, sz, e.x, unitY(e) + 0.42, e.z, "atk"); addMark(e.x, unitY(e) + 0.16, e.z, 0xff6b63); }
+          if (e) { addSeg(sx, sy, sz, e.x, unitY(e) + 0.42, e.z, "atk"); addMark(e.x, unitY(e) + 0.16, e.z, 0xff4638); }
         } else if (sq.moveOrder) {
           const tx = sq.targetX, tz = sq.targetZ, ty = sq.onWall ? 3.98 : terrainHeight(tx, tz) + 0.32;
           if (sq.afterClimb && isSiege()) {
             const wx = wallXPos();
             addSeg(sx, sy, sz, wx - interiorSign() * 1.35, ty, tz, "wall");
             addSeg(wx, 3.98, tz, sq.afterClimb.x, terrainHeight(sq.afterClimb.x, sq.afterClimb.z) + 0.32, sq.afterClimb.z, "wall");
-            addMark(wx - interiorSign() * 1.35, 0.18, nearestWallZ(tz), 0x58c8ff); addMark(sq.afterClimb.x, terrainHeight(sq.afterClimb.x, sq.afterClimb.z) + 0.14, sq.afterClimb.z, 0x58c8ff);
+            addMark(wx - interiorSign() * 1.35, 0.18, nearestWallZ(tz), 0x38c8ff); addMark(sq.afterClimb.x, terrainHeight(sq.afterClimb.x, sq.afterClimb.z) + 0.14, sq.afterClimb.z, 0x38c8ff);
           } else {
-            addSeg(sx, sy, sz, tx, ty, tz, "move"); addMark(tx, sq.onWall ? 3.8 : terrainHeight(tx, tz) + 0.12, tz, 0x7dffc4);
+            addSeg(sx, sy, sz, tx, ty, tz, "move"); addMark(tx, sq.onWall ? 3.8 : terrainHeight(tx, tz) + 0.12, tz, 0x1fffb0);
           }
         }
       }
@@ -5341,7 +5341,7 @@
       if (!rangeRings.length) return;
       const put = (cx, cy, cz, radius, color, tag) => {
         if (k >= rangeRings.length || !(radius > 0)) return;
-        const ring = rangeRings[k++], pos = ring.geometry.attributes.position, RD = Math.floor(pos.count / 6), TWO = Math.PI * 2, th = 0.07, dashFrac = 0.56;
+        const ring = rangeRings[k++], pos = ring.geometry.attributes.position, RD = Math.floor(pos.count / 6), TWO = Math.PI * 2, th = 0.085, dashFrac = 0.56;
         for (let i = 0; i < RD; i++) {
           const a0 = i / RD * TWO, a1 = a0 + TWO / RD * dashFrac;
           const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
@@ -5362,10 +5362,10 @@
           const st = stanceOfSq(sq);
           if (st === "guard") {
             const ga = sq.guardAnchor || { x: sq.x, z: sq.z, onWall: !!sq.onWall };
-            put(ga.x, ga.onWall ? 3.74 : terrainHeight(ga.x, ga.z) + 0.14, ga.z, guardRadiusOf(sq), 0xffd166, "guard");
+            put(ga.x, ga.onWall ? 3.76 : terrainHeight(ga.x, ga.z) + 0.16, ga.z, guardRadiusOf(sq), 0xffa726, "guard");
           } else if (sq.type === "archer" || sq.type === "catapult") {
             const rad = (sq.type === "archer" && sq.onWall ? UNIT_TYPES.archer.range + 2 : UNIT_TYPES[sq.type].range);
-            put(sq.x, sq.onWall ? 3.74 : terrainHeight(sq.x, sq.z) + 0.14, sq.z, rad, 0x7fd8ff, "range");
+            put(sq.x, sq.onWall ? 3.76 : terrainHeight(sq.x, sq.z) + 0.16, sq.z, rad, 0x30d5ff, "range");
           }
         }
       }
