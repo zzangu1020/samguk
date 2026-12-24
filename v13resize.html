@@ -64,6 +64,19 @@ window.runStaleTest=async function(){
   log.push('STALE '+JSON.stringify(r)); show();
   window.__resizeTest.stale=r; return r;
 };
+window.runDprTest=async function(){
+  await step(915,412,'dpr-setup');
+  const w=fr.contentWindow; let ov='ok';
+  try{ Object.defineProperty(w,'devicePixelRatio',{configurable:true,get:()=>1.75}); }catch(e){ ov='err '+e.message; }
+  try{ w.dispatchEvent(new Event('resize')); }catch(e){}
+  try{ w.__sgTest.resizeNow(); }catch(e){}
+  await sleep(520);
+  const mi=w.__sgTest.mapInfo(); const h1=w.__sgTest.canvasHash(); w.__sgTest.forceRedraw(); await sleep(140); const h2=w.__sgTest.canvasHash();
+  const r={tag:'dpr1.75', ov, DPR:mi.DPR, cw:mi.cw, ch:mi.ch, W:mi.W, H:mi.H, bw:mi.bw, bh:mi.bh, tr:mi.transform,
+    ok:(mi.cw===915&&mi.ch===412&&mi.DPR===1.75&&mi.bw===Math.round(915*1.75)&&mi.bh===Math.round(412*1.75)&&mi.transform[0]===1.75&&mi.transform[3]===1.75), hashEqual:(h1===h2), hash1:h1, hash2:h2};
+  log.push('DPR '+JSON.stringify(r)); show();
+  window.__resizeTest.dpr=r; return r;
+};
 window.setFrame=async function(ww,hh){ fr.style.width=ww+'px'; fr.style.height=hh+'px'; await sleep(80); const w=fr.contentWindow; try{w.dispatchEvent(new Event('resize'));}catch(e){} try{w.__sgTest.resizeNow();}catch(e){} await sleep(460); const r=one('set',ww,hh); log.push(JSON.stringify(r)); show(); return r; };
 window.state=function(){ const w=fr.contentWindow; return {log:log.slice(), result:window.__resizeTest.result||null, stale:window.__resizeTest.stale||null, hasTest:!!(w&&w.__sgTest)}; };
 fr.addEventListener('load', ()=>{ init(); });
