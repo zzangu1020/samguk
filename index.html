@@ -5469,7 +5469,8 @@
               // ★ v1.4: 공격측 보병은 제자리에서 사다리를 걸지 않는다 — 먼저 성벽 앞 결집 지점까지 실제로 행군한 뒤 닿으면 등반
               const wxE = wallXPos(), sgE = interiorSign();
               const zOff = ((e.id.charCodeAt(1) || 0) % 3 - 1) * 0.9;
-              const lz = nearestWallZ(e.z + zOff);
+              const wfE = squads.filter(o => o.team === "ally" && !o.dead && !o.routing && o.onWall).sort((a, b) => Math.abs(a.z - e.z) - Math.abs(b.z - e.z))[0];
+              const lz = wfE ? Math.max(-15.2, Math.min(15.2, wfE.z + zOff * 0.5)) : nearestWallZ(e.z + zOff);
               const stageX = wxE - sgE * 4.2;
               const dWallE = Math.abs(e.x - wxE);
               if (dWallE <= 5.4) {
@@ -6047,13 +6048,15 @@
             }
           } else if (!isRangedSq && isSiege() && !sq.onWall && !sq.desc && !(sq.climbP > 0 && sq.climbP < 1) && zoneOf(sq) === 0 && !isDefenderSide(sq.team) && !sq.moveOrder && sq.team === "ally" && stanceOfSq(sq) === "free") {
             // ★ v1.3: '자유 교전' 태세일 때만 스스로 사다리를 걸고 오른다 / 기병·충차는 성문으로 (고수·경계는 명령 없이 돌격하지 않는다)
-            const wallFoe = squads.some(s2 => s2.team !== sq.team && !s2.dead && !s2.routing && s2.onWall && Math.abs(s2.z - sq.z) < 7);
+            const wallFoes = squads.filter(s2 => s2.team !== sq.team && !s2.dead && !s2.routing && s2.onWall);
             const groundFoe = squads.some(s2 => s2.team !== sq.team && !s2.dead && !s2.routing && !s2.onWall && zoneOf(s2) === 0 && Math.hypot(s2.x - sq.x, s2.z - sq.z) < 9);
             if (isInfantryType(sq.type)) {
-              if (wallFoe && !groundFoe) {
-                const wxF2 = wallXPos(), sgF2 = interiorSign(), lzF2 = nearestWallZ(sq.z);
-                if (Math.abs(sq.x - wxF2) <= 5.4) startLadderClimb(sq, lzF2);
-                else { sq.moveOrder = true; sq.targetX = wxF2 - sgF2 * 4.2; sq.targetZ = lzF2; }   // ★ v1.4: 먼 거리에서 순간 등반하지 않고 행군
+              if (wallFoes.length && !groundFoe) {
+                // ★ v1.4: 가장 가까운 성벽 위 적의 z로 결집 → 성벽 코앞(5.4)에서만 사다리 등반 (먼 거리는 실제 행군)
+                const wf = wallFoes.slice().sort((a, b) => Math.abs(a.z - sq.z) - Math.abs(b.z - sq.z))[0];
+                const wxF2 = wallXPos(), sgF2 = interiorSign(), lzF2 = Math.max(-15.2, Math.min(15.2, wf.z));
+                if (Math.abs(sq.x - wxF2) <= 5.4 && Math.abs(sq.z - lzF2) <= 1.6) startLadderClimb(sq, lzF2);
+                else { sq.moveOrder = true; sq.targetX = wxF2 - sgF2 * 4.2; sq.targetZ = lzF2; }
               }
             }
             else if ((sq.type === "ram" || sq.type === "cav") && !groundFoe) { sq.targetEnemyId = null; sq.moveOrder = true; sq.targetX = wallXPos() - interiorSign() * 1.6; sq.targetZ = 0; }
