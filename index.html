@@ -3957,7 +3957,7 @@
         if(target){
           ARMY_KINDS.forEach(k=>{ target.army[k]=(target.army[k]||0)+(m.army[k]||0); });
           if(target.id===dst.id){ showToast(`🚩 ${src.name} 지원 행군 ${tot}명 — ${dst.name} 합류!`); diploLog(`${stamp} · 🚩 ${src.name} → ${dst.name} 지원 행군 합류 (${tot}명)`); }
-          else { showToast(`🚩 ${dst.name}이(가) 아군 손을 떠나 — 지원 행군 ${tot}명, 최근접 아군 거점 ${target.name}(으)로 회군·합류`); diploLog(`${stamp} · 🚩 ${src.name} 지원 행군, ${dst.name}이(가) 아군 손을 떠나 ${target.name}(으)로 회군`); }
+          else { showToast(`🚩 ${dst.name}이(가) 아군 손을 떠나 — 지원 행군 ${tot}명, 최근접 아군 거점 ${target.name}으로 회군·합류`); diploLog(`${stamp} · 🚩 ${src.name} 지원 행군, ${dst.name}이(가) 아군 손을 떠나 ${target.name}으로 회군`); }
         } else {
           showToast(`🚩 지원 행군 ${tot}명, 도착지가 아군 손을 떠나 소멸했습니다.`);
           diploLog(`${stamp} · 🚩 ${src.name} 지원 행군, 아군 거점이 없어 소멸`);
