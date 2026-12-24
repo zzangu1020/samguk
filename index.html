@@ -6264,7 +6264,7 @@
           const ring = rallyRings[rk++];
           const ry = sq.onWall ? 3.76 : terrainHeight(sq.x, sq.z) + 0.14;
           const prog = Math.max(0, Math.min(1, sq.rallyT / RALLY_TIME));
-          const rad = 2.3 - prog * 0.9 + Math.sin(animT * 6) * 0.06;
+          const rad = 4.1 - prog * 1.2 + Math.sin(animT * 6) * 0.08;   // ★ v1.4: 부대 대형보다 큰 링(진행에 따라 좁혀짐)
           ring.visible = true; ring.position.set(sq.x, ry, sq.z); ring.scale.set(rad, 1, rad);
           ring.material.color.setHex(sq.team === "ally" ? 0x58c8ff : 0xff6b5e);
           ring.material.opacity = sq.rallyPaused ? (0.22 + 0.10 * Math.sin(animT * 9)) : (0.55 + 0.35 * prog + 0.10 * Math.sin(animT * 7));
