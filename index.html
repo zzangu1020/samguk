@@ -485,6 +485,17 @@
     .sq-lbl .state-cue { font-size: 8.5px; font-weight: 900; margin-top: 1px; letter-spacing: 0.3px; text-shadow: 0 1px 3px rgba(0,0,0,0.95); }
     .sq-lbl .state-cue.shaken-cue { color: #ffb37a; }
     .sq-lbl .state-cue.crisis-cue { color: #ff7c70; }
+    .sq-lbl .cue-in { font-size: 7.5px; font-weight: 900; line-height: 1; letter-spacing: 0.2px; }
+    .sq-lbl .cue-in.shaken { color: #ffb37a; }
+    .sq-lbl .cue-in.crisis { color: #ff7c70; }
+    /* ★ v1.4.2 모바일 가로(높이 ≤430px): 라벨 높이 축소 — 게이지 52×5px는 그대로 유지 */
+    @media (max-height: 430px) {
+      .sq-lbl { font-size: 8.5px; }
+      .sq-lbl .hpbar { width: 40px; height: 3.5px; margin-top: 1px; }
+      .sq-lbl .mor { margin-top: 1px; gap: 1.5px; }
+      .sq-lbl .mnum { font-size: 8px; min-width: 11px; }
+      .sq-lbl .state-cue { font-size: 7.5px; margin-top: 0; line-height: 1.15; }
+    }
     .sq-lbl.routing { color: #ffffff; }
     .sq-lbl.routing .hpbar i { background: #d8d8d8; }
     /* ================= v1.3 additions ================= */
@@ -6399,10 +6410,13 @@
           const showMor = morShown;
           const morV = Math.max(0, Math.min(100, Math.round(sq.morale)));
           const morPulse = morTier === "crisis" ? (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(animT * 9))) : 1;
-          const morHtml = showMor ? `<div class="mor"><span class="mbar"${morPulse < 1 ? ` style="opacity:${morPulse.toFixed(2)}"` : ""}><i style="width:${morV}%"></i></span><b class="mnum">${morV}</b></div>` : "";
+          const compactLbl = H <= 430;   // ★ 모바일 가로(915×412 등): 동요/위기 문구를 게이지 옆 인라인으로 — 라벨 높이 축소
+          const cueTxt = (showMor && !sq.routing) ? (sq.morale <= 20 ? "위기!" : sq.morale <= 40 ? "동요" : "") : "";
+          const cueIn = compactLbl ? cueTxt : "";
+          const morHtml = showMor ? `<div class="mor"><span class="mbar"${morPulse < 1 ? ` style="opacity:${morPulse.toFixed(2)}"` : ""}><i style="width:${morV}%"></i></span><b class="mnum">${morV}</b>${cueIn ? `<span class="cue-in ${sq.morale <= 20 ? "crisis" : "shaken"}">${cueIn}</span>` : ""}</div>` : "";
           const cue = sq.routing
             ? (sq.rallyPaused ? `<div class="state-cue chased">⚠ 추격당하는 중!</div>` : `<div class="state-cue rally">${sq.team === "ally" ? "🔵" : "🔴"} 재집결 중… ${Math.round(Math.max(0, sq.rallyT) / RALLY_TIME * 100)}%</div>`)
-            : (showMor && sq.morale <= 20 ? `<div class="state-cue crisis-cue">위기!</div>` : (showMor && sq.morale <= 40 ? `<div class="state-cue shaken-cue">동요</div>` : ""));
+            : (compactLbl ? "" : (showMor && sq.morale <= 20 ? `<div class="state-cue crisis-cue">위기!</div>` : (showMor && sq.morale <= 40 ? `<div class="state-cue shaken-cue">동요</div>` : "")));
           sq.lblEl.innerHTML = `${UNIT_TYPES[sq.type].ico}${UNIT_TYPES[sq.type].name}${cnt}${sq.onWall ? "🧱" : ""}${act}<div class="hpbar"><i style="width:${Math.max(0, sq.hp / sq.maxHp * 100)}%"></i></div>${morHtml}${cue}`;
         } else sq.lblEl.style.display = "none";
       }
