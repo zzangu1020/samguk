@@ -7864,7 +7864,7 @@
     }
     function adviseSurrender(f, opts) {
       if (!camp || f === camp.faction || f === "wa") return { ok: false, blocked: true, reason: "target", msg: "항복 권고 대상이 아닙니다." };
-      if (factionCastleCount(f) === 0) return { ok: false, blocked: true, reason: "extinct", msg: `${FACTIONS[f].name}은(는) 멸망한 세력입니다 — 항복 권고 대상이 아닙니다.` };   // ★ v1.4.3 멸망 세력 차단
+      if (factionCastleCount(f) === 0) return { ok: false, blocked: true, reason: "extinct", msg: `${withJosa(FACTIONS[f].name, "은", "는")} 멸망한 세력입니다 — 항복 권고 대상이 아닙니다.` };   // ★ v1.4.3 멸망 세력 차단
       camp.surrenderCd = camp.surrenderCd || {};
       const rel = getRelation(camp.faction, f), fname = FACTIONS[f].name;
       if (rel !== "war" && rel !== "hostile") return { ok: false, blocked: true, reason: "not_hostile", msg: `${fname}와는 적대 관계가 아닙니다 (전쟁·적대 상태에서만 항복 권고 가능).` };
@@ -7955,7 +7955,7 @@
         document.getElementById("mC").onclick = closeModal;
         document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
           const act = b.dataset.act, f = b.dataset.f, fname = FACTIONS[f].name;
-          if (isFactionDead(f)) return showToast(`💀 ${fname}은(는) 멸망한 세력입니다 — 외교할 수 없습니다.`);   // ★ v1.4.3 내부 액션 가드
+          if (isFactionDead(f)) return showToast(`💀 ${withJosa(fname, "은", "는")} 멸망한 세력입니다 — 외교할 수 없습니다.`);   // ★ v1.4.3 내부 액션 가드
           let m = "";
           if (act === "war") {
             const prev = getRelation(camp.faction, f);
@@ -8419,6 +8419,10 @@
         marchTurns(fromId, toId, gear) { const a = camp.cities.find(c => c.id === fromId), b = camp.cities.find(c => c.id === toId); return a && b ? marchTurnsFor(a, b, { gear }) : null; },
         cityActed() { const st = seasonStamp(); const o = {}; for (const c of camp.cities) if (c.owner === camp.faction) o[c.id] = c.actedStamp === st; return { seasonStamp: st, cities: o, passes: camp.passes.filter(p => p.owner === camp.faction).map(p => ({ id: p.id, acted: p.actedStamp === st })) }; },
         setCityArmy(id, n) { const c = camp.cities.find(x => x.id === id); if (!c) return false; const q = Math.floor((n || 0) / 4); ARMY_KINDS.forEach(k => c.army[k] = q); c.army.spear += (n || 0) - q * 4; saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); return totalTroops(c.army); },
+        setCityOwner(id, owner) { const c = camp.cities.find(x => x.id === id); if (!c) return false; c.owner = owner; c.prodQueue = []; c.actedStamp = null; cleanupExtinctFactions(); saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); return c.owner; },
+        setPass(pid, owner, n) { const ps = camp.passes.find(x => x.id === pid); if (!ps) return false; ps.owner = owner; const q = Math.floor((n || 0) / 4); ARMY_KINDS.forEach(k => ps.army[k] = q); ps.army.spear += (n || 0) - q * 4; ps.actedStamp = null; saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); return { owner: ps.owner, army: totalTroops(ps.army) }; },
+        openPass(fromCityId, passId) { const c = camp.cities.find(x => x.id === fromCityId), p = camp.passes.find(x => x.id === passId); if (!c || !p) return null; closeModal(); openPassModal(c, p); return { open: document.getElementById("modalOverlay").classList.contains("open") }; },
+        openPassSortie(passId) { const p = camp.passes.find(x => x.id === passId); if (!p) return null; closeModal(); openPassSortieModal(p); return { open: document.getElementById("modalOverlay").classList.contains("open"), text: document.getElementById("modalOverlay").classList.contains("open") ? document.getElementById("modalCard").textContent.replace(/\s+/g, " ").trim().slice(0, 120) : "" }; },
         openMarch(fromId, toId) { if (!camp) return null; const a = camp.cities.find(c => c.id === fromId), b = camp.cities.find(c => c.id === toId); if (!a || !b) return { ok: false }; closeModal(); openMarchModal(a, b); const open = document.getElementById("modalOverlay").classList.contains("open"); const mc = document.getElementById("modalCard"); return { open, text: open && mc ? mc.textContent.replace(/\s+/g, " ").trim().slice(0, 360) : "", go: open && mc && mc.querySelector("#mGo") ? mc.querySelector("#mGo").textContent.trim() : null }; },
         clickModal(id) { const b = document.getElementById(id); if (!b) return { clicked: false }; const dis = !!b.disabled; b.click(); return { clicked: true, disabled: dis }; },
         selectCity(id) { if (!camp) return false; const c = camp.cities.find(x => x.id === id); if (!c) return false; selectedCityId = c.id; selectedPassId = null; mapActionMode = null; moveFromId = null; if (c.owner === camp.faction) bulkProdFocusId = c.id; drawMap(); renderCityPanel(); return true; },
