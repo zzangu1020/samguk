@@ -1226,17 +1226,17 @@
 
     const UNIT_TYPES = {
       // ★ v1.4: 묵직한 전선 유지 — 이동 -17%, 공격 간격 +16~18%, 공격력 -12% (우회·예비대가 통할 리듬)
-      spear:    { name: "창병",   ico: "🔱", hpPerMan: 4.0, atk: 14.0, def: 4, range: 2.7, speed: 1.98, cooldown: 1.62, defSize: 20, cost: 1.5 },
-      shield:   { name: "방패병", ico: "🛡️", hpPerMan: 5.0, atk: 9.6,  def: 8, range: 2.4, speed: 1.56, cooldown: 1.80, defSize: 30, cost: 2.25 },
-      archer:   { name: "궁병",   ico: "🏹", hpPerMan: 2.9, atk: 11.4, def: 2, range: 14.0, speed: 1.74, cooldown: 2.20, defSize: 20, cost: 3.5 },
-      cav:      { name: "기병",   ico: "🐎", hpPerMan: 5.2, atk: 18.5, def: 4, range: 3.0, speed: 3.42, cooldown: 1.55, defSize: 20, cost: 5.5 },
+      spear:    { name: "창병",   ico: "🔱", hpPerMan: 4.0, atk: 14.0, def: 4, range: 2.7, speed: 1.98, cooldown: 1.62, defSize: 20, cost: 2 },
+      shield:   { name: "방패병", ico: "🛡️", hpPerMan: 5.0, atk: 9.6,  def: 8, range: 2.4, speed: 1.56, cooldown: 1.80, defSize: 30, cost: 2.75 },
+      archer:   { name: "궁병",   ico: "🏹", hpPerMan: 2.9, atk: 11.4, def: 2, range: 14.0, speed: 1.74, cooldown: 2.20, defSize: 20, cost: 4.25 },
+      cav:      { name: "기병",   ico: "🐎", hpPerMan: 5.2, atk: 18.5, def: 4, range: 3.0, speed: 3.42, cooldown: 1.55, defSize: 20, cost: 6.5 },
       ram:      { name: "충차",   ico: "🪵", hpPerMan: 280, atk: 8,  def: 10, range: 2.9, speed: 1.08, cooldown: 3.2, defSize: 1, cost: 0 },
       catapult: { name: "투석기", ico: "🪨", hpPerMan: 180, atk: 28, def: 3, range: 20.5, speed: 0.80, cooldown: 5.5, defSize: 1, cost: 0 }
     };
 
     // ★ v1.4 병력 생산 대기열 — 병종별 생산 시간(턴/계절) · 20명 1주문 단가 · 거점별 최대 대기 수
     const PROD_TURNS = { spear: 1, shield: 1, archer: 2, cav: 3 };   // 창병·방패병 1턴 · 궁병 2턴 · 기병 3턴
-    const PROD_COST = { spear: 30, shield: 45, archer: 70, cav: 110 };   // 단가 재조정: 창 저렴 · 방 중저 · 궁 중 · 기 높게
+    const PROD_COST = { spear: 40, shield: 55, archer: 85, cav: 130 };   // 단가 재조정: 창 저렴 · 방 중저 · 궁 중 · 기 높게
     const PROD_BATCH = 20, PROD_QUEUE_MAX = 3;
 
     // ================= 주요 사건 =================
@@ -2494,7 +2494,11 @@
         mctx.fillStyle = "#fff"; mctx.font = `900 ${Math.max(10, br * 1.15)}px sans-serif`; mctx.textAlign = "center"; mctx.textBaseline = "middle"; mctx.fillText(al.ico, bx, by + 0.5);
         mctx.restore();
       }
-      // 7c) ★ v1.4 생산 대기열 배지 — 거점 아이콘 옆 작은 캡슐(병종·남은 턴·대기 수) + 진행 바. 라벨 겹침과 무관하게 항상 표시
+      // 8) 행군 중인 군대 — 같은 목적지·세력·턴은 하나로 묶어 "신라 2군 · 194명" 배지로 (탭하면 상세)
+      for (const g of groupMarching(camp.marching || [])) drawMarchGroupToken(g, jobs);
+      // 9) 이름표 (겹침 회피)
+      drawLabelJobs(jobs);
+      // 7d) ★ v1.4 생산 대기열 배지 — 거점 아이콘 아래-왼쪽 작은 캡슐(병종·남은 턴·대기 수) + 진행 바. 이름표 위에 그려 항상 보인다
       lastProdBadges = [];
       for (const c of camp.cities) {
         if (!Array.isArray(c.prodQueue) || !c.prodQueue.length) continue;
@@ -2505,7 +2509,7 @@
         mctx.save();
         mctx.font = `900 ${fs}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
         const tw = Math.ceil(mctx.measureText(txt).width) + 11, th = Math.round(fs + 8);
-        const rx = Math.round(p.sx - s * 1.02 - tw), ry = Math.round(p.sy - s * 1.28 - th);
+        const rx = Math.round(p.sx - s * 1.42 - tw), ry = Math.round(p.sy + s * 0.30);
         mctx.fillStyle = own ? "rgba(9,30,24,0.95)" : "rgba(32,22,12,0.93)";
         mctx.strokeStyle = own ? "rgba(92,229,168,0.96)" : "rgba(201,162,94,0.85)";
         mctx.lineWidth = 1.3;
@@ -2518,10 +2522,6 @@
         mctx.restore();
         lastProdBadges.push({ cityId: c.id, own, text: txt, type: q0.type, turnsLeft: q0.turnsLeft, count: qn, x: rx, y: ry, w: tw, h: th });
       }
-      // 8) 행군 중인 군대 — 같은 목적지·세력·턴은 하나로 묶어 "신라 2군 · 194명" 배지로 (탭하면 상세)
-      for (const g of groupMarching(camp.marching || [])) drawMarchGroupToken(g, jobs);
-      // 9) 이름표 (겹침 회피)
-      drawLabelJobs(jobs);
       // 10) 나침반 & 고지도 테두리
       drawCompassRose();
       drawMapFrame();
@@ -3803,15 +3803,15 @@
     function reconveneSquad(sq) {
       if (!sq || sq.dead || !sq.routing) return;
       const team = sq.team, type = sq.type;
-      let menSum = sq.men, hpSum = sq.hp;
+      let menSum = sq.men, hpSum = sq.hp, maxMenSum = sq.maxMen, maxHpSum = sq.maxHp;
       const merged = [];
       for (const o of squads) {
         if (o === sq || o.dead || o.team !== team || o.type !== type) continue;
         if (Math.hypot(o.x - sq.x, o.z - sq.z) > RALLY_MERGE_DIST) continue;
         const readyToJoin = (o.rallied && !o.routing) || (o.routing && o.rallyT >= RALLY_TIME * 0.6);
         if (!readyToJoin) continue;
-        if (menSum + o.men > sq.maxMen) continue;
-        menSum += o.men; hpSum += o.hp; merged.push(o);
+        if (maxMenSum + o.maxMen > sq.maxMen * 2 + 6) continue;   // 두 부대 규모까지 하나로 합류
+        menSum += o.men; hpSum += o.hp; maxMenSum += o.maxMen; maxHpSum += o.maxHp; merged.push(o);
       }
       for (const o of merged) {
         o.dead = true; o.men = 0; o.hp = 0; o.routing = false; o.deathT = 0;
@@ -3823,7 +3823,7 @@
         if (team === "ally") showToast(`🏳 패주병이 뿔뿔이 흩어졌습니다 (${menSum}명)`);
         return;
       }
-      sq.men = Math.min(sq.maxMen, menSum);
+      sq.maxMen = maxMenSum; sq.maxHp = maxHpSum;
       sq.hp = Math.max(1, Math.min(sq.maxHp, hpSum));
       sq.men = Math.max(1, Math.min(sq.maxMen, Math.ceil((sq.hp / sq.maxHp) * sq.maxMen)));
       sq.routing = false; sq.rallied = true; sq.rallyT = 0; sq.rallyPaused = false;
@@ -3831,7 +3831,7 @@
       sq.stance = "hold"; sq.guardAnchor = null; sq.cd = 0.4; sq.desc = null;
       if (sq.soldiers.length) sq.soldiers.forEach((m, i) => { m.visible = i < sq.men; });
       routGraceT = -1;
-      if (team === "ally") { showToast(`🔵 재집결 완료! 아군 ${UNIT_TYPES[type].name} ${sq.men}명 부대 복귀 (사기 55)`); callout("재집결 완료!", "charge", 1.2); }
+      if (team === "ally") { showToast(`🔵 재집결 완료! 아군 ${UNIT_TYPES[type].name} ${sq.men}명 ${merged.length ? `${merged.length + 1}부대 합류 ` : ""}복귀 (사기 55)`); callout("재집결 완료!", "charge", 1.2); }
       else { callout("적 부대 재집결!", "danger", 2.4); }
       playSfx("drum", team === "ally" ? 0.55 : 0.4);
     }
