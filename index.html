@@ -4592,15 +4592,21 @@
         }
         // ★ v1.4.1: 성벽 양끝(z=±BFZ 부근) 험준한 로우폴리 바위 절벽·능선 — 성벽이 산줄기에 닿아 우회 불가가 한눈에 보인다
         {
-          const cliffA = new THREE.MeshStandardMaterial({ color: 0x8b8578, flatShading: true, roughness: 0.97, metalness: 0.0 });
-          const cliffB = new THREE.MeshStandardMaterial({ color: 0x6f6a5f, flatShading: true, roughness: 0.98, metalness: 0.0 });
-          const cliffC = new THREE.MeshStandardMaterial({ color: 0xa19a8b, flatShading: true, roughness: 0.95, metalness: 0.0 });
+          // ★ v1.4.1 바위 색조 3단(중간·어두움·밝음) — 대낮 조명에서도 각진 면이 또렷한 바위 회색으로 보이게
+          const cliffMats = [
+            new THREE.MeshStandardMaterial({ color: 0x6e685c, flatShading: true, roughness: 0.97, metalness: 0.0 }),
+            new THREE.MeshStandardMaterial({ color: 0x524d44, flatShading: true, roughness: 0.98, metalness: 0.0 }),
+            new THREE.MeshStandardMaterial({ color: 0x7f786b, flatShading: true, roughness: 0.95, metalness: 0.0 })
+          ];
           const gDode = new THREE.DodecahedronGeometry(1, 0), gIco = new THREE.IcosahedronGeometry(1, 0), gSpire = new THREE.ConeGeometry(1, 1, 6);
-          const rA = [], rB = [], rC = [];
+          const rA = [[], [], []], rB = [[], [], []], rC = [[], [], []];
           let rs = 0;
           const rr = (span, off) => { rs += 1; return seededRand(rs * 2.37 + off + 17.3) * span; };
-          // [x, y, z, rx, ry, rz, sx, sy, sz] 비균일 스케일 인스턴싱
-          const putRock = (arr, x, y, z, sx, sy, sz, ry, tilt) => { arr.push([x, y, z, tilt || 0, ry || 0, (tilt || 0) * 0.6, sx, sy, sz]); };
+          // [x, y, z, rx, ry, rz, sx, sy, sz] 비균일 스케일 인스턴싱 — 위치 해시로 색조를 섞는다
+          const putRock = (bucket, x, y, z, sx, sy, sz, ry, tilt) => {
+            const mi = Math.floor(seededRand(Math.round(x * 37 + z * 53) * 0.0137 + 4.7) * 3) % 3;
+            bucket[mi].push([x, y, z, tilt || 0, ry || 0, (tilt || 0) * 0.6, sx, sy, sz]);
+          };
           for (const zside of [-1, 1]) {
             // ① 전면 바위 군락 — 각루 좌우로 성벽 양쪽(성 안·성 밖)을 가로막는다 (가장 안쪽 면 |z|≈29)
             for (const dx of [-3.4, 3.4, -5.7, 5.7, -8.1, 8.1, -10.7, 10.7]) {
@@ -4629,10 +4635,10 @@
               const sy = (2.9 + rr(1.5, 65.3 + k)) * (1 - k * 0.085);
               putRock(k % 2 ? rA : rB, wx + dx, 0.4 + sy * 0.42, zz, 2.4 + rr(0.8, 67.1 + k), sy, 2.3 + rr(0.7, 69.3 + k), rr(6.28, 71.7 + k), (rr(1, 73.1 + k) - 0.5) * 0.3);
             }
-            // ⑤ 가파른 바위 뾰족봉 — 상층 암봉 사이로 솟는 6각 첨봉
-            for (const [dx, zz0, hh] of [[-6.2, 32.2, 5.4], [6.6, 32.6, 4.8], [-10.4, 33.4, 4.2], [10.9, 33.0, 4.6]]) {
-              const h = hh + rr(1.2, 81.5);
-              putRock(rC, wx + dx + (rr(1, 83.3) - 0.5) * 0.6, 4.2 + h * 0.5, zside * zz0, 1.35 + rr(0.4, 85.1), h, 1.35 + rr(0.4, 87.2), rr(6.28, 89.4), 0);
+            // ⑤ 가파른 바위 뾰족봉 — 상층 암봉 사이로 솟는 굵은 6각 바위 뿔
+            for (const [dx, zz0, hh] of [[-6.0, 32.0, 3.9], [6.5, 32.4, 3.5], [-10.8, 33.0, 3.1]]) {
+              const h = hh + rr(1.5, 81.5);
+              putRock(rC, wx + dx + (rr(1, 83.3) - 0.5) * 0.6, 4.6 + h * 0.5, zside * zz0, 2.0 + rr(0.7, 85.1), h, 2.0 + rr(0.7, 87.2), rr(6.28, 89.4), 0);
             }
           }
           const mkInst = (geo, mat, list) => {
@@ -4642,9 +4648,10 @@
             list.forEach((p, i) => { v.set(p[0], p[1], p[2]); e.set(p[3], p[4], p[5]); q.setFromEuler(e); sv.set(p[6], p[7], p[8]); m4.compose(v, q, sv); im.setMatrixAt(i, m4); });
             im.instanceMatrix.needsUpdate = true; im.castShadow = true; im.receiveShadow = true; worldGroup.add(im);
           };
-          mkInst(gDode, cliffA, rA); mkInst(gIco, cliffB, rB); mkInst(gSpire, cliffC, rC);
-          siegeGeoInfo.cliffRocks = rA.length + rB.length + rC.length;
-          siegeGeoInfo.cliffParts = { front: rA.length, crag: rB.length, spire: rC.length };
+          const sumR = (b) => b[0].length + b[1].length + b[2].length;
+          for (let k = 0; k < 3; k++) { mkInst(gDode, cliffMats[k], rA[k]); mkInst(gIco, cliffMats[k], rB[k]); mkInst(gSpire, cliffMats[k], rC[k]); }
+          siegeGeoInfo.cliffRocks = sumR(rA) + sumR(rB) + sumR(rC);
+          siegeGeoInfo.cliffParts = { front: sumR(rA), crag: sumR(rB), spire: sumR(rC) };
         }
         // 공격군 진영 깃발 (성 밖)
         addBanner(atkFk, wx - sign * 24.0, terrainHeight(wx - sign * 24.0, 8.5), 8.5, worldGroup, 1.7);
