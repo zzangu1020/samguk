@@ -7411,7 +7411,8 @@
         const rows = others.map(f => {
           const rel = getRelation(camp.faction, f), ri = REL_INFO[rel] || REL_INFO.neutral;
           const tr = hasTrade(camp.faction, f), fname = FACTIONS[f].name, isWa = f === "wa";
-          const ratio = isWa ? 0 : myPow / Math.max(1, factionPower(f));
+          const foePowRaw = isWa ? 0 : factionPower(f);
+          const ratio = isWa ? 0 : myPow / Math.max(1, foePowRaw);
           const btns = [];
           if (!isWa) {
             btns.push(`<button class="sm-btn red" data-act="war" data-f="${f}" ${rel === "war" ? "disabled" : ""}>⚔ 선전포고</button>`);
@@ -7431,7 +7432,7 @@
             btns.push(`<button class="sm-btn gold" data-act="warein" data-f="wa" ${camp.waCd > 0 ? "disabled" : ""}>⛵ 왜 원군 요청 (90금 → +40명)${camp.waCd > 0 ? ` · 대기 ${camp.waCd}계절` : ""}</button>`);
           }
           return `<div class="diplo-row">
-            <div class="diplo-head"><span><span class="dot" style="background:${FACTIONS[f].dot}"></span>${fname}${tr ? ` <span style="font-size:9px;color:#9fe0ff">교역 협정 중</span>` : ""}${(!isWa && (camp.provoked && camp.provoked[f])) ? ` <span style="font-size:9px;color:#ffb37a">😤 격노 ${camp.provoked[f]}계절</span>` : ""}${!isWa ? `<span class="diplo-power">전력비 ${ratio.toFixed(1)}×</span>` : ""}</span><span class="rel-badge" style="color:${ri.color}">${ri.ico} ${ri.name}</span></div>
+            <div class="diplo-head"><span><span class="dot" style="background:${FACTIONS[f].dot}"></span>${fname}${tr ? ` <span style="font-size:9px;color:#9fe0ff">교역 협정 중</span>` : ""}${(!isWa && (camp.provoked && camp.provoked[f])) ? ` <span style="font-size:9px;color:#ffb37a">😤 격노 ${camp.provoked[f]}계절</span>` : ""}${!isWa ? `<span class="diplo-power">전력비 ${foePowRaw < 1 ? "— (세력 소멸)" : ratio.toFixed(1) + "×"}</span>` : ""}</span><span class="rel-badge" style="color:${ri.color}">${ri.ico} ${ri.name}</span></div>
             <div class="diplo-btns">${btns.join("")}</div>
           </div>`;
         }).join("");
