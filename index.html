@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.4.3" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.4.4" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.4.3 (병력 일괄 생산·멸망 외교 차단·아군 행군)</title>
+  <title>삼국결전 3D · v1.4.4 (행군 모션·야전 요격)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -704,7 +704,23 @@
       .modal-card.diplo .diplo-layout { grid-template-columns: 1fr; }
       .modal-card.diplo .log-box { max-height: 120px; }
     }
+    /* ══ v1.4.4 ⚔ 야전 요격 모달 · 거점 패널 침공 경보 ══ */
+    .int-cities { display: flex; flex-wrap: wrap; gap: 4px; }
+    .int-city {
+      padding: 4px 8px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.06); color: #e8e2d4; font-size: 9.5px; font-weight: 800; cursor: pointer;
+    }
+    .int-city.picked { border-color: var(--gold); background: rgba(242,196,100,0.2); color: #ffe7a2; }
+    .int-city:disabled { opacity: 0.42; cursor: default; }
+    .cta:disabled { opacity: 0.42; cursor: default; }
+    .cp-alert {
+      font-size: 9.5px; font-weight: 800; color: #ffd4d1; background: rgba(232,93,86,0.18);
+      border: 1px solid rgba(242,131,125,0.55); border-radius: 7px; padding: 4px 6px; line-height: 1.35;
+    }
     @media (max-height: 560px) and (orientation: landscape) {
+      .modal-card .prep-row { padding: 3px 7px; }
+      .modal-card .opt-card { padding: 5px 8px; }
+      .int-city { padding: 3px 6px; font-size: 9px; }
       .modal-card.diplo { max-width: 900px; max-height: 97vh; padding: 7px 12px; gap: 5px; }
       .modal-card.diplo h2 { font-size: 13.5px; }
       .modal-card.diplo p.diplo-intro { font-size: 8.8px !important; line-height: 1.35; }
@@ -793,8 +809,8 @@
         <div class="title-brand">
           <div class="intro-seal">三國<br/>決戰</div>
           <div>
-            <h1>삼국결전 3D <span class="ver">v1.4.3</span></h1>
-            <div class="sub">7세기 삼국쟁패 · ⚒ 병력 일괄 생산 패널(단축키 B · 1~4) · 멸망 세력 외교 차단 · 아군 지원 행군·거리별 턴 · 출진 1턴 제한</div>
+            <h1>삼국결전 3D <span class="ver">v1.4.4</span></h1>
+            <div class="sub">7세기 삼국쟁패 · 🚩 육로 깃발 부대·⚓ 해로 범선 행군 모션 · 흐르는 진행 점선 · ⚔ 공성하러 오는 적 행군 야전 요격(빠른 전투/3D 야전)</div>
           </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -949,7 +965,7 @@
     <div class="map-legend">
       <div><span class="dot" style="background:#b93832"></span>고구려 <span class="dot" style="background:#26855a;margin-left:4px"></span>백제 <span class="dot" style="background:#7446b0;margin-left:4px"></span>신라</div>
       <div><span class="dot" style="background:#2d6ab8"></span>당나라 <span class="dot" style="background:#c47a2b;margin-left:4px"></span>왜(원군) <span class="dot" style="background:#8a5d32;margin-left:4px"></span>반란</div>
-      <div>🏔 길목 주둔 · 🚩/🪵 행군(탭=상세) · ⚓ 해로 · ⚒ 거점 생산 대기열 배지 · 서쪽으로 끌면 하북·산둥·장안</div>
+      <div>🏔 길목 주둔 · 🚩/⚔ 행군(탭=상세) · ⚓ 해로 · ⚔ 붉은 링 = 야전 요격 가능 · 서쪽으로 끌면 하북·산둥·장안</div>
       <div id="legendGoal">🎯 본토 31거점을 모두 점령하면 천하통일 (왜항은 해외 원정지로 제외)</div>
     </div>
     <!-- ★ v1.4.3 ⚒ 병력 일괄 생산 패널 (HUD · 단축키 B 토글 · 1~4 즉시 등록) -->
@@ -1679,6 +1695,7 @@
       }
       for (const p of (s.passes || [])) { const def = INITIAL_PASSES.find(d => d.id === p.id); if (def) { p.x = def.x; p.y = def.y; } if (!p.army) p.army = { spear: 0, shield: 0, archer: 0, cav: 0 }; }
       s.marching = s.marching || [];
+      for (const m of s.marching) { if (!(Number(m.totalTurns) >= 1)) m.totalTurns = Math.max(1, Number(m.turnsLeft) > 0 ? Number(m.turnsLeft) : 1); }   // ★ v1.4.4 구버전 저장 호환
       s.deadLogged = s.deadLogged || {};   // ★ v1.4.3 멸망 세력 정리 기록(중복 로그 방지)
       s.passes = s.passes || JSON.parse(JSON.stringify(INITIAL_PASSES));
       s.marchSeq = s.marchSeq || 0;
@@ -1718,6 +1735,7 @@
       document.getElementById("mapHud").classList.remove("hidden");
       { const vs0 = readViewportCss(); W = vs0.w; H = vs0.h; DPR = readDpr(); }
       layoutMapHud(); if (!mCam) mCam = startCam(camp.faction); updateMapHud(); drawMap(); scheduleResize();
+      startMapAnimLoop();   // ★ v1.4.4 행군 모션 애니메이션 루프
       if (typeof BGM !== "undefined") BGM.setMode("map");
       if (!selectedCityId && !selectedPassId && camp.cities.length) {
         const own = camp.cities.find(c=>c.owner===camp.faction);
@@ -2279,6 +2297,204 @@
       });
     }
 
+    // ★ v1.4.4 지도 행군 애니메이션 — 미니 깃발 부대(육로) · 물결 타는 범선(해로) · 흐르는 진행 점선
+    let mapAnimT = 0, mapAnimRaf = 0, mapAnimLast = 0, mapAnimFrames = 0, lastMapDrawAt = 0;
+    const marchAnimMemo = new Map();   // march id → { p, from, cur, t0 } (턴 변경 시 부드러운 진행률 보간)
+    function startMapAnimLoop() {
+      if (mapAnimRaf) return;
+      mapAnimLast = performance.now();
+      const tick = (now) => {
+        if (appMode !== "map" || !camp || !mCam) { mapAnimRaf = 0; return; }
+        mapAnimRaf = requestAnimationFrame(tick);
+        const dt = Math.min(0.1, Math.max(0, (now - mapAnimLast) / 1000)); mapAnimLast = now;
+        mapAnimT += dt; mapAnimFrames++;
+        if (document.hidden) return;
+        // 지도는 무거우므로 ~30fps: 행군·경보가 있을 때만 다시 그린다 (정적 지도는 기존처럼 이벤트 시에만)
+        const hasAnim = (camp.marching && camp.marching.length > 0) || lastMapAlerts.length > 0;
+        if (!hasAnim) return;
+        if (now - lastMapDrawAt >= 30) { lastMapDrawAt = now; drawMap(); }
+      };
+      mapAnimRaf = requestAnimationFrame(tick);
+    }
+    function marchTotalTurns(m) {
+      const tt = Number(m && m.totalTurns);
+      if (isFinite(tt) && tt >= 1) return tt;
+      // 구버전 저장 호환: totalTurns가 없으면 남은 턴 기준 기본값(최소 1)
+      const tl = Number(m && m.turnsLeft);
+      return Math.max(1, isFinite(tl) && tl > 0 ? tl : 1);
+    }
+    function marchProgressRaw(m) {
+      if (m.ready) return 1;
+      const tl = Math.max(0, Number(m.turnsLeft) || 0), tt = marchTotalTurns(m);
+      return Math.max(0, Math.min(1, 1 - tl / tt));
+    }
+    function marchProgressDraw(m, now) {
+      const p = marchProgressRaw(m);
+      let e = marchAnimMemo.get(m.id);
+      if (!e) { e = { p, from: p, cur: p, t0: -1 }; marchAnimMemo.set(m.id, e); return p; }
+      if (Math.abs(p - e.p) > 1e-4) { e.from = e.cur === undefined ? e.p : e.cur; e.p = p; e.t0 = now; }   // 턴 감소 → 새 위치로 미끄러지듯 이동
+      let cur = p;
+      if (e.t0 >= 0) {
+        const k = Math.min(1, Math.max(0, (now - e.t0) / 1200));
+        cur = e.from + (p - e.from) * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+        if (k >= 1) e.t0 = -1;
+      }
+      e.cur = cur;
+      return cur;
+    }
+    function pathSegLens(pts) {
+      let total = 0; const seg = [];
+      for (let i = 0; i < pts.length - 1; i++) { const L = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push(L); total += L; }
+      return { seg, total };
+    }
+    function pathSample(pts, frac) {
+      if (!pts || !pts.length) return { x: 0, y: 0, ang: 0 };
+      if (pts.length === 1) return { x: pts[0][0], y: pts[0][1], ang: 0 };
+      const { seg, total } = pathSegLens(pts);
+      if (total <= 0.0001) { const q = pts[pts.length - 1]; return { x: q[0], y: q[1], ang: 0 }; }
+      let d = Math.max(0, Math.min(1, frac)) * total;
+      for (let i = 0; i < seg.length; i++) {
+        const L = seg[i];
+        if (d <= L || i === seg.length - 1) {
+          const k = L > 0 ? Math.max(0, Math.min(1, d / L)) : 0;
+          return { x: pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, y: pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k, ang: Math.atan2(pts[i + 1][1] - pts[i][1], pts[i + 1][0] - pts[i][0]) };
+        }
+        d -= L;
+      }
+      const l = pts[pts.length - 1], q = pts[pts.length - 2];
+      return { x: l[0], y: l[1], ang: Math.atan2(l[1] - q[1], l[0] - q[0]) };
+    }
+    function pathSplit(pts, frac) {
+      // pts를 frac 지점에서 {head: 출발→현재, tail: 현재→도착}으로 나눈다
+      if (!pts || pts.length < 2) return { head: (pts || []).slice(), tail: (pts || []).slice() };
+      const { seg, total } = pathSegLens(pts);
+      if (total <= 0.0001) return { head: pts.slice(0, 1), tail: pts.slice(0, 1) };
+      let d = Math.max(0, Math.min(1, frac)) * total;
+      const head = [pts[0]];
+      for (let i = 0; i < seg.length; i++) {
+        const L = seg[i];
+        if (d >= L) { head.push(pts[i + 1]); d -= L; continue; }
+        const k = L > 0 ? d / L : 0;
+        const cut = [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k];
+        head.push(cut);
+        return { head, tail: [cut].concat(pts.slice(i + 1)) };
+      }
+      return { head, tail: [pts[pts.length - 1]] };
+    }
+    function drawMarchRoute(pts, col, p, at) {
+      if (!pts || pts.length < 2) return;
+      const z = mCam.zoom;
+      const sp = pathSplit(pts, p);
+      mctx.save(); mctx.lineCap = "round"; mctx.lineJoin = "round";
+      // 전체 경로: 은은한 고정 점선
+      mctx.setLineDash([Math.max(5, 8 * z), Math.max(5, 7 * z)]);
+      smoothPathAt(mctx, pts); mctx.strokeStyle = rgba(col, 0.16); mctx.lineWidth = Math.max(5, 9 * z); mctx.stroke();
+      smoothPathAt(mctx, pts); mctx.strokeStyle = rgba(col, 0.40); mctx.lineWidth = Math.max(1.3, 2.1 * z); mctx.stroke();
+      // 남은 구간: 진행 방향으로 흐르는 점선
+      mctx.setLineDash([Math.max(6, 10 * z), Math.max(6, 9 * z)]);
+      mctx.lineDashOffset = -((at * 36 + 12) % 10000);
+      if (sp.tail.length >= 2) { smoothPathAt(mctx, sp.tail); mctx.strokeStyle = rgba(col, 0.95); mctx.lineWidth = Math.max(1.7, 2.8 * z); mctx.stroke(); }
+      // 지나온 구간: 꽉 찬 밝은 선 + 잔광
+      mctx.setLineDash([]);
+      if (sp.head.length >= 2) {
+        smoothPathAt(mctx, sp.head); mctx.strokeStyle = rgba(col, 0.22); mctx.lineWidth = Math.max(6, 10 * z); mctx.stroke();
+        smoothPathAt(mctx, sp.head); mctx.strokeStyle = "rgba(255,246,220,0.85)"; mctx.lineWidth = Math.max(1.6, 2.5 * z); mctx.stroke();
+      }
+      mctx.restore();
+      // 남은 경로 위를 흐르는 진행 점 3개
+      if (p < 0.999) {
+        for (let k = 0; k < 3; k++) {
+          const f = p + ((at * 0.24 + k / 3) % 1) * (1 - p);
+          if (f > 0.999) continue;
+          const q = pathSample(pts, f);
+          const tw = 0.55 + 0.45 * Math.sin(at * 6 + k * 2.1);
+          mctx.fillStyle = rgba(col, 0.35 * tw); mctx.beginPath(); mctx.arc(q.x, q.y, Math.max(4.5, 6.5 * z), 0, Math.PI * 2); mctx.fill();
+          mctx.fillStyle = `rgba(255,248,226,${0.78 * tw})`; mctx.beginPath(); mctx.arc(q.x, q.y, Math.max(1.5, 2.3 * z), 0, Math.PI * 2); mctx.fill();
+        }
+      }
+    }
+    function drawLandMarchSquad(g, sx, sy, s, ang, col, at) {
+      const ph = g.phase, dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx;
+      mctx.save();
+      // 바닥 그림자 + 부대 원형 메달리온
+      mctx.fillStyle = "rgba(0,0,0,0.42)"; mctx.beginPath(); mctx.ellipse(sx + 1, sy + s * 0.86, s * 1.25, s * 0.42, 0, 0, Math.PI * 2); mctx.fill();
+      mctx.fillStyle = "rgba(20,15,10,0.74)"; mctx.beginPath(); mctx.arc(sx, sy - s * 0.12, s * 1.02, 0, Math.PI * 2); mctx.fill();
+      mctx.strokeStyle = rgba(col, 0.95); mctx.lineWidth = Math.max(1.6, 2.1 * Math.min(1.4, mCam.zoom + 0.4)); mctx.beginPath(); mctx.arc(sx, sy - s * 0.12, s * 1.02, 0, Math.PI * 2); mctx.stroke();
+      // 발밑 행군 먼지 점 — 진행 반대 방향으로 피어올라 흩어짐
+      for (let i = 0; i < 4; i++) {
+        const t = ((at * 1.35 + i * 0.25 + ph) % 1);
+        const back = s * (1.0 + t * 1.2), side = (i - 1.5) * s * 0.36 * (1 + t * 0.4);
+        const dxx = sx - dx * back + nx * side, dyy = sy + s * 0.46 - dy * back + ny * side - t * s * 0.36;
+        mctx.fillStyle = `rgba(214,198,164,${(1 - t) * 0.5})`;
+        mctx.beginPath(); mctx.arc(dxx, dyy, Math.max(1, s * (0.13 + 0.24 * t)), 0, Math.PI * 2); mctx.fill();
+      }
+      // 미니 병사 3명 — 행군 방향을 향한 창 + 들썩이는 보행 바운스
+      const slots = [[0.52, 0], [-0.36, -0.52], [-0.36, 0.52]];
+      for (let i = 0; i < 3; i++) {
+        const fx = sx + (dx * slots[i][0] + nx * slots[i][1]) * s;
+        const fy = sy + (dy * slots[i][0] + ny * slots[i][1]) * s + s * 0.1;
+        const bounce = Math.abs(Math.sin(at * 10.5 + ph + i * 1.15)) * s * 0.2;
+        const bx = fx, by = fy - bounce - s * 0.2;
+        // 창(행군 방향으로 기울임)
+        mctx.strokeStyle = "#3a2c1c"; mctx.lineWidth = Math.max(0.9, s * 0.085); mctx.lineCap = "round";
+        mctx.beginPath(); mctx.moveTo(bx + dx * s * 0.1, by + s * 0.25); mctx.lineTo(bx + dx * s * 0.85, by - s * 0.72 + dy * s * 0.3); mctx.stroke();
+        mctx.fillStyle = "#d9e2ea"; mctx.beginPath(); mctx.arc(bx + dx * s * 0.9, by - s * 0.78 + dy * s * 0.3, Math.max(0.9, s * 0.075), 0, Math.PI * 2); mctx.fill();
+        // 몸통(세력색)
+        mctx.fillStyle = col; mctx.strokeStyle = "rgba(24,16,8,0.9)"; mctx.lineWidth = Math.max(0.8, s * 0.07);
+        mctx.beginPath(); mctx.ellipse(bx, by + s * 0.05, s * 0.24, s * 0.3, 0, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+        // 얼굴 + 투구
+        mctx.fillStyle = "#f0cfa2"; mctx.beginPath(); mctx.arc(bx, by - s * 0.34, s * 0.17, 0, Math.PI * 2); mctx.fill();
+        mctx.fillStyle = "#c9d0d8"; mctx.beginPath(); mctx.arc(bx, by - s * 0.4, s * 0.18, Math.PI, 0); mctx.fill();
+        mctx.fillStyle = "#8c2f22"; mctx.beginPath(); mctx.arc(bx, by - s * 0.56, Math.max(0.8, s * 0.06), 0, Math.PI * 2); mctx.fill();
+      }
+      // 군기 — 장대 + 펄럭이는 세력색 군기(진행 반대쪽으로 살랑)
+      const poleX = sx - dx * s * 0.2, poleBase = sy - s * 0.12, poleTop = sy - s * 1.5 - Math.abs(Math.sin(at * 10.5 + ph)) * s * 0.08;
+      mctx.strokeStyle = "#2e2418"; mctx.lineWidth = Math.max(1.2, s * 0.11); mctx.lineCap = "round";
+      mctx.beginPath(); mctx.moveTo(poleX, poleBase); mctx.lineTo(poleX, poleTop); mctx.stroke();
+      mctx.fillStyle = "#f2c464"; mctx.beginPath(); mctx.arc(poleX, poleTop - s * 0.07, Math.max(1.2, s * 0.12), 0, Math.PI * 2); mctx.fill();
+      const flen = s * 1.25, fh = s * 0.5, ux = -dx, uy = -dy;
+      const topP = [], botP = [];
+      for (let j = 0; j <= 4; j++) {
+        const k = j / 4, wave = Math.sin(at * 8.5 - k * 3.4 + ph) * s * 0.2 * k;
+        const px = poleX + ux * flen * k + nx * wave, py = poleTop + uy * flen * k + ny * wave + s * 0.08 * k;
+        topP.push([px, py]); botP.push([px, py + fh * (1 - 0.12 * k)]);
+      }
+      mctx.beginPath(); mctx.moveTo(topP[0][0], topP[0][1]); for (let j = 1; j <= 4; j++) mctx.lineTo(topP[j][0], topP[j][1]); for (let j = 4; j >= 0; j--) mctx.lineTo(botP[j][0], botP[j][1]); mctx.closePath();
+      mctx.fillStyle = col; mctx.fill(); mctx.strokeStyle = "rgba(26,18,10,0.85)"; mctx.lineWidth = Math.max(0.9, s * 0.075); mctx.stroke();
+      mctx.strokeStyle = "rgba(255,250,235,0.55)"; mctx.lineWidth = Math.max(0.8, s * 0.07);
+      mctx.beginPath(); for (let j = 0; j <= 4; j++) { const mx = (topP[j][0] + botP[j][0]) / 2, my = (topP[j][1] + botP[j][1]) / 2 - fh * 0.06; if (j === 0) mctx.moveTo(mx, my); else mctx.lineTo(mx, my); } mctx.stroke();
+      mctx.restore();
+    }
+    function drawSeaMarchToken(g, sx, sy, s, ang, col, at) {
+      const ph = g.phase;
+      mctx.save();
+      // 잔물결 링 2겹 (퍼지며 옅어짐)
+      for (let i = 0; i < 2; i++) {
+        const t = ((at * 0.55 + i * 0.5 + ph) % 1);
+        mctx.strokeStyle = `rgba(156,218,255,${(1 - t) * 0.55})`; mctx.lineWidth = 1.4;
+        mctx.beginPath(); mctx.ellipse(sx, sy + s * 0.28, s * (1.0 + t * 1.1), s * (0.46 + t * 0.5), 0, 0, Math.PI * 2); mctx.stroke();
+      }
+      const bob = Math.sin(at * 2.9 + ph) * s * 0.14, rock = Math.sin(at * 2.35 + ph * 0.7) * 0.17;
+      mctx.fillStyle = "rgba(8,26,42,0.86)"; mctx.beginPath(); mctx.arc(sx, sy + s * 0.05, s * 1.02, 0, Math.PI * 2); mctx.fill();
+      mctx.strokeStyle = "rgba(143,208,255,0.95)"; mctx.lineWidth = Math.max(1.5, 2 * Math.min(1.4, mCam.zoom + 0.4)); mctx.beginPath(); mctx.arc(sx, sy + s * 0.05, s * 1.02, 0, Math.PI * 2); mctx.stroke();
+      mctx.save(); mctx.translate(sx, sy - s * 0.05 + bob); mctx.rotate(ang + rock);
+      // 항적(뱃머리 반대쪽 물보라)
+      mctx.strokeStyle = "rgba(220,245,255,0.55)"; mctx.lineWidth = Math.max(1, s * 0.09); mctx.lineCap = "round";
+      for (const o of [-0.28, 0.28]) { mctx.beginPath(); mctx.moveTo(-s * 1.0, s * 0.22 + o * s * 0.3); mctx.quadraticCurveTo(-s * 1.45, s * 0.3 + o * s * 0.5 + Math.sin(at * 5 + o) * s * 0.1, -s * 1.8, s * 0.22 + o * s * 0.6); mctx.stroke(); }
+      // 선체
+      mctx.beginPath(); mctx.moveTo(-s * 0.92, -s * 0.12); mctx.lineTo(s * 0.95, -s * 0.12); mctx.quadraticCurveTo(s * 0.68, s * 0.5, s * 0.1, s * 0.52); mctx.lineTo(-s * 0.5, s * 0.5); mctx.quadraticCurveTo(-s * 0.9, s * 0.3, -s * 0.92, -s * 0.12); mctx.closePath();
+      mctx.fillStyle = "#5a3a1f"; mctx.fill(); mctx.strokeStyle = "#291a0c"; mctx.lineWidth = Math.max(1, s * 0.085); mctx.stroke();
+      mctx.strokeStyle = "rgba(232,200,140,0.7)"; mctx.lineWidth = Math.max(0.8, s * 0.07); mctx.beginPath(); mctx.moveTo(-s * 0.82, s * 0.02); mctx.lineTo(s * 0.84, s * 0.02); mctx.stroke();
+      // 돛대 + 세력색 돛
+      mctx.strokeStyle = "#2e2418"; mctx.lineWidth = Math.max(1.1, s * 0.1); mctx.beginPath(); mctx.moveTo(s * 0.05, s * 0.02); mctx.lineTo(s * 0.05, -s * 1.25); mctx.stroke();
+      mctx.beginPath(); mctx.moveTo(s * 0.02, -s * 1.18); mctx.quadraticCurveTo(-s * 0.75, -s * 0.62 + Math.sin(at * 5.5 + ph) * s * 0.1, -s * 0.45, -s * 0.2); mctx.lineTo(s * 0.55, -s * 0.2); mctx.quadraticCurveTo(s * 0.72, -s * 0.72, s * 0.02, -s * 1.18); mctx.closePath();
+      mctx.fillStyle = col; mctx.fill(); mctx.strokeStyle = "rgba(22,16,8,0.9)"; mctx.lineWidth = Math.max(0.9, s * 0.075); mctx.stroke();
+      mctx.strokeStyle = "rgba(255,250,235,0.5)"; mctx.lineWidth = Math.max(0.8, s * 0.07); mctx.beginPath(); mctx.moveTo(s * 0.05, -s * 1.12); mctx.lineTo(s * 0.05, -s * 0.26); mctx.stroke();
+      // 돛대 꼭대기 깃발
+      mctx.fillStyle = col; mctx.beginPath(); mctx.moveTo(s * 0.05, -s * 1.28); mctx.lineTo(s * 0.5 + Math.sin(at * 8 + ph) * s * 0.08, -s * 1.14); mctx.lineTo(s * 0.05, -s * 1.0); mctx.closePath(); mctx.fill(); mctx.stroke();
+      mctx.restore(); mctx.restore();
+    }
+
     // ★ v1.3 같은 목적지·세력·남은 턴의 행군은 하나로 묶는다: "신라 2군 · 194명 · 1턴"
     function groupMarching(marching) {
       const groups = {}, out = [];
@@ -2288,42 +2504,63 @@
         const sea = isSeaEdge(m.fromId, m.toId), tl = m.ready ? 0 : (m.turnsLeft || 0);
         const friendly = !!m.friendly;   // ★ v1.4.3 아군 지원 행군
         const key = `${m.owner}|${m.toId}|${tl}|${m.ready ? 1 : 0}|${sea ? 1 : 0}|${friendly ? "f" : "a"}`;
-        const path = roadPath(a, b), mid = pathMidWorld(path), tr = totalTroops(m.army);
+        const tr = totalTroops(m.army);
         let g = groups[key];
-        if (!g) { g = groups[key] = { key, owner: m.owner, toId: m.toId, turnsLeft: tl, ready: !!m.ready, sea, friendly, count: 0, troops: 0, armies: [], wx: 0, wy: 0, ang: mid.ang, gear: m.siegeGear || null }; out.push(g); }
-        g.count++; g.troops += tr; g.armies.push(m); g.wx += mid.x * tr; g.wy += mid.y * tr;
+        if (!g) { g = groups[key] = { key, owner: m.owner, toId: m.toId, turnsLeft: tl, ready: !!m.ready, sea, friendly, count: 0, troops: 0, armies: [], wx: 0, wy: 0, ang: 0, gear: m.siegeGear || null, progress: 0, totalTurns: marchTotalTurns(m), phase: 0, intercept: false, close: false }; out.push(g); }
+        g.count++; g.troops += tr; g.armies.push(m);
+        g.wx += ((cityPt(a)[0] + cityPt(b)[0]) * 0.5) * tr; g.wy += ((cityPt(a)[1] + cityPt(b)[1]) * 0.5) * tr;
         if (m.siegeGear === "ram") g.gear = "ram";
         if (friendly) g.friendly = true;
       }
-      for (const g of out) { if (g.troops > 0) { g.wx /= g.troops; g.wy /= g.troops; } }
+      for (const g of out) {
+        if (g.troops > 0) { g.wx /= g.troops; g.wy /= g.troops; }
+        let h = 0; for (let i = 0; i < g.key.length; i++) h = (h * 31 + g.key.charCodeAt(i)) & 0xffff;
+        g.phase = (h % 628) / 100;   // 부대마다 다른 보행 박자
+        g.intercept = g.armies.some(isInterceptableMarch);   // ★ v1.4.4 요격 가능한 적 행군
+      }
       return out;
     }
     function drawMarchGroupToken(g, jobs) {
-      const z = mCam.zoom;
-      const p = mProj(g.wx, g.wy), s = Math.max(10, Math.min(18, 13.5 * Math.pow(Math.max(0.05, z), 0.58)));
-      const col = FACTIONS[g.owner].dot;
-      g.screen = { sx: p.sx, sy: p.sy, s };
+      const z = mCam.zoom, at = mapAnimT, now = performance.now();
+      const s = Math.max(11, Math.min(19, 14.5 * Math.pow(Math.max(0.05, z), 0.58)));
+      const col = g.friendly ? "#ffe375" : FACTIONS[g.owner].dot;
+      // 각 부대의 '현재 진행 지점'을 병력 수 가중 평균 — 진행률은 턴 변경 시 부드럽게 보간
+      let sx = 0, sy = 0, wsum = 0, pSum = 0, dxA = 0, dyA = 0;
+      for (const m of g.armies) {
+        const a = camp.cities.find(c => c.id === m.fromId), b = camp.cities.find(c => c.id === m.toId); if (!a || !b) continue;
+        const pts = roadPath(a, b).map(q => { const p = mProj(q[0], q[1]); return [p.sx, p.sy]; });
+        const p = marchProgressDraw(m, now);
+        const q = pathSample(pts, p);
+        const w = Math.max(1, totalTroops(m.army));
+        sx += q.x * w; sy += q.y * w; wsum += w; pSum += p * w; dxA += Math.cos(q.ang) * w; dyA += Math.sin(q.ang) * w;
+      }
+      if (wsum > 0) { sx /= wsum; sy /= wsum; pSum /= wsum; g.ang = Math.atan2(dyA, dxA); }
+      g.progress = Math.round(pSum * 100) / 100;
+      g.screen = { sx, sy, s };
       lastMarchGroups[g.key] = g;
-      mctx.fillStyle = "rgba(0,0,0,0.4)"; mctx.beginPath(); mctx.ellipse(p.sx + 1, p.sy + s * 0.9, s * 1.05, s * 0.32, 0, 0, Math.PI * 2); mctx.fill();
-      mctx.fillStyle = "rgba(22,17,11,0.95)"; mctx.beginPath(); mctx.arc(p.sx, p.sy, s, 0, Math.PI * 2); mctx.fill();
-      mctx.strokeStyle = g.sea ? "#8fd0ff" : col; mctx.lineWidth = Math.max(2, 3 * z); mctx.stroke();
-      mctx.strokeStyle = "rgba(255,255,255,0.35)"; mctx.lineWidth = 1; mctx.beginPath(); mctx.arc(p.sx, p.sy, s - 2, 0, Math.PI * 2); mctx.stroke();
-      mctx.fillStyle = "#ffe9a8"; mctx.font = `900 ${Math.max(9, Math.min(13, 11 * Math.pow(Math.max(0.05, z), 0.58)))}px sans-serif`; mctx.textAlign = "center"; mctx.textBaseline = "middle";
-      mctx.fillText(g.friendly ? "🚩" : (g.sea ? "⛵" : (g.gear === "ram" ? "🪵" : "⚔")), p.sx, p.sy + 0.5);
+      if (g.sea) drawSeaMarchToken(g, sx, sy, s, g.ang, col, at);
+      else drawLandMarchSquad(g, sx, sy, s, g.ang, col, at);
+      // ★ v1.4.4 요격 가능 표시 — 은은한 강조 링 + ⚔ 배지
+      if (g.intercept) {
+        const pulse = 0.5 + 0.5 * Math.sin(at * 4.2 + g.phase);
+        mctx.save();
+        mctx.strokeStyle = `rgba(255,96,78,${0.5 + 0.4 * pulse})`; mctx.lineWidth = 2.2; mctx.setLineDash([5, 4]); mctx.lineDashOffset = -at * 14;
+        mctx.beginPath(); mctx.arc(sx, sy, s * (1.62 + 0.12 * pulse), 0, Math.PI * 2); mctx.stroke();
+        mctx.setLineDash([]);
+        const bx = sx + s * 1.05, by = sy + s * 0.75, br = Math.max(7.5, s * 0.6);
+        mctx.fillStyle = "#e8453c"; mctx.strokeStyle = "#fff2e0"; mctx.lineWidth = 1.5;
+        mctx.beginPath(); mctx.arc(bx, by, br, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+        mctx.fillStyle = "#fff"; mctx.font = `900 ${Math.max(9, br * 1.15)}px sans-serif`; mctx.textAlign = "center"; mctx.textBaseline = "middle";
+        mctx.fillText("⚔", bx, by + 0.5);
+        mctx.restore();
+      }
       // 묶음 수 배지 (2군 이상)
       if (g.count > 1) {
-        const bx = p.sx + s * 0.82, by = p.sy - s * 0.82, br = Math.max(7.5, s * 0.52);
+        const bx = sx + s * 0.9, by = sy - s * 0.95, br = Math.max(7.5, s * 0.52);
         mctx.fillStyle = "#f2c464"; mctx.strokeStyle = "#241708"; mctx.lineWidth = 1.6;
         mctx.beginPath(); mctx.arc(bx, by, br, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
-        mctx.fillStyle = "#241708"; mctx.font = `900 ${Math.max(9, br * 1.3)}px sans-serif`; mctx.textBaseline = "middle"; mctx.fillText(String(g.count), bx, by + 0.5);
+        mctx.fillStyle = "#241708"; mctx.font = `900 ${Math.max(9, br * 1.3)}px sans-serif`; mctx.textAlign = "center"; mctx.textBaseline = "middle"; mctx.fillText(String(g.count), bx, by + 0.5);
       }
-      const ang = g.ang;
-      const tipX = p.sx + Math.cos(ang) * (s + 6), tipY = p.sy + Math.sin(ang) * (s + 6);
-      mctx.fillStyle = g.sea ? "#8fd0ff" : col; mctx.beginPath();
-      mctx.moveTo(tipX + Math.cos(ang) * 5, tipY + Math.sin(ang) * 5);
-      mctx.lineTo(tipX + Math.cos(ang + 2.4) * 5, tipY + Math.sin(ang + 2.4) * 5);
-      mctx.lineTo(tipX + Math.cos(ang - 2.4) * 5, tipY + Math.sin(ang - 2.4) * 5);
-      mctx.closePath(); mctx.fill();
       if (!jobs) return;
       const nm = FACTIONS[g.owner].name;
       const head = g.friendly ? `${nm} 지원${g.count > 1 ? " " + g.count + "군" : ""}` : (g.count > 1 ? `${nm} ${g.count}군` : nm);
@@ -2331,17 +2568,168 @@
       const lbl = g.friendly ? `🚩 ${head} · ${g.troops}명${arr}` : `${g.sea ? "⚓ " : ""}${head} · ${g.troops}명${arr}`;
       const compact = g.friendly ? `🚩${nm} 지원 ${g.troops}` : (g.count > 1 ? `${g.sea ? "⚓" : ""}${nm} ${g.count}군 ${g.troops}` : `${g.sea ? "⚓" : ""}${nm} ${g.troops}명`);
       jobs.push({
-        kind: "march", ax: p.sx, ay: p.sy, s, id: "march:" + g.key, marchId: g.key,
-        pri: 2600 + g.troops * 0.25 + (g.owner === camp.faction ? 900 : 0) + (g.ready ? 150 : 0),
+        kind: "march", ax: sx, ay: sy, s, id: "march:" + g.key, marchId: g.key,
+        pri: 2600 + g.troops * 0.25 + (g.owner === camp.faction ? 900 : 0) + (g.ready ? 150 : 0) + (g.intercept ? 600 : 0),
         text: lbl, compactText: compact, fs: Math.max(9.2, Math.min(12, 8.6 + 1.4 * z)),
-        bg: "rgba(26,18,10,0.94)", border: g.sea ? "#8fd0ff" : col, fg: "#ffe9b8", dot: g.sea ? "#8fd0ff" : col, lw: 1.2,
+        bg: "rgba(26,18,10,0.94)", border: g.intercept ? "#ff7a6e" : (g.sea ? "#8fd0ff" : col), fg: "#ffe9b8", dot: g.sea ? "#8fd0ff" : col, lw: g.intercept ? 1.7 : 1.2,
         pref: "b", must: false, trySlots: ["b", "t", "l", "r", "br", "bl", "tr", "tl", "outB", "outT", "outL", "outR"]
       });
+    }
+    // ================= ★ v1.4.4 공성하러 오는 적 행군 ⚔ 야전 요격 =================
+    function isInterceptableMarch(m) {
+      if (!camp || !m || m.owner === camp.faction || m.friendly) return false;
+      const dst = camp.cities.find(c => c.id === m.toId);
+      if (!dst || dst.owner !== camp.faction) return false;
+      if (m.ready) return false;   // 이미 도착해 방어 프롬프트 단계 — 성벽 밖 현장 요격 대상은 이동 중인 행군
+      return totalTroops(m.army) > 0;
+    }
+    function groupHasIntercept(g) { return !!(g && g.armies && g.armies.some(isInterceptableMarch)); }
+    function interceptStagingCities(m) {
+      const dst = camp.cities.find(c => c.id === m.toId), out = [];
+      if (!dst) return out;
+      const add = (c) => { if (c && c.owner === camp.faction && !out.some(x => x.id === c.id)) out.push(c); };
+      add(dst);   // 목적지 거점 우선
+      for (const id of (dst.links || [])) add(camp.cities.find(c => c.id === id));   // 인접 아군 거점
+      const from = camp.cities.find(c => c.id === m.fromId);
+      if (from) for (const id of (from.links || [])) add(camp.cities.find(c => c.id === id));   // 적 출발지 인접 아군 거점(선제 요격)
+      return out;
+    }
+    function interceptEligibility(c) {
+      if (!c) return { ok: false, reason: "none" };
+      if (c.owner !== camp.faction) return { ok: false, reason: "notmine" };
+      if (!cityCanAct(c)) return { ok: false, reason: "acted" };
+      if (totalTroops(c.army) < 1) return { ok: false, reason: "empty" };
+      return { ok: true };
+    }
+    function fieldTerrainKeyForCity(dst) {
+      const keys = Object.keys(FIELD_PRESETS);
+      if (!keys.length) return "plains";
+      const id = (dst && dst.id) || "field";
+      let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) & 0xffff;
+      return keys[h % keys.length];   // 목적지 주변 지형(거점마다 고정) — 평지·협곡·구릉 등 기존 야전 맵
+    }
+    function _interceptPrep(marchId, cityId, sendArmy) {
+      const m = camp.marching.find(x => x.id === marchId);
+      if (!m || !isInterceptableMarch(m)) return { ok: false, msg: "요격할 적 행군이 없습니다." };
+      const dst = camp.cities.find(c => c.id === m.toId), city = camp.cities.find(c => c.id === cityId);
+      const el = interceptEligibility(city);
+      if (!el.ok) return { ok: false, msg: el.reason === "acted" ? `⛔ ${city ? city.name : ""} — 이번 계절에 이미 출진·이동한 거점입니다` : "⛔ 출전할 수 있는 거점이 아닙니다." };
+      const army = {}; let tot = 0;
+      for (const k of ARMY_KINDS) { army[k] = Math.max(0, Math.min(city.army[k] || 0, Math.round((sendArmy && sendArmy[k]) || 0))); tot += army[k]; }
+      if (tot <= 0) return { ok: false, msg: "보낼 병력을 선택하세요." };
+      return { ok: true, m, dst, city, army, tot };
+    }
+    function _interceptLaunch(prep) {
+      const { m, city } = prep;
+      if (getRelation(camp.faction, m.owner) !== "war") setRelation(camp.faction, m.owner, "war");   // 방어전과 동일: 교전 개시 = 전쟁
+      ARMY_KINDS.forEach(k => { city.army[k] = Math.max(0, (city.army[k] || 0) - prep.army[k]); });
+      markCityActed(city);   // ★ 출전 거점은 이번 계절 행동 완료
+      camp.foughtThisSeason = true;
+    }
+    function doInterceptQuick(marchId, cityId, sendArmy) {
+      if (!camp) return { ok: false };
+      const prep = _interceptPrep(marchId, cityId, sendArmy); if (!prep.ok) return prep;
+      const { m, city, dst, army, tot } = prep;
+      const enemyOwner = m.owner, enemyStart = totalTroops(m.army);
+      _interceptLaunch(prep);
+      const terrainKey = fieldTerrainKeyForCity(dst), qKey = QUICK_TERRAIN[terrainKey] ? terrainKey : "plains";
+      const bd = resolveQuickBattle(army, m.army, { mode: "field", terrain: qKey });
+      const stamp = `${camp.year}년 ${SEASONS[camp.seasonIdx]}`;
+      let title, msg;
+      if (bd.atkWins) {
+        // 승리: 적 행군 격멸(행군 큐 제거) → 공성 원천 차단 · 아군 생존 병력 귀환
+        camp.marching = camp.marching.filter(x => x.id !== m.id);
+        ARMY_KINDS.forEach(k => { city.army[k] = (city.army[k] || 0) + (bd.atkRem[k] || 0); });
+        camp.order = Math.min(100, camp.order + 3);
+        diploLog(`${stamp} · ⚔ ${dst ? dst.name : ""}에서 적 행군 요격 승리!`);
+        recordQuickBattle(true, tot, totalTroops(bd.atkRem));
+        title = `⚔ 야전 요격 승리!`;
+        msg = `${FACTIONS[enemyOwner].name} 행군 ${enemyStart}명 격멸 · ${dst ? dst.name : ""} 공성 위협 차단! 아군 ${totalTroops(bd.atkRem)}명 ${city.name} 귀환 · 민심 +3 · 이번 계절 행동 완료`;
+      } else {
+        // 패배: 적 행군은 승리측 잔존 비율로 감축되어 행군 계속(0명이면 제거) · 아군은 잔병 20% 귀환
+        const keep = Math.max(0.25, Math.min(0.85, bd.keep || 0.5));
+        let rem = _qbScale(m.army, keep);
+        if (totalTroops(rem) <= 0 && enemyStart > 0) { let bk = ARMY_KINDS[0]; for (const k of ARMY_KINDS) if ((m.army[k] || 0) > (m.army[bk] || 0)) bk = k; rem[bk] = Math.max(1, Math.round((m.army[bk] || 0) * keep)); }
+        const left = totalTroops(rem);
+        if (left <= 0) camp.marching = camp.marching.filter(x => x.id !== m.id); else m.army = rem;   // 행군 계속
+        let back = 0; ARMY_KINDS.forEach(k => { const b = Math.round((army[k] || 0) * 0.2); city.army[k] = (city.army[k] || 0) + b; back += b; });
+        diploLog(`${stamp} · ⚔ ${dst ? dst.name : ""} 야전 요격 패배 — 적 행군 잔존 ${left}명`);
+        recordQuickBattle(false, tot, back);
+        title = `⚔ 야전 요격 패배`;
+        msg = left > 0
+          ? `${FACTIONS[enemyOwner].name} 행군이 잔존 ${left}명으로 ${m.turnsLeft > 0 ? m.turnsLeft + "턴 후 " : ""}${dst ? dst.name : ""}로 계속 행군합니다 · 아군 잔병 ${back}명 ${city.name} 귀환 · 이번 계절 행동 완료`
+          : `${FACTIONS[enemyOwner].name} 행군을 궤멸시켰으나 아군도 큰 피해를 입었습니다 · 잔병 ${back}명 ${city.name} 귀환 · 이번 계절 행동 완료`;
+      }
+      cleanupExtinctFactions();
+      saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
+      return { ok: true, win: bd.atkWins, title, msg, enemyLeft: (() => { const mm = camp.marching.find(x => x.id === m.id); return mm ? totalTroops(mm.army) : 0; })(), bd: { atkWin: bd.atkWins, atkLeft: bd.atkLeft, defLeft: bd.defLeft, q: bd.q, keep: bd.keep, terrain: bd.terrain } };
+    }
+    function startInterceptBattle(marchId, cityId, sendArmy) {
+      if (!camp) return { ok: false };
+      const prep = _interceptPrep(marchId, cityId, sendArmy); if (!prep.ok) return prep;
+      const { m, city, dst, army } = prep;
+      _interceptLaunch(prep);
+      const terrainKey = fieldTerrainKeyForCity(dst);
+      activeBattleMeta = { fromMap: true, intercept: true, marchId: m.id, srcId: city.id, dstId: dst.id, enemyOwner: m.owner, atkArmy: Object.assign({}, m.army), sortieArmy: Object.assign({}, army) };
+      saveCampaign(); updateMapHud(); drawMap(); closeModal();
+      startBattle({ title: `${dst.name} 야전 요격`, year: `${camp.year}년`, faction: camp.faction, enemy: m.owner, mode: "field", terrain: terrainKey, allySpec: splitArmyToSpec(army, 8), enemySpec: splitArmyToSpec(m.army, 8) });
+      showToast(`⚔ ${dst.name} 야전 요격 개전!`);
+      return { ok: true, terrain: activeBattle.terrain ? activeBattle.terrain.id : null, isSiege: isSiege(), mode: activeBattle.mode };
+    }
+    function openInterceptModal(marchId) {
+      if (!camp) return;
+      const m0 = camp.marching.find(x => x.id === marchId);
+      if (!m0 || !isInterceptableMarch(m0)) return showToast("요격할 적 행군이 없습니다.");
+      const dst = camp.cities.find(c => c.id === m0.toId), from = camp.cities.find(c => c.id === m0.fromId);
+      const stations = interceptStagingCities(m0);
+      let sel = (() => { const d = stations.find(c => c.id === dst.id); if (d && interceptEligibility(d).ok) return d.id; const f = stations.find(c => interceptEligibility(c).ok); return f ? f.id : (stations[0] ? stations[0].id : null); })();
+      let send = { spear: 0, shield: 0, archer: 0, cav: 0 };
+      const resetSend = () => { const c = camp.cities.find(x => x.id === sel); ARMY_KINDS.forEach(k => send[k] = c ? (c.army[k] || 0) : 0); };
+      resetSend();
+      const terrainKey = fieldTerrainKeyForCity(dst);
+      const draw = () => {
+        const cur = camp.marching.find(x => x.id === marchId);
+        if (!cur) { closeModal(); return showToast("적 행군이 이미 사라졌습니다."); }
+        const city = camp.cities.find(x => x.id === sel), el = interceptEligibility(city);
+        const enemyParts = ARMY_KINDS.filter(k => ((cur.army || {})[k] || 0) > 0).map(k => `${UNIT_TYPES[k].ico}${UNIT_TYPES[k].name} ${cur.army[k]}`);
+        const eta = cur.turnsLeft > 0 ? `${cur.turnsLeft}턴 후 도착` : "도착 임박";
+        const chips = stations.map(c => { const e2 = interceptEligibility(c), act = c.id === sel; const why = e2.ok ? `${totalTroops(c.army)}명` : (e2.reason === "acted" ? "이번 계절 출진 완료" : (e2.reason === "empty" ? "병력 없음" : "출전 불가")); return `<button class="int-city ${act ? "picked" : ""}" data-ic="${c.id}" ${e2.ok ? "" : "disabled"}>${c.id === dst.id ? "🏯 " : ""}${c.name} · ${why}</button>`; }).join("");
+        const rows = ARMY_KINDS.map(k => { const t = UNIT_TYPES[k], own = city ? (city.army[k] || 0) : 0; return `<div class="prep-row" style="grid-template-columns:78px 1fr"><span><b>${t.ico} ${t.name}</b> <span style="color:#b4becc;font-size:9px">/ ${own}</span></span><div class="stepper"><button class="step-btn" data-ik="${k}" data-d="-10" ${city ? "" : "disabled"}>−</button><span class="step-val" style="min-width:52px">${send[k]}명</span><button class="step-btn" data-ik="${k}" data-d="10" ${city ? "" : "disabled"}>+</button></div></div>`; }).join("");
+        const tot = totalTroops(send), canGo = !!(city && el.ok && tot > 0);
+        const warn = canGo ? "" : `<p style="font-size:10px;color:#ffb37a">${!city ? "출전 거점을 선택하세요." : (!el.ok ? (el.reason === "acted" ? "⛔ 선택한 거점은 이번 계절에 이미 출진·이동했습니다 (다음 계절 가능)" : "⛔ 선택한 거점에 출전할 병력이 없습니다") : "보낼 병력을 선택하세요.")}</p>`;
+        openModal(`<h2>⚔ 야전 요격 · ${FACTIONS[cur.owner].name} 행군 ${totalTroops(cur.army)}명</h2>
+          <p><b style="color:${FACTIONS[cur.owner].hex}">${FACTIONS[cur.owner].name}</b> ${from ? from.name + " → " : ""}${dst ? dst.name : "?"} 행군을 성벽 밖 <b>${FIELD_PRESETS[terrainKey].name}</b> 야전에서 맞아 격멸합니다. (공성전 아님 · 평지/협곡 야전)</p>
+          <div class="stat-line"><span>적 행군</span><b>${totalTroops(cur.army)}명 ${enemyParts.join(" ")}</b></div>
+          <div class="stat-line"><span>행군 도착</span><b>${eta} · 목적지 ${dst ? dst.name : "?"} 수비 ${dst ? totalTroops(dst.army) : 0}명</b></div>
+          <div class="lbl">출전 거점 — 이번 계절 미행동 · 병력 보유 (기본: 목적지)</div>
+          <div class="int-cities">${chips || '<span style="font-size:10px;color:#ffb37a">출전 가능한 아군 거점이 없습니다.</span>'}</div>
+          <div style="display:flex;flex-direction:column;gap:4px">${rows}</div>
+          <div class="stat-line"><span>출전 병력</span><b>${tot}명</b></div>
+          ${warn}
+          <div class="cp-row"><button class="cta quick" id="iQuick" ${canGo ? "" : "disabled"}>⚡ 빠른 전투 (자동 결산)</button><button class="cta sec" id="i3d" ${canGo ? "" : "disabled"}>⚔ 실시간 야전 (3D)</button></div>
+          <button class="cta sec" id="iClose">취소</button>`);
+        document.getElementById("iClose").onclick = closeModal;
+        document.querySelectorAll("[data-ic]").forEach(b => b.onclick = () => { sel = b.dataset.ic; resetSend(); draw(); });
+        document.querySelectorAll("[data-ik]").forEach(b => b.onclick = () => { const k = b.dataset.ik, d = Number(b.dataset.d), c = camp.cities.find(x => x.id === sel); if (!c) return; send[k] = Math.max(0, Math.min(c.army[k] || 0, (send[k] || 0) + d)); draw(); });
+        document.getElementById("iQuick").onclick = () => {
+          if (!canGo) return showToast("보낼 병력을 선택하세요.");
+          const res = doInterceptQuick(marchId, sel, send);
+          if (!res.ok) return showToast(res.msg || "요격할 수 없습니다.");
+          showQuickResultModal(res.title, res.msg, () => {});
+        };
+        document.getElementById("i3d").onclick = () => {
+          if (!canGo) return showToast("보낼 병력을 선택하세요.");
+          const res = startInterceptBattle(marchId, sel, send);
+          if (!res.ok) return showToast(res.msg || "요격할 수 없습니다.");
+        };
+      };
+      draw();
     }
     function showMarchDetail(g) {
       if (!g || !camp) return;
       const dest = camp.cities.find(c => c.id === g.toId);
       const hostile = g.owner !== camp.faction && dest && dest.owner === camp.faction;
+      const intMarch = hostile ? (g.armies || []).find(isInterceptableMarch) : null;   // ★ v1.4.4 야전 요격 가능한 적 행군
       const rows = g.armies.map(m => {
         const a = camp.cities.find(c => c.id === m.fromId), b = camp.cities.find(c => c.id === m.toId);
         const parts = ARMY_KINDS.filter(k => m.army && m.army[k] > 0).map(k => `${UNIT_TYPES[k].ico}${UNIT_TYPES[k].name} ${m.army[k]}`);
@@ -2351,8 +2739,10 @@
       }).join("");
       const title = g.friendly ? `🚩 ${FACTIONS[g.owner].name} 지원 행군 ${g.count}군 · ${g.troops}명` : `${g.sea ? "⚓ " : "🪵 "}${FACTIONS[g.owner].name} 행군 ${g.count}군 · ${g.troops}명`;
       const sub = dest ? `${hostile ? "🚨 아군 거점 침공 중!" : (g.friendly ? "🚩 아군 지원 행군" : (g.owner === camp.faction ? "아군 행군" : "행군 중"))} · 목적지 ${dest.name}${g.turnsLeft > 0 ? ` · ${g.turnsLeft}턴 후 ${g.friendly ? "합류" : "도착"}` : " · 도착"}` : "";
-      openModal(`<h2>${title}</h2><p>${sub}</p><div style="display:flex;flex-direction:column;gap:2px">${rows}</div><button class="cta" id="mMarchClose">닫기</button>`);
+      openModal(`<h2>${title}</h2><p>${sub}</p><div style="display:flex;flex-direction:column;gap:2px">${rows}</div>${intMarch ? `<p style="font-size:10px;color:#ffb37a">⚔ 성벽 밖 야전에서 이 행군을 먼저 격멸할 수 있습니다 — 승리 시 공성 위협 차단 · 출전 거점은 이번 계절 행동 완료.</p><button class="cta danger" id="mIntercept">⚔ 야전 요격 (${FACTIONS[g.owner].name} 행군 격멸)</button>` : ""}<button class="cta" id="mMarchClose">닫기</button>`);
       document.getElementById("mMarchClose").onclick = () => closeModal();
+      const ib = document.getElementById("mIntercept");
+      if (ib && intMarch) ib.onclick = () => openInterceptModal(intMarch.id);
     }
     function hitMarchAt(sx, sy) {
       let best = null, bd = Infinity;
@@ -2648,7 +3038,7 @@
       for (const al of mapAlerts) {
         const c = camp.cities.find(x => x.id === al.cityId); if (!c) continue;
         const cp = cityPt(c), p = mProj(cp[0], cp[1]), s = mapIconS(z);
-        const pulse = 0.5 + 0.5 * Math.sin(animT * 4);
+        const pulse = 0.5 + 0.5 * Math.sin(mapAnimT * 4);   // ★ v1.4.4 지도 애니메이션 시계
         mctx.save();
         mctx.strokeStyle = al.kind === "invasion" ? `rgba(255,86,74,${0.55 + 0.35 * pulse})` : "rgba(255,210,110,0.82)";
         mctx.lineWidth = 2.4; mctx.setLineDash([5, 4]); mctx.beginPath(); mctx.arc(p.sx, p.sy, s * (1.78 + 0.1 * pulse), 0, Math.PI * 2); mctx.stroke();
@@ -2659,16 +3049,18 @@
         mctx.fillStyle = "#fff"; mctx.font = `900 ${Math.max(10, br * 1.15)}px sans-serif`; mctx.textAlign = "center"; mctx.textBaseline = "middle"; mctx.fillText(al.ico, bx, by + 0.5);
         mctx.restore();
       }
-      // 8) 행군 중인 군대 — ★ v1.4.3 행군 경로 점선(아군 지원 행군 포함) + 묶음 토큰/말풍선(탭하면 상세)
-      for (const m of (camp.marching || [])) {
-        const a = camp.cities.find(c => c.id === m.fromId), b = camp.cities.find(c => c.id === m.toId); if (!a || !b) continue;
-        const sea = isSeaEdge(m.fromId, m.toId);
-        const pts = roadPath(a, b).map(q => { const p = mProj(q[0], q[1]); return [p.sx, p.sy]; });
-        const col = m.friendly ? "#ffe375" : (sea ? "#8fd0ff" : FACTIONS[m.owner].dot);
-        mctx.save(); mctx.lineCap = "round"; mctx.lineJoin = "round"; mctx.setLineDash([Math.max(5, 8 * z), Math.max(4, 6 * z)]);
-        smoothPathAt(mctx, pts); mctx.strokeStyle = rgba(col, 0.16); mctx.lineWidth = Math.max(5, 9 * z); mctx.stroke();
-        smoothPathAt(mctx, pts); mctx.strokeStyle = rgba(col, 0.9); mctx.lineWidth = Math.max(1.6, 2.6 * z); mctx.stroke();
-        mctx.restore();
+      // 8) 행군 중인 군대 — ★ v1.4.4 흐르는 진행 점선 + 미니 깃발 부대(육로)/물결 타는 범선(해로) + 묶음 토큰/말풍선(탭하면 상세)
+      {
+        const nowP = performance.now(), liveIds = new Set();
+        for (const m of (camp.marching || [])) {
+          liveIds.add(m.id);
+          const a = camp.cities.find(c => c.id === m.fromId), b = camp.cities.find(c => c.id === m.toId); if (!a || !b) continue;
+          const sea = isSeaEdge(m.fromId, m.toId);
+          const pts = roadPath(a, b).map(q => { const p = mProj(q[0], q[1]); return [p.sx, p.sy]; });
+          const col = m.friendly ? "#ffe375" : (sea ? "#8fd0ff" : FACTIONS[m.owner].dot);
+          drawMarchRoute(pts, col, marchProgressDraw(m, nowP), mapAnimT);
+        }
+        for (const k of [...marchAnimMemo.keys()]) if (!liveIds.has(k)) marchAnimMemo.delete(k);
       }
       for (const g of groupMarching(camp.marching || [])) drawMarchGroupToken(g, jobs);
       // 9) 이름표 (겹침 회피)
@@ -2820,7 +3212,7 @@
       if (!al.length) return showToast("지금은 침공·전투 경보가 없습니다.");
       if (alertCycleIdx >= al.length) alertCycleIdx = 0;
       const a = al[alertCycleIdx++ % al.length], c = camp.cities.find(x => x.id === a.cityId);
-      if (c) { focusCityOnMap(c); showToast(`⚠ ${a.text}`); }
+      if (c) { focusCityOnMap(c); const anyInt = camp.marching.some(m => m.toId === c.id && isInterceptableMarch(m)); showToast(`⚠ ${a.text}${anyInt ? " · ⚔ 야전 요격 가능 (거점 패널)" : ""}`); }
     };
 
     function openModal(html){const mc=document.getElementById("modalCard");mc.classList.remove("ending","defeat","diplo");mc.innerHTML=html;mc.scrollTop=0;document.getElementById("modalOverlay").classList.add("open");}
@@ -3157,12 +3549,16 @@
       const acted=isMine&&!cityCanAct(c);   // ★ v1.4.3 이번 계절 출진·이동 완료 여부
       if(isMine) bulkProdFocusId=c.id;      // ★ v1.4.3 선택한 내 거점 = 일괄 생산 포커스
       const pq=Array.isArray(c.prodQueue)?c.prodQueue:[];
+      const incoming=isMine?camp.marching.filter(m=>m.toId===c.id&&m.owner!==camp.faction&&!m.friendly):[];   // ★ v1.4.4 침공 중 적 행군
+      const intMarch=incoming.find(isInterceptableMarch);
+      const incomingHtml=incoming.length?`<div class="cp-alert">🚨 ${incoming.map(m=>`<b style="color:${FACTIONS[m.owner].hex}">${FACTIONS[m.owner].name}</b> ${totalTroops(m.army)}명 ${m.turnsLeft>0?m.turnsLeft+"턴 후 도착":"도착 임박"}`).join(" · ")}</div>${intMarch?`<button class="sm-btn red" id="cpIntercept">⚔ 야전 요격 — ${FACTIONS[intMarch.owner].name} 행군 격멸</button>`:""}`:"";
       const pqHtml=isMine&&pq.length?`<div class="prod-q"><div class="prod-q-title"><span>⚒ 생산 대기열</span><span>${pq.length}/${PROD_QUEUE_MAX} · 매 계절 1턴</span></div>${pq.map((it,i)=>`<div class="pq-row"><span class="pq-ico">${UNIT_TYPES[it.type].ico}</span><span class="pq-name">${UNIT_TYPES[it.type].name} ${it.men}명</span><span class="pq-turns">${it.turnsLeft}턴 남음</span><button class="pq-x" data-cp-qcancel="${i}" title="취소 · ${it.cost||0}금 100% 환불">✕</button><div class="pq-bar"><i style="width:${Math.round((1-it.turnsLeft/Math.max(1,it.turns))*100)}%"></i></div></div>`).join("")}</div>`:"";
       const adjPasses=camp.passes.filter(ps=>ps.a===c.id||ps.b===c.id);
       const passBtns=(isMine&&adjPasses.length)?`<div class="cp-row">${adjPasses.map(ps=>{const t=totalTroops(ps.army), enemy=ps.owner&&ps.owner!==camp.faction&&t>0, ours=ps.owner===camp.faction&&t>0; return `<button class="sm-btn ${enemy?"red":(ours?"":"gold")}" data-city-pass="${ps.id}">${enemy?"⚔":(ours?"🏔":"🙋")} ${ps.name}${t>0?" "+(ours?"주둔 ":"")+t+"명":""}</button>`;}).join("")}</div>`:"";
       p.innerHTML=`
         <div class="cp-head"><div><div class="cp-title">${c.name} <span style="font-size:10.5px;color:${f.hex}">(${f.name})</span></div><div class="cp-sub">${c.note} · 성벽 Lv.${c.wall}${acted?` · <span style="color:#ffb37a;font-weight:900">✅ 이번 계절 출진 완료</span>`:""}</div></div><button class="mini-btn" id="cpClose" style="width:24px;height:24px">×</button></div>
         <div class="garrison-grid"><div class="g-box">🔱 창<b>${c.army.spear}</b></div><div class="g-box">🛡️ 방<b>${c.army.shield}</b></div><div class="g-box">🏹 궁<b>${c.army.archer}</b></div><div class="g-box">🐎 기<b>${c.army.cav}</b></div></div>
+        ${incomingHtml}
         ${pqHtml}
         ${isMine?`<div class="cp-row"><button class="sm-btn gold" id="cpRecruit">병력 생산${pq.length?` (${pq.length}/${PROD_QUEUE_MAX})`:""}</button><button class="sm-btn" id="cpWallUp">성벽 증축 (${c.wall>=3?"최대":wallUpgradeCost(c)+"금"})</button></div><button class="sm-btn red" id="cpMarch" ${acted?"disabled":""}>${acted?"✅ 이번 계절 출진 완료 (다음 계절 가능)":"인접 거점 출진"}</button>`:`<div style="font-size:10px;color:#ffdca0">인접 아군 거점에서 [출진]하세요.</div>`}
         ${passBtns}`;
@@ -3173,6 +3569,7 @@
         document.getElementById("cpRecruit").onclick=()=>openRecruitModal(c);
         document.getElementById("cpWallUp").onclick=()=>{if(c.wall>=3)return;const cost=wallUpgradeCost(c);if(camp.gold<cost)return showToast("금화 부족");camp.gold-=cost;c.wall++;saveCampaign();updateMapHud();drawMap();renderCityPanel();showToast(`성벽 Lv.${c.wall} 증축! (−${cost}금${policy().industry?" · 공업 할인":""})`);};
         document.getElementById("cpMarch").onclick=()=>{if(!cityCanAct(c))return showToast(`⛔ ${c.name} — 이번 계절에 이미 출진·이동한 거점입니다`);if(totalTroops(c.army)<15)return showToast("병력 부족");mapActionMode="move_from";moveFromId=c.id;drawMap();showToast("노란 점선 거점을 클릭하세요!");};
+        const cpInt=document.getElementById("cpIntercept"); if(cpInt) cpInt.onclick=()=>{ const mm=intMarch&&camp.marching.find(x=>x.id===intMarch.id); if(mm) openInterceptModal(mm.id); };
         p.querySelectorAll("[data-cp-qcancel]").forEach(b=>b.onclick=()=>{const res=queueCancel(c, Number(b.dataset.cpQcancel)); if(!res.ok)return; saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); showToast(`↩ 생산 취소 — ${UNIT_TYPES[res.item.type].name} ${res.item.men}명 · ${res.refund}금 환불`);});
       }
       if(bulkProdOpen) renderBulkProdPanel();   // ★ v1.4.3 선택 변경 시 일괄 생산 포커스 갱신
@@ -3330,7 +3727,7 @@
             ARMY_KINDS.forEach(k => src.army[k] -= army[k]);
             markCityActed(src);
             camp.marchSeq = (camp.marchSeq || 0) + 1;
-            camp.marching.push({ id: "m" + camp.marchSeq, fromId: src.id, toId: dst.id, owner: camp.faction, army, friendly: true, kind: "reinforce", turnsLeft: fTurns });
+            camp.marching.push({ id: "m" + camp.marchSeq, fromId: src.id, toId: dst.id, owner: camp.faction, army, friendly: true, kind: "reinforce", turnsLeft: fTurns, totalTurns: fTurns });   // ★ v1.4.4 totalTurns = 진행률 기준
             saveCampaign(); closeModal(); updateMapHud(); drawMap(); renderCityPanel();
             return showToast(`🚩 ${src.name} → ${dst.name} 지원 행군 출발 (${totNow}명 · ${fTurns}턴 후 합류)`);
           }
@@ -3343,7 +3740,7 @@
             const rTurns = marchTurnsFor(src, dst, { gear: "ram" });   // ★ v1.4.3 거리·해로 + 공성무기 1턴
             camp.gold -= rc; camp.marchSeq = (camp.marchSeq || 0) + 1;
             markCityActed(src);
-            camp.marching.push({ id: "m" + camp.marchSeq, fromId: src.id, toId: dst.id, owner: camp.faction, army, siegeGear: "ram", turnsLeft: rTurns, kind: "siege" });
+            camp.marching.push({ id: "m" + camp.marchSeq, fromId: src.id, toId: dst.id, owner: camp.faction, army, siegeGear: "ram", turnsLeft: rTurns, totalTurns: rTurns, kind: "siege" });
             saveCampaign(); closeModal(); updateMapHud(); drawMap(); renderCityPanel();
             return showToast(`🪵 ${src.name} → ${dst.name} 공성무기 행군 개시 · ${rTurns}턴 후 도착 (${totNow}명)`);
           }
@@ -3810,7 +4207,7 @@
           const pass = camp.passes.find(p => ((p.a === pick.from.id && p.b === pick.to.id) || (p.a === pick.to.id && p.b === pick.from.id)) && totalTroops(p.army) > 0 && p.owner && getRelation(p.owner, f) !== "alliance" && getRelation(p.owner, f) !== "friendly");
           camp.marchSeq = (camp.marchSeq || 0) + 1;
           const gear = pick.to.wall >= 2 ? (Math.random() < 0.6 ? "ram" : null) : (Math.random() < 0.4 ? "ram" : null);
-          camp.marching.push({ id: "m" + camp.marchSeq, fromId: pick.from.id, toId: pick.to.id, owner: f, army, siegeGear: gear, turnsLeft: 1, viaPassId: pass ? pass.id : null });
+          camp.marching.push({ id: "m" + camp.marchSeq, fromId: pick.from.id, toId: pick.to.id, owner: f, army, siegeGear: gear, turnsLeft: 1, totalTurns: 1, viaPassId: pass ? pass.id : null });
           usedFrom.add(pick.from.id);
           dispatched++;
           const tnote = `${FACTIONS[f].name} ${pick.from.name}→${pick.to.name} 출병 (${totalTroops(army)}명)`;
@@ -3853,7 +4250,7 @@
           for (const k of ARMY_KINDS) pick.from.army[k] -= army[k];
           camp.marchSeq = (camp.marchSeq || 0) + 1;
           const gear = pick.to.wall >= 2 ? (Math.random() < 0.7 ? "ram" : null) : (Math.random() < 0.45 ? "ram" : null);
-          camp.marching.push({ id: "m" + camp.marchSeq, fromId: pick.from.id, toId: pick.to.id, owner: f, army, siegeGear: gear, turnsLeft: 1, viaPassId: pick.pass ? pick.pass.id : null, provoked: true });
+          camp.marching.push({ id: "m" + camp.marchSeq, fromId: pick.from.id, toId: pick.to.id, owner: f, army, siegeGear: gear, turnsLeft: 1, totalTurns: 1, viaPassId: pick.pass ? pick.pass.id : null, provoked: true });
           const tnote = `😤 도발에 격분한 ${FACTIONS[f].name} ${pick.from.name}→${pick.to.name} 출병 (${totalTroops(army)}명)`;
           notes.push(tnote); diploLog(`${stamp} · ⚔ ${tnote}`);
         }
@@ -6025,6 +6422,36 @@
           saveCampaign();
           openModal(`<h2>${win?"🏔 길목 방어 성공!":"💥 길목 돌파"}</h2><p>${pass?pass.name:""} · 시간 ${Math.floor(battleTime)}초 · 남은 아군 ${totalTroops(remAlly)}명</p><button class="cta" id="mB">지도로</button>`);
           document.getElementById("mB").onclick=()=>{closeModal();activeBattleMeta=null;openMapView();processPendingDefenses();};
+        } else if(meta.intercept){
+          // ★ v1.4.4 실시간 3D 야전 요격 결산 — 승리: 적 행군 격멸·아군 귀환 / 패배: 적 행군 감축·행군 계속
+          const src=camp.cities.find(c=>c.id===meta.srcId), dst=camp.cities.find(c=>c.id===meta.dstId);
+          const m=camp.marching.find(x=>x.id===meta.marchId);
+          const remAlly=survivingMen("ally"), remEnemy=survivingMen("enemy");
+          const stamp=`${camp.year}년 ${SEASONS[camp.seasonIdx]}`;
+          let title, text;
+          if(win){
+            if(m) camp.marching=camp.marching.filter(x=>x.id!==meta.marchId);
+            const surv=totalTroops(remAlly)>0?remAlly:scaleArmy(meta.sortieArmy,0.25);
+            if(src) ARMY_KINDS.forEach(k=>{ src.army[k]=(src.army[k]||0)+(surv[k]||0); });
+            camp.order=Math.min(100,camp.order+3);
+            diploLog(`${stamp} · ⚔ ${dst?dst.name:""}에서 적 행군 요격 승리!`);
+            title="⚔ 야전 요격 승리!";
+            text=`${FACTIONS[meta.enemyOwner].name} 행군 격멸 · ${dst?dst.name:""} 공성 위협 차단! 아군 ${totalTroops(surv)}명 ${src?src.name:""} 귀환 · 민심 +3 · 이번 계절 행동 완료`;
+          } else {
+            let left=0;
+            if(m){
+              const rem=totalTroops(remEnemy)>0?remEnemy:_qbScale(meta.atkArmy,0.3);
+              if(totalTroops(rem)<=0) camp.marching=camp.marching.filter(x=>x.id!==meta.marchId); else { m.army=rem; left=totalTroops(m.army); }
+            }
+            let back=0; if(src) ARMY_KINDS.forEach(k=>{ const b=Math.round((meta.sortieArmy[k]||0)*0.2); src.army[k]=(src.army[k]||0)+b; back+=b; });
+            diploLog(`${stamp} · ⚔ ${dst?dst.name:""} 야전 요격 패배 — 적 행군 잔존 ${left}명`);
+            title="야전 요격 후퇴";
+            text=left>0?`${FACTIONS[meta.enemyOwner].name} 행군 잔존 ${left}명 — 행군 계속 · 잔병 ${back}명 ${src?src.name:""} 귀환`:`적 행군을 궤멸시켰으나 아군도 큰 피해를 입었습니다 · 잔병 ${back}명 ${src?src.name:""} 귀환`;
+          }
+          cleanupExtinctFactions();
+          saveCampaign();
+          openModal(`<h2>${title}</h2><p>${text}<br/>시간 ${Math.floor(battleTime)}초 · 피해 ${Math.round(totalDmgDealt)} · 남은 아군 ${totalTroops(remAlly)}명</p><button class="cta" id="mB">지도로</button>`);
+          document.getElementById("mB").onclick=()=>{closeModal();activeBattleMeta=null;openMapView();processPendingDefenses();};
         } else if(meta.passSortie){
           const srcPass=camp.passes.find(p=>p.id===meta.passId);
           const remAlly=survivingMen("ally"), remEnemy=survivingMen("enemy");
@@ -7352,7 +7779,7 @@
               const target = scCity("ansi").owner === "goguryeo" ? "ansi" : "guknae";
               const from = scCity("yodong").owner === "tang" ? "yodong" : "yeongju";
               const atk = { spear: 70, shield: 65, archer: 45, cav: 35 };
-              camp.marchSeq++; camp.marching.push({ id: "m" + camp.marchSeq, fromId: from, toId: target, owner: "tang", army: atk, siegeGear: "ram", kind: "siege", turnsLeft: 0, ready: true });
+              camp.marchSeq++; camp.marching.push({ id: "m" + camp.marchSeq, fromId: from, toId: target, owner: "tang", army: atk, siegeGear: "ram", kind: "siege", turnsLeft: 0, totalTurns: 1, ready: true });
               scLog("당 태종의 대군이 요동을 넘어 안시성으로 향합니다!");
               return { target, from, atk, marchId: "m" + camp.marchSeq };
             },
@@ -7469,7 +7896,7 @@
             before() {
               const from = scCity("daeya").owner === "silla" ? "daeya" : (scCity("sangju").owner === "silla" ? "sangju" : "hansan");
               const atk = { spear: 60, shield: 55, archer: 45, cav: 35 };
-              camp.marchSeq++; camp.marching.push({ id: "m" + camp.marchSeq, fromId: from, toId: "sabi", owner: "silla", army: atk, siegeGear: "ram", kind: "siege", turnsLeft: 0, ready: true });
+              camp.marchSeq++; camp.marching.push({ id: "m" + camp.marchSeq, fromId: from, toId: "sabi", owner: "silla", army: atk, siegeGear: "ram", kind: "siege", turnsLeft: 0, totalTurns: 1, ready: true });
               scLog("나당연합군이 황산벌을 넘어 사비성으로 향합니다!");
               return { from, atk, marchId: "m" + camp.marchSeq };
             },
@@ -8314,7 +8741,16 @@
         canvasHash() { try { const d = mctx.getImageData(0, 0, mapCanvas.width, mapCanvas.height).data; let h = 2166136261; for (let i = 0; i < d.length; i += 97) { h ^= d[i]; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); } catch (e) { return "err:" + e.message; } },
         canvasCorners() { try { const w = mapCanvas.width, h = mapCanvas.height; const pts = [[0.02, 0.02], [0.98, 0.02], [0.02, 0.98], [0.98, 0.98], [0.5, 0.5], [0.75, 0.3]]; return pts.map(q => { const d = mctx.getImageData(Math.floor(w * q[0]), Math.floor(h * q[1]), 1, 1).data; return [d[0], d[1], d[2]]; }); } catch (e) { return null; } },
         forceRedraw() { ensureMapCanvasFrame(); drawMap(); return true; },
-        addMarch(owner, fromId, toId, n, turnsLeft, gear) { if (!camp) return null; camp.marchSeq = (camp.marchSeq || 0) + 1; const army = { spear: Math.round((n || 50) * 0.4), shield: Math.round((n || 50) * 0.3), archer: Math.round((n || 50) * 0.2), cav: Math.round((n || 50) * 0.1) }; camp.marching.push({ id: "m" + camp.marchSeq, fromId, toId, owner, army, siegeGear: gear || "ram", turnsLeft: turnsLeft || 0, ready: (turnsLeft || 0) <= 0 }); drawMap(); return camp.marchSeq; },
+        addMarch(owner, fromId, toId, n, turnsLeft, gear, totalTurns, opts) {
+          if (!camp) return null; camp.marchSeq = (camp.marchSeq || 0) + 1;
+          const army = (opts && opts.army) ? Object.assign({ spear: 0, shield: 0, archer: 0, cav: 0 }, opts.army) : { spear: Math.round((n || 50) * 0.4), shield: Math.round((n || 50) * 0.3), archer: Math.round((n || 50) * 0.2), cav: Math.round((n || 50) * 0.1) };
+          const tl = turnsLeft || 0, tt = totalTurns === undefined ? Math.max(1, tl) : totalTurns;
+          const obj = { id: "m" + camp.marchSeq, fromId, toId, owner, army, siegeGear: gear || "ram", turnsLeft: tl, ready: tl <= 0 };
+          if (tt !== null) obj.totalTurns = tt;
+          if (opts && opts.viaPassId) obj.viaPassId = opts.viaPassId;
+          if (opts && opts.friendly) { obj.friendly = true; obj.kind = opts.kind || "reinforce"; }
+          camp.marching.push(obj); saveCampaign(); drawMap(); return camp.marchSeq;
+        },
         clearMarch() { if (camp) { camp.marching = []; drawMap(); } return true; },
         tapMarch(key) { const g = lastMarchGroups[key]; if (!g) return null; showMarchDetail(g); const mc = document.getElementById("modalCard"); return { open: document.getElementById("modalOverlay").classList.contains("open"), text: mc.textContent.slice(0, 400) }; },
         closeModal() { closeModal(); return true; },
@@ -8434,6 +8870,31 @@
         bulkOrder(cityId, type) { const res = bulkOrder(type, cityId); if (!res) return null; return res.ok ? { ok: true, cost: res.cost, gold: Math.floor(camp.gold), queue: (camp.cities.find(c => c.id === cityId) || {}).prodQueue } : { ok: false, msg: res.msg }; },
         bulkCancel(cityId, idx) { const res = bulkCancel(cityId, idx); if (!res) return null; return res.ok ? { ok: true, refund: res.refund, gold: Math.floor(camp.gold) } : { ok: false }; },
         bulkInfo() { const el = document.getElementById("bulkPanel"), list = document.getElementById("bulkList"); const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), scrollH: e.scrollHeight, clientH: e.clientHeight, scrollTop: Math.round(e.scrollTop) }; }; const f = bulkFocusCity(); return { open: bulkProdOpen, filter: bulkProdFilter, focusId: f ? f.id : null, panel: r(el), list: r(list), gold: document.getElementById("bulkGold") ? document.getElementById("bulkGold").textContent : null, rows: list ? [...list.querySelectorAll(".bulk-row")].map(x => ({ id: x.dataset.bulkRow, name: (x.querySelector(".bulk-name") || {}).textContent ? x.querySelector(".bulk-name").textContent.trim() : "", q: x.querySelector(".bulk-qc") ? x.querySelector(".bulk-qc").textContent.trim() : "", btns: x.querySelectorAll(".bq-btn").length, chips: x.querySelectorAll(".bq-chip").length, disabledBtns: [...x.querySelectorAll(".bq-btn")].filter(b => b.disabled).length, focus: x.classList.contains("focus") })) : [], tabs: [...document.querySelectorAll("#bulkTabs .bulk-tab")].map(b => ({ f: b.dataset.bf, active: b.classList.contains("active") })) }; },
+        // ★ v1.4.4 검증 훅: 행군 모션(위치·진행률·요격 가능) · 야전 요격 · 프레임 변화 실측
+        marchAnimInfo() {
+          return { mapAnimT: Math.round(mapAnimT * 1000) / 1000, frames: mapAnimFrames, loop: !!mapAnimRaf, W, H, DPR,
+            groups: Object.keys(lastMarchGroups).map(k => { const g = lastMarchGroups[k], m0 = g.armies[0]; return { key: k, owner: g.owner, toId: g.toId, sea: g.sea, friendly: g.friendly, count: g.count, troops: g.troops, turnsLeft: g.turnsLeft, totalTurns: m0 ? marchTotalTurns(m0) : null, progress: g.progress, pRaw: m0 ? Math.round(marchProgressRaw(m0) * 100) / 100 : null, sx: Math.round(g.screen.sx * 10) / 10, sy: Math.round(g.screen.sy * 10) / 10, s: Math.round(g.screen.s * 10) / 10, ang: Math.round(g.ang * 1000) / 1000, intercept: !!g.intercept, armies: g.armies.map(m => ({ id: m.id, fromId: m.fromId, toId: m.toId, owner: m.owner, turnsLeft: m.turnsLeft, totalTurns: marchTotalTurns(m), hasTotalTurns: m.totalTurns !== undefined, army: totalTroops(m.army), ready: !!m.ready })) }; }) };
+        },
+        snapRegion(key, sx, sy, w, h) { try { const x = Math.max(0, Math.round(sx)), y = Math.max(0, Math.round(sy)), ww = Math.max(1, Math.min(mapCanvas.width - x, Math.round(w))), hh = Math.max(1, Math.min(mapCanvas.height - y, Math.round(h))); this._snaps = this._snaps || {}; this._snaps[key] = { x, y, w: ww, h: hh, d: mctx.getImageData(x, y, ww, hh).data.slice() }; return { x, y, w: ww, h: hh }; } catch (e) { return { err: String(e) }; } },
+        diffRegion(key) { const s0 = this._snaps && this._snaps[key]; if (!s0) return null; try { const d = mctx.getImageData(s0.x, s0.y, s0.w, s0.h).data; let diff = 0, n = 0; for (let i = 0; i < d.length; i += 4) { const a = d[i] + d[i + 1] + d[i + 2], b = s0.d[i] + s0.d[i + 1] + s0.d[i + 2]; if (Math.abs(a - b) > 24) n++; diff += Math.abs(a - b); } return { pixels: s0.w * s0.h, changed: n, changedPct: Math.round(n / (s0.w * s0.h) * 1000) / 10, meanAbs: Math.round(diff / (s0.w * s0.h) * 10) / 10 }; } catch (e) { return { err: String(e) }; } },
+        marchRaw() { return camp ? camp.marching.map(m => JSON.parse(JSON.stringify({ id: m.id, fromId: m.fromId, toId: m.toId, owner: m.owner, friendly: !!m.friendly, kind: m.kind || "attack", turnsLeft: m.turnsLeft, totalTurns: m.totalTurns, ready: !!m.ready, army: m.army, troops: totalTroops(m.army), viaPassId: m.viaPassId || null }))) : []; },
+        setMarch(id, patch) { const m = camp && camp.marching.find(x => x.id === id); if (!m) return null; Object.assign(m, patch || {}); saveCampaign(); updateMapHud(); drawMap(); return JSON.parse(JSON.stringify({ id: m.id, turnsLeft: m.turnsLeft, totalTurns: m.totalTurns, ready: !!m.ready, owner: m.owner, troops: totalTroops(m.army) })); },
+        delMarchField(id, f) { const m = camp && camp.marching.find(x => x.id === id); if (!m) return false; delete m[f]; return true; },
+        setTotalTurns(id, n) { const m = camp && camp.marching.find(x => x.id === id); if (!m) return false; m.totalTurns = n; return true; },
+        interceptInfo(marchId) { const m = camp && camp.marching.find(x => x.id === marchId); if (!m) return null; const dst = camp.cities.find(c => c.id === m.toId); const st = interceptStagingCities(m).map(c => { const e = interceptEligibility(c); return { id: c.id, name: c.name, troops: totalTroops(c.army), ok: e.ok, reason: e.reason || null, acted: c.actedStamp === seasonStamp(), isDst: !!(dst && c.id === dst.id) }; }); return { marchId, interceptable: isInterceptableMarch(m), dst: dst ? dst.id : null, dstOwner: dst ? dst.owner : null, stations: st, ready: !!m.ready, turnsLeft: m.turnsLeft }; },
+        openIntercept(marchId) { closeModal(); openInterceptModal(marchId); const open = document.getElementById("modalOverlay").classList.contains("open"); const mc = document.getElementById("modalCard"); return { open, text: open && mc ? mc.textContent.replace(/\s+/g, " ").trim().slice(0, 600) : "", stations: open ? [...mc.querySelectorAll("[data-ic]")].map(b => ({ id: b.dataset.ic, picked: b.classList.contains("picked"), disabled: !!b.disabled, text: b.textContent.trim() })) : [], quick: !!(open && mc.querySelector("#iQuick") && !mc.querySelector("#iQuick").disabled), btns: open ? [...mc.querySelectorAll("button")].map(b => ({ id: b.id || null, text: b.textContent.trim().slice(0, 40), disabled: !!b.disabled })) : [], card: (() => { const b = mc.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), scrollH: mc.scrollHeight, clientH: mc.clientHeight }; })() }; },
+        interceptQuick(marchId, cityId, army) { return doInterceptQuick(marchId, cityId, army); },
+        intercept3d(marchId, cityId, army) {
+          const res = startInterceptBattle(marchId, cityId, army);
+          return { ok: res.ok, msg: res.msg || null, terrain: activeBattle ? (activeBattle.terrain ? activeBattle.terrain.id : null) : null, mode: activeBattle ? activeBattle.mode : null, isSiege: isSiege(), title: activeBattle ? activeBattle.title : null, meta: activeBattleMeta ? { intercept: !!activeBattleMeta.intercept, marchId: activeBattleMeta.marchId, srcId: activeBattleMeta.srcId, dstId: activeBattleMeta.dstId, enemyOwner: activeBattleMeta.enemyOwner } : null, appMode, allySquads: squads.filter(s => s.team === "ally").length, enemySquads: squads.filter(s => s.team === "enemy").length, terrainBadge: (document.getElementById("terrainBadge") || {}).textContent || "", gate: !!gate };
+        },
+        cityArmy(id) { const c = camp && camp.cities.find(x => x.id === id); return c ? { spear: c.army.spear, shield: c.army.shield, archer: c.army.archer, cav: c.army.cav, total: totalTroops(c.army), acted: c.actedStamp === seasonStamp(), actedStamp: c.actedStamp } : null; },
+        diploLogTail(n) { return camp ? (camp.diploLog || []).slice(-(n || 5)) : []; },
+        alertInfo() { return lastMapAlerts.map(a => ({ cityId: a.cityId, kind: a.kind, text: a.text })); },
+        cityPanelInfo() { const p = document.getElementById("cityPanel"); if (!p) return null; const b = p.getBoundingClientRect(); return { hidden: p.classList.contains("hidden"), x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), scrollH: p.scrollHeight, clientH: p.clientHeight, alert: (p.querySelector(".cp-alert") || {}).textContent || "", hasIntercept: !!p.querySelector("#cpIntercept"), text: p.textContent.replace(/\s+/g, " ").trim().slice(0, 260) }; },
+        selectMarchKey(key) { const g = lastMarchGroups[key]; if (!g) return null; showMarchDetail(g); const mc = document.getElementById("modalCard"); return { open: document.getElementById("modalOverlay").classList.contains("open"), text: mc.textContent.replace(/\s+/g, " ").trim().slice(0, 500), hasIntercept: !!mc.querySelector("#mIntercept") }; },
+        clickById(id) { const b = document.getElementById(id); if (!b) return { clicked: false }; const dis = !!b.disabled; b.click(); return { clicked: true, disabled: dis }; },
+        tapMarchKey(key) { return this.selectMarchKey(key); },
         debugKey(key) { document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); return true; }
       };
     }
