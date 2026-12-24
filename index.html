@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.4" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.4.1" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.4 (확장 전장·패주병 재집결·생산 대기열·항복 권고·인트로 개편)</title>
+  <title>삼국결전 3D · v1.4.1 (성벽 양끝·절벽 마감 핫픽스)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -701,8 +701,8 @@
         <div class="title-brand">
           <div class="intro-seal">三國<br/>決戰</div>
           <div>
-            <h1>삼국결전 3D <span class="ver">v1.4</span></h1>
-            <div class="sub">7세기 삼국쟁패 · 확장 전장(1.45×) · 패주병 재집결 · 병력 생산 대기열 · 외교 항복 권고</div>
+            <h1>삼국결전 3D <span class="ver">v1.4.1</span></h1>
+            <div class="sub">7세기 삼국쟁패 · 확장 전장(1.45×) · 성벽 양끝 절벽·각루 마감 · 패주병 재집결 · 생산 대기열 · 항복 권고</div>
           </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -939,6 +939,7 @@
     const BS = 1.45, BFX = 32 * BS, BFZ = 21 * BS;
     const CAM_MIN_DIST = 14, CAM_MAX_DIST = 120, CAM_HOME = { tx: 0, tz: 0, yaw: 0.42, pitch: 0.60, dist: 78 };
     const PREP_TIME = 2.5;   // ★ v1.4 개전 전 배치·준비 시간(초) — 이 동안 양군 모두 제자리에서 진형 정비, 이동·공격·AI 명령 없음
+    const WALL_ZONE_Z = 15.3;   // ★ v1.4.1 성벽 위 전투·사다리·등반 중앙 구역(±). 연장된 성벽(±(BFZ+2)) 바깥 구간은 통과 불가 장벽
     let prepLeft = 0;
 
     // ================= Three.js 렌더러 & 조명 =================
@@ -3720,6 +3721,7 @@
     let cam = { tx: 0, tz: 0, yaw: 0.55, pitch: 0.58, dist: 46 }, camTarget = { ...cam };
     let battleRunning = false, paused = false, gameSpeed = 1, battleTime = 0, aiTimer = 0, totalDmgDealt = 0, animT = 0, gateAiCd = 0;
     let banners = [], waterMats = [], braziers = [], gateFx = null, atmo = null;
+    let siegeGeoInfo = null;   // ★ v1.4.1 공성 성벽·절벽 빌드 정보 (debug 검증 훅용)
 
     // ★ v1.2 전투 박진감: 카메라 셰이크 · 전황 콜아웃 · 사기/패주 · 기병 돌격 · 전장 흔적 · AI 지휘 박자
     let shakeT = 0, shakeDur = 0.3, shakeAmp = 0;
@@ -3879,7 +3881,7 @@
     function interiorSign() { return activeBattle && activeBattle.siegeSide === "defend" ? -1 : 1; }
     function isInteriorPoint(x) { if (!isSiege()) return false; const wx = wallXPos(); return interiorSign() > 0 ? x > wx + 2.5 : x < wx - 2.5; }
     function gateOpenNow() { return !!(gate && (gate.open || gate.broken || gate.hp <= 0)); }
-    function nearestWallZ(z) { const a = Math.abs(z); if (a < 3.4) return (z >= 0 ? 1 : -1) * 3.8; return Math.max(-15.3, Math.min(15.3, z)); }
+    function nearestWallZ(z) { const a = Math.abs(z); if (a < 3.4) return (z >= 0 ? 1 : -1) * 3.8; return Math.max(-WALL_ZONE_Z, Math.min(WALL_ZONE_Z, z)); }
     function isInfantryType(t) { return t === "spear" || t === "shield" || t === "archer"; }
     function isDefenderAI(sq) { return sq && sq.team === "enemy" && isDefenderSide(sq.team); }
 
@@ -3941,7 +3943,7 @@
       const wx = wallXPos(), sign = interiorSign();
       list.forEach((sq, i) => {
         const lz = nearestWallZ(sq.z);
-        const inZ = Math.max(-15.2, Math.min(15.2, lz + (i - (list.length - 1) / 2) * 2.4));
+        const inZ = Math.max(-(WALL_ZONE_Z - 0.1), Math.min(WALL_ZONE_Z - 0.1, lz + (i - (list.length - 1) / 2) * 2.4));
         sq.afterClimb = { x: wx + sign * 5.4, z: inZ };
         sq.moveOrder = true; sq.targetX = wx + sign * 3.0; sq.targetZ = lz + (i % 2 ? 1.2 : -1.2); sq.targetEnemyId = null;
       });
@@ -4348,7 +4350,7 @@
 
     function buildLowPolyWorld() {
       clearGroup(worldGroup); clearGroup(fxGroup);
-      banners = []; waterMats = []; gateMesh = null; braziers = []; gateFx = null; atmo = null;
+      banners = []; waterMats = []; gateMesh = null; braziers = []; gateFx = null; atmo = null; siegeGeoInfo = null;
       // 절차적 텍스처 (한 번 만들어 재사용)
       const stoneMap = makeTex("stone", 256, (g, S) => drawStoneTex(g, S, false, false), true, 2, 1.5);
       const stoneBump = makeTex("stoneBump", 256, (g, S) => drawStoneTex(g, S, false, true), false, 2, 1.5);
@@ -4481,25 +4483,46 @@
         const ironMat = new THREE.MeshStandardMaterial({ color: 0x343b46, roughness: 0.55, metalness: 0.55 });
         const topStoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.08, color: 0x9d968a, roughness: 0.95 });
 
-        // 북/남 성벽 본체 + 여장 + 안쪽 낮은 흉벽
-        for (const [zc, len] of [[-9.7, 13.6], [9.7, 13.6]]) {
-          const wMesh = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.6, len), stoneMat);
+        // ★ v1.4.1: 성벽을 확장 전장 양끝(-BFZ-2 ~ +BFZ+2)까지 빈틈없이 연장 — v1.4의 '투명 벽' 시각-충돌 불일치 해소
+        const WALL_END = BFZ + 2, WALL_GATE_HALF = 2.9, WALL_SIDE_LEN = WALL_END - WALL_GATE_HALF, WALL_SIDE_ZC = (WALL_END + WALL_GATE_HALF) / 2;
+        const REF_WALL_LEN = 13.6;   // v1.3까지의 성벽 한 구간 길이 — 석재 텍스처 밀도 기준
+        // BoxGeometry 면 순서(+x,-x,+y,-y,+z,-z · 면당 4정점): ±x 면은 u=z, ±y 면은 v=z → 길이 비율만큼 UV를 늘려 잡아늘여짐 방지
+        const wallBox = (w2, h2, len2) => {
+          const g2 = new THREE.BoxGeometry(w2, h2, len2), uv = g2.attributes.uv, f2 = len2 / REF_WALL_LEN;
+          for (let i = 0; i < uv.count; i++) {
+            const face = Math.floor(i / 4) % 6;
+            if (face === 0 || face === 1) uv.setX(i, uv.getX(i) * f2);
+            else if (face === 2 || face === 3) uv.setY(i, uv.getY(i) * f2);
+          }
+          uv.needsUpdate = true; return g2;
+        };
+        const merlonPts = [], merlonCapPts = [];
+        // 북/남 성벽 본체 + 여장 + 안쪽 낮은 흉벽 (성문 개구부 ±2.9 바깥 → 전장 끝 ±(BFZ+2))
+        for (const zside of [-1, 1]) {
+          const zc = zside * WALL_SIDE_ZC, len = WALL_SIDE_LEN;
+          const wMesh = new THREE.Mesh(wallBox(2.6, 3.6, len), stoneMat);
           wMesh.position.set(wx, 1.7, zc); wMesh.castShadow = true; wMesh.receiveShadow = true; worldGroup.add(wMesh);
-          const walk = new THREE.Mesh(new THREE.BoxGeometry(2.32, 0.10, len - 0.3), topStoneMat);
+          const walk = new THREE.Mesh(wallBox(2.32, 0.10, len - 0.3), topStoneMat);
           walk.position.set(wx, 3.62, zc); walk.receiveShadow = true; worldGroup.add(walk);
-          // ★ v1.1 안쪽 흉벽을 안쪽 계단 입구(±11.6)에서 끊어 계단 통로를 만든다
+          // ★ v1.1 안쪽 흉벽을 안쪽 계단 입구(±11.6)에서 끊어 계단 통로를 만든다 (★ v1.4.1: 연장 구간 끝까지 이어서)
           const zA = zc - len / 2 + 0.25, zB = zc + len / 2 - 0.25;
           for (const [s0, s1] of [[zA, -12.7], [-10.5, 10.5], [12.7, zB]]) {
             const a = Math.max(zA, s0), b = Math.min(zB, s1); if (b - a < 0.4) continue;
-            const innerWall = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.42, b - a), stoneMat);
-            innerWall.position.set(wx + sign * 1.05, 3.62, (a + b) / 2); innerWall.castShadow = true; worldGroup.add(innerWall);
+            const innerWall = new THREE.Mesh(wallBox(0.30, 0.42, b - a), stoneMat);
+            innerWall.position.set(wx + sign * 1.05, 3.62, (a + b) / 2); innerWall.castShadow = true; innerWall.receiveShadow = true; worldGroup.add(innerWall);
           }
-          for (let mz = zc - len/2 + 0.65; mz <= zc + len/2 - 0.65; mz += 1.32) {
-            const c = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.74, 0.78), merMat);
-            c.position.set(wx - sign * 1.04, 3.86, mz); c.castShadow = true; c.receiveShadow = true; worldGroup.add(c);
-            const cap = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.08, 0.88), merMat);
-            cap.position.set(wx - sign * 1.04, 4.27, mz); cap.castShadow = true; worldGroup.add(cap);
+          // ★ v1.4.1 여장(성가퀴) — 연장 구간 전체에 1.32 간격, InstancedMesh 2드로우콜로 병합
+          for (let mz = zc - len / 2 + 0.65; mz <= zc + len / 2 - 0.65; mz += 1.32) {
+            merlonPts.push([wx - sign * 1.04, 3.86, mz]);
+            merlonCapPts.push([wx - sign * 1.04, 4.27, mz]);
           }
+        }
+        {
+          const mBody = instanced(worldGroup, new THREE.BoxGeometry(0.56, 0.74, 0.78), merMat, merlonPts, true);
+          if (mBody) mBody.receiveShadow = true;
+          const mCap = instanced(worldGroup, new THREE.BoxGeometry(0.66, 0.08, 0.88), merMat, merlonCapPts, true);
+          if (mCap) mCap.receiveShadow = true;
+          siegeGeoInfo = { wallEnd: WALL_END, gateHalf: WALL_GATE_HALF, sideLen: WALL_SIDE_LEN, sideZc: WALL_SIDE_ZC, merlons: merlonPts.length, cliffRocks: 0, cornerTowerZ: WALL_END - 1.45 };
         }
         // ★ v1.1 안쪽 계단(등강로): 성벽 위에서 안쪽 지면까지 벽면을 따라 내려가는 돌계단 + 난간
         const STAIR_W = 1.9, STAIR_TOP = 3.62;
@@ -4554,6 +4577,75 @@
           addCurvedRoof(wx, 6.52, tz, 2.75, 1.65, worldGroup, roofDarkMat);
           addBanner(defFk, wx, 7.25, tz, worldGroup, tz * 0.1);
         }
+        // ★ v1.4.1: 성벽 양끝 각루(모서리 망루) — 연장된 성벽이 바위 절벽에 닿는 끝을 굵직한 2층 망루로 마감
+        for (const zside of [-1, 1]) {
+          const tz = zside * siegeGeoInfo.cornerTowerZ;   // ±31.0 (성벽 끝 ±32.45 바로 안쪽)
+          const base = new THREE.Mesh(new THREE.BoxGeometry(4.4, 5.0, 4.4), stoneMat); base.position.set(wx, 2.5, tz); base.castShadow = true; base.receiveShadow = true; worldGroup.add(base);
+          const belt = new THREE.Mesh(new THREE.BoxGeometry(4.75, 0.32, 4.75), merMat); belt.position.set(wx, 5.0, tz); belt.castShadow = true; belt.receiveShadow = true; worldGroup.add(belt);
+          for (const qx of [-2.08, 2.08]) for (const qz of [-2.08, 2.08]) {
+            const q = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.56, 0.60), merMat); q.position.set(wx + qx, 5.44, tz + qz); q.castShadow = true; worldGroup.add(q);
+          }
+          const room = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.75, 3.0), woodMat); room.position.set(wx, 5.95, tz); room.castShadow = true; worldGroup.add(room);
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(3.15, 1.95, 4), roofMat); roof.rotation.y = Math.PI / 4; roof.position.set(wx, 7.85, tz); roof.castShadow = true; worldGroup.add(roof);
+          addCurvedRoof(wx, 7.87, tz, 3.15, 1.95, worldGroup, roofDarkMat);
+          addBanner(defFk, wx, 8.75, tz, worldGroup, tz * 0.1);
+        }
+        // ★ v1.4.1: 성벽 양끝(z=±BFZ 부근) 험준한 로우폴리 바위 절벽·능선 — 성벽이 산줄기에 닿아 우회 불가가 한눈에 보인다
+        {
+          const cliffA = new THREE.MeshStandardMaterial({ color: 0x8b8578, flatShading: true, roughness: 0.97, metalness: 0.0 });
+          const cliffB = new THREE.MeshStandardMaterial({ color: 0x6f6a5f, flatShading: true, roughness: 0.98, metalness: 0.0 });
+          const cliffC = new THREE.MeshStandardMaterial({ color: 0xa19a8b, flatShading: true, roughness: 0.95, metalness: 0.0 });
+          const gDode = new THREE.DodecahedronGeometry(1, 0), gIco = new THREE.IcosahedronGeometry(1, 0), gSpire = new THREE.ConeGeometry(1, 1, 6);
+          const rA = [], rB = [], rC = [];
+          let rs = 0;
+          const rr = (span, off) => { rs += 1; return seededRand(rs * 2.37 + off + 17.3) * span; };
+          // [x, y, z, rx, ry, rz, sx, sy, sz] 비균일 스케일 인스턴싱
+          const putRock = (arr, x, y, z, sx, sy, sz, ry, tilt) => { arr.push([x, y, z, tilt || 0, ry || 0, (tilt || 0) * 0.6, sx, sy, sz]); };
+          for (const zside of [-1, 1]) {
+            // ① 전면 바위 군락 — 각루 좌우로 성벽 양쪽(성 안·성 밖)을 가로막는다 (가장 안쪽 면 |z|≈29)
+            for (const dx of [-3.4, 3.4, -5.7, 5.7, -8.1, 8.1, -10.7, 10.7]) {
+              const adx = Math.abs(dx);
+              const zz = zside * (31.6 + rr(0.7, 3.1) + (adx > 8 ? 0.5 : 0));
+              const sx = 2.0 + rr(1.0, 5.2), sy = (3.0 + rr(1.3, 7.4)) * (adx > 9 ? 0.82 : 1), szz = 2.3 + rr(0.6, 9.8);
+              const x = wx + dx + (rr(1, 11.5) - 0.5) * 0.7;
+              putRock(rA, x, terrainHeight(x, Math.max(-BFZ, Math.min(BFZ, zz))) + sy * 0.42, zz, sx, sy, szz, rr(6.28, 13.2), (rr(1, 15.1) - 0.5) * 0.34);
+            }
+            // ② 상층 암봉 — 뒤쪽으로 겹겹이 솟아 산등성이 실루엣 (안쪽 면 |z|≈30)
+            for (const dx of [-4.4, 4.4, -6.9, 6.9, -9.7, 9.7, -12.8, 12.8]) {
+              const adx = Math.abs(dx), taper = Math.max(0.5, 1 - (adx - 4.4) * 0.055);
+              const zz = zside * (32.7 + rr(1.1, 21.7));
+              const sx = 2.4 + rr(0.9, 23.5), sy = (4.7 + rr(1.9, 25.4)) * taper, szz = 2.5 + rr(0.8, 27.8);
+              putRock(rB, wx + dx + (rr(1, 29.6) - 0.5) * 0.9, 1.0 + sy * 0.42, zz, sx, sy, szz, rr(6.28, 31.3), (rr(1, 33.1) - 0.5) * 0.28);
+            }
+            // ③ 각루 뒤 주봉 — 문루 지붕 위로 우뚝 솟는 산꼭대기
+            for (const dx of [-1.4, 1.4]) {
+              const zz = zside * (34.2 + rr(0.6, 41.2));
+              putRock(rB, wx + dx + (rr(1, 43.1) - 0.5) * 0.5, 5.4, zz, 3.0 + rr(0.7, 45.3), 6.2 + rr(1.4, 47.1), 3.0 + rr(0.7, 49.4), rr(6.28, 51.7), 0.1);
+            }
+            // ④ 양옆으로 이어지는 낮은 능선 — 멀어질수록 낮아지며 전장 끝을 병풍처럼 두른다
+            for (const s2 of [-1, 1]) for (let k = 0; k < 6; k++) {
+              const dx = s2 * (15.2 + k * 3.2 + rr(1.3, 61.1 + k));
+              const zz = zside * (32.6 + rr(1.0, 63.7 + k) + k * 0.15);
+              const sy = (2.9 + rr(1.5, 65.3 + k)) * (1 - k * 0.085);
+              putRock(k % 2 ? rA : rB, wx + dx, 0.4 + sy * 0.42, zz, 2.4 + rr(0.8, 67.1 + k), sy, 2.3 + rr(0.7, 69.3 + k), rr(6.28, 71.7 + k), (rr(1, 73.1 + k) - 0.5) * 0.3);
+            }
+            // ⑤ 가파른 바위 뾰족봉 — 상층 암봉 사이로 솟는 6각 첨봉
+            for (const [dx, zz0, hh] of [[-6.2, 32.2, 5.4], [6.6, 32.6, 4.8], [-10.4, 33.4, 4.2], [10.9, 33.0, 4.6]]) {
+              const h = hh + rr(1.2, 81.5);
+              putRock(rC, wx + dx + (rr(1, 83.3) - 0.5) * 0.6, 4.2 + h * 0.5, zside * zz0, 1.35 + rr(0.4, 85.1), h, 1.35 + rr(0.4, 87.2), rr(6.28, 89.4), 0);
+            }
+          }
+          const mkInst = (geo, mat, list) => {
+            if (!list.length) return;
+            const im = new THREE.InstancedMesh(geo, mat, list.length);
+            const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sv = new THREE.Vector3();
+            list.forEach((p, i) => { v.set(p[0], p[1], p[2]); e.set(p[3], p[4], p[5]); q.setFromEuler(e); sv.set(p[6], p[7], p[8]); m4.compose(v, q, sv); im.setMatrixAt(i, m4); });
+            im.instanceMatrix.needsUpdate = true; im.castShadow = true; im.receiveShadow = true; worldGroup.add(im);
+          };
+          mkInst(gDode, cliffA, rA); mkInst(gIco, cliffB, rB); mkInst(gSpire, cliffC, rC);
+          siegeGeoInfo.cliffRocks = rA.length + rB.length + rC.length;
+          siegeGeoInfo.cliffParts = { front: rA.length, crag: rB.length, spire: rC.length };
+        }
         // 공격군 진영 깃발 (성 밖)
         addBanner(atkFk, wx - sign * 24.0, terrainHeight(wx - sign * 24.0, 8.5), 8.5, worldGroup, 1.7);
 
@@ -4565,7 +4657,11 @@
           const spots = [
             [wx - sign * 1.78, 0, -2.95, 1.55], [wx - sign * 1.78, 0, 2.95, 1.55],
             [wx + sign * 0.15, 3.62, -3.3, 1.05], [wx + sign * 0.15, 3.62, 3.3, 1.05],
-            [wx + sign * 0.15, 3.62, -7.4, 1.05], [wx + sign * 0.15, 3.62, 7.4, 1.05]
+            [wx + sign * 0.15, 3.62, -7.4, 1.05], [wx + sign * 0.15, 3.62, 7.4, 1.05],
+            // ★ v1.4.1 연장 성벽 구간 화로 — 중간 망루(±15.6) 바깥 ~ 각루(±31.0) 앞까지
+            [wx + sign * 0.15, 3.62, -19.6, 1.05], [wx + sign * 0.15, 3.62, 19.6, 1.05],
+            [wx + sign * 0.15, 3.62, -24.4, 1.05], [wx + sign * 0.15, 3.62, 24.4, 1.05],
+            [wx + sign * 0.15, 3.62, -28.3, 1.05], [wx + sign * 0.15, 3.62, 28.3, 1.05]
           ];
           spots.forEach((sp, i) => {
             const bx = sp[0], by = sp[1], bz = sp[2], bh = sp[3];
@@ -5470,7 +5566,7 @@
               const wxE = wallXPos(), sgE = interiorSign();
               const zOff = ((e.id.charCodeAt(1) || 0) % 3 - 1) * 0.9;
               const wfE = squads.filter(o => o.team === "ally" && !o.dead && !o.routing && o.onWall).sort((a, b) => Math.abs(a.z - e.z) - Math.abs(b.z - e.z))[0];
-              const lz = wfE ? Math.max(-15.2, Math.min(15.2, wfE.z + zOff * 0.5)) : nearestWallZ(e.z + zOff);
+              const lz = wfE ? Math.max(-(WALL_ZONE_Z - 0.1), Math.min(WALL_ZONE_Z - 0.1, wfE.z + zOff * 0.5)) : nearestWallZ(e.z + zOff);
               const stageX = wxE - sgE * 4.2;
               const dWallE = Math.abs(e.x - wxE);
               if (dWallE <= 5.4) {
@@ -5847,7 +5943,7 @@
             else sq.rallyT = Math.min(RALLY_TIME, sq.rallyT + dt);
             if (sq.rallyT >= RALLY_TIME) { reconveneSquad(sq); continue; }
             if (sq.onWall) {
-              sq.x = wallXPos(); sq.z = Math.sign(sq.z || 1) * Math.min(15.2, Math.abs(sq.z) + t.speed * 1.15 * dt);
+              sq.x = wallXPos(); sq.z = Math.sign(sq.z || 1) * Math.min(WALL_ZONE_Z - 0.1, Math.abs(sq.z) + t.speed * 1.15 * dt);
               continue;
             }
             let fdx = 0, fdz = 0;
@@ -5900,7 +5996,7 @@
 
           // 4) 이동/충돌: 성벽 등반·성문 통과·성벽 위 이동을 한 곳에서 처리
           const tryMove = (nx, nz, dtf) => {
-            if (sq.onWall) { sq.x = wallXPos(); sq.z = Math.max(-15.3, Math.min(15.3, nz)); return; }
+            if (sq.onWall) { sq.x = wallXPos(); sq.z = Math.max(-WALL_ZONE_Z, Math.min(WALL_ZONE_Z, nz)); return; }
             if (!isSiege()) { sq.x = nx; sq.z = nz; return; }
             const wx = wallXPos(), sign = interiorSign();
             const curSide = (sq.x - wx) * sign >= 0 ? 1 : -1;
@@ -5908,6 +6004,7 @@
             const crossing = curSide !== newSide || Math.abs(nx - wx) < 0.95;
             if (!crossing) { sq.x = nx; sq.z = nz; return; }
             const openNow = gateOpenNow();
+            const blockZ = Math.max(-(BFZ - 1.6), Math.min(BFZ - 1.6, nz));   // ★ v1.4.1: 성벽이 전장 끝까지 이어짐 → 막힘 좌표도 전장 끝까지(제자리 정지)
             if (openNow) {
               if (Math.abs(nz) <= 2.38) { sq.x = nx; sq.z = Math.max(-14.5, Math.min(14.5, nz)); return; }
               if (Math.abs(sq.x - wx) < 6.4) {
@@ -5916,14 +6013,14 @@
                 const dx = gx - sq.x, dz = -sq.z, dl = Math.hypot(dx, dz) || 1, spd = t.speed * groundSpeedMul(sq);
                 sq.x += dx / dl * spd * dtf; sq.z += dz / dl * spd * dtf; sq.moving = true; return;
               }
-              sq.z = Math.max(-14.5, Math.min(14.5, nz)); return;
+              sq.z = blockZ; return;
             }
             // 닫힌 성문: 수비측은 성 밖으로 나갈 수 없다
-            if (isDefenderSide(sq.team)) { sq.x = wx + sign * 1.55; sq.z = Math.max(-14, Math.min(14, nz)); return; }
-            // 공격측 보병: 사다리를 걸고 자동 등반
-            if (isInfantryType(sq.type)) { startLadderClimb(sq, nearestWallZ((sq.z + nz) / 2)); return; }
-            // 기병·공성무기는 성벽을 넘지 못한다
-            sq.x = wx - sign * 1.7; sq.z = Math.max(-14, Math.min(14, nz)); return;
+            if (isDefenderSide(sq.team)) { sq.x = wx + sign * 1.55; sq.z = blockZ; return; }
+            // ★ v1.4.1: 중앙 성벽 구역(±WALL_ZONE_Z)에서만 사다리 등반 — 연장 성벽 구간은 보이는 그대로 막힌다(순간이동 방지)
+            if (isInfantryType(sq.type) && Math.abs((sq.z + nz) / 2) <= WALL_ZONE_Z) { startLadderClimb(sq, nearestWallZ((sq.z + nz) / 2)); return; }
+            // 기병·공성무기(및 연장 성벽 구역 보병)는 성벽을 넘지 못한다
+            sq.x = wx - sign * 1.7; sq.z = blockZ; return;
           };
 
           // 성벽 위: 안쪽 목표(적/지면)면 자동 하강
@@ -6039,7 +6136,7 @@
               }
             } else if (sq.targetEnemyId) {
               if (sq.onWall && tgt.onWall) {
-                sq.x = wallXPos(); sq.z = Math.max(-15.3, Math.min(15.3, sq.z + Math.sign(tgt.z - sq.z || 1) * t.speed * 0.85 * dt)); sq.moving = true;
+                sq.x = wallXPos(); sq.z = Math.max(-WALL_ZONE_Z, Math.min(WALL_ZONE_Z, sq.z + Math.sign(tgt.z - sq.z || 1) * t.speed * 0.85 * dt)); sq.moving = true;
               } else if (!sq.onWall) {
                 const spd = t.speed * groundSpeedMul(sq), ang = Math.atan2(tgt.z - sq.z, tgt.x - sq.x);
                 tryMove(sq.x + Math.cos(ang) * spd * dt, sq.z + Math.sin(ang) * spd * dt, dt); sq.moving = true;
@@ -6054,7 +6151,7 @@
               if (wallFoes.length && !groundFoe) {
                 // ★ v1.4: 가장 가까운 성벽 위 적의 z로 결집 → 성벽 코앞(5.4)에서만 사다리 등반 (먼 거리는 실제 행군)
                 const wf = wallFoes.slice().sort((a, b) => Math.abs(a.z - sq.z) - Math.abs(b.z - sq.z))[0];
-                const wxF2 = wallXPos(), sgF2 = interiorSign(), lzF2 = Math.max(-15.2, Math.min(15.2, wf.z));
+                const wxF2 = wallXPos(), sgF2 = interiorSign(), lzF2 = Math.max(-(WALL_ZONE_Z - 0.1), Math.min(WALL_ZONE_Z - 0.1, wf.z));
                 if (Math.abs(sq.x - wxF2) <= 5.4 && Math.abs(sq.z - lzF2) <= 1.6) startLadderClimb(sq, lzF2);
                 else { sq.moveOrder = true; sq.targetX = wxF2 - sgF2 * 4.2; sq.targetZ = lzF2; }
               }
@@ -6393,9 +6490,9 @@
           sq.targetEnemyId=null; sq.manualAttack=false; sq.guardChasing=false; sq.guardReturn=false;
           if(sq.onWall&&inside&&isInfantryType(sq.type)){ if(sq.stance==="guard") sq.guardAnchor={ x:gx, z:tz, onWall:false }; startWallDescent(sq,gx,tz,null); climbOrdered=true; return; }
           if(atkSide&&!sq.onWall&&inside&&isInfantryType(sq.type)&&!(sq.climbP>0&&sq.climbP<1)){
-            const giz=Math.max(-15.2,Math.min(15.2,tz));
+            const giz=Math.max(-(WALL_ZONE_Z-0.1),Math.min(WALL_ZONE_Z-0.1,tz));
             sq.afterClimb = { x: sign>0 ? Math.max(wx+3.6,Math.min(BFX-2,gx)) : Math.min(wx-3.6,Math.max(-(BFX-2),gx)), z: giz };
-            sq.moveOrder=true; sq.targetX=wx+sign*3.0; sq.targetZ=tz; climbOrdered=true; return;
+            sq.moveOrder=true; sq.targetX=wx+sign*3.0; sq.targetZ=giz; climbOrdered=true; return;   // ★ v1.4.1: 사다리 구역(중앙 ±15.2)으로 행군 후 등반
           }
           sq.afterClimb=null;
           if(sq.stance==="guard") sq.guardAnchor={ x:gx, z:tz, onWall:!!sq.onWall };
@@ -7850,6 +7947,10 @@
           };
         },
         wallClimbBtnVisible() { const b = document.getElementById("wallClimbBtn"); return !!b && !b.classList.contains("hidden"); },
+        // ★ v1.4.1 검증 훅: 성벽·절벽 빌드 정보 + 카메라 직접 지정
+        wallInfo() { return { siege: isSiege(), wx: isSiege() ? wallXPos() : null, sign: isSiege() ? interiorSign() : null, bfx: BFX, bfz: BFZ, zoneZ: WALL_ZONE_Z, geo: siegeGeoInfo ? JSON.parse(JSON.stringify(siegeGeoInfo)) : null, braziers: braziers.length, worldChildren: worldGroup.children.length, nearestWallZ: [nearestWallZ(0), nearestWallZ(5), nearestWallZ(25), nearestWallZ(-25)] }; },
+        setCam(tx, tz, dist, yaw, pitch) { if (tx !== undefined && tx !== null) camTarget.tx = tx; if (tz !== undefined && tz !== null) camTarget.tz = tz; if (dist !== undefined && dist !== null) camTarget.dist = dist; if (yaw !== undefined && yaw !== null) camTarget.yaw = yaw; if (pitch !== undefined && pitch !== null) camTarget.pitch = pitch; cam.tx = camTarget.tx; cam.tz = camTarget.tz; cam.dist = camTarget.dist; cam.yaw = camTarget.yaw; cam.pitch = camTarget.pitch; return { tx: cam.tx, tz: cam.tz, dist: cam.dist, yaw: cam.yaw, pitch: cam.pitch }; },
+        camInfo() { return { tx: Math.round(cam.tx * 100) / 100, tz: Math.round(cam.tz * 100) / 100, dist: Math.round(cam.dist * 100) / 100, yaw: Math.round(cam.yaw * 1000) / 1000, pitch: Math.round(cam.pitch * 1000) / 1000 }; },
         mapLook(x, y, zoom) { if (!mCam) return null; mCam.x = x; mCam.y = y; if (zoom) { const b = mapZoomBounds(); mCam.zoom = Math.max(b[0], Math.min(b[1], zoom)); } drawMap(); return { x: mCam.x, y: mCam.y, zoom: mCam.zoom }; },
         mapPanBy(dx, dy) { if (!mCam) return null; mCam.x += dx; mCam.y += dy; drawMap(); return { x: mCam.x, y: mCam.y, zoom: mCam.zoom }; },
         // ★ v1.2 검증 훅
