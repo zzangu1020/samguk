@@ -4592,11 +4592,11 @@
         }
         // ★ v1.4.1: 성벽 양끝(z=±BFZ 부근) 험준한 로우폴리 바위 절벽·능선 — 성벽이 산줄기에 닿아 우회 불가가 한눈에 보인다
         {
-          // ★ v1.4.1 바위 색조 3단(중간·어두움·밝음) — 대낮 조명에서도 각진 면이 또렷한 바위 회색으로 보이게
+          // ★ v1.4.1 바위 색조 3단(중간·어두움·밝음) — 레거시 색상 모드(hex=선형) 기준으로 맞춘 바위 회색·갈회색
           const cliffMats = [
-            new THREE.MeshStandardMaterial({ color: 0x6e685c, flatShading: true, roughness: 0.97, metalness: 0.0 }),
-            new THREE.MeshStandardMaterial({ color: 0x524d44, flatShading: true, roughness: 0.98, metalness: 0.0 }),
-            new THREE.MeshStandardMaterial({ color: 0x7f786b, flatShading: true, roughness: 0.95, metalness: 0.0 })
+            new THREE.MeshStandardMaterial({ color: 0x26221d, flatShading: true, roughness: 0.97, metalness: 0.0 }),
+            new THREE.MeshStandardMaterial({ color: 0x17150f, flatShading: true, roughness: 0.98, metalness: 0.0 }),
+            new THREE.MeshStandardMaterial({ color: 0x322d25, flatShading: true, roughness: 0.95, metalness: 0.0 })
           ];
           const gDode = new THREE.DodecahedronGeometry(1, 0), gIco = new THREE.IcosahedronGeometry(1, 0), gSpire = new THREE.ConeGeometry(1, 1, 6);
           const rA = [[], [], []], rB = [[], [], []], rC = [[], [], []];
