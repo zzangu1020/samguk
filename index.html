@@ -584,6 +584,10 @@
     .diff-card[data-diff="normal"] { --dc: #f2c464; }
     .diff-card[data-diff="hard"] { --dc: #ff8b7d; }
     .diff-layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 12px; min-height: 0; overflow: hidden; }
+    .menu-view.free-mode .diff-layout { grid-template-columns: 1fr; }
+    .menu-view.free-mode .diff-cards { grid-template-columns: repeat(3, 1fr); }
+    .menu-view.free-mode .diff-card { min-height: 128px; padding: 14px 14px 12px; }
+    .menu-view.free-mode .diff-card .dc-desc { font-size: 10.5px; }
     .diff-layout .pane { min-height: 0; }
     .diff-foot { display: flex; gap: 8px; align-items: center; margin-top: auto; padding-top: 4px; }
     .diff-foot .menu-back { padding: 9px 14px; font-size: 12px; }
@@ -2253,6 +2257,7 @@
       }
     }
     let lastLabelRects = [], lastLabelOverlaps = 0, lastLabelSkipped = 0, lastLabelAnchors = [], lastMarchGroups = {}, lastMapAlerts = [], alertCycleIdx = 0;
+    let lastProdBadges = [];
     function drawLabelJobs(jobs) {
       // ★ v1.1: 이름표는 각 거점·관문의 '고정 슬롯'(lblPref 방향)에 월드 좌표로 묶어 그린다.
       //   — 팬/줌 때 슬롯이 바뀌거나 시선을 따라오는(러버밴딩) 현상이 없다. 거점 아이콘과 1:1 로 뻣뻣하게 함께 움직인다.
@@ -2473,16 +2478,6 @@
           fg: sel ? "#ffe9a8" : "#f7eed9", dot: FACTIONS[c.owner].dot, lw: sel ? 2 : 1.3,
           pref: c.lblPref || "b", compactText: c.short || c.name, must: sel
         });
-        // ★ v1.4 생산 대기열 배지 — 거점 위 작은 아이콘/뱃지 (첫 주문 병종·인원·남은 턴)
-        if (Array.isArray(c.prodQueue) && c.prodQueue.length) {
-          const q0 = c.prodQueue[0], qn = c.prodQueue.length, qt = UNIT_TYPES[q0.type];
-          jobs.push({ kind: "prod", id: "prod_" + c.id, ax: p.sx, ay: p.sy, s,
-            pri: (c.owner === camp.faction ? 1800 : 240) + qn * 30,
-            text: `⚒ ${qt.ico} ${qt.name} ${q0.men} · ${q0.turnsLeft}턴${qn > 1 ? ` +${qn - 1}` : ""}`,
-            compactText: `⚒${qt.ico}${q0.turnsLeft}턴${qn > 1 ? "+" + (qn - 1) : ""}`,
-            fs: Math.max(9.2, mapLabelFs(z) - 0.4), bg: "rgba(10,32,26,0.94)", border: "rgba(92,229,168,0.9)", fg: "#c9ffe8", lw: 1.2,
-            pref: "farB", trySlots: ["farB", "farR", "farL", "farT", "outB", "outR", "outL", "outT", "b", "t"], must: false });
-        }
       }
       // 7b) ★ v1.3 침공·전투 경보 배지 — 위험 거점에 붉은 맥동 링 + ⚔/🏁 배지
       for (const al of mapAlerts) {
@@ -2498,6 +2493,30 @@
         mctx.beginPath(); mctx.arc(bx, by, br, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
         mctx.fillStyle = "#fff"; mctx.font = `900 ${Math.max(10, br * 1.15)}px sans-serif`; mctx.textAlign = "center"; mctx.textBaseline = "middle"; mctx.fillText(al.ico, bx, by + 0.5);
         mctx.restore();
+      }
+      // 7c) ★ v1.4 생산 대기열 배지 — 거점 아이콘 옆 작은 캡슐(병종·남은 턴·대기 수) + 진행 바. 라벨 겹침과 무관하게 항상 표시
+      lastProdBadges = [];
+      for (const c of camp.cities) {
+        if (!Array.isArray(c.prodQueue) || !c.prodQueue.length) continue;
+        const cp = cityPt(c), p = mProj(cp[0], cp[1]), s = mapIconS(z);
+        const q0 = c.prodQueue[0], qn = c.prodQueue.length, qt = UNIT_TYPES[q0.type], own = c.owner === camp.faction;
+        const fs = Math.max(8.5, Math.min(11.5, 7.4 + 2.6 * z));
+        const txt = `⚒${qt.ico}${q0.turnsLeft}${qn > 1 ? "+" + (qn - 1) : ""}`;
+        mctx.save();
+        mctx.font = `900 ${fs}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
+        const tw = Math.ceil(mctx.measureText(txt).width) + 11, th = Math.round(fs + 8);
+        const rx = Math.round(p.sx - s * 1.02 - tw), ry = Math.round(p.sy - s * 1.28 - th);
+        mctx.fillStyle = own ? "rgba(9,30,24,0.95)" : "rgba(32,22,12,0.93)";
+        mctx.strokeStyle = own ? "rgba(92,229,168,0.96)" : "rgba(201,162,94,0.85)";
+        mctx.lineWidth = 1.3;
+        roundRectPath(mctx, rx, ry, tw, th, 6); mctx.fill(); mctx.stroke();
+        mctx.fillStyle = own ? "#c9ffe8" : "#f1e4c4"; mctx.textAlign = "center"; mctx.textBaseline = "middle";
+        mctx.fillText(txt, rx + tw / 2, ry + th / 2 + 0.6);
+        const prog = Math.max(0.04, Math.min(1, 1 - (q0.turnsLeft / Math.max(1, q0.turns))));
+        mctx.fillStyle = "rgba(255,255,255,0.20)"; mctx.fillRect(rx + 2, ry + th + 1.5, tw - 4, 2.4);
+        mctx.fillStyle = own ? "#5ce5a8" : "#f2c464"; mctx.fillRect(rx + 2, ry + th + 1.5, (tw - 4) * prog, 2.4);
+        mctx.restore();
+        lastProdBadges.push({ cityId: c.id, own, text: txt, type: q0.type, turnsLeft: q0.turnsLeft, count: qn, x: rx, y: ry, w: tw, h: th });
       }
       // 8) 행군 중인 군대 — 같은 목적지·세력·턴은 하나로 묶어 "신라 2군 · 194명" 배지로 (탭하면 상세)
       for (const g of groupMarching(camp.marching || [])) drawMarchGroupToken(g, jobs);
@@ -7529,6 +7548,7 @@
       const fac = isSc ? pickedScenarioFaction : pickedSandboxFaction;
       const F = FACTIONS[fac] || FACTIONS.goguryeo;
       const eraPane = document.getElementById("eraPane"); if (eraPane) eraPane.classList.toggle("hidden", !isSc);
+      const mdEl = document.getElementById("menuDifficulty"); if (mdEl) mdEl.classList.toggle("free-mode", !isSc);
       document.querySelectorAll("#diffCards .diff-card").forEach(b => b.classList.toggle("active", b.dataset.diff === aiDiff));
       document.querySelectorAll("[data-diff]").forEach(x => { if (x.classList.contains("pill")) x.classList.toggle("active", x.dataset.diff === aiDiff); });
       const dname = aiDiff === "easy" ? "초급" : aiDiff === "hard" ? "상급" : "중급";
@@ -7751,7 +7771,7 @@
           return { W, H, DPR, cw: mapCanvas.clientWidth, ch: mapCanvas.clientHeight, bw: mapCanvas.width, bh: mapCanvas.height, transform: [t.a, t.b, t.c, t.d, t.e, t.f],
             alerts: lastMapAlerts.map(a => ({ cityId: a.cityId, kind: a.kind, text: a.text })), alertBtn: { cls: document.getElementById("mAlert").className, cnt: document.getElementById("mAlertCnt").textContent },
             marchGroups: Object.keys(lastMarchGroups).map(k => ({ key: k, owner: lastMarchGroups[k].owner, toId: lastMarchGroups[k].toId, count: lastMarchGroups[k].count, troops: lastMarchGroups[k].troops, turnsLeft: lastMarchGroups[k].turnsLeft, screen: lastMarchGroups[k].screen })),
-            labels: lastLabelRects.slice(), overlaps: lastLabelOverlaps, skipped: lastLabelSkipped };
+            labels: lastLabelRects.slice(), overlaps: lastLabelOverlaps, skipped: lastLabelSkipped, prodBadges: lastProdBadges.slice() };
         },
         canvasHash() { try { const d = mctx.getImageData(0, 0, mapCanvas.width, mapCanvas.height).data; let h = 2166136261; for (let i = 0; i < d.length; i += 97) { h ^= d[i]; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); } catch (e) { return "err:" + e.message; } },
         canvasCorners() { try { const w = mapCanvas.width, h = mapCanvas.height; const pts = [[0.02, 0.02], [0.98, 0.02], [0.02, 0.98], [0.98, 0.98], [0.5, 0.5], [0.75, 0.3]]; return pts.map(q => { const d = mctx.getImageData(Math.floor(w * q[0]), Math.floor(h * q[1]), 1, 1).data; return [d[0], d[1], d[2]]; }); } catch (e) { return null; } },
