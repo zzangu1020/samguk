@@ -4405,22 +4405,26 @@
       const lgeo = new THREE.BufferGeometry(); lgeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(12 * 2 * 3), 3));
       atkLine = new THREE.LineSegments(lgeo, new THREE.LineDashedMaterial({ color: 0xff5a4a, dashSize: 0.6, gapSize: 0.38, transparent: true, opacity: 0.95, depthWrite: false }));
       atkLine.frustumCulled = false; atkLine.visible = false; fxGroup.add(atkLine);
-      // ★ v1.3 전술 예고: 이동 예상 경로 점선(터쿼즈) + 목표 지점 링
-      const plgeo = new THREE.BufferGeometry(); plgeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(40 * 2 * 3), 3));
-      planLine = new THREE.LineSegments(plgeo, new THREE.LineDashedMaterial({ color: 0x7dffc4, dashSize: 0.55, gapSize: 0.34, transparent: true, opacity: 0.95, depthWrite: false }));
-      planLine.frustumCulled = false; planLine.visible = false; planLine.renderOrder = 4; fxGroup.add(planLine);
+      // ★ v1.3 전술 예고: 점선 리본(굵은 대시 쿼드) — 40구간 × 최대 18대시. 지형에 묻히지 않게 depthTest off
+      const PR_MAX = 40, PR_DASH = 18, PR_V = PR_MAX * PR_DASH * 6;
+      const plgeo = new THREE.BufferGeometry();
+      plgeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(PR_V * 3), 3));
+      plgeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(PR_V * 3), 3));
+      planLine = new THREE.Mesh(plgeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+      planLine.userData = { maxVerts: PR_V, maxDash: PR_DASH };
+      planLine.frustumCulled = false; planLine.visible = false; planLine.renderOrder = 6; fxGroup.add(planLine);
       planMarks = [];
       for (let i = 0; i < 8; i++) {
-        const mk = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.86, 22), new THREE.MeshBasicMaterial({ color: 0x7dffc4, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false }));
-        mk.rotation.x = -Math.PI / 2; mk.visible = false; mk.renderOrder = 4; fxGroup.add(mk); planMarks.push(mk);
+        const mk = new THREE.Mesh(new THREE.RingGeometry(0.58, 0.98, 28), new THREE.MeshBasicMaterial({ color: 0x7dffc4, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false }));
+        mk.rotation.x = -Math.PI / 2; mk.visible = false; mk.renderOrder = 6; fxGroup.add(mk); planMarks.push(mk);
       }
-      // ★ v1.3 경계 반경 · 성벽 궁병 사거리: 선택 시 얇은 점선 원
+      // ★ v1.3 경계 반경 · 성벽 궁병 사거리: 선택 시 얇은 점선 원 (대시 쿼드 56개 · 두께 ≈ 0.14유닛)
       rangeRings = [];
       for (let i = 0; i < 4; i++) {
-        const segs = 96, rp = new Float32Array(segs * 3);
-        const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.BufferAttribute(rp, 3));
-        const ring = new THREE.LineLoop(rg, new THREE.LineDashedMaterial({ color: 0xffd166, dashSize: 0.55, gapSize: 0.42, transparent: true, opacity: 0.85, depthWrite: false }));
-        ring.frustumCulled = false; ring.visible = false; ring.renderOrder = 3; fxGroup.add(ring); rangeRings.push(ring);
+        const RD = 56, segs = RD * 6;
+        const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(segs * 3), 3));
+        const ring = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.92, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+        ring.frustumCulled = false; ring.visible = false; ring.renderOrder = 5; fxGroup.add(ring); rangeRings.push(ring);
       }
     }
 
@@ -5268,47 +5272,68 @@
       planFlashT = 1.6; playSfx("horn", 0.48); renderDock(); updateWallButtons();
     }
 
-    // ★ v1.3 전술 예고선: 일시정지 중(또는 명령 직후 잠깐) 선택 부대의 예상 이동·공격·성벽 경로를 점선으로, 목표에 링 아이콘
+    // ★ v1.3 전술 예고선: 일시정지 중(또는 명령 직후 잠깐) 선택 부대의 예상 이동·공격·성벽 경로를 굵은 점선 리본으로, 목표에 링 아이콘
     function updatePlanPreview(rawDt) {
       if (planFlashT > 0 && !paused) planFlashT = Math.max(0, planFlashT - rawDt);
       const show = appMode === "battle" && battleRunning && !!planLine && (paused || planFlashT > 0);
+      const P = planLine ? planLine.geometry.attributes.position : null, C = planLine ? planLine.geometry.attributes.color : null;
+      const maxV = planLine ? planLine.userData.maxVerts : 0, maxDash = planLine ? planLine.userData.maxDash : 18;
       if (!show) {
         if (planLine) planLine.visible = false;
         for (const mk of planMarks) mk.visible = false;
-        lastPlanInfo = { visible: false, segs: 0, marks: 0 };
+        lastPlanInfo = { visible: false, segs: 0, marks: 0, dashes: 0 };
         return;
       }
-      const posA = planLine.geometry.attributes.position; let n = 0, mkN = 0;
-      const addSeg = (x1, y1, z1, x2, y2, z2) => { if (n >= 40) return; posA.setXYZ(n * 2, x1, y1, z1); posA.setXYZ(n * 2 + 1, x2, y2, z2); n++; };
+      let v = 0, segN = 0, mkN = 0;
+      const COL = { move: [0.36, 1.0, 0.72], atk: [1.0, 0.36, 0.32], wall: [0.36, 0.76, 1.0] };
+      const addSeg = (x1, y1, z1, x2, y2, z2, colKey) => {
+        if (v + 6 > maxV) return;
+        const len = Math.hypot(x2 - x1, y2 - y1, z2 - z1); if (len < 0.05) return;
+        segN++;
+        const dashes = Math.max(1, Math.min(maxDash, Math.round(len / 0.85)));
+        const dx = (x2 - x1) / len, dy = (y2 - y1) / len, dz = (z2 - z1) / len;
+        let ux = -dz, uz = dx; const ul = Math.hypot(ux, uz) || 1; ux = ux / ul * 0.09; uz = uz / ul * 0.09;
+        const col = COL[colKey] || COL.move;
+        for (let i = 0; i < dashes; i++) {
+          if (v + 6 > maxV) break;
+          const t0 = i / dashes, t1 = t0 + 0.58 / dashes;
+          const ax = x1 + (x2 - x1) * t0, ay = y1 + (y2 - y1) * t0, az = z1 + (z2 - z1) * t0;
+          const bx = x1 + (x2 - x1) * t1, by = y1 + (y2 - y1) * t1, bz = z1 + (z2 - z1) * t1;
+          P.setXYZ(v, ax - ux, ay, az - uz); P.setXYZ(v + 1, ax + ux, ay, az + uz); P.setXYZ(v + 2, bx + ux, by, bz + uz);
+          P.setXYZ(v + 3, ax - ux, ay, az - uz); P.setXYZ(v + 4, bx + ux, by, bz + uz); P.setXYZ(v + 5, bx - ux, by, bz - uz);
+          for (let k = 0; k < 6; k++) C.setXYZ(v + k, col[0], col[1], col[2]);
+          v += 6;
+        }
+      };
       const addMark = (x, y, z, col) => { if (mkN >= planMarks.length) return; const m = planMarks[mkN++]; m.position.set(x, y, z); m.visible = true; m.material.color.setHex(col); };
       for (const id of selectedIds) {
         const sq = squads.find(q => q.id === id && q.team === "ally" && !q.dead && !q.routing);
         if (!sq) continue;
-        const sx = sq.x, sy = unitY(sq) + 0.32, sz = sq.z;
+        const sx = sq.x, sy = unitY(sq) + 0.34, sz = sq.z;
         if (sq.climbP > 0 && sq.climbP < 1) {
-          addSeg(sx, sy, sz, wallXPos(), 3.95, sq.z); addMark(wallXPos(), 3.78, sq.z, 0x58c8ff);
+          addSeg(sx, sy, sz, wallXPos(), 3.98, sq.z, "wall"); addMark(wallXPos(), 3.8, sq.z, 0x58c8ff);
         } else if (sq.desc) {
-          const d = sq.desc, fy = terrainHeight(d.footX, d.sz) + 0.3, ty2 = terrainHeight(d.tx, d.tz) + 0.3;
-          addSeg(sx, sy, sz, d.wx, 3.95, d.sz); addSeg(d.wx, 3.95, d.sz, d.footX, fy, d.sz); addSeg(d.footX, fy, d.sz, d.tx, ty2, d.tz);
-          addMark(d.tx, terrainHeight(d.tx, d.tz) + 0.12, d.tz, 0x58c8ff);
+          const d = sq.desc, fy = terrainHeight(d.footX, d.sz) + 0.32, ty2 = terrainHeight(d.tx, d.tz) + 0.32;
+          addSeg(sx, sy, sz, d.wx, 3.98, d.sz, "wall"); addSeg(d.wx, 3.98, d.sz, d.footX, fy, d.sz, "wall"); addSeg(d.footX, fy, d.sz, d.tx, ty2, d.tz, "wall");
+          addMark(d.tx, terrainHeight(d.tx, d.tz) + 0.14, d.tz, 0x58c8ff);
         } else if (sq.targetEnemyId) {
           const e = squads.find(x => x.id === sq.targetEnemyId && !x.dead);
-          if (e) { addSeg(sx, sy, sz, e.x, unitY(e) + 0.4, e.z); addMark(e.x, unitY(e) + 0.14, e.z, 0xff6b63); }
+          if (e) { addSeg(sx, sy, sz, e.x, unitY(e) + 0.42, e.z, "atk"); addMark(e.x, unitY(e) + 0.16, e.z, 0xff6b63); }
         } else if (sq.moveOrder) {
-          const tx = sq.targetX, tz = sq.targetZ, ty = sq.onWall ? 3.95 : terrainHeight(tx, tz) + 0.3;
+          const tx = sq.targetX, tz = sq.targetZ, ty = sq.onWall ? 3.98 : terrainHeight(tx, tz) + 0.32;
           if (sq.afterClimb && isSiege()) {
             const wx = wallXPos();
-            addSeg(sx, sy, sz, wx - interiorSign() * 1.35, ty, tz);
-            addSeg(wx, 3.95, tz, sq.afterClimb.x, terrainHeight(sq.afterClimb.x, sq.afterClimb.z) + 0.3, sq.afterClimb.z);
-            addMark(wx - interiorSign() * 1.35, 0.15, nearestWallZ(tz), 0x58c8ff); addMark(sq.afterClimb.x, terrainHeight(sq.afterClimb.x, sq.afterClimb.z) + 0.12, sq.afterClimb.z, 0x58c8ff);
+            addSeg(sx, sy, sz, wx - interiorSign() * 1.35, ty, tz, "wall");
+            addSeg(wx, 3.98, tz, sq.afterClimb.x, terrainHeight(sq.afterClimb.x, sq.afterClimb.z) + 0.32, sq.afterClimb.z, "wall");
+            addMark(wx - interiorSign() * 1.35, 0.18, nearestWallZ(tz), 0x58c8ff); addMark(sq.afterClimb.x, terrainHeight(sq.afterClimb.x, sq.afterClimb.z) + 0.14, sq.afterClimb.z, 0x58c8ff);
           } else {
-            addSeg(sx, sy, sz, tx, ty, tz); addMark(tx, sq.onWall ? 3.78 : terrainHeight(tx, tz) + 0.1, tz, 0x7dffc4);
+            addSeg(sx, sy, sz, tx, ty, tz, "move"); addMark(tx, sq.onWall ? 3.8 : terrainHeight(tx, tz) + 0.12, tz, 0x7dffc4);
           }
         }
       }
-      posA.needsUpdate = true; planLine.geometry.setDrawRange(0, n * 2); planLine.computeLineDistances(); planLine.visible = n > 0;
-      planLine.material.opacity = paused ? (0.68 + 0.24 * Math.sin(animT * 5)) : 0.92;
-      lastPlanInfo = { visible: n > 0, segs: n, marks: mkN };
+      P.needsUpdate = true; C.needsUpdate = true; planLine.geometry.setDrawRange(0, v); planLine.visible = v > 0;
+      planLine.material.opacity = paused ? (0.72 + 0.22 * Math.sin(animT * 5)) : 0.96;
+      lastPlanInfo = { visible: v > 0, segs: segN, marks: mkN, dashes: Math.round(v / 6) };
     }
     // ★ v1.3 선택 부대 표시: 경계 태세 = 기준점 반경 점선 원(금색) · 궁병/투석기 = 사거리 점선 원(하늘색)
     function updateRangeRings() {
@@ -5316,10 +5341,18 @@
       if (!rangeRings.length) return;
       const put = (cx, cy, cz, radius, color, tag) => {
         if (k >= rangeRings.length || !(radius > 0)) return;
-        const ring = rangeRings[k++], pos = ring.geometry.attributes.position, SEG = pos.count;
-        for (let i = 0; i < SEG; i++) { const a = i / SEG * Math.PI * 2; pos.setXYZ(i, cx + Math.cos(a) * radius, cy, cz + Math.sin(a) * radius); }
-        pos.needsUpdate = true; ring.geometry.computeBoundingSphere(); ring.computeLineDistances();
-        ring.material.color.setHex(color); ring.material.opacity = 0.84; ring.visible = true;
+        const ring = rangeRings[k++], pos = ring.geometry.attributes.position, RD = Math.floor(pos.count / 6), TWO = Math.PI * 2, th = 0.07, dashFrac = 0.56;
+        for (let i = 0; i < RD; i++) {
+          const a0 = i / RD * TWO, a1 = a0 + TWO / RD * dashFrac;
+          const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+          const ri = radius - th, ro = radius + th, b = i * 18;
+          const x0i = cx + c0 * ri, z0i = cz + s0 * ri, x0o = cx + c0 * ro, z0o = cz + s0 * ro;
+          const x1i = cx + c1 * ri, z1i = cz + s1 * ri, x1o = cx + c1 * ro, z1o = cz + s1 * ro;
+          pos.setXYZ(b, x0i, cy, z0i); pos.setXYZ(b + 1, x0o, cy, z0o); pos.setXYZ(b + 2, x1o, cy, z1o);
+          pos.setXYZ(b + 3, x0i, cy, z0i); pos.setXYZ(b + 4, x1o, cy, z1o); pos.setXYZ(b + 5, x1i, cy, z1i);
+        }
+        pos.needsUpdate = true; ring.geometry.computeBoundingSphere();
+        ring.material.color.setHex(color); ring.material.opacity = 0.92; ring.visible = true;
         lastRangeRings.push({ tag, cx: Math.round(cx * 10) / 10, cy: Math.round(cy * 100) / 100, cz: Math.round(cz * 10) / 10, radius: Math.round(radius * 100) / 100 });
       };
       if (battleRunning) {
