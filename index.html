@@ -7038,6 +7038,7 @@
       instanced(worldGroup, SGEO.v171RockSmall, rockMat2, r2Pts, true);
       instanced(worldGroup, sGeo("shrubCluster", () => new THREE.IcosahedronGeometry(0.55, 0)), shrubMat, sPts, false);
       v171ScatterInfo = { pines: pinePts.length, leaves: leafPts.length, rocks: rPts.length, smallRocks: r2Pts.length, shrubs: sPts.length, apronTrees: apronSample ? 16 : 0 };
+      { const wy2 = (T && T.waterY !== undefined) ? T.waterY : -0.35; const badT = []; for (const p of pinePts.concat(leafPts)) { if (isRiver(p[0], p[2]) || (T && T.showWater && p[1] <= wy2 + 0.12)) badT.push([Math.round(p[0] * 10) / 10, Math.round(p[1] * 100) / 100, Math.round(p[2] * 10) / 10]); } v171ScatterInfo.waterTrees = badT.length; v171ScatterInfo.waterTreePts = badT.slice(0, 6); }
 
       // ★ v1.2: 잔디 군락(InstancedMesh) — 들판을 풍성하게 (절약 화질은 수 감소, 중앙 교전 지대·성벽·하천 제외)
       {
@@ -7821,7 +7822,7 @@
       const ironDark = new THREE.MeshStandardMaterial({ color: 0x14161a, flatShading: true, roughness: 0.5, metalness: 0.6 });
       const ropeMat = new THREE.MeshStandardMaterial({ color: 0x9a7a48, flatShading: true, roughness: 0.96, metalness: 0.0 });
       const stoneMat = new THREE.MeshStandardMaterial({ color: 0x6e675c, flatShading: true, roughness: 0.96 });
-      const cwMat = new THREE.MeshStandardMaterial({ color: 0x4d4740, flatShading: true, roughness: 0.9, metalness: 0.08 });
+      const cwMat = new THREE.MeshStandardMaterial({ color: 0x33302c, flatShading: true, roughness: 0.9, metalness: 0.08 });
       const hideMat = new THREE.MeshStandardMaterial({ map: getSiegeHideTex(), bumpMap: getSiegeHideBump(), bumpScale: 0.07, color: 0xffffff, roughness: 0.74, metalness: 0.06, side: THREE.DoubleSide });
       const bannerMat = new THREE.MeshStandardMaterial({ map: getBannerTex(fk || "goguryeo"), side: THREE.DoubleSide, roughness: 0.86, metalness: 0.02 });
       const tE = new THREE.Euler(), tQ = new THREE.Quaternion(), tV = new THREE.Vector3(), tS = new THREE.Vector3(1, 1, 1), tM = new THREE.Matrix4();
@@ -12465,6 +12466,8 @@
         camPos() { return { x: Math.round(camera.position.x * 100) / 100, y: Math.round(camera.position.y * 100) / 100, z: Math.round(camera.position.z * 100) / 100 }; },
         waterExtInfo() { const w = worldGroup.getObjectByName("inkRiverExt"); if (!w) return null; w.geometry.computeBoundingBox(); const b = w.geometry.boundingBox; const n = w.geometry.attributes.normal; let ny = 0; for (let i = 0; i < n.count; i++) ny += n.getY(i); return { bbox: [[b.min.x, b.min.y, b.min.z].map(v => Math.round(v * 10) / 10), [b.max.x, b.max.y, b.max.z].map(v => Math.round(v * 10) / 10)], avgNormalY: Math.round(ny / n.count * 100) / 100, matSide: w.material.side, matOpacity: w.material.opacity, bump: w.material.bumpScale, mesh: TEX.water ? { rep: [TEX.water.repeat.x, TEX.water.repeat.y], rot: TEX.water.rotation } : null }; },
         meshList(filter) { const out = []; worldGroup.children.forEach((o, i) => { if (!filter || (o.name || o.type).indexOf(filter) >= 0) out.push({ i, name: o.name || o.type, pos: [Math.round(o.position.x * 10) / 10, Math.round(o.position.y * 10) / 10, Math.round(o.position.z * 10) / 10] }); }); return out; },
+        siegeAnim(typeKey, v) { let n = 0; for (const q of squads) { if (q.type === typeKey && !q.dead) { q.animFire = Math.max(0.01, v === undefined ? 0.24 : v); n++; } } return n; },
+        scatterInfo() { return v171ScatterInfo ? JSON.parse(JSON.stringify(v171ScatterInfo)) : null; },
         siegeMeshInfo() { return squads.filter(q => q.type === "ram" || q.type === "catapult").map(q => { const g = q.group.userData.siege; let meshes = 0, cast = 0; if (g) g.traverse(o => { if (o.isMesh) { meshes++; if (o.castShadow) cast++; } }); return { id: q.id, type: q.type, team: q.team, x: Math.round(q.x * 10) / 10, z: Math.round(q.z * 10) / 10, meshes, cast, hasLog: !!(g && g.userData.log), hasArm: !!(g && g.userData.arm), wheels: g && g.userData.wheels ? g.userData.wheels.length : 0, animFire: Math.round((q.animFire || 0) * 100) / 100, armRotX: g && g.userData.arm ? Math.round(g.userData.arm.rotation.x * 100) / 100 : null, logZ: g && g.userData.log ? Math.round(g.userData.log.position.z * 100) / 100 : null, screen: (() => { const p = toScreen(q.x, unitY(q) + 1.2, q.z); return p ? [Math.round(p.x), Math.round(p.y)] : null; })() }; }); },
       };
     }
