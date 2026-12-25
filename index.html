@@ -6071,6 +6071,13 @@
     function squadFormation(typeKey, cnt) {
       const n = Math.max(1, cnt), out = [];
       const R = (i, k) => seededRand(i * 7.13 + k * 3.71 + n * 1.37 + (typeKey === "cav" ? 101 : typeKey === "spear" ? 211 : typeKey === "shield" ? 307 : 409));
+      const recenter = (arr) => {
+        let mnx = 1e9, mxx = -1e9, mnz = 1e9, mxz = -1e9;
+        for (const q of arr) { mnx = Math.min(mnx, q.x); mxx = Math.max(mxx, q.x); mnz = Math.min(mnz, q.z); mxz = Math.max(mxz, q.z); }
+        const ccx = (mnx + mxx) / 2, ccz = (mnz + mxz) / 2;
+        for (const q of arr) { q.x -= ccx; q.z -= ccz; }
+        return arr;
+      };
       if (typeKey === "cav") {
         out.push({ x: 0, z: 0.25, pose: 0, role: "officer", lean: 0, sy: 1.07, yaw: 0 });
         for (let i = 1; i < n; i++) {
@@ -6078,7 +6085,7 @@
           const k = Math.ceil((i - 1) / 2), side = (i % 2 === 0) ? 1 : -1;
           out.push({ x: side * (k * 0.58 + 0.10) + (R(i, 1) - 0.5) * 0.12, z: -(k * 0.52) + (R(i, 2) - 0.5) * 0.10, pose: 0, role: null, lean: 0, sy: 1, yaw: (R(i, 3) - 0.5) * 0.12 });
         }
-        return out;
+        return recenter(out);
       }
       if (typeKey === "spear") {
         const cols = n <= 6 ? Math.max(2, n) : Math.min(8, Math.max(4, Math.round(Math.sqrt(n * 2.2))));
@@ -6129,7 +6136,7 @@
         for (let i = 0; i < n; i++) { if (i === oi) continue; const q = out[i]; const d = Math.abs(q.x - 0.58) + Math.abs(q.z - (oz - 0.85)) * 0.9; if (d < sbest) { sbest = d; si = i; } }
         if (si >= 0) { out[si].role = "std"; out[si].sy = 1.03; out[si].yaw = 0; out[si].z = oz - 0.85; out[si].x = 0.58; }
       } else if (n === 1) { out[0].role = "officer"; out[0].sy = 1.09; }
-      return out;
+      return recenter(out);
     }
     function attachStandard(holder, fk, team) {
       // ★ v1.5 군기수: 긴 깃대 + 세력 문장 깃발(프레임에서 천이 펄럭임)
@@ -6145,7 +6152,7 @@
       const mat = new THREE.MeshStandardMaterial({ map: getBannerTex(fk), side: THREE.DoubleSide, roughness: 0.86, metalness: 0.02 });
       const cloth = new THREE.Mesh(geo, mat);
       cloth.position.set(0, 2.16, 0); cloth.castShadow = true;
-      holder.add(cloth);
+      holder.add(cloth); holder.userData.isStd = true;
       squadFlags.push({ mesh: cloth, base: geo.attributes.position.array.slice(), phase: squadFlags.length * 1.37 + 0.4 });
     }
 
@@ -7798,7 +7805,7 @@
       DPR = Math.min(devicePixelRatio || 1, low ? 1.0 : 1.75);
       renderer.setPixelRatio(DPR); renderer.setSize(W, H);
       sun.castShadow = !low; renderer.shadowMap.enabled = !low;
-      rimLight.intensity = low ? 0.18 : 0.34; coolFill.intensity = low ? 0.12 : 0.22;
+      rimLight.intensity = low ? 0.16 : 0.30; coolFill.intensity = low ? 0.12 : 0.20;
       if (atmo) atmo.visible = !low;
       const ms = low ? 1024 : 2048;
       if (sun.shadow.mapSize.x !== ms) {
@@ -9312,7 +9319,7 @@
           for (const sq of squads) {
             if (sq.dead) continue;
             const m = sq.soldiers || [];
-            const off = m.findIndex(x => x.scale.y > 1.06), std = m.findIndex(x => x.children && x.children.length > 0);
+            const off = m.findIndex(x => x.scale.y > 1.06), std = m.findIndex(x => x.userData && x.userData.isStd);
             let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9; const phases = new Set(), yaws = new Set();
             m.forEach(x => { const bx = x.userData.bx || 0, bz = x.userData.bz || 0; minX = Math.min(minX, bx); maxX = Math.max(maxX, bx); minZ = Math.min(minZ, bz); maxZ = Math.max(maxZ, bz); if (x.userData.phase !== undefined) phases.add(Math.round(x.userData.phase * 100)); if (x.userData.jy) yaws.add(Math.round(x.userData.jy * 1000)); });
             out[sq.id] = { team: sq.team, type: sq.type, men: sq.men, count: m.length, visible: m.filter(x => x.visible).length,
