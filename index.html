@@ -1543,7 +1543,7 @@
         stars: 34, starAlpha: 0.2, clouds: 70, cloudLight: [150, 168, 180], cloudDark: [18, 24, 32], cloudA: [0.07, 0.25], haze: [150, 168, 178, 0.22],
         sun: { u: 0.5, v: 0.462, r: 18, glowR: 120, core: [228, 236, 240, 0.6], rim: [200, 214, 222, 0.4], g1: [182, 200, 212, 0.34], g2: [140, 160, 176, 0.2], g3: [100, 120, 136, 0.1], ray: 0.08, visible: true },
         moon: { u: 0.28, v: 0.22, alpha: 0.3, glow: 0.14 }, mists: [{ v: 0.495, h: 0.045, c: [206, 216, 222], a: 0.5 }, { v: 0.455, h: 0.03, c: [190, 204, 212], a: 0.4 }],
-        fog: 0x7c888f, fogDensity: 0.0128, hemi: [0xa4b2ba, 0x2e3436, 0.64], sunLight: [0xc8d6de, 0.88, 22, 13, -18], rim: [0x9cb0c0, 0.36], cool: [0x8a9caa, 0.30], exposure: 0.90
+        fog: 0x7f8b92, fogDensity: 0.0100, hemi: [0xa4b2ba, 0x2e3436, 0.64], sunLight: [0xc8d6de, 0.94, 22, 13, -18], rim: [0x9cb0c0, 0.36], cool: [0x8a9caa, 0.30], exposure: 0.92
       },
       daeya: {
         label: "대야성 — 남방 녹음 오후",
@@ -7623,7 +7623,7 @@
         histMistSprite(worldGroup, wx + outSign * 3.5, 1.1, -15, 26, 5.0, 0.11, 2.2, 1.7);
         histMistSprite(worldGroup, wx + outSign * 2.5, 1.0, 17, 24, 4.6, 0.10, 2.2, 2.9);
         histMistSprite(worldGroup, wx - outSign * 12, 1.3, -6, 26, 4.8, 0.09, 2.4, 3.6);
-        if (siegeGeoInfo) siegeGeoInfo.hist = { ansiMound: { x: Math.round(m.x * 100) / 100, z: m.z, rx: m.rx, rz: m.rz, h: m.h } };
+        if (histFx) histFx.siegeInfo = { ansiMound: { x: Math.round(m.x * 100) / 100, z: m.z, rx: m.rx, rz: m.rz, h: m.h }, moundMesh: true, mistBands: 4 };
       } else if (HK === "daeya") {
         // ── 짙은 녹음 산자락 — 성 밖 양쪽·성 안쪽에 남방 활엽수 밀집
         v19TreeGeos();
@@ -7674,7 +7674,7 @@
           histFlameSprite(worldGroup, bx, foot + 0.32, bz, 1.0, 1.0, i * 2.3 + 1.1);   // 화로 곁 장작불
           histEmberEmitter(bx, foot + 1.3, bz, 1.1);
         });
-        if (siegeGeoInfo) siegeGeoInfo.hist = { daeyaCampBraziers: campSpots.length, daeyaLushTrees: trees.length };
+        if (histFx) histFx.siegeInfo = { daeyaCampBraziers: campSpots.length, daeyaLushTrees: trees.length, palisadeRows: 2, extraBraziers: braziers.length };
       }
     }
     // ★ v1.5 전장 드레싱 — 천천히 흘러가는 구름 그림자 · 흙길·바퀴 자국 · 부러진 창/방패 잔해 · 마른 풀 클러스터
@@ -9867,9 +9867,9 @@
     function buildHistShip(worldGroup, x, z, opts) {
       const o = opts || {};
       const g = new THREE.Group();
-      const hullMat = new THREE.MeshStandardMaterial({ color: o.hull || 0x1e150d, flatShading: true, roughness: 0.93, metalness: 0.02 });
+      const hullMat = new THREE.MeshStandardMaterial({ color: o.hull || 0x1a120b, flatShading: true, roughness: 0.93, metalness: 0.02 });
       const deckMat = new THREE.MeshStandardMaterial({ color: 0x2a1d12, flatShading: true, roughness: 0.91 });
-      const sailMat = new THREE.MeshStandardMaterial({ color: o.sail || 0x2c2318, flatShading: true, roughness: 0.96, side: THREE.DoubleSide });
+      const sailMat = new THREE.MeshStandardMaterial({ color: (typeof o.sail === "number" ? o.sail : 0x20170f), flatShading: true, roughness: 0.97, side: THREE.DoubleSide });
       const len = o.len || 9.2, wid = o.wid || 2.3;
       const bottom = new THREE.Mesh(new THREE.BoxGeometry(len * 0.86, 0.55, wid * 0.55), hullMat); bottom.position.y = 0.28; g.add(bottom);
       const sideL = new THREE.Mesh(new THREE.BoxGeometry(len, 1.15, 0.26), hullMat); sideL.position.set(0, 0.95, wid / 2); g.add(sideL);
@@ -9983,8 +9983,8 @@
           for (const fz of SALT_FORDS) for (let k = -4; k <= 4; k++) {
             const z = fz + ((k % 2) ? 0.56 : -0.46) + (seededRand(k * 3.3 + fz) - 0.5) * 0.3;
             const x = salsuRiverCenter(z) + k * 0.56;
-            const sc = 0.55 + seededRand(k * 2.1 + fz * 1.7) * 0.30;
-            stones.push([x, -0.16 + sc * 0.16, z, 0, seededRand(k + fz) * 6.283, 0, sc]);
+            const sc = 0.72 + seededRand(k * 2.1 + fz * 1.7) * 0.34;
+            stones.push([x, -0.18 + sc * 0.16, z, 0, seededRand(k + fz) * 6.283, 0, sc]);
           }
           DI(worldGroup, SGEO.v171Rock, stoneMat, stones, false);
           // 기슭 버드나무·소나무
@@ -10195,14 +10195,14 @@
         decor(worldGroup, gh, DI) {
           v171TreeGeos(); v19TreeGeos();
           // ── 현무암 주상절리 바위 언덕 2곳 (6각 기둥 군집)
-          const basaltMat = new THREE.MeshStandardMaterial({ color: 0x2c2c31, flatShading: true, roughness: 0.9 });
-          const colGeo = new THREE.CylinderGeometry(0.46, 0.6, 1, 6);
+          const basaltMat = new THREE.MeshStandardMaterial({ color: 0x15151a, flatShading: true, roughness: 0.86, metalness: 0.04 });
+          const colGeo = new THREE.CylinderGeometry(0.52, 0.68, 1, 6);
           const cols = [], caps = [];
-          for (const hill of [[-17, -13], [16, -14]]) for (let i = 0; i < 15; i++) {
-            const a = seededRand(i * 2.7 + hill[0]) * 6.283, rr = Math.sqrt(seededRand(i * 3.9 + hill[1] + 7)) * 4.6;
+          for (const hill of [[-17, -13], [16, -14]]) for (let i = 0; i < 22; i++) {
+            const a = seededRand(i * 2.7 + hill[0]) * 6.283, rr = Math.sqrt(seededRand(i * 3.9 + hill[1] + 7)) * 5.2;
             const x = hill[0] + Math.cos(a) * rr, z = hill[1] + Math.sin(a) * rr * 0.75;
-            const hh = (1.5 + seededRand(i * 5.3 + hill[0] + 11) * 2.8) * (1 - rr / 6.4);
-            if (hh < 0.5) continue;
+            const hh = (2.0 + seededRand(i * 5.3 + hill[0] + 11) * 3.4) * (1 - rr / 6.8);
+            if (hh < 0.6) continue;
             cols.push([x, gh(x, z) - 0.2 + hh / 2, z, (seededRand(i + 3) - 0.5) * 0.10, seededRand(i * 1.7 + 5) * 6.283, (seededRand(i * 2.3 + 9) - 0.5) * 0.10, 1, hh, 1]);
           }
           // 비균일 스케일은 instanced()가 지원하지 않으므로 높이 누적 기둥은 개별 메시 대신 스택으로
@@ -10212,16 +10212,16 @@
           const stemMat = new THREE.MeshStandardMaterial({ color: 0x6a5c30, flatShading: true });
           const plumeMat = new THREE.MeshStandardMaterial({ color: 0xc2b078, flatShading: true, roughness: 0.9 });
           const stems = [], plumes = [];
-          for (let i = 0; i < 190; i++) {
+          for (let i = 0; i < 260; i++) {
             const x = (seededRand(i * 2.9 + 3) - 0.5) * 59, z = (seededRand(i * 4.3 + 7) - 0.5) * 37;
             if (Math.abs(z) < 3.5 && Math.abs(x) < 16) continue;   // 중앙 돌격로는 비움
             if (this.isWater(x, z)) continue;
-            const y = gh(x, z), sc = 0.8 + seededRand(i * 1.9 + 11) * 0.6;
-            stems.push([x, y + 0.5 * sc, z, (seededRand(i) - 0.5) * 0.22, seededRand(i * 1.7) * 6, (seededRand(i * 2.3) - 0.5) * 0.22, sc]);
-            plumes.push([x, y + 1.08 * sc, z, (seededRand(i) - 0.5) * 0.22, 0, (seededRand(i * 2.3) - 0.5) * 0.22, sc]);
+            const y = gh(x, z), sc = 0.95 + seededRand(i * 1.9 + 11) * 0.7;
+            stems.push([x, y + 0.62 * sc, z, (seededRand(i) - 0.5) * 0.22, seededRand(i * 1.7) * 6, (seededRand(i * 2.3) - 0.5) * 0.22, sc]);
+            plumes.push([x, y + 1.32 * sc, z, (seededRand(i) - 0.5) * 0.22, 0, (seededRand(i * 2.3) - 0.5) * 0.22, sc]);
           }
-          DI(worldGroup, new THREE.ConeGeometry(0.045, 1.0, 3), stemMat, stems, false);
-          DI(worldGroup, new THREE.ConeGeometry(0.11, 0.44, 4), plumeMat, plumes, false);
+          DI(worldGroup, new THREE.ConeGeometry(0.05, 1.24, 3), stemMat, stems, false);
+          DI(worldGroup, new THREE.ConeGeometry(0.15, 0.56, 4), plumeMat, plumes, false);
           // ── 가을빛 활엽수(황금 수관) + 소나무
           const fm = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1.0 });
           const gold = [], pines = [];
@@ -11664,7 +11664,7 @@
             sun: { color: hexCss(sun.color.getHex()), int: sun.intensity, pos: [sun.position.x, sun.position.y, sun.position.z] },
             hemi: { sky: hexCss(hemi.color.getHex()), ground: hexCss(hemi.groundColor.getHex()), int: hemi.intensity },
             exposure: renderer.toneMappingExposure,
-            hist: histFx ? { flames: histFx.flames.length, emitters: histFx.emitters.length, mist: histFx.mist.length, smoke: histFx.smoke.length, light: !!histFx.light, palisadeRows: histFx.palisadeRows || 0, palisadeLogs: histFx.palisadeLogs || 0 } : null,
+            hist: histFx ? { flames: histFx.flames.length, emitters: histFx.emitters.length, mist: histFx.mist.length, smoke: histFx.smoke.length, light: !!histFx.light, palisadeRows: histFx.palisadeRows || 0, palisadeLogs: histFx.palisadeLogs || 0, siegeInfo: histFx.siegeInfo || null, braziers: braziers.length } : null,
             mound: m ? Object.assign({}, m, { centerH: Math.round(ansiMoundH(m.x, m.z) * 100) / 100, edgeH: Math.round(ansiMoundH(m.x + m.rx, m.z) * 100) / 100, hasMesh: !!worldGroup.getObjectByName("ansiMound") }) : null,
             wall: isSiege() ? { wx: wallXPos(), sign: interiorSign() } : null,
             siegeGeo: siegeGeoInfo ? JSON.parse(JSON.stringify(siegeGeoInfo)) : null,
