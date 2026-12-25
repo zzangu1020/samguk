@@ -5309,21 +5309,22 @@
     // ★ v1.6 원경 겹능선 수묵 산수화풍 산맥 — 초타원(superellipse) 고리 위에 절차적 능선 높이 곡선을 세운 리본 메쉬 5겹.
     //   가까운 능선은 짙은 묵빛, 멀수록 잿빛·안개색으로 옅어지며 밑동은 안개 그라데이션(정점색)으로 녹아든다. FogExp2와 함께 이중 안개.
     let inkRidgeInfo = null;
-    function inkRidgeNoise(t, seed) {
-      const a = 1 - Math.abs(Math.sin(t * 3.7 + seed * 1.7));
-      const b = 1 - Math.abs(Math.sin(t * 8.3 + seed * 3.3));
-      const c = 1 - Math.abs(Math.sin(t * 17.1 + seed * 5.1));
-      const d = 0.5 + 0.5 * Math.sin(t * 37.3 + seed * 7.7);
+    function inkRidgeNoise(t, seed, k) {
+      const kk = k || 1;
+      const a = 1 - Math.abs(Math.sin(t * 3 * kk + seed * 1.7));
+      const b = 1 - Math.abs(Math.sin(t * 8 * kk + seed * 3.3));
+      const c = 1 - Math.abs(Math.sin(t * 17 * kk + seed * 5.1));
+      const d = 0.5 + 0.5 * Math.sin(t * 37 * kk + seed * 7.7);
       return 0.46 * a * a * a + 0.30 * b * b + 0.16 * c * c + 0.08 * d;
     }
     function buildInkRidges(worldGroup) {
       // 원근 카메라(위에서 내려다보는 구도)에서 5겹이 화면 위쪽으로 차례로 겹치도록 높이를 원거리일수록 낮춘다.
       const layers = [
-        { ex: 10.5, ez: 9.0, base: 6.0, amp: 16.0, seed: 1.3, top: 0x070a08, mid: 0x0e1310, low: 0x1a1e17, bot: 0x2a2c23, seg: 260, freq: 1.00 },
-        { ex: 22.0, ez: 19.0, base: 6.0, amp: 14.0, seed: 4.1, top: 0x0c110f, mid: 0x161b16, low: 0x24281f, bot: 0x3d3d32, seg: 230, freq: 0.86 },
-        { ex: 44.0, ez: 36.0, base: 5.0, amp: 12.0, seed: 7.7, top: 0x1a2220, mid: 0x262e29, low: 0x363c33, bot: 0x5a5850, seg: 200, freq: 0.72 },
-        { ex: 78.0, ez: 60.0, base: 3.0, amp: 8.0, seed: 11.9, top: 0x323c3a, mid: 0x434b45, low: 0x555a50, bot: 0x787565, seg: 170, freq: 0.58 },
-        { ex: 126.0, ez: 96.0, base: 0.5, amp: 4.0, seed: 16.3, top: 0x56625f, mid: 0x69726b, low: 0x7d8177, bot: 0x999582, seg: 150, freq: 0.46 }
+        { ex: 10.5, ez: 9.0, base: 6.0, amp: 16.0, seed: 1.3, top: 0x070a08, mid: 0x0e1310, low: 0x1a1e17, bot: 0x2a2c23, seg: 260, k: 1 },
+        { ex: 22.0, ez: 19.0, base: 6.0, amp: 14.0, seed: 4.1, top: 0x0c110f, mid: 0x161b16, low: 0x24281f, bot: 0x3d3d32, seg: 230, k: 1 },
+        { ex: 44.0, ez: 36.0, base: 5.0, amp: 12.0, seed: 7.7, top: 0x1a2220, mid: 0x262e29, low: 0x363c33, bot: 0x5a5850, seg: 200, k: 1 },
+        { ex: 78.0, ez: 60.0, base: 3.0, amp: 8.0, seed: 11.9, top: 0x323c3a, mid: 0x434b45, low: 0x555a50, bot: 0x787565, seg: 170, k: 1 },
+        { ex: 126.0, ez: 96.0, base: 0.5, amp: 4.0, seed: 16.3, top: 0x56625f, mid: 0x69726b, low: 0x7d8177, bot: 0x999582, seg: 150, k: 1 }
       ];
       inkRidgeInfo = { layers: [], skirt: true };
       for (const L of layers) {
@@ -5337,10 +5338,10 @@
           const cs = Math.cos(t), sn = Math.sin(t);
           const px = a * Math.sign(cs) * Math.sqrt(Math.abs(cs));
           const pz = b * Math.sign(sn) * Math.sqrt(Math.abs(sn));
-          const hv = inkRidgeNoise(t * L.freq, L.seed);
+          const hv = inkRidgeNoise(t, L.seed, L.k);
           const h = L.base + L.amp * (0.22 + 0.78 * hv);
           hmin = Math.min(hmin, h); hmax = Math.max(hmax, h);
-          const shade = 1 + (inkRidgeNoise(t * L.freq + 0.7, L.seed + 2.1) - 0.5) * 0.18;
+          const shade = 1 + (inkRidgeNoise(t + 0.7, L.seed + 2.1, L.k) - 0.5) * 0.18;
           const ys = [-5.0, h * 0.28, h * 0.58, h * 0.85, h];
           const colRow = [cB, cL, cM, cT, cT];
           for (let r = 0; r < 5; r++) {
@@ -5937,7 +5938,7 @@
       if (SMERGE[key]) return SMERGE[key];
       const FA = FACTION_ARMOR[fk] || FACTION_ARMOR.goguryeo;
       const C = {
-        body: colorHex, bodyD: darkHex, skin: 0x6a5541, steel: 0x2c3238, steelD: 0x0f1317, steelL: 0x3e454d,
+        body: colorHex, bodyD: darkHex, skin: 0x6a5541, steel: 0x272d34, steelD: 0x0d1114, steelL: 0x384049,
         leather: 0x1c130b, wood: 0x24190f, woodL: 0x2d2215, horseC: 0x241a12, horseD: 0x0c0805, cloth: 0x4a463b,
         plume: FA.plume, gold: FA.gold, emblem: F.emblem, emblem2: F.emblem2, cloak: F.cloak,
         accent: FA.accent, trim: FA.trim, lam: FA.lam, bronze: FA.bronze, lacquer: FA.lacquer
