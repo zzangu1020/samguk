@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.4.4" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.5" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.4.4 (행군 모션·야전 요격)</title>
+  <title>삼국결전 3D · v1.5 (엄숙한 사극 톤·병종별 군대 진형·장수·군기수)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -791,6 +791,156 @@
       .bulk-tab { padding: 3px 2px; font-size: 9px; }
       .bulk-chips { min-height: 16px; }
     }
+
+    /* ══ v1.5 엄숙한 사극 톤: 인게임 UI를 먹빛·한지·얇은 금테/앤틱 브론즈·명조 계열로 통일 (크기·터치 영역 유지) ══ */
+    :root {
+      --gold: #d8b26a;
+      --line: rgba(201, 162, 94, 0.5);
+      --line-dim: rgba(214, 190, 140, 0.16);
+      --bg-dark: rgba(15, 13, 10, 0.9);
+      --ink: #efe6d2;
+      --muted: #a9a08e;
+      --green: #93a97f;
+      --red: #c0624f;
+      --serif: "Noto Serif KR", "Nanum Myeongjo", "Batang", "바탕", "Songti SC", Georgia, "Times New Roman", serif;
+    }
+    html, body { background: #100e0b; }
+    #mapCanvas { background: #121211; }
+    .sq-lbl, .hud-btn, .mini-btn, .form-btn, .res-bar, .map-legend, .city-panel, .bulk-panel, .modal-card,
+    .title-panel, .cta, .sm-btn, .tab-btn, .pill, .badge, .terrain-badge, .prep-banner, .callout-banner,
+    .status-toast, .rotate-hint, .u-name, .u-cnt, .stair-lbl, .tactical-hint, .opt-card, .int-city, .era-card,
+    .event-card, .menu-big, .nation-card, .diff-card, .bulk-tab, .bq-btn, .bq-chip, .menu-link, .step-bar,
+    .rel-badge, .diplo-head, .pol-head, .log-box, .lore-box, .sc-ev, .rec-row, .bd-row, .set-row, .menu-step-title, .menu-step-sub,
+    .stat-line, .prep-row, .sc-summary, .cp-title, .cp-sub, .u-mnum, .gate-tag {
+      font-family: var(--serif);
+    }
+    /* 버튼: 둥근 원색 → 모서리 얇은 먹빛 판 + 금테 */
+    .hud-btn { border-radius: 4px; background: linear-gradient(180deg, rgba(34, 27, 18, 0.95), rgba(14, 12, 9, 0.96)); border: 1px solid rgba(201, 162, 94, 0.54); color: #e9dcc0; letter-spacing: 0.4px;
+      box-shadow: inset 0 0 0 1px rgba(255, 232, 175, 0.06), 0 2px 6px rgba(0, 0, 0, 0.4); }
+    .hud-btn.gold, .cta, .cta.quick {
+      background: linear-gradient(180deg, #c7a05b 0%, #a17a38 52%, #7f5c21 100%); color: #1b1306; border: 1px solid #e0c68c; border-radius: 4px; letter-spacing: 0.6px;
+      text-shadow: 0 1px 0 rgba(255, 236, 190, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 238, 190, 0.22), 0 3px 10px rgba(0, 0, 0, 0.42); }
+    .cta.sec { background: linear-gradient(180deg, rgba(40, 32, 21, 0.95), rgba(18, 15, 11, 0.96)); color: #e9dcc0; border: 1px solid rgba(201, 162, 94, 0.5); }
+    .cta.danger { background: linear-gradient(180deg, #9c4338, #6a241d); color: #f2e0d4; border: 1px solid #bf7667; }
+    .mini-btn { border-radius: 4px; background: linear-gradient(180deg, rgba(34, 27, 18, 0.94), rgba(14, 12, 9, 0.96)); border: 1px solid rgba(201, 162, 94, 0.5); color: #e4d5b4;
+      box-shadow: inset 0 0 0 1px rgba(255, 232, 175, 0.05); }
+    .form-btn { border-radius: 3px; background: linear-gradient(180deg, rgba(32, 25, 17, 0.94), rgba(13, 11, 8, 0.96)); border: 1px solid rgba(201, 162, 94, 0.46); color: #e8dcc0; letter-spacing: 0.6px; }
+    .form-btn.wall-btn, .form-btn.wall-btn.climb-btn { border-color: rgba(201, 162, 94, 0.6); color: #efd9a8; }
+    .form-btn.gate-btn { border-color: rgba(150, 170, 190, 0.55); color: #cbd6e0; }
+    .form-btn.gate-btn.danger { border-color: #c47a6a; color: #f0cfc4; }
+    .sm-btn { border-radius: 3px; border: 1px solid rgba(201, 162, 94, 0.3); background: rgba(240, 224, 190, 0.05); color: #e9dcc0; }
+    .sm-btn.gold { background: rgba(201, 162, 94, 0.18); border-color: #c9a25c; color: #f0d6a0; }
+    .sm-btn.red { background: rgba(140, 56, 46, 0.3); border-color: #b56c60; color: #ebd0c8; }
+    .tab-btn, .pill { border-radius: 4px; border: 1px solid rgba(214, 190, 140, 0.2); background: rgba(240, 224, 190, 0.05); color: #e9dcc0; }
+    .tab-btn.active, .pill.active, .opt-card.picked, .era-card.picked, .event-card.picked, .int-city.picked, .bulk-tab.active, .creq, .nation-card.active { border-color: #c9a25c; background: rgba(201, 162, 94, 0.18); color: #f0d6a0; }
+    .menu-back { border-radius: 4px; border: 1px solid rgba(201, 162, 94, 0.5); background: rgba(201, 162, 94, 0.1); color: #efd9a8; }
+    .menu-link { border-radius: 3px; border: 1px solid rgba(201, 162, 94, 0.32); background: rgba(240, 224, 190, 0.04); color: #d6c9ae; }
+    .step-btn { border-radius: 4px; border: 1px solid rgba(201, 162, 94, 0.5); background: rgba(201, 162, 94, 0.14); color: #efd9a8; }
+    /* 상단·패널: 먹빛 한지 판 + 얇은 금테 + 안쪽 이중 선 */
+    .res-bar, .city-panel, .bulk-panel, .map-legend, .map-zoom-pad .mini-btn {
+      border-radius: 4px; border: 1px solid rgba(201, 162, 94, 0.55);
+      background: linear-gradient(180deg, rgba(25, 20, 13, 0.95), rgba(13, 11, 8, 0.96));
+      box-shadow: inset 0 0 0 1px rgba(255, 232, 175, 0.05), 0 8px 24px rgba(0, 0, 0, 0.45);
+      color: #eadfc6;
+    }
+    .res-bar span b, .bulk-gold b { color: #e0bd79; }
+    .map-zoom-pad .mini-btn.capital-btn { background: linear-gradient(180deg, rgba(40, 30, 14, 0.95), rgba(18, 14, 8, 0.96)); border-color: #c9a25c; }
+    .map-zoom-pad .mini-btn.alert-btn.has-alert { border-color: #c46a5c; background: rgba(58, 18, 14, 0.95); color: #f0c9c0; }
+    .cp-title, .bulk-title { color: #e0bd79; }
+    .cp-sub { color: #b3a88f; }
+    .g-box { border: 1px solid rgba(201, 162, 94, 0.26); background: rgba(240, 224, 190, 0.045); border-radius: 3px; }
+    .g-box b { color: #f1e6cf; }
+    /* 모달: 먹빛 두루마리 + 이중 금테 */
+    .modal-card { border-radius: 5px; border: 1px solid rgba(201, 162, 94, 0.58);
+      background: linear-gradient(180deg, rgba(27, 21, 14, 0.975) 0%, rgba(13, 11, 9, 0.98) 100%);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(216, 178, 106, 0.12), inset 0 0 80px rgba(0, 0, 0, 0.4); }
+    .modal-card h2 { color: #e0bd79; letter-spacing: 0.8px; }
+    .modal-card p { color: #d6cdba; }
+    .opt-card, .prep-row, .int-city, .era-card, .event-card, .diplo-row, .pol-card, .set-row, .sc-ev, .rec-row, .bd-row,
+    .end-stats .es, .lore-box, .log-box, .sc-summary, .rec-queue-box, .prod-q, .rec-queue-box, .bulk-row {
+      border-radius: 3px; border-color: rgba(201, 162, 94, 0.22); background: rgba(240, 224, 190, 0.04); color: #e6dcc6;
+    }
+    .log-box, .lore-box { background: rgba(0, 0, 0, 0.34); }
+    .badge { border-radius: 2px; font-size: 8.5px; background: rgba(201, 162, 94, 0.12); color: #dcc89e; border: 1px solid rgba(201, 162, 94, 0.42); }
+    .badge.siege { background: rgba(201, 162, 94, 0.2); color: #f0d6a0; border-color: rgba(201, 162, 94, 0.55); }
+    .badge.dip { background: rgba(140, 112, 150, 0.16); color: #d6c4dc; border-color: rgba(160, 130, 170, 0.45); }
+    .badge.clear { background: rgba(110, 140, 118, 0.18); color: #c2d6c4; border-color: rgba(120, 150, 128, 0.45); }
+    .rel-badge { border-radius: 2px; }
+    /* 전투 HUD */
+    .balance-box { border-radius: 4px; border: 1px solid rgba(201, 162, 94, 0.52); background: linear-gradient(180deg, rgba(22, 18, 12, 0.93), rgba(11, 9, 7, 0.94));
+      box-shadow: inset 0 0 0 1px rgba(255, 232, 175, 0.05); }
+    .balance-box .mid { color: #e0bd79; letter-spacing: 1px; }
+    .bal-ally { background: linear-gradient(90deg, #7a3a2a, #c07a58); }
+    .bal-enemy { background: linear-gradient(90deg, #35496a, #7a92b0); }
+    .bal-track { background: rgba(240, 224, 190, 0.1); }
+    .u-card { border-radius: 4px; background: linear-gradient(180deg, rgba(28, 22, 15, 0.94), rgba(13, 11, 8, 0.96)); border: 1px solid rgba(201, 162, 94, 0.34);
+      box-shadow: inset 0 0 0 1px rgba(255, 232, 175, 0.04); }
+    .u-card.selected { border-color: #d8b26a; background: linear-gradient(180deg, rgba(74, 54, 24, 0.95), rgba(32, 23, 11, 0.96)); box-shadow: inset 0 0 0 1px rgba(216, 178, 106, 0.35), 0 3px 10px rgba(0, 0, 0, 0.45); }
+    .u-cnt { color: #e2c98e; }
+    .u-hp { background: rgba(240, 224, 190, 0.12); }
+    .u-hp i { background: #93a97f; }
+    .u-mbar i, .sq-lbl .mbar i { background: linear-gradient(180deg, #dcc188, #b28d4c); box-shadow: none; }
+    .sq-lbl { color: #f1e8d4; letter-spacing: 0.2px; font-weight: 700; }
+    .sq-lbl.wall { color: #f0d39a; }
+    .sq-lbl .hpbar i { background: #93a97f; }
+    .sq-lbl.enemy .hpbar i { background: #8396b0; }
+    .sq-lbl.gate .hpbar i { background: #c9a25c; }
+    .sq-lbl.gate.warn .hpbar i { background: #d8a85c; }
+    .sq-lbl.gate.danger .hpbar i { background: #c0624f; }
+    .sq-lbl .mnum { color: #e2c98e; }
+    .sq-lbl.mor-shaken .mbar i, .u-card.mor-shaken .u-mbar i { background: linear-gradient(180deg, #d69a5c, #a86a30); box-shadow: none; }
+    .sq-lbl.mor-shaken .mnum, .u-card.mor-shaken .u-mnum { color: #d9a066; }
+    .sq-lbl.mor-crisis .mbar i, .u-card.mor-crisis .u-mbar i { background: linear-gradient(180deg, #d06a5a, #9c3428); box-shadow: none; }
+    .sq-lbl.mor-crisis .mnum, .u-card.mor-crisis .u-mnum { color: #dd8a7c; }
+    .sq-lbl .state-cue.shaken-cue, .sq-lbl .cue-in.shaken { color: #d9a066; }
+    .sq-lbl .state-cue.crisis-cue, .sq-lbl .cue-in.crisis { color: #dd8a7c; }
+    .sq-lbl .state-cue.rally { color: #a4c4d6; }
+    .sq-lbl.enemy .state-cue.rally { color: #dcae9e; }
+    .sq-lbl .state-cue.chased { color: #d9a066; }
+    .sq-lbl.targeted { color: #e8aea4; text-shadow: 0 0 6px rgba(190, 80, 66, 0.9), 0 1px 3px rgba(0, 0, 0, 0.95); }
+    .sq-lbl.targeted .hpbar { box-shadow: 0 0 0 1px #b66a5c, 0 0 9px rgba(180, 96, 80, 0.8); }
+    .minimap-wrap { border-radius: 4px; border: 1px solid rgba(201, 162, 94, 0.5); background: rgba(12, 10, 8, 0.9); }
+    .terrain-badge { border-radius: 3px; background: rgba(16, 13, 10, 0.9); border: 1px solid rgba(201, 162, 94, 0.6); color: #e6cf9c; letter-spacing: 0.5px; }
+    .terrain-badge small { color: #b6ab92; }
+    .prep-banner { border-radius: 3px; border: 1px solid rgba(201, 162, 94, 0.82); background: linear-gradient(180deg, rgba(24, 18, 11, 0.94), rgba(10, 8, 6, 0.96));
+      letter-spacing: 2.5px; color: #ecd8a8; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.66), inset 0 0 0 1px rgba(255, 232, 175, 0.08); }
+    .prep-banner b { color: #f5e6bd; }
+    .callout-banner { letter-spacing: 3px; }
+    .tactical-hint { border-radius: 3px; background: rgba(16, 14, 12, 0.92); border: 1px solid rgba(201, 162, 94, 0.55); color: #e6d9bc; }
+    .tactical-hint b { color: #f0d69e; }
+    .status-toast, .rotate-hint { border-radius: 3px; background: rgba(16, 13, 10, 0.94); border: 1px solid rgba(201, 162, 94, 0.66); color: #ecd7a6; letter-spacing: 0.3px; }
+    .stair-lbl { border-radius: 2px; background: rgba(18, 13, 8, 0.86); border: 1px solid rgba(201, 162, 94, 0.62); color: #e9cf9c; }
+    .mini-btn.stance-btn { border-color: rgba(190, 168, 130, 0.6); color: #e9dcc0; background: linear-gradient(180deg, rgba(30, 25, 18, 0.94), rgba(13, 11, 8, 0.96)); }
+    .mini-btn.stance-btn.guard { border-color: #c9a25c; color: #f0d6a0; background: linear-gradient(180deg, rgba(54, 42, 18, 0.95), rgba(24, 18, 8, 0.96)); }
+    .mini-btn.stance-btn.free { border-color: #c47a5e; color: #f0d0bc; background: linear-gradient(180deg, rgba(58, 30, 16, 0.95), rgba(26, 13, 8, 0.96)); }
+    /* 생산 대기열·일괄 생산: 민트/골드 → 안티크 브론즈·마른 풀빛 */
+    .prod-q, .rec-queue-box { border: 1px solid rgba(201, 162, 94, 0.28); background: rgba(0, 0, 0, 0.3); }
+    .prod-q-title, .bulk-qc, .rec-turns, .pq-row .pq-turns { color: #cfc79e; }
+    .prod-q-title span { color: #b9ad93; }
+    .pq-row .pq-bar i, .pq-row .pq-bar { background: rgba(240, 224, 190, 0.12); }
+    .pq-row .pq-bar i { background: linear-gradient(90deg, #7f8a62, #b3a97c); }
+    .bulk-tab { border-radius: 3px; border: 1px solid rgba(214, 190, 140, 0.2); background: rgba(240, 224, 190, 0.05); color: #d9ceb4; }
+    .bq-btn { border-radius: 3px; border: 1px solid rgba(201, 162, 94, 0.5); background: rgba(201, 162, 94, 0.13); color: #efd9a8; }
+    .bq-chip { border-radius: 2px; border: 1px solid rgba(176, 170, 130, 0.5); background: rgba(140, 146, 110, 0.14); color: #d8d6b8; }
+    .b-tag.front { background: rgba(150, 62, 50, 0.28); border-color: #b56c60; color: #ebd0c8; }
+    .b-tag.foc { background: rgba(201, 162, 94, 0.2); border-color: #c9a25c; color: #f0d6a0; }
+    .bulk-row.focus { border-color: #c9a25c; background: rgba(201, 162, 94, 0.12); }
+    .cp-alert { border-radius: 3px; color: #edd2c8; background: rgba(150, 58, 46, 0.22); border: 1px solid rgba(190, 110, 96, 0.55); }
+    .int-city { border-radius: 3px; border: 1px solid rgba(214, 190, 140, 0.22); background: rgba(240, 224, 190, 0.05); color: #e6dcc6; }
+    .fat-bar i { background: linear-gradient(90deg, #7f8a62, #b3a97c 55%, #a5574a); }
+    /* 인트로 카드 — 전통 팔레트에 맞춰 채도 낮춤 */
+    .menu-big.v14.scenario { background: linear-gradient(180deg, rgba(84, 36, 28, 0.86), rgba(26, 14, 11, 0.94)); }
+    .menu-big.v14.free { background: linear-gradient(180deg, rgba(34, 58, 46, 0.86), rgba(14, 22, 18, 0.94)); border-color: rgba(170, 192, 176, 0.42); }
+    .menu-big.v14.skirmish { background: linear-gradient(180deg, rgba(34, 46, 66, 0.86), rgba(13, 17, 24, 0.94)); border-color: rgba(168, 186, 208, 0.42); }
+    .menu-big.v14.event { background: linear-gradient(180deg, rgba(58, 44, 68, 0.86), rgba(20, 15, 24, 0.94)); border-color: rgba(190, 170, 208, 0.42); }
+    .nation-card.v14[data-f="goguryeo"] { --nc: rgba(110, 140, 176, 0.24); --nc-line: #a8bdd2; --nc-seal: #263549; }
+    .nation-card.v14[data-f="baekje"] { --nc: rgba(107, 140, 118, 0.24); --nc-line: #a7c2b0; --nc-seal: #2c4438; }
+    .nation-card.v14[data-f="silla"] { --nc: rgba(170, 100, 80, 0.24); --nc-line: #d6a796; --nc-seal: #53291f; }
+    .nation-card.v14[data-f="tang"] { --nc: rgba(150, 80, 102, 0.24); --nc-line: #cf97a6; --nc-seal: #451f2c; }
+    .diff-card[data-diff="easy"] { --dc: #93a97f; }
+    .diff-card[data-diff="normal"] { --dc: #c9a25c; }
+    .diff-card[data-diff="hard"] { --dc: #c0786a; }
+    .sc-summary .nc-seal.sm { border-color: rgba(224, 198, 140, 0.7); }
   </style>
 </head>
 <body>
@@ -809,8 +959,8 @@
         <div class="title-brand">
           <div class="intro-seal">三國<br/>決戰</div>
           <div>
-            <h1>삼국결전 3D <span class="ver">v1.4.4</span></h1>
-            <div class="sub">7세기 삼국쟁패 · 🚩 육로 깃발 부대·⚓ 해로 범선 행군 모션 · 흐르는 진행 점선 · ⚔ 공성하러 오는 적 행군 야전 요격(빠른 전투/3D 야전)</div>
+            <h1>삼국결전 3D <span class="ver">v1.5</span></h1>
+            <div class="sub">7세기 삼국쟁패 · ⚔ 장창 방진·겹방패 방벽·산개 사수진·쐐기 기병 + 장수·군기수 · 엄숙한 사극 톤(황혼 조명·원경 안개·먹빛 한지 UI)</div>
           </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -963,8 +1113,8 @@
       <button class="mini-btn alert-btn" id="mAlert" title="침공·전투 경보 위치로 이동">⚠<i class="alert-cnt hidden" id="mAlertCnt">0</i></button>
     </div>
     <div class="map-legend">
-      <div><span class="dot" style="background:#b93832"></span>고구려 <span class="dot" style="background:#26855a;margin-left:4px"></span>백제 <span class="dot" style="background:#7446b0;margin-left:4px"></span>신라</div>
-      <div><span class="dot" style="background:#2d6ab8"></span>당나라 <span class="dot" style="background:#c47a2b;margin-left:4px"></span>왜(원군) <span class="dot" style="background:#8a5d32;margin-left:4px"></span>반란</div>
+      <div><span class="dot" style="background:#3f5872"></span>고구려 <span class="dot" style="background:#4c6a58;margin-left:4px"></span>백제 <span class="dot" style="background:#7a3c2a;margin-left:4px"></span>신라</div>
+      <div><span class="dot" style="background:#692c40"></span>당나라 <span class="dot" style="background:#8a6638;margin-left:4px"></span>왜(원군) <span class="dot" style="background:#6a5038;margin-left:4px"></span>반란</div>
       <div>🏔 길목 주둔 · 🚩/⚔ 행군(탭=상세) · ⚓ 해로 · ⚔ 붉은 링 = 야전 요격 가능 · 서쪽으로 끌면 하북·산둥·장안</div>
       <div id="legendGoal">🎯 본토 31거점을 모두 점령하면 천하통일 (왜항은 해외 원정지로 제외)</div>
     </div>
@@ -1075,20 +1225,21 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 0.98;
     document.getElementById("glMount").appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x9bc7e6);
-    scene.fog = new THREE.Fog(0xa8cfe8, 104, 275);
+    // ★ v1.5 엄숙한 사극 톤: 흐린 황혼 하늘 그라데이션 + 원경 안개(FogExp2) — 묵직한 영화적 공기
+    scene.background = makeSkyTex();
+    scene.fog = new THREE.FogExp2(0x8b8676, 0.0062);
 
     const camera = new THREE.PerspectiveCamera(44, W / H, 0.5, 380);
 
-    // 조명 (따뜻한 햇살 + 하늘/지면 반사광)
-    const hemi = new THREE.HemisphereLight(0xbfe0ff, 0x53653e, 0.62);
+    // 조명 (★ v1.5 낮게 깔린 비스듬한 황혼 태양광 + 낮춘 반사광 — 강한 그림자 대비)
+    const hemi = new THREE.HemisphereLight(0x9aa6b0, 0x3a382a, 0.48);
     scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xfff0cf, 1.38);
-    sun.position.set(24, 38, 18);
+    const sun = new THREE.DirectionalLight(0xffb675, 1.55);
+    sun.position.set(38, 21, 22);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.near = 5; sun.shadow.camera.far = 230;
@@ -1097,10 +1248,10 @@
     sun.shadow.bias = -0.0008;
     scene.add(sun);
     // ★ v1.2: 따뜻한 태양 림라이트 + 차가운 하늘 필 라이트 — 모델 실루엣과 금속 광택을 살린다
-    const rimLight = new THREE.DirectionalLight(0xffd39a, 0.34);
-    rimLight.position.set(-26, 16, -20);
+    const rimLight = new THREE.DirectionalLight(0x9db0c4, 0.30);
+    rimLight.position.set(-30, 13, -22);
     scene.add(rimLight);
-    const coolFill = new THREE.DirectionalLight(0x9cc8ff, 0.22);
+    const coolFill = new THREE.DirectionalLight(0x7f93a8, 0.20);
     coolFill.position.set(-18, 24, 22);
     scene.add(coolFill);
 
@@ -1328,21 +1479,22 @@
     }
 
     const FACTIONS = {
-      goguryeo: { name: "고구려", color: 0xc43b34, dark: 0x7a1e19, hex: "#ff9d96", dot: "#b93832", tint: "rgba(185,56,50,0.22)", emblem: 0xffd76a, emblem2: 0xd8433a, cloak: 0x8f1f1a, mark: "高" },
-      baekje:   { name: "백제",   color: 0x288f61, dark: 0x165437, hex: "#7be5b3", dot: "#26855a", tint: "rgba(38,133,90,0.22)", emblem: 0xffe08a, emblem2: 0x2f9d6c, cloak: 0x14533a, mark: "百" },
-      silla:    { name: "신라",   color: 0x7b48b8, dark: 0x4b2676, hex: "#d2b0ff", dot: "#7446b0", tint: "rgba(116,70,176,0.22)", emblem: 0xffe27a, emblem2: 0x8a55c7, cloak: 0x4b2676, mark: "新" },
-      sui:      { name: "수나라", color: 0xb58b2c, dark: 0x6e5214, hex: "#f5d782", dot: "#b58b2c", tint: "rgba(181,139,44,0.22)", emblem: 0xffe7a0, emblem2: 0xb58b2c, cloak: 0x6e5214, mark: "隋" },
-      tang:     { name: "당나라", color: 0x3270c2, dark: 0x1d4377, hex: "#91c7ff", dot: "#2d6ab8", tint: "rgba(45,106,184,0.22)", emblem: 0xf5d782, emblem2: 0x3a7bd0, cloak: 0x1d4377, mark: "唐" },
-      wa:       { name: "왜(倭)", color: 0xc97a2c, dark: 0x7a4615, hex: "#ffcf99", dot: "#c47a2b", tint: "rgba(196,122,43,0.20)", emblem: 0xffe3b0, emblem2: 0xc97a2c, cloak: 0x7a4615, mark: "倭" },
-      rebel:    { name: "반란군", color: 0x946437, dark: 0x57381b, hex: "#e6b98b", dot: "#8a5d32", tint: "rgba(138,93,50,0.22)", emblem: 0xe6c29a, emblem2: 0x946437, cloak: 0x57381b, mark: "反" }
+      // ★ v1.5 엄숙한 사극 팔레트: 고구려 흑철·심청 / 백제 고동·묵황 / 신라 암적·오커 / 당 심홍·청동
+      goguryeo: { name: "고구려", color: 0x31435a, dark: 0x19253a, hex: "#a8bdd2", dot: "#3f5872", tint: "rgba(63,88,114,0.24)", emblem: 0xc2a05c, emblem2: 0x8299b0, cloak: 0x1a2738, mark: "高" },
+      baekje:   { name: "백제",   color: 0x4c6a58, dark: 0x273a30, hex: "#a7c2b0", dot: "#4c6a58", tint: "rgba(76,106,88,0.24)", emblem: 0xc0a05a, emblem2: 0x7f9a88, cloak: 0x26382e, mark: "百" },
+      silla:    { name: "신라",   color: 0x7a3c2a, dark: 0x3f1e18, hex: "#d6a796", dot: "#7a3c2a", tint: "rgba(122,60,42,0.24)", emblem: 0xd2ae68, emblem2: 0xa8754e, cloak: 0x45211b, mark: "新" },
+      sui:      { name: "수나라", color: 0x826328, dark: 0x46340f, hex: "#d8bf8a", dot: "#826328", tint: "rgba(130,99,40,0.24)", emblem: 0xd0b070, emblem2: 0x826328, cloak: 0x46340f, mark: "隋" },
+      tang:     { name: "당나라", color: 0x692c40, dark: 0x371522, hex: "#cf97a6", dot: "#692c40", tint: "rgba(105,44,64,0.24)", emblem: 0xbf9c58, emblem2: 0x8f5065, cloak: 0x371522, mark: "唐" },
+      wa:       { name: "왜(倭)", color: 0x8a6638, dark: 0x46301a, hex: "#d3b48c", dot: "#8a6638", tint: "rgba(138,102,56,0.22)", emblem: 0xd6bd92, emblem2: 0x8a6638, cloak: 0x46301a, mark: "倭" },
+      rebel:    { name: "반란군", color: 0x6a5038, dark: 0x38291a, hex: "#c2ab8e", dot: "#6a5038", tint: "rgba(106,80,56,0.24)", emblem: 0xb0926e, emblem2: 0x6a5038, cloak: 0x38291a, mark: "反" }
     };
     const FACTIONS_WAR = ["goguryeo", "baekje", "silla", "tang"];   // 지도 위 실체 세력 (왜는 해상 원군 전용)
     const REL_INFO = {
-      alliance: { name: "동맹",   color: "#7ef0bd", ico: "🤝" },
-      friendly: { name: "우호",   color: "#9fe0ff", ico: "😊" },
-      neutral:  { name: "중립",   color: "#d6d0c2", ico: "😐" },
-      hostile:  { name: "적대",   color: "#ffb37a", ico: "😠" },
-      war:      { name: "전쟁 중", color: "#ff7b74", ico: "⚔" }
+      alliance: { name: "동맹",   color: "#8fbfa2", ico: "🤝" },
+      friendly: { name: "우호",   color: "#a3bccb", ico: "😊" },
+      neutral:  { name: "중립",   color: "#c6c0b0", ico: "😐" },
+      hostile:  { name: "적대",   color: "#d2a27c", ico: "😠" },
+      war:      { name: "전쟁 중", color: "#d07a70", ico: "⚔" }
     };
     const BASE_RELATIONS = {
       "goguryeo-tang": "hostile", "goguryeo-baekje": "friendly", "goguryeo-silla": "hostile",
@@ -4482,6 +4634,8 @@
     let cam = { tx: 0, tz: 0, yaw: 0.55, pitch: 0.58, dist: 46 }, camTarget = { ...cam };
     let battleRunning = false, paused = false, gameSpeed = 1, battleTime = 0, aiTimer = 0, totalDmgDealt = 0, animT = 0, gateAiCd = 0;
     let banners = [], waterMats = [], braziers = [], gateFx = null, atmo = null;
+    let squadFlags = [];   // ★ v1.5 부대별 군기수 깃발(펄럭이는 천)
+    let cloudShadow = null;   // ★ v1.5 천천히 흘러가는 구름 그림자
     let siegeGeoInfo = null;   // ★ v1.4.1 공성 성벽·절벽 빌드 정보 (debug 검증 훅용)
 
     // ★ v1.2 전투 박진감: 카메라 셰이크 · 전황 콜아웃 · 사기/패주 · 기병 돌격 · 전장 흔적 · AI 지휘 박자
@@ -4861,41 +5015,73 @@
       t.anisotropy = 4; t.needsUpdate = true;
       TEX[key] = t; return t;
     }
+    // ★ v1.5 흐린 황혼 하늘 — 위는 먹구름 잿빛, 지평선 쪽은 먼지 섞인 황토빛
+    function makeSkyTex() {
+      if (makeSkyTex._t) return makeSkyTex._t;
+      const c = document.createElement("canvas"); c.width = 8; c.height = 256;
+      const g = c.getContext("2d");
+      const gr = g.createLinearGradient(0, 0, 0, 256);
+      gr.addColorStop(0.00, "#353b40");
+      gr.addColorStop(0.34, "#545753");
+      gr.addColorStop(0.60, "#77705f");
+      gr.addColorStop(0.80, "#9a8664");
+      gr.addColorStop(1.00, "#a9906a");
+      g.fillStyle = gr; g.fillRect(0, 0, 8, 256);
+      // 낮게 깔린 구름 띠
+      for (let i = 0; i < 14; i++) {
+        const y = 20 + seededRand(i * 3.3 + 5) * 130, x = seededRand(i * 5.1 + 7) * 8, w = 1.5 + seededRand(i * 2.1) * 4;
+        g.fillStyle = `rgba(${seededRand(i) > 0.5 ? "36,38,40" : "120,112,96"},${0.10 + seededRand(i * 1.7) * 0.14})`;
+        g.fillRect(x - w / 2, y, w, 5 + seededRand(i * 4.3) * 9);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.encoding = THREE.sRGBEncoding; t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true;
+      makeSkyTex._t = t; return t;
+    }
     function drawStoneTex(g, S, light, bump) {
       const shade = (v) => bump ? `rgb(${v},${v},${v})` : `rgb(${Math.round(v * (light ? 1.12 : 1))},${Math.round(v * (light ? 1.07 : 0.98))},${Math.round(v * (light ? 0.98 : 0.9))})`;
-      g.fillStyle = bump ? "#303030" : "#5d574d"; g.fillRect(0, 0, S, S);
+      g.fillStyle = bump ? "#303030" : "#4a463d"; g.fillRect(0, 0, S, S);
       const rows = 6, cols = 4, rh = S / rows, cw = S / cols;
       for (let r = 0; r < rows; r++) for (let c = -1; c <= cols; c++) {
         const x = c * cw + (r % 2 ? cw * 0.5 : 0) + 2, y = r * rh + 2, w = cw - 4, h = rh - 4;
-        const v = bump ? 150 + Math.floor(seededRand(r * 17.3 + c * 5.1 + 3) * 75) : 116 + Math.floor(seededRand(r * 17.3 + c * 5.1 + 3) * 46);
+        const v = bump ? 150 + Math.floor(seededRand(r * 17.3 + c * 5.1 + 3) * 75) : 88 + Math.floor(seededRand(r * 17.3 + c * 5.1 + 3) * 42);
         g.fillStyle = shade(v);
         g.fillRect(x, y, w, h);
-        g.fillStyle = bump ? "rgba(255,255,255,0.12)" : "rgba(255,245,228,0.16)"; g.fillRect(x, y, w, 2);
-        g.fillStyle = bump ? "rgba(0,0,0,0.28)" : "rgba(25,20,14,0.30)"; g.fillRect(x, y + h - 3, w, 3);
+        g.fillStyle = bump ? "rgba(255,255,255,0.12)" : "rgba(214,202,178,0.13)"; g.fillRect(x, y, w, 2);
+        g.fillStyle = bump ? "rgba(0,0,0,0.28)" : "rgba(16,13,9,0.36)"; g.fillRect(x, y + h - 3, w, 3);
         if (!bump && seededRand(r * 9.1 + c * 3.7 + 11) > 0.55) {
-          g.strokeStyle = "rgba(46,38,28,0.35)"; g.lineWidth = 1;
+          g.strokeStyle = "rgba(30,25,18,0.44)"; g.lineWidth = 1;
           g.beginPath(); g.moveTo(x + w * 0.2, y + 2); g.lineTo(x + w * 0.55, y + h * 0.55); g.lineTo(x + w * 0.4, y + h - 3); g.stroke();
         }
       }
       for (let i = 0; i < 520; i++) {
         const x = seededRand(i * 2.3 + 7) * S, y = seededRand(i * 5.9 + 13) * S, a = 0.05 + seededRand(i * 3.1 + 17) * 0.12;
-        g.fillStyle = bump ? (seededRand(i) > 0.5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`) : (seededRand(i) > 0.5 ? `rgba(255,246,225,${a})` : `rgba(34,28,20,${a})`);
+        g.fillStyle = bump ? (seededRand(i) > 0.5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`) : (seededRand(i) > 0.5 ? `rgba(206,192,164,${a})` : `rgba(22,18,13,${a})`);
         g.fillRect(x, y, 1 + seededRand(i * 1.1) * 2, 1 + seededRand(i * 1.7) * 2);
       }
-      if (!bump) for (let i = 0; i < 16; i++) {
-        const x = seededRand(i * 7.7 + 31) * S, y = seededRand(i * 4.3 + 37) * S, r = 10 + seededRand(i * 2.9 + 41) * 22;
-        const gr = g.createRadialGradient(x, y, 0, x, y, r);
-        gr.addColorStop(0, "rgba(66,92,50,0.20)"); gr.addColorStop(1, "rgba(66,92,50,0)");
-        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      if (!bump) {
+        // ★ v1.5 풍화: 이끼 얼룩 + 빗물 자국 + 그을음
+        for (let i = 0; i < 26; i++) {
+          const x = seededRand(i * 7.7 + 31) * S, y = seededRand(i * 4.3 + 37) * S, r = 10 + seededRand(i * 2.9 + 41) * 24;
+          const gr = g.createRadialGradient(x, y, 0, x, y, r);
+          const mcol = i % 3 === 0 ? "44,58,36" : "60,78,46";
+          gr.addColorStop(0, `rgba(${mcol},0.26)`); gr.addColorStop(1, `rgba(${mcol},0)`);
+          g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        }
+        for (let i = 0; i < 12; i++) {   // 세로 빗물·그을음 자국
+          const x = seededRand(i * 6.1 + 51) * S, y0 = seededRand(i * 3.7 + 53) * S * 0.5, hh = 40 + seededRand(i * 2.3) * 90;
+          const gr = g.createLinearGradient(0, y0, 0, y0 + hh);
+          gr.addColorStop(0, "rgba(16,14,12,0.24)"); gr.addColorStop(1, "rgba(16,14,12,0)");
+          g.fillStyle = gr; g.fillRect(x, y0, 3 + seededRand(i * 1.9) * 6, hh);
+        }
       }
     }
     function drawWoodTex(g, S, bump, gateStyle) {
-      g.fillStyle = bump ? "#9a9a9a" : "#6a4526"; g.fillRect(0, 0, S, S);
+      g.fillStyle = bump ? "#9a9a9a" : "#44382a"; g.fillRect(0, 0, S, S);
       const planks = 6, pw = S / planks;
       for (let p = 0; p < planks; p++) {
         const x = p * pw;
-        const v = 90 + Math.floor(seededRand(p * 4.1 + (gateStyle ? 7 : 1)) * 34);
-        g.fillStyle = bump ? `rgb(${v + 50},${v + 50},${v + 50})` : `rgb(${v + 20},${Math.round((v + 20) * 0.65)},${Math.round((v + 20) * 0.38)})`;
+        const v = 80 + Math.floor(seededRand(p * 4.1 + (gateStyle ? 7 : 1)) * 30);
+        g.fillStyle = bump ? `rgb(${v + 50},${v + 50},${v + 50})` : `rgb(${v + 14},${Math.round((v + 14) * 0.78)},${Math.round((v + 14) * 0.56)})`;
         g.fillRect(x + 1.5, 0, pw - 3, S);
         g.fillStyle = bump ? "rgba(0,0,0,0.55)" : "rgba(24,14,6,0.72)"; g.fillRect(x, 0, 2.4, S);
         for (let k = 0; k < 4; k++) {
@@ -4928,61 +5114,66 @@
       }
       g.fillStyle = bump ? "rgba(255,255,255,0.2)" : "rgba(150,160,186,0.28)"; g.fillRect(0, 0, 3, S); g.fillRect(0, 0, S, 3);
     }
-    // ★ v1.2: 유기적 멀티레이어 지형 텍스처 — 잔디·흙·이끼·모래·마른잎을 겹치고, 래핑 드로잉으로 타일 이음새를 없앤다
+    // ★ v1.5 엄숙한 사극 지형 텍스처 — 채도 낮춘 황토·이끼·잿빛 들판 + 마른 풀·흙 부스러기 (v1.2 유기적 멀티레이어 유지)
     function drawTerrainTex(g, S, bump) {
       const wrap = (fn) => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { g.save(); g.translate(ox, oy); fn(); g.restore(); } };
       if (bump) { g.fillStyle = "#808080"; g.fillRect(0, 0, S, S); }
       else {
         const bg = g.createLinearGradient(0, 0, S, S);
-        bg.addColorStop(0, "#c7d3a6"); bg.addColorStop(0.5, "#d8e0c0"); bg.addColorStop(1, "#c1cd9d");
+        bg.addColorStop(0, "#9d9479"); bg.addColorStop(0.5, "#aca183"); bg.addColorStop(1, "#928a70");
         g.fillStyle = bg; g.fillRect(0, 0, S, S);
       }
-      // 큰 유기적 얼룩 (잔디/이끼/흙/자갈) — 9방향 래핑으로 경계 없이 반복
-      for (let i = 0; i < 64; i++) {
+      // 큰 유기적 얼룩 (이끼·마른 풀·황토·잿빛 자갈)
+      for (let i = 0; i < 68; i++) {
         const x = seededRand(i * 4.1 + 5) * S, y = seededRand(i * 6.3 + 11) * S;
         const rx = 14 + seededRand(i * 2.7 + 17) * 34, ry = rx * (0.55 + seededRand(i * 1.3 + 9) * 0.6);
         const pick = seededRand(i * 3.3 + 23), rot = seededRand(i * 2.1) * 3.1;
         const col = bump ? (pick > 0.5 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.12)")
-          : (pick > 0.68 ? "rgba(80,110,48,0.14)" : pick > 0.46 ? "rgba(120,142,72,0.13)" : pick > 0.26 ? "rgba(146,116,68,0.15)" : "rgba(170,172,158,0.11)");
+          : (pick > 0.70 ? "rgba(78,86,56,0.20)" : pick > 0.48 ? "rgba(104,106,74,0.17)" : pick > 0.26 ? "rgba(128,102,70,0.20)" : "rgba(130,128,116,0.15)");
         wrap(() => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fill(); });
       }
-      // 잔디 결 (짧은 풀잎 획)
+      // 마른 흙길 자국 — 드물게 짙은 황토 띠
+      for (let i = 0; i < 7; i++) {
+        const x = seededRand(i * 8.3 + 61) * S, y = seededRand(i * 5.9 + 63) * S, rx = 30 + seededRand(i * 2.1) * 36, ry = 5 + seededRand(i * 1.7 + 65) * 7;
+        wrap(() => { g.fillStyle = bump ? "rgba(0,0,0,0.10)" : "rgba(122,98,68,0.19)"; g.beginPath(); g.ellipse(x, y, rx, ry, seededRand(i * 3.3) * 0.7 - 0.35, 0, Math.PI * 2); g.fill(); });
+      }
+      // 잔디 결 (짧은 풀잎 획 — 어두운 이끼 + 바랜 마른 풀)
       for (let i = 0; i < 920; i++) {
         const x = seededRand(i * 1.91 + 2) * S, y = seededRand(i * 3.73 + 4) * S;
         const h = 2 + seededRand(i * 2.3 + 8) * 4.2, a = 0.10 + seededRand(i * 5.1 + 6) * 0.17;
         const dark = seededRand(i * 1.7 + 3) > 0.5;
-        g.strokeStyle = bump ? (dark ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`) : (dark ? `rgba(58,78,34,${a})` : `rgba(208,222,160,${a})`);
+        g.strokeStyle = bump ? (dark ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`) : (dark ? `rgba(50,56,34,${a})` : `rgba(166,158,122,${a})`);
         g.lineWidth = 1; g.beginPath();
         g.moveTo(x, y); g.lineTo(x + (seededRand(i * 9.1) - 0.5) * 2.4, y - h); g.stroke();
       }
-      // 흙 부스러기·조약돌·마른 잎·모래 입자
+      // 흙 부스러기·조약돌·마른 잎·재 입자
       for (let i = 0; i < 980; i++) {
         const x = seededRand(i * 2.9 + 12) * S, y = seededRand(i * 4.7 + 14) * S;
         const a = 0.08 + seededRand(i * 3.3 + 16) * 0.2, sz = 0.8 + seededRand(i * 1.9) * 2.1, roll = seededRand(i * 2.1);
         g.fillStyle = bump ? (seededRand(i) > 0.5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`)
-          : (roll > 0.74 ? `rgba(198,182,136,${a + 0.1})` : roll > 0.42 ? `rgba(114,98,66,${a})` : `rgba(228,236,198,${a})`);
+          : (roll > 0.74 ? `rgba(170,152,112,${a + 0.08})` : roll > 0.42 ? `rgba(92,78,54,${a})` : `rgba(186,178,148,${a})`);
         g.fillRect(x, y, sz, sz);
       }
-      // 가장자리 마모(부드러운 비네트) — 네 모서리에 은은하게 눌러 타일 반복감을 줄인다
+      // 가장자리 마모(부드러운 비네트)
       if (!bump) {
         const gr = g.createRadialGradient(S / 2, S / 2, S * 0.18, S / 2, S / 2, S * 0.72);
-        gr.addColorStop(0, "rgba(52,66,34,0)"); gr.addColorStop(1, "rgba(52,66,34,0.12)");
+        gr.addColorStop(0, "rgba(46,48,34,0)"); gr.addColorStop(1, "rgba(46,48,34,0.16)");
         g.fillStyle = gr; g.fillRect(0, 0, S, S);
       }
     }
 
     // ★ v1.2: 깊이감 있는 물결 — 원경 물빛 그라데이션 + 잔물결 + 햇빛 반짝임
     function drawWaterTex(g, S, bump) {
-      g.fillStyle = bump ? "#808080" : "#3884b8"; g.fillRect(0, 0, S, S);
+      g.fillStyle = bump ? "#808080" : "#3d5663"; g.fillRect(0, 0, S, S);
       if (!bump) {
         const bg = g.createLinearGradient(0, 0, S, S);
-        bg.addColorStop(0, "rgba(22,84,132,0.38)"); bg.addColorStop(0.5, "rgba(96,176,214,0.20)"); bg.addColorStop(1, "rgba(20,74,118,0.38)");
+        bg.addColorStop(0, "rgba(20,34,46,0.42)"); bg.addColorStop(0.5, "rgba(92,118,126,0.20)"); bg.addColorStop(1, "rgba(18,30,42,0.42)");
         g.fillStyle = bg; g.fillRect(0, 0, S, S);
       }
       for (let i = 0; i < 34; i++) {
         const y0 = (i / 34) * S + seededRand(i * 3.1) * 4;
         g.strokeStyle = bump ? `rgba(${seededRand(i) > 0.5 ? "220,220,220" : "70,70,70"},0.45)`
-          : `rgba(${i % 3 === 0 ? "196,236,252" : i % 3 === 1 ? "24,86,130" : "120,196,230"},${i % 3 === 0 ? 0.34 : 0.26})`;
+          : `rgba(${i % 3 === 0 ? "176,192,196" : i % 3 === 1 ? "24,40,54" : "108,134,140"},${i % 3 === 0 ? 0.30 : 0.26})`;
         g.lineWidth = 1.0 + seededRand(i * 1.7) * 1.8;
         g.beginPath();
         for (let x = 0; x <= S; x += 8) { const y = y0 + Math.sin(x * 0.09 + i * 1.3) * 3.6; if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); }
@@ -4990,7 +5181,7 @@
       }
       if (!bump) for (let i = 0; i < 46; i++) {
         const x = seededRand(i * 4.7 + 3) * S, y = seededRand(i * 2.3 + 9) * S;
-        g.fillStyle = `rgba(236,248,255,${0.18 + seededRand(i) * 0.22})`;
+        g.fillStyle = `rgba(206,214,212,${0.16 + seededRand(i) * 0.20})`;
         g.fillRect(x, y, 2.4 + seededRand(i * 1.3) * 2.2, 1.1);
       }
     }
@@ -5117,7 +5308,7 @@
 
     function buildLowPolyWorld() {
       clearGroup(worldGroup); clearGroup(fxGroup);
-      banners = []; waterMats = []; gateMesh = null; braziers = []; gateFx = null; atmo = null; siegeGeoInfo = null;
+      banners = []; waterMats = []; gateMesh = null; braziers = []; gateFx = null; atmo = null; siegeGeoInfo = null; cloudShadow = null;
       // 절차적 텍스처 (한 번 만들어 재사용)
       const stoneMap = makeTex("stone", 256, (g, S) => drawStoneTex(g, S, false, false), true, 2, 1.5);
       const stoneBump = makeTex("stoneBump", 256, (g, S) => drawStoneTex(g, S, false, true), false, 2, 1.5);
@@ -5140,9 +5331,9 @@
         pos.setY(i, h);
         const col = new THREE.Color();
         if (T && T.colorAt) col.setHex(T.colorAt(x, z, h));
-        else if (h > 1.8) col.setHex(0x648347);
-        else if (h > 0.7) col.setHex(0x769853);
-        else col.setHex(0x88aa62);
+        else if (h > 1.8) col.setHex(0x5b6444);
+        else if (h > 0.7) col.setHex(0x747753);
+        else col.setHex(0x8b8a66);
         col.offsetHSL(Math.sin(x * 0.31 + z * 0.17) * 0.012, Math.sin(x * 0.53 - z * 0.41) * 0.028, Math.sin(x * 0.7 + z * 0.9) * 0.032 + Math.sin(x * 1.9 - z * 1.3) * 0.012);
         colors.push(col.r, col.g, col.b);
       }
@@ -5156,14 +5347,14 @@
         if (T.showWater) {
           const wMap = makeTex("water", 128, (g, S) => drawWaterTex(g, S, false), true, 4, 3);
           const wBump = makeTex("waterBump", 128, (g, S) => drawWaterTex(g, S, true), false, 4, 3);
-          const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.32, color: T.id === "marsh" ? 0x93a886 : 0xffffff, transparent: true, opacity: T.id === "marsh" ? 0.72 : 0.84, roughness: 0.17, metalness: 0.30 });
+          const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.32, color: T.id === "marsh" ? 0x77795f : 0xffffff, transparent: true, opacity: T.id === "marsh" ? 0.78 : 0.86, roughness: 0.24, metalness: 0.22 });
           const water = new THREE.Mesh(new THREE.PlaneGeometry(64, 42), wMat);
           water.rotation.x = -Math.PI / 2; water.position.y = (T.waterY === undefined ? -0.35 : T.waterY); water.receiveShadow = true; worldGroup.add(water);
           waterMats.push({ map: wMap, bump: wBump });
         }
         for (const br of (T.bridges || [])) {
           const bx = br.x === undefined ? riverCenter(br.z) : br.x;
-          const bm = new THREE.Mesh(new THREE.BoxGeometry(br.w || 5.6, 0.35, br.d || 2.7), new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodBump, bumpScale: 0.08, color: 0xc7a27a, roughness: 0.86 }));
+          const bm = new THREE.Mesh(new THREE.BoxGeometry(br.w || 5.6, 0.35, br.d || 2.7), new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodBump, bumpScale: 0.08, color: 0x967c60, roughness: 0.9 }));
           bm.position.set(bx, 0.18, br.z); bm.castShadow = true; bm.receiveShadow = true; worldGroup.add(bm);
         }
         if (T.decor) {
@@ -5174,7 +5365,7 @@
       }
 
       // 3) 원경 로우폴리 산봉우리
-      const mMat = new THREE.MeshStandardMaterial({ color: 0x5c7258, flatShading: true, roughness: 1 });
+      const mMat = new THREE.MeshStandardMaterial({ color: 0x4b5147, flatShading: true, roughness: 1 });
       for (const [mx0, mz0, r0, mh0] of [[-34,-18,8,12],[-16,-22,10,14],[10,-22,9,13],[33,-16,8,11],[-34,16,7,9],[33,17,8,10]]) {
         const mx = mx0 * BS, mz = mz0 * BS, r = r0 * BS * 0.9, mh = mh0 * BS * 0.72;
         const m = new THREE.Mesh(new THREE.ConeGeometry(r, mh, 6), mMat);
@@ -5182,11 +5373,11 @@
       }
 
       // 4) InstancedMesh 바위·관목·소나무 군락 (드로우콜 최소화)
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x69472c, flatShading: true, roughness: 0.95 });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x396b3b, flatShading: true, roughness: 0.9 });
-      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x477a45, flatShading: true, roughness: 0.9 });
-      const rockMat = new THREE.MeshStandardMaterial({ color: 0x86857c, flatShading: true, roughness: 0.96 });
-      const shrubMat = new THREE.MeshStandardMaterial({ color: 0x567a42, flatShading: true, roughness: 0.95 });
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3827, flatShading: true, roughness: 0.96 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x3a4635, flatShading: true, roughness: 0.94 });
+      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x46523c, flatShading: true, roughness: 0.94 });
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x74716a, flatShading: true, roughness: 0.97 });
+      const shrubMat = new THREE.MeshStandardMaterial({ color: 0x4e5940, flatShading: true, roughness: 0.96 });
       const tTrunks = [], tL1 = [], tL2 = [], rPts = [], sPts = [];
       for (let cl = 0; cl < 14; cl++) {
         const side = cl % 4; let cx, cz;
@@ -5218,8 +5409,8 @@
 
       // ★ v1.2: 잔디 군락(InstancedMesh) — 들판을 풍성하게 (절약 화질은 수 감소, 중앙 교전 지대·성벽·하천 제외)
       {
-        const tuftMat = new THREE.MeshStandardMaterial({ color: 0x5a7f3d, flatShading: true, roughness: 0.96 });
-        const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x6e9347, flatShading: true, roughness: 0.96 });
+        const tuftMat = new THREE.MeshStandardMaterial({ color: 0x666a47, flatShading: true, roughness: 0.97 });
+        const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x77754f, flatShading: true, roughness: 0.97 });
         const tuftN = settings.quality === "low" ? 120 : 360;
         const gPts = [], gPts2 = [];
         let made = 0;
@@ -5241,14 +5432,14 @@
         const wx = wallXPos(), sign = interiorSign();
         const defFk = activeBattle.siegeSide === "defend" ? activeBattle.faction : activeBattle.enemy;
         const atkFk = activeBattle.siegeSide === "defend" ? activeBattle.enemy : activeBattle.faction;
-        const stoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.14, color: 0xd8d1c4, roughness: 0.93, metalness: 0.02 });
-        const merMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.10, color: 0xf0e9dc, roughness: 0.90, metalness: 0.02 });
-        const woodMat = new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodBump, bumpScale: 0.09, color: 0xc39a72, roughness: 0.84, metalness: 0.02 });
-        const roofMat = new THREE.MeshStandardMaterial({ map: roofMap, bumpMap: roofBump, bumpScale: 0.20, color: 0xb2b9c8, roughness: 0.70, metalness: 0.10 });
-        const roofDarkMat = new THREE.MeshStandardMaterial({ color: 0x1d2028, roughness: 0.62, metalness: 0.16 });
-        const gateMat = new THREE.MeshStandardMaterial({ map: gateMap, bumpMap: gateBump, bumpScale: 0.16, color: 0xd6c2a8, roughness: 0.82, metalness: 0.08 });
-        const ironMat = new THREE.MeshStandardMaterial({ color: 0x343b46, roughness: 0.55, metalness: 0.55 });
-        const topStoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.08, color: 0x9d968a, roughness: 0.95 });
+        const stoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.16, color: 0xb3ac9c, roughness: 0.96, metalness: 0.02 });
+        const merMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.11, color: 0xc2bbaa, roughness: 0.94, metalness: 0.02 });
+        const woodMat = new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodBump, bumpScale: 0.09, color: 0x90765c, roughness: 0.9, metalness: 0.02 });
+        const roofMat = new THREE.MeshStandardMaterial({ map: roofMap, bumpMap: roofBump, bumpScale: 0.20, color: 0x82898f, roughness: 0.76, metalness: 0.08 });
+        const roofDarkMat = new THREE.MeshStandardMaterial({ color: 0x181a1f, roughness: 0.68, metalness: 0.14 });
+        const gateMat = new THREE.MeshStandardMaterial({ map: gateMap, bumpMap: gateBump, bumpScale: 0.16, color: 0xa18c70, roughness: 0.88, metalness: 0.06 });
+        const ironMat = new THREE.MeshStandardMaterial({ color: 0x2f353d, roughness: 0.62, metalness: 0.48 });
+        const topStoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.08, color: 0x807a6e, roughness: 0.96 });
 
         // ★ v1.4.1: 성벽을 확장 전장 양끝(-BFZ-2 ~ +BFZ+2)까지 빈틈없이 연장 — v1.4의 '투명 벽' 시각-충돌 불일치 해소
         const WALL_END = BFZ + 2, WALL_GATE_HALF = 2.9, WALL_SIDE_LEN = WALL_END - WALL_GATE_HALF, WALL_SIDE_ZC = (WALL_END + WALL_GATE_HALF) / 2;
@@ -5573,18 +5764,22 @@
           aPos[i * 3] = (seededRand(i * 2.7 + 1) - 0.5) * 60 * BS;
           aPos[i * 3 + 1] = 0.5 + seededRand(i * 4.1 + 3) * (siegeAt ? 5.0 : 3.4);
           aPos[i * 3 + 2] = (seededRand(i * 6.3 + 5) - 0.5) * 38 * BS;
-          if (siegeAt) { aCol[i * 3] = 1.0; aCol[i * 3 + 1] = 0.52 + seededRand(i) * 0.28; aCol[i * 3 + 2] = 0.2; }
-          else { aCol[i * 3] = 0.97; aCol[i * 3 + 1] = 0.93; aCol[i * 3 + 2] = 0.76; }
+          if (siegeAt) { aCol[i * 3] = 1.0; aCol[i * 3 + 1] = 0.42 + seededRand(i) * 0.24; aCol[i * 3 + 2] = 0.16; }   // 바람에 날리는 불티
+          else if (seededRand(i * 5.7 + 7) > 0.55) { aCol[i * 3] = 0.44; aCol[i * 3 + 1] = 0.42; aCol[i * 3 + 2] = 0.39; }   // 잿가루
+          else { aCol[i * 3] = 0.74; aCol[i * 3 + 1] = 0.69; aCol[i * 3 + 2] = 0.59; }   // 전장 먼지
           aSp[i] = 0.25 + seededRand(i * 3.3 + 9) * 0.55;
         }
         const ag = new THREE.BufferGeometry();
         ag.setAttribute("position", new THREE.BufferAttribute(aPos, 3));
         ag.setAttribute("color", new THREE.BufferAttribute(aCol, 3));
-        const am = new THREE.PointsMaterial({ size: siegeAt ? 0.13 : 0.085, map: getAtmoDotTex(), transparent: true, opacity: siegeAt ? 0.85 : 0.5, depthWrite: false, vertexColors: true, sizeAttenuation: true, blending: siegeAt ? THREE.AdditiveBlending : THREE.NormalBlending });
+        const am = new THREE.PointsMaterial({ size: siegeAt ? 0.11 : 0.105, map: getAtmoDotTex(), transparent: true, opacity: siegeAt ? 0.82 : 0.56, depthWrite: false, vertexColors: true, sizeAttenuation: true, blending: siegeAt ? THREE.AdditiveBlending : THREE.NormalBlending });
         atmo = new THREE.Points(ag, am); atmo.frustumCulled = false; atmo.visible = settings.quality !== "low";
         atmo.userData = { base: aPos.slice(), sp: aSp, n, siege: siegeAt };
         fxGroup.add(atmo);
       }
+
+      // ★ v1.5 전장 드레싱: 흐르는 구름 그림자 · 흙길·바퀴 자국 · 부러진 창/방패 잔해 · 마른 풀 클러스터
+      buildBattleDressing();
 
       // ★ v1.4 패주병 재집결 링 (점선 원 풀, 반지름 1 단위 지오메트리 → 부대별 scale)
       rallyRings = [];
@@ -5668,11 +5863,12 @@
       out.setAttribute("color", new THREE.BufferAttribute(col, 3));
       return out;
     }
-    function soldierBodyGeo(typeKey, colorHex, darkHex, officer, fk) {
+    function soldierBodyGeo(typeKey, colorHex, darkHex, officer, fk, pose) {
       const F = FACTIONS[fk] || FACTIONS.goguryeo;
-      const key = typeKey + "|" + colorHex + "|" + darkHex + "|" + (officer ? 1 : 0) + "|" + (fk || "");
+      pose = pose || 0;
+      const key = typeKey + "|" + colorHex + "|" + darkHex + "|" + (officer ? 1 : 0) + "|" + (fk || "") + "|p" + pose;
       if (SMERGE[key]) return SMERGE[key];
-      const C = { body: colorHex, bodyD: darkHex, skin: 0xe8c49c, steel: 0xf1f5fb, steelD: 0x6f7a88, leather: 0x5b3c22, wood: 0x7c5330, woodL: 0x9c7446, horseC: 0x7d5836, horseD: 0x33200f, cloth: 0xe9e0c9, plume: 0xd9433a, gold: F.emblem, emblem: F.emblem, emblem2: F.emblem2, cloak: F.cloak };
+      const C = { body: colorHex, bodyD: darkHex, skin: 0xd0ac88, steel: 0xaab0b6, steelD: 0x4b525b, leather: 0x44301d, wood: 0x594028, woodL: 0x775a38, horseC: 0x594330, horseD: 0x20150a, cloth: 0xb2ab97, plume: 0x8c3a30, gold: F.emblem, emblem: F.emblem, emblem2: F.emblem2, cloak: F.cloak };
       const gLegs = sGeo("legs", () => new THREE.BoxGeometry(0.21, 0.30, 0.13));
       const gSkirt = sGeo("skirt", () => new THREE.CylinderGeometry(0.165, 0.225, 0.17, 8, 1, true));
       const gTorso = sGeo("torso", () => new THREE.CylinderGeometry(0.118, 0.148, 0.28, 8));
@@ -5763,12 +5959,12 @@
         P(gSpike, C.steel, 0, 1.39, 0);
         P(gRidge, C.plume, 0, 1.33, 0);
         addArmorDetails(0.96, -0.16, true);
-        if (officer) P(gPlume, C.plume, 0, 1.48, 0, 0.18); else P(gCrest, C.plume, 0, 1.40, -0.01, 0.15);
+        if (officer) { P(gPlume, C.plume, 0, 1.48, 0, 0.18); P(gPlume, C.gold, 0, 1.455, 0.07, 0.34); P(gEmblem, C.gold, 0, 1.12, 0.17); P(gEmblemS, C.gold, 0.155, 1.07, 0.15, 0.25); P(gEmblemS, C.gold, -0.155, 1.07, 0.15, -0.25); } else P(gCrest, C.plume, 0, 1.40, -0.01, 0.15);
         const lr = 0.62;
         P(gShaft, C.wood, 0.19, 0.95 + 0.72 * Math.cos(lr), 0.02 + 0.72 * Math.sin(lr), lr);
-        P(gSpearH, 0xffffff, 0.19, 0.95 + 1.46 * Math.cos(lr), 0.02 + 1.46 * Math.sin(lr), lr);
+        P(gSpearH, 0xd4cebf, 0.19, 0.95 + 1.46 * Math.cos(lr), 0.02 + 1.46 * Math.sin(lr), lr);
         P(gTassel, C.plume, 0.19, 0.95 + 1.32 * Math.cos(lr), 0.02 + 1.32 * Math.sin(lr), lr);
-        P(gGlint, 0xffffff, 0.19, 0.95 + 1.55 * Math.cos(lr), 0.02 + 1.55 * Math.sin(lr), lr);
+        P(gGlint, 0xe4dccb, 0.19, 0.95 + 1.55 * Math.cos(lr), 0.02 + 1.55 * Math.sin(lr), lr);
       } else {
         P(gLegs, C.bodyD, 0, 0.15, 0);
         P(gSkirt, C.bodyD, 0, 0.285, 0);
@@ -5782,14 +5978,16 @@
         P(gSpike, C.steel, 0, 0.825, 0);
         P(gRidge, C.plume, 0, 0.795, 0);
         addArmorDetails(0.38, -0.145, false);
-        if (officer) P(gPlume, C.plume, 0, 0.91, 0, 0.16); else P(gCrest, C.plume, 0, 0.845, -0.01, 0.14);
+        if (officer) { P(gPlume, C.plume, 0, 0.91, 0, 0.16); P(gPlume, C.gold, 0, 0.885, 0.065, 0.30); P(gEmblem, C.gold, 0, 0.545, 0.165); P(gEmblemS, C.gold, 0.155, 0.51, 0.15, 0.25); P(gEmblemS, C.gold, -0.155, 0.51, 0.15, -0.25); } else P(gCrest, C.plume, 0, 0.845, -0.01, 0.14);
         if (typeKey === "spear") {
-          const rx = 0.30;
-          P(gShaft, C.wood, 0.185, 0.62 * Math.cos(rx), 0.05 + 0.62 * Math.sin(rx), rx);
-          P(gSpearH, 0xffffff, 0.185, 1.31 * Math.cos(rx), 0.05 + 1.31 * Math.sin(rx), rx);
-          P(gTassel, C.plume, 0.185, 1.16 * Math.cos(rx), 0.05 + 1.16 * Math.sin(rx), rx);
-          P(gGlint, 0xffffff, 0.185, 1.40 * Math.cos(rx), 0.05 + 1.40 * Math.sin(rx), rx);
-          P(gHilt, C.steelD, 0.185, 1.10 * Math.cos(rx), 0.05 + 1.10 * Math.sin(rx), rx);
+          // ★ v1.5 장창 방진: pose 1 = 전열 수평 돌출(1.12rad) · 0 = 중열 거치(0.52) · 2 = 후열 상향 거치(0.10) — 앞열일수록 낮고 수평, 뒷열은 하늘로
+          const rx = pose === 1 ? 1.12 : pose === 2 ? 0.10 : 0.52;
+          const sx = pose === 1 ? 0.225 : 0.185, sz0 = pose === 1 ? 0.00 : 0.05;
+          P(gShaft, C.wood, sx, 0.62 * Math.cos(rx), sz0 + 0.62 * Math.sin(rx), rx);
+          P(gSpearH, 0xd4cebf, sx, 1.31 * Math.cos(rx), sz0 + 1.31 * Math.sin(rx), rx);
+          P(gTassel, C.plume, sx, 1.16 * Math.cos(rx), sz0 + 1.16 * Math.sin(rx), rx);
+          P(gGlint, 0xe4dccb, sx, 1.40 * Math.cos(rx), sz0 + 1.40 * Math.sin(rx), rx);
+          P(gHilt, C.steelD, sx, 1.10 * Math.cos(rx), sz0 + 1.10 * Math.sin(rx), rx);
           P(gScab, C.leather, -0.165, 0.40, 0.02, 0.25, 0.35);
         } else if (typeKey === "shield") {
           P(gShieldRim, C.steelD, 0.03, 0.43, 0.225, -0.06);
@@ -5804,11 +6002,22 @@
           else { P(gEmblemS, C.emblem2, 0.03, 0.44, 0.268, -0.06); P(gBoss, C.gold, 0.03, 0.44, 0.285); }
           // ★ v1.2: 방패 모서리 금장 못 4개 + 번쩍이는 검날
           for (const ox of [-0.095, 0.095]) for (const oy of [-0.2, 0.2]) P(gBoss, C.gold, 0.03 + ox, 0.43 + oy, 0.252, -0.06);
-          P(gSword, 0xffffff, 0.215, 0.57, 0.16, 0.55);
+          P(gSword, 0xd4cebf, 0.215, 0.57, 0.16, 0.55);
           P(gHilt, C.leather, 0.205, 0.43, 0.11, 0.55);
+          if (pose === 1) {
+            // ★ v1.5 겹방패 방벽: 전열 웅크린 수비 자세 — 얼굴 높이로 치켜든 큰 방패판(위로 겹침)
+            P(gShieldRim, C.steelD, 0.12, 0.56, 0.335, -0.16);
+            P(gShield, C.woodL, 0.12, 0.56, 0.352, -0.16);
+            P(gBand, C.body, 0.12, 0.74, 0.375, -0.16);
+            P(gEmblem, C.gold, 0.12, 0.57, 0.385, -0.16);
+            P(gBoss, C.gold, 0.12, 0.57, 0.40);
+            P(gEmblemS, C.gold, -0.14, 0.50, 0.33, -0.16, 0.22);
+          }
         } else if (typeKey === "archer") {
-          P(gBow, C.wood, -0.19, 0.47, 0.13);
-          P(gString, C.cloth, -0.17, 0.49, 0.13);
+          // ★ v1.5 산개 사수진: 전열(pose 1)은 활을 정면으로 겨누고 시위를 뒤로 당긴 자세
+          const ay = pose === 1 ? 0.535 : 0.47, az = pose === 1 ? 0.25 : 0.13;
+          P(gBow, C.wood, -0.185, ay, az);
+          P(gString, C.cloth, -0.185 + (pose === 1 ? 0.095 : 0.02), ay + 0.02, az - (pose === 1 ? 0.125 : 0));
           P(gQuiver, C.leather, 0.07, 0.50, -0.15, 0.2, -0.25);
           P(gArrow, C.cloth, 0.03, 0.70, -0.10);
           P(gArrow, C.cloth, 0.06, 0.71, -0.11);
@@ -5819,13 +6028,13 @@
       SMERGE[key] = merged;
       return merged;
     }
-    function createSoldierMesh(typeKey, colorHex, darkHex, officer, fk) {
-      if (!SMAT_SOLDIER) SMAT_SOLDIER = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.47, metalness: 0.34 });
+    function createSoldierMesh(typeKey, colorHex, darkHex, officer, fk, pose) {
+      if (!SMAT_SOLDIER) SMAT_SOLDIER = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.72, metalness: 0.22 });
       const grp = new THREE.Group();
-      const body = new THREE.Mesh(soldierBodyGeo(typeKey, colorHex, darkHex, officer, fk), SMAT_SOLDIER);
+      const body = new THREE.Mesh(soldierBodyGeo(typeKey, colorHex, darkHex, officer, fk, pose || 0), SMAT_SOLDIER);
       body.castShadow = true; grp.add(body); grp.userData.body = body;
       if (typeKey === "cav") {
-        if (!SMAT_HORSE_LEG) SMAT_HORSE_LEG = new THREE.MeshStandardMaterial({ color: 0x33200f, flatShading: true, roughness: 0.9 });
+        if (!SMAT_HORSE_LEG) SMAT_HORSE_LEG = new THREE.MeshStandardMaterial({ color: 0x22160b, flatShading: true, roughness: 0.95, metalness: 0.02 });
         const gHLeg = sGeo("hleg", () => { const g = new THREE.CylinderGeometry(0.042, 0.028, 0.46, 5); g.translate(0, -0.23, 0); return g; });
         const legs = [];
         for (const q of [[0.095, 0.27], [-0.095, 0.27], [0.095, -0.26], [-0.095, -0.26]]) { const lg = new THREE.Mesh(gHLeg, SMAT_HORSE_LEG); lg.position.set(q[0], 0.46, q[1]); grp.add(lg); legs.push(lg); }
@@ -5854,24 +6063,205 @@
       return grp;
     }
 
+    // ★ v1.5 병종별 실전 군대 대형(Formation) — 로컬 좌표(전방 = +z, 좌우 = x) 슬롯 배열 반환
+    //   spear  장창 방진(Phalanx·密陣): 밀집 다열, 전열 수평 돌출·중열 거치·후열 상향 거치 + 미세 지터
+    //   shield 겹방패 방벽(Shield Wall): 반원/곡선 앞줄 밀착 + 방패 겹침 + 측면 소폭 감싸기 + 전열 웅크림
+    //   archer 지그재그 산개 사수진(Staggered Skirmish): 앞뒤 열 엇갈림 + 넉넉한 간격 + 시위 겨누기
+    //   cavalry 쐐기 돌격진(V-Wedge): 선두 장수기병 1기 + 양날개 역V자
+    function squadFormation(typeKey, cnt) {
+      const n = Math.max(1, cnt), out = [];
+      const R = (i, k) => seededRand(i * 7.13 + k * 3.71 + n * 1.37 + (typeKey === "cav" ? 101 : typeKey === "spear" ? 211 : typeKey === "shield" ? 307 : 409));
+      if (typeKey === "cav") {
+        out.push({ x: 0, z: 0.25, pose: 0, role: "officer", lean: 0, sy: 1.07, yaw: 0 });
+        for (let i = 1; i < n; i++) {
+          if (i === 1) { out.push({ x: 0.58, z: -0.78, pose: 0, role: "std", lean: 0, sy: 1.02, yaw: 0 }); continue; }
+          const k = Math.ceil((i - 1) / 2), side = (i % 2 === 0) ? 1 : -1;
+          out.push({ x: side * (k * 0.58 + 0.10) + (R(i, 1) - 0.5) * 0.12, z: -(k * 0.52) + (R(i, 2) - 0.5) * 0.10, pose: 0, role: null, lean: 0, sy: 1, yaw: (R(i, 3) - 0.5) * 0.12 });
+        }
+        return out;
+      }
+      if (typeKey === "spear") {
+        const cols = n <= 6 ? Math.max(2, n) : Math.min(8, Math.max(4, Math.round(Math.sqrt(n * 2.2))));
+        const rows = Math.ceil(n / cols);
+        for (let i = 0; i < n; i++) {
+          const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols);
+          const cx = (i % cols) - (inRow - 1) / 2;
+          const dx = cx * 0.43 + (R(i, 1) - 0.5) * 0.065;
+          const dz = (rows - 1) / 2 * 0.42 - row * 0.40 + (R(i, 2) - 0.5) * 0.06 - dx * dx * 0.045;
+          out.push({ x: dx, z: dz, pose: row === 0 ? 1 : row === 1 ? 0 : 2, role: null, lean: 0, sy: 1, yaw: (R(i, 3) - 0.5) * 0.10 });
+        }
+      } else if (typeKey === "shield") {
+        const fr = Math.min(n, Math.max(3, Math.round(Math.sqrt(n * 2.6))));
+        const zF = (Math.ceil((n - fr) / fr) * 0.40) / 2;
+        let placed = 0;
+        for (let row = 0; placed < n; row++) {
+          const inRow = Math.min(fr, n - placed);
+          for (let c = 0; c < inRow; c++) {
+            const i = placed + c;
+            const cx = c - (inRow - 1) / 2;
+            const dx = cx * (row === 0 ? 0.43 : 0.45) + (R(i, 1) - 0.5) * 0.05;
+            const dz = zF - row * 0.40 - dx * dx * (row === 0 ? 0.15 : 0.11) + (R(i, 2) - 0.5) * 0.05;
+            out.push({ x: dx, z: dz, pose: row === 0 ? 1 : 0, role: null, lean: row === 0 ? -0.16 : 0, sy: row === 0 ? 0.86 : 1, yaw: (R(i, 3) - 0.5) * 0.08 });
+          }
+          placed += inRow;
+        }
+      } else if (typeKey === "archer") {
+        const cols = Math.max(2, Math.min(6, Math.round(Math.sqrt(n * 1.45))));
+        const rows = Math.ceil(n / cols);
+        for (let i = 0; i < n; i++) {
+          const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols);
+          const cx = (i % cols) - (inRow - 1) / 2 + (row % 2 ? 0.5 : 0);
+          const dx = cx * 0.72 + (R(i, 1) - 0.5) * 0.14;
+          const dz = (rows - 1) / 2 * 0.56 - row * 0.56 + (R(i, 2) - 0.5) * 0.14 - dx * dx * 0.03;
+          out.push({ x: dx, z: dz, pose: row <= 1 ? 1 : 0, role: null, lean: row <= 1 ? -0.05 : 0, sy: 1, yaw: -dx * 0.07 + (R(i, 3) - 0.5) * 0.16 });
+        }
+      } else {
+        const cols = Math.ceil(Math.sqrt(n));
+        for (let i = 0; i < n; i++) out.push({ x: (i % cols - (cols - 1) / 2) * 0.5, z: (Math.floor(i / cols) - (Math.ceil(n / cols) - 1) / 2) * 0.5, pose: 0, role: null, lean: 0, sy: 1, yaw: 0 });
+      }
+      // 장수/백부장(맨 앞 중앙) + 군기수(그 뒤 중앙) 역할 배정
+      if (n >= 2) {
+        let oi = 0, best = 1e9;
+        for (let i = 0; i < n; i++) { const q = out[i]; const d = Math.abs(q.x) + Math.abs(q.z) * 0.35 - q.z * 0.8; if (d < best) { best = d; oi = i; } }
+        out[oi].role = "officer"; out[oi].sy = 1.09; out[oi].z += 0.16; out[oi].yaw = 0;
+        const oz = out[oi].z;
+        let si = -1, sbest = 1e9;
+        for (let i = 0; i < n; i++) { if (i === oi) continue; const q = out[i]; const d = Math.abs(q.x - 0.58) + Math.abs(q.z - (oz - 0.85)) * 0.9; if (d < sbest) { sbest = d; si = i; } }
+        if (si >= 0) { out[si].role = "std"; out[si].sy = 1.03; out[si].yaw = 0; out[si].z = oz - 0.85; out[si].x = 0.58; }
+      } else if (n === 1) { out[0].role = "officer"; out[0].sy = 1.09; }
+      return out;
+    }
+    function attachStandard(holder, fk, team) {
+      // ★ v1.5 군기수: 긴 깃대 + 세력 문장 깃발(프레임에서 천이 펄럭임)
+      const poleMat = TEX.stdPoleMat || (TEX.stdPoleMat = new THREE.MeshStandardMaterial({ color: 0x2c2118, roughness: 0.88, metalness: 0.06 }));
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.046, 2.78, 5), poleMat);
+      pole.position.set(0, 1.39, 0); pole.castShadow = true; holder.add(pole);
+      const finMat = TEX.stdFinMat || (TEX.stdFinMat = new THREE.MeshStandardMaterial({ color: 0xb9964e, roughness: 0.48, metalness: 0.55, flatShading: true }));
+      const finial = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.24, 4), finMat);
+      finial.position.set(0, 2.9, 0); holder.add(finial);
+      const geo = new THREE.PlaneGeometry(1.02, 1.24, 6, 4);
+      geo.translate(0.51, 0, 0);
+      geo.rotateY(Math.PI / 2);   // 천 폭을 로컬 z(전후)로 — 법선이 로컬 x → 카메라(월드 +z)를 향한다
+      const mat = new THREE.MeshStandardMaterial({ map: getBannerTex(fk), side: THREE.DoubleSide, roughness: 0.86, metalness: 0.02 });
+      const cloth = new THREE.Mesh(geo, mat);
+      cloth.position.set(0, 2.16, 0); cloth.castShadow = true;
+      holder.add(cloth);
+      squadFlags.push({ mesh: cloth, base: geo.attributes.position.array.slice(), phase: squadFlags.length * 1.37 + 0.4 });
+    }
+
+    // ★ v1.5 전장 드레싱 — 천천히 흘러가는 구름 그림자 · 흙길·바퀴 자국 · 부러진 창/방패 잔해 · 마른 풀 클러스터
+    function buildBattleDressing() {
+      const siegeAt = isSiege();
+      // ① 구름 그림자: 커다란 반투명 어두운 얼룩 평면(1 드로우콜) — 캔버스 텍스처를 천천히 흘린다
+      try {
+        const c = document.createElement("canvas"); c.width = c.height = 128;
+        const gg = c.getContext("2d"); gg.clearRect(0, 0, 128, 128);
+        for (let i = 0; i < 9; i++) {
+          const x = seededRand(i * 3.1 + 71) * 128, y = seededRand(i * 5.7 + 73) * 128, r = 20 + seededRand(i * 2.3 + 75) * 26;
+          for (const ox of [-128, 0, 128]) for (const oy of [-128, 0, 128]) {
+            const gr = gg.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+            gr.addColorStop(0, "rgba(14,14,17,0.62)"); gr.addColorStop(0.6, "rgba(14,14,17,0.30)"); gr.addColorStop(1, "rgba(14,14,17,0)");
+            gg.fillStyle = gr; gg.beginPath(); gg.arc(x + ox, y + oy, r, 0, Math.PI * 2); gg.fill();
+          }
+        }
+        const ct = new THREE.CanvasTexture(c); ct.wrapS = ct.wrapT = THREE.RepeatWrapping;
+        ct.repeat.set(2.2, 2.2); ct.encoding = THREE.sRGBEncoding; ct.needsUpdate = true;
+        const cm = new THREE.MeshBasicMaterial({ map: ct, transparent: true, opacity: 0.40, depthWrite: false });
+        const cg = new THREE.PlaneGeometry(64 * BS * 1.55, 42 * BS * 1.55); cg.rotateX(-Math.PI / 2);
+        cloudShadow = new THREE.Mesh(cg, cm);
+        cloudShadow.position.set(0, 16, 0); cloudShadow.frustumCulled = false; cloudShadow.userData.tex = ct;
+        fxGroup.add(cloudShadow);
+      } catch (e) { cloudShadow = null; }
+
+      // ② 야전 흙길·바퀴 자국 — 완만히 굽은 황토길 (공성전은 기존 접근로가 담당)
+      if (!siegeAt) {
+        try {
+          const roadTex = makeTex("fieldRoad", 128, (g, S) => drawApproachRoadTex(g, S), true, 1, 1);
+          roadTex.wrapS = THREE.ClampToEdgeWrapping; roadTex.wrapT = THREE.RepeatWrapping;
+          const segs = 40, x0 = -BFX * 0.9, x1 = BFX * 0.9, pts = [];
+          for (let i = 0; i <= segs; i++) { const t = i / segs; pts.push([x0 + (x1 - x0) * t, Math.sin(t * Math.PI * 1.6 + 0.4) * 7.2 + Math.sin(t * 9.1) * 1.2]); }
+          const rPos = [], rUv = [], rIdx = [];
+          const ry = (x, z) => (isRiver(x, z) ? terrainHeight(x, z) - 3.0 : terrainHeight(x, z) + 0.05);
+          for (let i = 0; i <= segs; i++) {
+            const q = pts[i], pa = pts[Math.max(0, i - 1)], pb = pts[Math.min(segs, i + 1)];
+            const tx = pb[0] - pa[0], tz = pb[1] - pa[1], tl = Math.hypot(tx, tz) || 1;
+            const nx = -tz / tl, nz = tx / tl, halfW = 1.55 + Math.sin(i * 0.9) * 0.5 + (i % 2 ? 0.2 : 0);
+            const ax = q[0] + nx * halfW, az = q[1] + nz * halfW, bx2 = q[0] - nx * halfW, bz2 = q[1] - nz * halfW;
+            rPos.push(ax, ry(ax, az), az, bx2, ry(bx2, bz2), bz2);
+            rUv.push(0, i * 0.62, 1, i * 0.62);
+            if (i < segs) { const a = i * 2; rIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+          }
+          const rGeo = new THREE.BufferGeometry();
+          rGeo.setAttribute("position", new THREE.Float32BufferAttribute(rPos, 3));
+          rGeo.setAttribute("uv", new THREE.Float32BufferAttribute(rUv, 2));
+          rGeo.setIndex(rIdx); rGeo.computeVertexNormals();
+          const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, transparent: true, depthWrite: false, roughness: 0.98, metalness: 0.0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+          const road = new THREE.Mesh(rGeo, roadMat); road.receiveShadow = true; worldGroup.add(road);
+        } catch (e) {}
+      }
+
+      // ③ 격전지 잔해: 부러진 창(기울어 꽂힘) · 반쯤 묻힌 부서진 방패 · 마른 풀 클러스터 (InstancedMesh)
+      {
+        const R = (i, k) => seededRand(i * 4.17 + k * 2.71 + (siegeAt ? 17.3 : 5.9));
+        const ok = (x, z) => !isRiver(x, z) && !(siegeAt && Math.abs(x - wallXPos()) < 4.8);
+        const sp = [], sh = [], dg = [];
+        for (let i = 0; i < 40; i++) {
+          const x = (R(i, 1) - 0.5) * 2 * BFX * 0.84, z = (R(i, 2) - 0.5) * 2 * BFZ * 0.78;
+          if (!ok(x, z)) continue;
+          sp.push([x, terrainHeight(x, z) - 0.10, z, (R(i, 3) - 0.5) * 1.5, R(i, 4) * 6.28, 0.62 + R(i, 5) * 0.55, 0.75 + R(i, 6) * 0.5]);
+        }
+        for (let i = 0; i < 20; i++) {
+          const x = (R(i + 50, 1) - 0.5) * 2 * BFX * 0.82, z = (R(i + 50, 2) - 0.5) * 2 * BFZ * 0.76;
+          if (!ok(x, z)) continue;
+          const tilt = i % 3 === 0 ? 0.9 + R(i, 3) * 0.5 : 0.08 + R(i, 3) * 0.25;
+          sh.push([x, terrainHeight(x, z) + 0.10, z, tilt, R(i + 50, 4) * 6.28, (R(i, 5) - 0.5) * 0.4, 0.8 + R(i + 50, 6) * 0.5]);
+        }
+        const dryN = settings.quality === "low" ? 36 : 96;
+        for (let i = 0; i < dryN; i++) {
+          const cx = (R(i + 90, 1) - 0.5) * 2 * BFX * 0.9, cz = (R(i + 90, 2) - 0.5) * 2 * BFZ * 0.86;
+          for (let k = 0; k < 3; k++) {
+            const x = cx + (R(i * 3 + k + 120, 3) - 0.5) * 1.1, z = cz + (R(i * 3 + k + 120, 4) - 0.5) * 1.1;
+            if (!ok(x, z)) continue;
+            dg.push([x, terrainHeight(x, z) + 0.20, z, (R(i + k, 5) - 0.5) * 0.3, R(i + k, 6) * 6.28, (R(i + k, 7) - 0.5) * 0.3, 0.8 + R(i * 3 + k, 8) * 0.7]);
+          }
+        }
+        const spearMat = new THREE.MeshStandardMaterial({ color: 0x4a3a27, flatShading: true, roughness: 0.96 });
+        const shieldMat = new THREE.MeshStandardMaterial({ color: 0x51432f, flatShading: true, roughness: 0.95 });
+        const dryMat = new THREE.MeshStandardMaterial({ color: 0x8a7c55, flatShading: true, roughness: 0.98 });
+        instanced(worldGroup, sGeo("debrisSpear", () => { const g = new THREE.CylinderGeometry(0.02, 0.032, 1.2, 4); g.translate(0, 0.44, 0); return g; }), spearMat, sp, true);
+        instanced(worldGroup, sGeo("debrisShield", () => new THREE.BoxGeometry(0.56, 0.07, 0.40)), shieldMat, sh, true);
+        instanced(worldGroup, sGeo("dryTuft", () => new THREE.ConeGeometry(0.19, 0.52, 4)), dryMat, dg, false);
+      }
+    }
+
     function spawnSquad(id, team, typeKey, fk, x, z, menCount) {
       const t = UNIT_TYPES[typeKey], f = FACTIONS[fk], cnt = menCount || t.defSize;
       const hp = (typeKey==="ram"||typeKey==="catapult") ? t.hpPerMan : Math.round(t.hpPerMan * cnt);
       const group = new THREE.Group(), soldiers = [];
+      let fm = null;
       if (typeKey==="ram" || typeKey==="catapult") {
         const m = createSiegeMesh(typeKey); group.add(m); group.userData.siege = m;
       } else {
-        const cols = Math.ceil(Math.sqrt(Math.max(1, cnt)) * 1.25);
-        const rows = Math.ceil(Math.max(1, cnt) / cols);
-        const spc = typeKey==="cav" ? 0.62 : 0.44;
+        // ★ v1.5 병종별 실전 군대 대형 + 장수(맨 앞 중앙) + 군기수(긴 깃대·세력 깃발) + 미세 지터·개별 위상
+        const slots = squadFormation(typeKey, cnt);
+        let fw = 0, fd = 0;
+        for (const sl of slots) { fw = Math.max(fw, Math.abs(sl.x)); fd = Math.max(fd, Math.abs(sl.z)); }
         for (let i = 0; i < cnt; i++) {
-          const s = createSoldierMesh(typeKey, f.color, f.dark, i === 0, fk);
-          const col = i % cols, row = Math.floor(i / cols);
-          s.position.set((col - (cols-1)/2) * spc, 0, (row - (rows-1)/2) * spc);
+          const sl = slots[i] || { x: 0, z: 0, pose: 0, role: null, lean: 0, sy: 1, yaw: 0 };
+          const isOff = sl.role === "officer", isStd = sl.role === "std";
+          const s = createSoldierMesh(typeKey, f.color, f.dark, isOff, fk, sl.pose || 0);
+          const jx = (isOff || isStd) ? 0 : (seededRand(i * 5.31 + cnt * 2.7) - 0.5) * 0.05;
+          const jz = (isOff || isStd) ? 0 : (seededRand(i * 9.17 + cnt * 1.3) - 0.5) * 0.05;
+          s.position.set(sl.x + jx, 0, sl.z + jz);
+          if (sl.sy && sl.sy !== 1) s.scale.y = sl.sy;
           s.userData.bx = s.position.x; s.userData.bz = s.position.z;
+          s.userData.phase = i * 1.618 + cnt * 0.37 + (typeKey === "spear" ? 0.9 : typeKey === "archer" ? 2.3 : 0);
+          s.userData.jy = sl.yaw || 0; s.userData.leanBase = sl.lean || 0;
+          if (isStd) attachStandard(s, fk, team);
           group.add(s); soldiers.push(s);
         }
         group.rotation.y = team === "ally" ? Math.PI / 2 : -Math.PI / 2;
+        fm = { w: fw * 2 + 1.05, d: fd * 2 + 1.15 };
       }
       group.position.set(x, terrainHeight(x, z), z);
       unitsGroup.add(group);
@@ -5891,7 +6281,8 @@
         stance: "hold", guardAnchor: null, guardChasing: false, guardReturn: false, manualAttack: false,
         moving: false, cd: Math.random()*0.4, routing: false, dead: false, rallyT: 0, rallyPaused: false, rallied: false,
         onWall: false, climbP: 0, desc: null, animFire: 0, group, soldiers, lblEl, shadow: sh, gateWay: null,
-        atkT: 0, hitT: 0, hitFlashT: 0, deathT: 0, deathDir: 1, atkSeed: Math.random() * 6.28, noHitT: 0, lossStage: 0
+        atkT: 0, hitT: 0, hitFlashT: 0, deathT: 0, deathDir: 1, atkSeed: Math.random() * 6.28, noHitT: 0, lossStage: 0,
+        fm: fm
       });
     }
 
@@ -5922,7 +6313,7 @@
           labelLayer.appendChild(d); stairLbls.push(d);
         }
       }
-      squads = []; arrows = []; particles = []; floats = []; ladders = []; selectedIds = new Set();
+      squads = []; arrows = []; particles = []; floats = []; ladders = []; selectedIds = new Set(); squadFlags = [];
       resetFxPool(); resetArrowPool();
       battleTime = 0; totalDmgDealt = 0; markerFade = 0; routGraceT = -1;
       // ★ v1.2 전투 연출 상태 초기화
@@ -7045,6 +7436,11 @@
         }
         if (gateMesh) gateMesh.visible = !(gate.broken || gate.hp <= 0);
       }
+      // ★ v1.5 구름 그림자 천천히 흐름
+      if (cloudShadow && cloudShadow.userData.tex) {
+        cloudShadow.userData.tex.offset.x = (animT * 0.0052) % 1;
+        cloudShadow.userData.tex.offset.y = (animT * 0.0017 + Math.sin(animT * 0.045) * 0.06) % 1;
+      }
       // 물결·깃발 애니메이션
       for (const w of waterMats) {
         w.map.offset.x = (animT * 0.035) % 1; w.map.offset.y = Math.sin(animT * 0.7) * 0.02;
@@ -7061,6 +7457,17 @@
           pos.setY(i, base[i * 3 + 1] - k * k * 0.05 + Math.sin(animT * 4.2 + bx * 4.4 + b.phase) * 0.035 * k);
         }
         pos.needsUpdate = true;
+      }
+      // ★ v1.5 군기수 깃발 펄럭임 — 부대별 위상으로 제각각 물결
+      for (const sf of squadFlags) {
+        const fpos = sf.mesh.geometry.attributes.position, fbase = sf.base;
+        for (let i = 0; i < fpos.count; i++) {
+          const bz0 = fbase[i * 3 + 2], k = Math.max(0, Math.min(1, -bz0 / 1.02));
+          const wv = Math.sin(animT * 5.4 + bz0 * 4.6 + sf.phase) * 0.20 + Math.sin(animT * 9.1 + bz0 * 8.2 + sf.phase * 1.7) * 0.065;
+          fpos.setX(i, fbase[i * 3] + wv * k);
+          fpos.setY(i, fbase[i * 3 + 1] - k * k * 0.04 + Math.sin(animT * 4.0 + bz0 * 5.0 + sf.phase) * 0.03 * k);
+        }
+        fpos.needsUpdate = true;
       }
 
       // ★ v1.2 대기 입자·화로 불꽃·성문 파손 단계 갱신
@@ -7108,24 +7515,29 @@
           lean -= 0.13 * hp;
         }
         const flash = (sq.hitFlashT || 0) > 0;
-        if (flash && !SMAT_SOLDIER_HIT) SMAT_SOLDIER_HIT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.45, metalness: 0.2, emissive: 0xff4a33, emissiveIntensity: 0.95 });
+        if (flash && !SMAT_SOLDIER_HIT) SMAT_SOLDIER_HIT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.72, metalness: 0.14, emissive: 0xd0422f, emissiveIntensity: 0.95 });
         // ★ v1.2 패주 부대: 하얗게 번쩍이는 깨진 사기 연출
-        if (sq.routing && !SMAT_SOLDIER_ROUT) SMAT_SOLDIER_ROUT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.6, metalness: 0.1, emissive: 0xffffff, emissiveIntensity: 0.6 });
+        if (sq.routing && !SMAT_SOLDIER_ROUT) SMAT_SOLDIER_ROUT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.78, metalness: 0.08, emissive: 0xffffff, emissiveIntensity: 0.6 });
         if (SMAT_SOLDIER_ROUT) SMAT_SOLDIER_ROUT.emissiveIntensity = 0.28 + 0.5 * (0.5 + 0.5 * Math.sin(animT * 22));
         if (sq.soldiers.length) sq.soldiers.forEach((m, i) => {
           const bx = m.userData.bx || 0, bz = m.userData.bz || 0;
           const vary = 0.72 + 0.28 * Math.sin(i * 2.17 + (sq.atkSeed || 0));
           const jt = sq.hitT > 0 ? Math.sin(animT * 42 + i * 1.7) * 0.045 * (sq.hitT / 0.26) : 0;
+          // ★ v1.5 비동기 대기 모션: 병사마다 다른 호흡(상하)·미세 좌우 흔들림 위상 + 자세별 기본 기울기/요
+          const ph = m.userData.phase !== undefined ? m.userData.phase : i * 1.618;
+          const idleBr = sq.moving ? 0 : Math.sin(animT * 1.65 + ph) * 0.012;
+          const idleSw = sq.moving ? 0 : Math.sin(animT * 1.15 + ph * 1.7) * 0.022;
+          const lb = m.userData.leanBase || 0, jy = m.userData.jy || 0;
           if (m.userData.body) { const wantM = flash ? SMAT_SOLDIER_HIT : (sq.routing ? SMAT_SOLDIER_ROUT : SMAT_SOLDIER); if (m.userData.body.material !== wantM) m.userData.body.material = wantM; }
           if (m.userData.legs) {   // 기병: 질주 다리 + 돌진 상체 기울기
-            const g = sq.moving ? 0.62 : (sq.atkT > 0 ? 0.22 : 0.05), ph = animT * 14 + i * 1.3;
-            m.userData.legs[0].rotation.x = Math.sin(ph) * g; m.userData.legs[1].rotation.x = Math.sin(ph + Math.PI) * g;
-            m.userData.legs[2].rotation.x = Math.sin(ph + Math.PI) * g; m.userData.legs[3].rotation.x = Math.sin(ph) * g;
-            m.position.set(bx + recoil * vary + jt, (sq.moving ? Math.abs(Math.sin(ph)) * 0.085 : 0) + hop * vary, bz + lunge * vary);
-            m.rotation.x = lean * vary; m.rotation.y = yaw * vary;
+            const g = sq.moving ? 0.62 : (sq.atkT > 0 ? 0.22 : 0.05), lph = animT * 14 + i * 1.3 + ph * 0.21;
+            m.userData.legs[0].rotation.x = Math.sin(lph) * g; m.userData.legs[1].rotation.x = Math.sin(lph + Math.PI) * g;
+            m.userData.legs[2].rotation.x = Math.sin(lph + Math.PI) * g; m.userData.legs[3].rotation.x = Math.sin(lph) * g;
+            m.position.set(bx + recoil * vary + jt, (sq.moving ? Math.abs(Math.sin(lph)) * 0.085 : idleBr) + hop * vary, bz + lunge * vary);
+            m.rotation.x = lb + lean * vary; m.rotation.y = jy + yaw * vary; m.rotation.z = idleSw;
           } else {
-            m.position.set(bx + recoil * vary + jt, (sq.moving ? Math.abs(Math.sin(animT * 10 + i)) * 0.12 : 0) + Math.max(0, lunge) * 0.07 * vary + hop * vary, bz + lunge * vary);
-            m.rotation.x = lean * vary; m.rotation.y = yaw * (0.7 + 0.3 * Math.cos(i * 1.9 + (sq.atkSeed || 0)));
+            m.position.set(bx + recoil * vary + jt, (sq.moving ? Math.abs(Math.sin(animT * 10 + i)) * 0.12 : 0) + idleBr + Math.max(0, lunge) * 0.07 * vary + hop * vary, bz + lunge * vary);
+            m.rotation.x = lb + lean * vary; m.rotation.y = jy + yaw * (0.7 + 0.3 * Math.cos(i * 1.9 + (sq.atkSeed || 0))); m.rotation.z = idleSw;
           }
         });
         if (sq.group.userData.siege) {
@@ -7139,9 +7551,8 @@
           if (onAir) sq.shadow.visible = false;
           else {
             sq.shadow.visible = true;
-            const cols = Math.ceil(Math.sqrt(Math.max(1, sq.maxMen)) * 1.25), rows = Math.ceil(sq.maxMen / cols);
-            const spc = sq.type === "cav" ? 0.62 : 0.44;
-            const sw = Math.max(1.25, cols * spc * 1.75), sd = Math.max(1.25, rows * spc * 2.0);
+            const fm0 = sq.fm || { w: Math.max(2, Math.sqrt(sq.maxMen) * 0.6), d: Math.max(2, Math.sqrt(sq.maxMen) * 0.6) };
+            const sw = Math.max(1.25, fm0.w * 1.55), sd = Math.max(1.25, fm0.d * 1.7);
             sq.shadow.position.set(sq.x, terrainHeight(sq.x, sq.z) + 0.04, sq.z);
             sq.shadow.scale.set(sw, 1, sd);
           }
@@ -7634,12 +8045,12 @@
       plains: {
         id: "plains", name: "대평원", badge: "🌾 대평원", desc: "탁 트인 평원 — 기병 돌파력 ↑",
         height(x, z) { return Math.sin(x * 0.08) * Math.cos(z * 0.08) * 0.2 + Math.sin(x * 0.19 + z * 0.13) * 0.07; },
-        colorAt(x, z, h) { return h > 0.22 ? 0x86a95f : (h < -0.12 ? 0x7d9c58 : 0x8fb267); },
+        colorAt(x, z, h) { return h > 0.22 ? 0x8b8962 : (h < -0.12 ? 0x7f7f58 : 0x98956c); },
         showWater: false, bridges: [],
         speedMul(sq) { return sq.type === "cav" ? 1.14 : 1; },
         decor(worldGroup, gh, DI) {
-          const grassMat = new THREE.MeshStandardMaterial({ color: 0x6f9148, flatShading: true, roughness: 0.95 });
-          const rockMat = new THREE.MeshStandardMaterial({ color: 0x8b8a80, flatShading: true, roughness: 0.95 });
+          const grassMat = new THREE.MeshStandardMaterial({ color: 0x77744c, flatShading: true, roughness: 0.97 });
+          const rockMat = new THREE.MeshStandardMaterial({ color: 0x77746b, flatShading: true, roughness: 0.97 });
           const gp = [];
           for (let i = 0; i < 46; i++) {
             const x = (seededRand(i * 3.1 + 11) - 0.5) * 56, z = (seededRand(i * 5.7 + 13) - 0.5) * 36;
@@ -7654,13 +8065,13 @@
       river: {
         id: "river", name: "하천 도하", badge: "🌊 하천 도하", desc: "중앙 하천 + 나무다리 2곳 — 길목 사수에 유리",
         height(x, z) { const d = Math.abs(x - riverCenter(z)); let h = d < 2.4 ? -Math.cos((d / 2.4) * (Math.PI / 2)) * 1.1 : 0; h += Math.sin(x * 0.12) * Math.cos(z * 0.12) * 0.22; return h; },
-        colorAt(x, z, h) { const d = Math.abs(x - riverCenter(z)); if (d < 2.0) return 0x9a8c62; if (d < 3.2) return 0xb0a170; if (h > 0.2) return 0x769853; return 0x88aa62; },
+        colorAt(x, z, h) { const d = Math.abs(x - riverCenter(z)); if (d < 2.0) return 0x877b5c; if (d < 3.2) return 0x9b906c; if (h > 0.2) return 0x757853; return 0x8b8a63; },
         showWater: true, bridges: [{ z: 1, w: 5.6, d: 2.7 }, { z: -9, w: 5.6, d: 2.7 }],
         isBridge(x, z) { return (Math.abs(z - 1) < 1.5 || Math.abs(z + 9) < 1.3) && Math.abs(x - riverCenter(z)) < 2.8; },
         isWater(x, z) { return !this.isBridge(x, z) && Math.abs(x - riverCenter(z)) < 1.9; },
         speedMul(sq) { return this.isWater(sq.x, sq.z) ? 0.6 : 1; },
         decor(worldGroup, gh, DI) {
-          const reeds = new THREE.MeshStandardMaterial({ color: 0x5c7d3a, flatShading: true });
+          const reeds = new THREE.MeshStandardMaterial({ color: 0x5c6444, flatShading: true });
           const rp = [];
           for (let i = 0; i < 26; i++) {
             const z = (seededRand(i * 2.3 + 5) - 0.5) * 36; const x = riverCenter(z) + (i % 2 ? 1 : -1) * (2.4 + seededRand(i + 3) * 0.9);
@@ -7673,27 +8084,27 @@
       valley: {
         id: "valley", name: "산악 협곡", badge: "⛰ 산악 협곡", desc: "양쪽 높은 능선 + 좁은 계곡 — 궁병 고지 사거리 ↑",
         height(x, z) { const sz = Math.abs(z); let h = sz > 4.6 ? Math.min(4.6, Math.pow((sz - 4.6) / 8.5, 1.25) * 5.2) : 0; h += Math.exp(-((x + 13) ** 2 + (z + 9) ** 2) / 58) * 0.3 + Math.sin(x * 0.13) * Math.cos(z * 0.17) * 0.16; return h; },
-        colorAt(x, z, h) { return h > 3.4 ? 0x878573 : h > 2.6 ? 0x5d7a44 : h > 1.1 ? 0x6c8c4b : 0x88aa62; },
+        colorAt(x, z, h) { return h > 3.4 ? 0x7c786c : h > 2.6 ? 0x5a6444 : h > 1.1 ? 0x696f4e : 0x8b8a63; },
         showWater: false, bridges: [], archerHighBonus: true,
         speedMul(sq) { return terrainHeight(sq.x, sq.z) > 2.2 && sq.type === "cav" ? 0.72 : 1; },
         decor(worldGroup, gh, DI) {
-          const pineMat = new THREE.MeshStandardMaterial({ color: 0x39613a, flatShading: true });
-          const trunk = new THREE.MeshStandardMaterial({ color: 0x63442a, flatShading: true });
+          const pineMat = new THREE.MeshStandardMaterial({ color: 0x3a4736, flatShading: true });
+          const trunk = new THREE.MeshStandardMaterial({ color: 0x4b3928, flatShading: true });
           const pts = [[-22, -12], [-14, -13], [-4, -13], [6, -12], [15, -13], [22, -11], [-20, 12], [-10, 13], [2, 12], [12, 13], [21, 12]];
           DI(worldGroup, new THREE.CylinderGeometry(0.16, 0.2, 0.9, 5), trunk, pts.map(q => [q[0], gh(q[0], q[1]) + 0.45, q[1], 0, 0, 0, 1]), false);
           DI(worldGroup, new THREE.ConeGeometry(0.9, 1.9, 6), pineMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.6, q[1], 0, 0, 0, 1]), true);
-          const rockMat = new THREE.MeshStandardMaterial({ color: 0x86857c, flatShading: true });
+          const rockMat = new THREE.MeshStandardMaterial({ color: 0x74716a, flatShading: true });
           DI(worldGroup, new THREE.DodecahedronGeometry(0.55, 0), rockMat, [[-18, -8], [16, 8], [-6, 10], [10, -11]].map(q => [q[0], gh(q[0], q[1]) + 0.25, q[1], 0, 0, 0, 1]), false);
         }
       },
       hills: {
         id: "hills", name: "구릉 초원", badge: "⛰ 구릉 초원", desc: "완만한 두 구릉 — 고지 점령이 승부처",
         height(x, z) { let h = Math.exp(-((x + 13) ** 2 + (z + 9) ** 2) / 58) * 3.2 + Math.exp(-((x - 14) ** 2 + (z - 8) ** 2) / 62) * 3.0; h += Math.sin(x * 0.12) * Math.cos(z * 0.12) * 0.24; return h; },
-        colorAt(x, z, h) { return h > 2.7 ? 0x8d8b7a : h > 1.8 ? 0x648347 : h > 0.7 ? 0x769853 : 0x88aa62; },
+        colorAt(x, z, h) { return h > 2.7 ? 0x817e70 : h > 1.8 ? 0x616a48 : h > 0.7 ? 0x747854 : 0x8b8a63; },
         showWater: false, bridges: [], archerHighBonus: true,
         decor(worldGroup, gh, DI) {
-          const leafMat = new THREE.MeshStandardMaterial({ color: 0x396b3b, flatShading: true });
-          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x69472c, flatShading: true });
+          const leafMat = new THREE.MeshStandardMaterial({ color: 0x3a4635, flatShading: true });
+          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3827, flatShading: true });
           const pts = [[-4, -12], [4, -13], [-2, 12], [5, 12]];
           DI(worldGroup, new THREE.CylinderGeometry(0.18, 0.24, 1.1, 5), trunkMat, pts.map(q => [q[0], gh(q[0], q[1]) + 0.55, q[1], 0, 0, 0, 1]), false);
           DI(worldGroup, new THREE.ConeGeometry(1.0, 1.9, 6), leafMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.7, q[1], 0, 0, 0, 1]), true);
@@ -7704,13 +8115,13 @@
         pools: [[-8, 3, 5.2, 3.2], [7, -5, 4.6, 3.0], [15, 7, 4.0, 2.6], [-17, -7, 4.4, 2.8]],
         poolAt(x, z) { for (const p of this.pools) { const d = ((x - p[0]) / p[2]) ** 2 + ((z - p[1]) / p[3]) ** 2; if (d < 1) return 1 - d; } return 0; },
         height(x, z) { const p = this.poolAt(x, z); return -Math.min(1, p * 1.8) * 1.15 + Math.sin(x * 0.15) * Math.cos(z * 0.15) * 0.14; },
-        colorAt(x, z, h) { return h < -0.35 ? 0x6a7446 : h < 0.02 ? 0x7b8c52 : 0x869c5c; },
+        colorAt(x, z, h) { return h < -0.35 ? 0x646848 : h < 0.02 ? 0x737954 : 0x81835f; },
         showWater: true, waterY: -0.55, bridges: [],
         isWater() { return false; },
         speedMul(sq) { if (sq.type === "ram" || sq.type === "catapult") return 1; const p = this.poolAt(sq.x, sq.z); if (p > 0.25) return sq.type === "archer" ? 0.78 : 0.55; return 1; },
         decor(worldGroup, gh, DI) {
-          const reedMat = new THREE.MeshStandardMaterial({ color: 0x7d8f4c, flatShading: true });
-          const tipMat = new THREE.MeshStandardMaterial({ color: 0xc9b47a, flatShading: true });
+          const reedMat = new THREE.MeshStandardMaterial({ color: 0x787b50, flatShading: true });
+          const tipMat = new THREE.MeshStandardMaterial({ color: 0xa3946a, flatShading: true });
           const rp = [], tp = [];
           for (let i = 0; i < 70; i++) {
             const x = (seededRand(i * 2.9 + 3) - 0.5) * 58, z = (seededRand(i * 4.3 + 7) - 0.5) * 36;
@@ -8895,6 +9306,44 @@
         selectMarchKey(key) { const g = lastMarchGroups[key]; if (!g) return null; showMarchDetail(g); const mc = document.getElementById("modalCard"); return { open: document.getElementById("modalOverlay").classList.contains("open"), text: mc.textContent.replace(/\s+/g, " ").trim().slice(0, 500), hasIntercept: !!mc.querySelector("#mIntercept") }; },
         clickById(id) { const b = document.getElementById(id); if (!b) return { clicked: false }; const dis = !!b.disabled; b.click(); return { clicked: true, disabled: dis }; },
         tapMarchKey(key) { return this.selectMarchKey(key); },
+        // ★ v1.5 검증 훅: 병종별 대형·장수·군기수·깃발 + 엄숙한 사극 톤(안개·조명·팔레트·재질·드레싱)
+        formationInfo() {
+          const out = {};
+          for (const sq of squads) {
+            if (sq.dead) continue;
+            const m = sq.soldiers || [];
+            const off = m.findIndex(x => x.scale.y > 1.06), std = m.findIndex(x => x.children && x.children.length > 0);
+            let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9; const phases = new Set(), yaws = new Set();
+            m.forEach(x => { const bx = x.userData.bx || 0, bz = x.userData.bz || 0; minX = Math.min(minX, bx); maxX = Math.max(maxX, bx); minZ = Math.min(minZ, bz); maxZ = Math.max(maxZ, bz); if (x.userData.phase !== undefined) phases.add(Math.round(x.userData.phase * 100)); if (x.userData.jy) yaws.add(Math.round(x.userData.jy * 1000)); });
+            out[sq.id] = { team: sq.team, type: sq.type, men: sq.men, count: m.length, visible: m.filter(x => x.visible).length,
+              officer: off >= 0 ? { i: off, bx: Math.round(m[off].userData.bx * 100) / 100, bz: Math.round(m[off].userData.bz * 100) / 100, sy: Math.round(m[off].scale.y * 100) / 100 } : null,
+              std: std >= 0 ? { i: std, bx: Math.round(m[std].userData.bx * 100) / 100, bz: Math.round(m[std].userData.bz * 100) / 100, kids: m[std].children.length } : null,
+              ext: { w: Math.round((maxX - minX) * 100) / 100, d: Math.round((maxZ - minZ) * 100) / 100 }, phases: phases.size, yawVariants: yaws.size,
+              fm: sq.fm || null, groupRotY: Math.round(sq.group.rotation.y * 1000) / 1000 };
+          }
+          return { squads: out, flags: squadFlags.length, flagVerts: squadFlags.length ? squadFlags[0].mesh.geometry.attributes.position.count : 0, worldChildren: worldGroup.children.length };
+        },
+        flagSample(i) {
+          const sf = squadFlags[i || 0]; if (!sf) return null;
+          const pos = sf.mesh.geometry.attributes.position; let dx = 0; for (let k = 0; k < pos.count; k++) dx += Math.abs(pos.getX(k) - sf.base[k * 3]);
+          return { i: i || 0, phase: Math.round(sf.phase * 100) / 100, waveSum: Math.round(dx * 1000) / 1000, x0: Math.round(pos.getX(pos.count - 1) * 1000) / 1000 };
+        },
+        toneInfo() {
+          return {
+            bg: scene.background && scene.background.isColor ? hexCss(scene.background.getHex()) : (scene.background && scene.background.isTexture ? "skyTex:" + scene.background.image.width + "x" + scene.background.image.height : String(scene.background)),
+            fog: scene.fog ? { type: scene.fog.isFogExp2 ? "FogExp2" : "Fog", color: hexCss(scene.fog.color.getHex()), density: scene.fog.density === undefined ? null : scene.fog.density, near: scene.fog.near === undefined ? null : scene.fog.near, far: scene.fog.far === undefined ? null : scene.fog.far } : null,
+            exposure: renderer.toneMappingExposure,
+            hemi: { sky: hexCss(hemi.color.getHex()), ground: hexCss(hemi.groundColor.getHex()), int: hemi.intensity },
+            sun: { color: hexCss(sun.color.getHex()), int: sun.intensity, pos: [sun.position.x, sun.position.y, sun.position.z] },
+            rim: { color: hexCss(rimLight.color.getHex()), int: rimLight.intensity },
+            fill: { color: hexCss(coolFill.color.getHex()), int: coolFill.intensity },
+            faction: Object.keys(FACTIONS).reduce((o, k) => { o[k] = { color: hexCss(FACTIONS[k].color), dark: hexCss(FACTIONS[k].dark), dot: FACTIONS[k].dot, hex: FACTIONS[k].hex }; return o; }, {}),
+            soldierMat: SMAT_SOLDIER ? { rough: SMAT_SOLDIER.roughness, metal: SMAT_SOLDIER.metalness } : null,
+            cloudShadow: !!(cloudShadow && cloudShadow.visible), cloudY: cloudShadow ? cloudShadow.position.y : null, cloudOff: cloudShadow && cloudShadow.userData.tex ? Math.round(cloudShadow.userData.tex.offset.x * 10000) / 10000 : null,
+            atmo: !!(atmo && atmo.visible), atmoSize: atmo ? atmo.material.size : null, atmoOpacity: atmo ? atmo.material.opacity : null, atmoN: atmo ? atmo.geometry.attributes.position.count : 0,
+            worldChildren: worldGroup.children.length, fxChildren: fxGroup.children.length, fogType: scene.fog && scene.fog.isFogExp2 ? "FogExp2" : "Fog"
+          };
+        },
         debugKey(key) { document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); return true; }
       };
     }
