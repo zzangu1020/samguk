@@ -2493,18 +2493,24 @@
         if (!best) break;
         seeds.push(best);
       }
-      // 2) 다중 시작점 BFS — 연결망(links)을 따라 인접 거점을 씨앗별 묶음 영토로 배정 (영토 연결 보장)
+      // 2) 다중 시작점 BFS — 연결망(links)을 따라 인접 거점을 씨앗별 묶음 영토로 배정 (영토 연결 + 규모 균형: 라운드마다 각 군웅이 1곳씩)
       const ownerOf = {};
+      const qs = seeds.map(s => [s.id]), qi = seeds.map(() => 0);
       seeds.forEach((s, i) => { ownerOf[s.id] = i; });
-      const q = seeds.map(s => s.id);
-      while (q.length) {
-        const cur = q.shift();
-        const cc = c.cities.find(x => x.id === cur); if (!cc) continue;
-        for (const nb of cc.links) {
-          if (nb === "wa" || nb === startId || ownerOf[nb] !== undefined) continue;
-          const nc = c.cities.find(x => x.id === nb); if (!nc) continue;
-          ownerOf[nb] = ownerOf[cur]; q.push(nb);
+      let guard = 0;
+      while (guard++ < 400) {
+        let added = false;
+        for (let i = 0; i < seeds.length; i++) {
+          let pick = null;
+          while (qi[i] < qs[i].length) {
+            const cur = qs[i][qi[i]]; const cc = c.cities.find(x => x.id === cur);
+            const nb = (cc.links || []).find(id => id !== "wa" && id !== startId && ownerOf[id] === undefined);
+            if (nb !== undefined) { pick = nb; break; }
+            qi[i]++;
+          }
+          if (pick !== null) { ownerOf[pick] = i; qs[i].push(pick); added = true; }
         }
+        if (!added) break;
       }
       for (const city of rest) {   // 안전망: 혹시 끊긴 거점은 최근접 씨앗으로
         if (ownerOf[city.id] !== undefined) continue;
@@ -2514,7 +2520,7 @@
       }
       // 3) 국호 풀에서 중복 없이 추출 · 전통 색 8종 중 k색 무작위 배정
       const pool = shuffleArr(WL_NAME_POOL);
-      const colorPool = shuffleArr(WL_COLORS);
+      const colorPool = shuffleArr(WL_COLORS.filter(x => x.id !== sw.id));   // 플레이어 색·서로 중복 없는 전통 색 (8색 중 k≤7 무작위)
       const factions = {};
       factions[playerId] = wlFactionDef(playerId, cfg.name, cfg.mark, sw, true);
       const wlIds = [];
@@ -2598,7 +2604,7 @@
       s.mode = s.mode || (s.scenario ? "scenario" : "free");   // ★ v1.7 구버전 세이브 호환
       s.pt = (s.pt && s.pt.unlocked) ? s.pt : { unlocked: {}, order: [] };
       if (s.warlordStart === undefined) s.warlordStart = null;
-      s.yearBase = s.yearBase || (s.mode === "warlord" ? 1 : 642);   // ★ v1.8 연도 기준 (군웅할거=1 → 원년·제2년…)
+      s.yearBase = s.yearBase || 642;   // ★ v1.8 연도 기준 (v1.8 군웅할거=1 → 원년·제2년… / v1.7 이하 구세이브·기존 모드=642 유지)
       s.playerFaction = s.playerFaction || s.faction;   // ★ v1.8 플레이어 세력 id
       if (s.mode === "warlord" && !s.factions) {   // v1.7 군웅할거 세이브 호환 — 기존 4세력 구성을 동적 목록으로
         const legacy = {};
