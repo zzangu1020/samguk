@@ -5370,7 +5370,7 @@
         inkRidgeInfo.layers.push({ ex: L.ex, ez: L.ez, a: Math.round(a * 10) / 10, b: Math.round(b * 10) / 10, seg: N, hmin: Math.round(hmin * 10) / 10, hmax: Math.round(hmax * 10) / 10, top: "#" + ("000000" + L.top.toString(16)).slice(-6), bot: "#" + ("000000" + L.bot.toString(16)).slice(-6) });
       }
       // 대지 스커트 — 전장 밖 절단면/하늘 배경이 드러나지 않게 먼지빛 대지로 덮는다
-      const skirt = new THREE.Mesh(new THREE.CircleGeometry(330, 40), new THREE.MeshBasicMaterial({ color: 0x1c1a12, fog: true }));
+      const skirt = new THREE.Mesh(new THREE.CircleGeometry(330, 40), new THREE.MeshBasicMaterial({ color: 0x35301f, fog: true }));
       skirt.rotation.x = -Math.PI / 2; skirt.position.y = -1.9; skirt.name = "inkGroundSkirt"; worldGroup.add(skirt);
     }
     function buildLowPolyWorld() {
