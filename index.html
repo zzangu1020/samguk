@@ -964,7 +964,7 @@
     .title-panel.v17 .title-head .intro-seal { width: 32px; height: 32px; font-size: 10px; border-radius: 7px; }
     .title-panel.v17 .menu-stage { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; flex-direction: column; }
     .title-panel.v17.is-title .title-head { display: none; }
-    .title-panel.v17:not(.is-title) .menu-stage { margin: 0 auto 2vh; width: min(980px, calc(100% - 28px)); max-height: calc(100% - 12px); justify-content: center;
+    .title-panel.v17:not(.is-title) .menu-stage { flex: 0 1 auto; margin: auto; width: min(980px, calc(100% - 28px)); max-height: calc(100% - 72px); justify-content: center;
       padding: 12px 16px 14px; border-radius: 14px; overflow: hidden;
       background: linear-gradient(165deg, rgba(20,16,10,0.93) 0%, rgba(11,11,9,0.95) 48%, rgba(17,13,9,0.94) 100%);
       border: 1.5px solid rgba(242,196,100,0.62); box-shadow: 0 22px 60px rgba(0,0,0,0.62), inset 0 0 0 1px rgba(255,231,166,0.10), inset 0 0 70px rgba(242,196,100,0.05); }
@@ -993,6 +993,7 @@
     .menu-big.v14.warlord { background: linear-gradient(180deg, rgba(92,66,26,0.88), rgba(30,22,11,0.94)); border-color: rgba(242,196,100,0.62); }
     .menu-big.v14.resume:not(.hidden) { grid-column: 1 / -1; min-height: 58px; flex-direction: row; gap: 10px; }
     /* ── 3시대 정책 트리 (군웅할거 전용) ── */
+    .overlay.ptdim { background: rgba(4, 6, 7, 0.76); backdrop-filter: blur(3px); }
     .modal-card.pt { max-width: 1240px; width: 97vw; max-height: 96vh; overflow: hidden; padding: 12px 14px 10px; gap: 7px; background: linear-gradient(170deg, rgba(22,17,10,0.98), rgba(10,10,8,0.985)); border-color: rgba(242,196,100,0.7); }
     .pt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .pt-head h2 { margin: 0; font-size: clamp(14px, 1.5vw, 19px); color: #ffe4a0; letter-spacing: 0.08em; }
@@ -1008,13 +1009,13 @@
     .pt-era-head small { font-size: 9.5px; color: #bdb29c; font-weight: 700; }
     .pt-nodes { position: relative; display: flex; flex-direction: column; gap: 12px; }
     .pt-node { position: relative; text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 7px 10px 7px; border-radius: 9px; min-height: 62px;
-      border: 1.5px solid rgba(255,255,255,0.14); background: linear-gradient(180deg, rgba(42,34,22,0.92), rgba(16,13,9,0.95)); color: var(--ink); cursor: pointer; transition: border-color 0.14s, box-shadow 0.14s, transform 0.14s; }
+      border: 1.5px solid rgba(255,255,255,0.14); background: linear-gradient(180deg, #2b2215 0%, #14110b 100%); color: var(--ink); cursor: pointer; transition: border-color 0.14s, box-shadow 0.14s, transform 0.14s; }
     .pt-node .ptn-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .pt-node .ptn-name { font-family: var(--serif); font-size: 13px; font-weight: 900; color: #ffe8aa; letter-spacing: 0.04em; }
     .pt-node .ptn-cost { font-size: 10px; font-weight: 900; color: #f2c464; white-space: nowrap; }
     .pt-node .ptn-desc { font-family: var(--serif); font-size: 9.6px; line-height: 1.38; color: #cdc3ae; font-weight: 700; }
     .pt-node .ptn-pre { font-size: 9px; color: #9b9a94; font-weight: 700; }
-    .pt-node.done { border-color: #f2c464; background: linear-gradient(180deg, rgba(92,68,26,0.85), rgba(28,20,10,0.95)); box-shadow: inset 0 0 0 1px rgba(242,196,100,0.35), 0 4px 14px rgba(0,0,0,0.45); }
+    .pt-node.done { border-color: #f2c464; background: linear-gradient(180deg, #523c17 0%, #1e1509 100%); box-shadow: inset 0 0 0 1px rgba(242,196,100,0.35), 0 4px 14px rgba(0,0,0,0.45); }
     .pt-node.done .ptn-cost { color: #8fe1b4; }
     .pt-node.ready { border-color: #ffe08a; box-shadow: 0 0 0 1px rgba(255,224,138,0.35), 0 0 20px rgba(242,196,100,0.36); animation: ptGlow 1.9s ease-in-out infinite; }
     .pt-node.ready:hover { transform: translateY(-1px); border-color: #fff0bc; }
@@ -1038,7 +1039,7 @@
       .t17-sub { font-size: 10px; margin-top: 2px; }
       .t17-actions { margin-top: 8px; }
       .t17-start { font-size: 13px; padding: 7px 20px; letter-spacing: 0.18em; }
-      .title-panel.v17:not(.is-title) .menu-stage { padding: 7px 10px 8px; margin-bottom: 4px; width: calc(100% - 12px); }
+      .title-panel.v17:not(.is-title) .menu-stage { padding: 7px 10px 8px; margin: auto auto 4px; width: calc(100% - 12px); max-height: calc(100% - 44px); }
       .title-panel.v17 .title-head { padding: 5px 10px 2px; }
       .modal-card.pt { padding: 7px 10px 6px; gap: 4px; max-height: 97vh; }
       .pt-canvas { padding: 16px 22px 16px 18px; min-width: 1020px; gap: 52px; }
@@ -1861,15 +1862,15 @@
       { id: "e1_iron",  era: 1, name: "초기 야철",       cost: 70,  pre: [],                          desc: "단단한 철을 불어 낸다 — 창병·방패병 공격 +10% · 생산비 −10%" },
       { id: "e1_hoju",  era: 1, name: "민호 편제",       cost: 75,  pre: [],                          desc: "호적을 묶어 징병 — 궁병·기병 생산 −1턴 · 주문당 +5명" },
       { id: "e1_fort",  era: 1, name: "토성 축조",       cost: 70,  pre: [],                          desc: "흙을 다져 성을 쌓는다 — 성문 내구 +20% · 성벽 수비 +2%/Lv" },
-      { id: "e2_yul",   era: 2, name: "율령 반포",       cost: 150, pre: ["e1_farm", "e1_hoju"],      desc: "율령으로 나라를 다스린다 — 민심 +2/계절 · 피로도의 민심 타격 −1단계 · 전쟁 피로 증가 −1" },
       { id: "e2_tax",   era: 2, name: "조용조",         cost: 160, pre: ["e1_farm"],                 desc: "조·용·조 삼세를 매긴다 — 턴당 조세 수입(금화) +30%" },
       { id: "e2_post",  era: 2, name: "역참·봉수",       cost: 130, pre: ["e1_hoju"],                 desc: "역참과 봉수를 잇는다 — 육로 행군 턴 −1 (최소 1턴)" },
-      { id: "e2_school",era: 2, name: "국학·학당",       cost: 150, pre: ["e2_yul"],                  desc: "인재를 길러 낸다 — 정책 연구 비용 −20%" },
+      { id: "e2_yul",   era: 2, name: "율령 반포",       cost: 150, pre: ["e1_farm", "e1_hoju"],      desc: "율령으로 나라를 다스린다 — 민심 +2/계절 · 피로도의 민심 타격 −1단계 · 전쟁 피로 증가 −1" },
       { id: "e2_armor", era: 2, name: "찰갑·기병 개량",  cost: 170, pre: ["e1_iron"],                 desc: "찰갑과 개마를 손본다 — 전 병종 방어 +12% · 기병 공격 +18%" },
-      { id: "e3_fort",  era: 3, name: "석축 산성",       cost: 240, pre: ["e1_fort", "e2_yul"],       desc: "돌로 쌓은 산성 — 성문 내구 +40% · 성벽 수비 +5%/Lv · 성벽 증축비 −20%" },
-      { id: "e3_navy",  era: 3, name: "수군·조운",       cost: 220, pre: ["e2_post"],                 desc: "배와 뱃길을 쓴다 — 해로 행군 1턴 · 교역 수입 +15%" },
+      { id: "e2_school",era: 2, name: "국학·학당",       cost: 150, pre: ["e2_yul"],                  desc: "인재를 길러 낸다 — 정책 연구 비용 −20%" },
       { id: "e3_dunjeon",era: 3, name: "둔전제",         cost: 240, pre: ["e2_tax"],                  desc: "군사가 농사도 짓는다 — 군량 생산 +15% · 군량 유지비 −30%" },
+      { id: "e3_navy",  era: 3, name: "수군·조운",       cost: 220, pre: ["e2_post"],                 desc: "배와 뱃길을 쓴다 — 해로 행군 1턴 · 교역 수입 +15%" },
       { id: "e3_gunje", era: 3, name: "군제 개편",       cost: 260, pre: ["e2_armor", "e2_school"],   desc: "군 편제를 일신한다 — 거점별 대기열 +1 · 전 병종 생산비 −15%" },
+      { id: "e3_fort",  era: 3, name: "석축 산성",       cost: 240, pre: ["e1_fort", "e2_yul"],       desc: "돌로 쌓은 산성 — 성문 내구 +40% · 성벽 수비 +5%/Lv · 성벽 증축비 −20%" },
       { id: "e3_diplo", era: 3, name: "외교·책봉망",     cost: 230, pre: ["e2_school"],               desc: "책봉과 교역의 위세 — 항복 권고 확률 +15%p · 교역 수입 +30%" }
     ];
     const PT_MAP = Object.fromEntries(PT_NODES.map(n => [n.id, n]));
@@ -1959,6 +1960,7 @@
             <div class="pt-legend"><i>✦ 금테 = 완료</i><i>✦ 빛남 = 연구 가능</i><i>✦ 흐림 = 잠김</i><i>· 선행 화살표 따라 열림</i></div>
             <button class="sm-btn gold" id="ptClose" style="min-width:64px">닫기</button></div>`);
         const mc = document.getElementById("modalCard"); if (mc) mc.classList.add("pt");
+        const ov = document.getElementById("modalOverlay"); if (ov) ov.classList.add("ptdim");
         const close = document.getElementById("ptClose"); if (close) close.onclick = closeModal;
         const drawEdges = () => {
           const cv = document.getElementById("ptCanvas"), svg = document.getElementById("ptEdges"); if (!cv || !svg) return;
@@ -1970,18 +1972,31 @@
             <marker id="ptArrOn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f2c464"/></marker>
             <marker id="ptArrOff" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b6659"/></marker>
           </defs>`;
+          let laneN = 0;
           for (const n of PT_NODES) {
             const toEl = cv.querySelector(`[data-pt="${n.id}"]`); if (!toEl) continue;
             const tr = rel(toEl);
+            const srcNode = PT_MAP[n.id];
             for (const pid of n.pre) {
               const fromEl = cv.querySelector(`[data-pt="${pid}"]`); if (!fromEl) continue;
               const fr = rel(fromEl);
-              const x1 = fr.x + fr.w, y1 = fr.y + fr.h / 2;
-              const x2 = tr.x - 2, y2 = tr.y + tr.h / 2;
-              const mx = (x1 + x2) / 2;
               const on = ptHas(pid);
               const col = on ? "#f2c464" : "#6b6659";
-              html += `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} C${mx.toFixed(1)},${y1.toFixed(1)} ${mx.toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${on ? 2.4 : 1.6}" stroke-opacity="${on ? 0.95 : 0.7}" ${on ? "" : `stroke-dasharray="5 5"`} marker-end="url(#${on ? "ptArrOn" : "ptArrOff"})"/>`;
+              const dash = on ? "" : `stroke-dasharray="5 5"`;
+              let d;
+              if (srcNode.era < n.era - 1) {
+                // 두 시대를 건너뛰는 선행(예: 토성 축조 → 석축 산성)은 나무 위쪽 우회로로
+                const x1 = fr.x + fr.w - 10, y1 = fr.y;
+                const x2 = tr.x + tr.w * 0.5, y2 = tr.y - 3;
+                const lane = 9 + (laneN++ % 2) * 7;
+                d = `M${x1.toFixed(1)},${y1.toFixed(1)} C${x1.toFixed(1)},${(y1 - 20).toFixed(1)} ${(x1 + 8).toFixed(1)},${lane}, ${(x1 + 34).toFixed(1)},${lane} L${(x2 - 34).toFixed(1)},${lane} C${(x2 - 8).toFixed(1)},${lane} ${x2.toFixed(1)},${(lane + 10).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+              } else {
+                const x1 = fr.x + fr.w, y1 = fr.y + fr.h / 2;
+                const x2 = tr.x - 3, y2 = tr.y + tr.h / 2;
+                const mx = (x1 + x2) / 2;
+                d = `M${x1.toFixed(1)},${y1.toFixed(1)} C${mx.toFixed(1)},${y1.toFixed(1)} ${mx.toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+              }
+              html += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${on ? 2.4 : 1.6}" stroke-opacity="${on ? 0.95 : 0.7}" ${dash} marker-end="url(#${on ? "ptArrOn" : "ptArrOff"})"/>`;
             }
           }
           svg.innerHTML = html;
@@ -3697,7 +3712,7 @@
     };
 
     function openModal(html){const mc=document.getElementById("modalCard");mc.classList.remove("ending","defeat","diplo");mc.innerHTML=html;mc.scrollTop=0;document.getElementById("modalOverlay").classList.add("open");}
-    function closeModal(){document.getElementById("modalOverlay").classList.remove("open");}
+    function closeModal(){document.getElementById("modalOverlay").classList.remove("open");document.getElementById("modalOverlay").classList.remove("ptdim");}
     function showResultModal(title, body, cb){
       openModal(`<h2>${title}</h2><p>${body}</p><button class="cta" id="mRst">확인</button>`);
       document.getElementById("mRst").onclick=()=>{closeModal(); if(cb) cb();};
@@ -9778,6 +9793,8 @@
           return { W, H, view: menuView, isTitle: document.getElementById("titlePanel").classList.contains("is-title"), stage: r(document.querySelector(".menu-stage")), cards: [...document.querySelectorAll("#menuMain .menu-big:not(.hidden)")].map(b => Object.assign({ id: b.id, t: b.querySelector(".mb-t").textContent }, r(b))), back: r(document.getElementById("menuBackBtn")), head: r(document.querySelector(".title-head")), modalOpen: document.getElementById("modalOverlay").classList.contains("open"), card: r(document.getElementById("modalCard")), scroll: sc ? { l: sc.scrollLeft, t: sc.scrollTop, sw: sc.scrollWidth, cw: sc.clientWidth, sh: sc.scrollHeight, ch: sc.clientHeight } : null };
         },
         ptScrollTo(x, y) { const s = document.querySelector(".pt-scroll"); if (!s) return null; s.scrollLeft = x || 0; if (y !== undefined) s.scrollTop = y; return { l: s.scrollLeft, t: s.scrollTop }; },
+        setOwner(id, f) { if (!camp) return false; const c = camp.cities.find(x => x.id === id); if (!c) return false; c.owner = f || camp.faction; saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); return true; },
+        pageState() { const de = document.documentElement; return { W, H, sw: de.scrollWidth, sh: de.scrollHeight, cw: de.clientWidth, ch: de.clientHeight, docOverflowX: de.scrollWidth - de.clientWidth, docOverflowY: de.scrollHeight - de.clientHeight }; },
         errors() { return (window.__sgErrors || []).slice(-30); },
         clearErrors() { window.__sgErrors = []; return true; },
         aiProfile() { return JSON.parse(JSON.stringify(AI_PROFILE[aiDiff] || {})); },
