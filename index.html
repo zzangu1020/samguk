@@ -5876,7 +5876,7 @@
       ag.setAttribute("uv", new THREE.BufferAttribute(aUv, 2));
       ag.setIndex(aIdx); ag.computeVertexNormals();
       const apron = new THREE.Mesh(ag, new THREE.MeshStandardMaterial({ vertexColors: true, map: terrMap, bumpMap: terrBump, bumpScale: 0.26, flatShading: true, roughness: 0.94, metalness: 0 }));
-      apron.name = "inkApron"; apron.frustumCulled = false; worldGroup.add(apron);
+      apron.name = "inkApron"; apron.frustumCulled = false; apron.receiveShadow = true; worldGroup.add(apron);
       // 대지 스커트 — 확장 대지 바깥(겹능선 뒤)은 먼 대지색 원판으로 덮는다
       const skirt = new THREE.Mesh(new THREE.CircleGeometry(330, 40), new THREE.MeshBasicMaterial({ color: 0x34301f, fog: true }));
       skirt.rotation.x = -Math.PI / 2; skirt.position.y = -1.9; skirt.name = "inkGroundSkirt"; worldGroup.add(skirt);
@@ -6923,9 +6923,9 @@
           }
         }
         const ct = new THREE.CanvasTexture(c); ct.wrapS = ct.wrapT = THREE.RepeatWrapping;
-        ct.repeat.set(2.2, 2.2); ct.encoding = THREE.sRGBEncoding; ct.needsUpdate = true;
+        ct.repeat.set(2.31, 2.86); ct.encoding = THREE.sRGBEncoding; ct.needsUpdate = true;
         const cm = new THREE.MeshBasicMaterial({ map: ct, transparent: true, opacity: 0.40, depthWrite: false });
-        const cg = new THREE.PlaneGeometry(64 * BS * 1.55, 42 * BS * 1.55); cg.rotateX(-Math.PI / 2);
+        const cg = new THREE.PlaneGeometry(64 * BS * 1.62, 42 * BS * 2.0); cg.rotateX(-Math.PI / 2);
         cloudShadow = new THREE.Mesh(cg, cm);
         cloudShadow.position.set(0, 16, 0); cloudShadow.frustumCulled = false; cloudShadow.userData.tex = ct;
         fxGroup.add(cloudShadow);
