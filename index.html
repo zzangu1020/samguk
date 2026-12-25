@@ -7983,7 +7983,7 @@
       const dustN = settings.quality === "low" ? 12 : 30, splashN = settings.quality === "low" ? 8 : 22;
       for (let i = 0; i < dustN; i++) { const m = new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ map: dustTex, transparent: true, opacity: 0, depthWrite: false, color: 0xd9c9a8 })); m.visible = false; fxGroup.add(m); fxPool.dust.push(m); }
       // ★ v1.9 물보라 — 도하·여울목을 지날 때 튀는 푸른빛 물방울 (별도 풀·별도 색)
-      for (let i = 0; i < splashN; i++) { const m = new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ map: dustTex, transparent: true, opacity: 0, depthWrite: false, color: 0xb9d6e4 })); m.visible = false; fxGroup.add(m); fxPool.splash.push(m); }
+      for (let i = 0; i < splashN; i++) { const m = new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ map: dustTex, transparent: true, opacity: 0, depthWrite: false, color: 0xd2e8f2 })); m.visible = false; fxGroup.add(m); fxPool.splash.push(m); }
       // ★ v1.2 불티(엠버) 풀
       const eg = new THREE.BoxGeometry(0.055, 0.055, 0.055);
       for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending })); m.visible = false; fxGroup.add(m); fxPool.embers.push(m); }
@@ -8017,9 +8017,9 @@
       fxStats.splash += (n || 1);
       for (let i = 0; i < (n || 1); i++) {
         const m = fxPool.splash.find(q => !q.visible); if (!m) break;
-        m.visible = true; m.material.opacity = 0.72;
+        m.visible = true; m.material.opacity = 0.84;
         m.position.set(x + (Math.random() - 0.5) * 0.9, y + 0.03, z + (Math.random() - 0.5) * 0.9);
-        const s0 = (big ? 0.64 : 0.42) * (0.8 + Math.random() * 0.5);
+        const s0 = (big ? 0.95 : 0.60) * (0.85 + Math.random() * 0.5);
         m.scale.set(s0, 1, s0);
         fxParts.push({ mesh: m, kind: "splash", floorY: y + 0.01, size0: s0, vel: new THREE.Vector3((Math.random() - 0.5) * 0.7, 1.0 + Math.random() * 1.1, (Math.random() - 0.5) * 0.7), life: 0.32 + Math.random() * 0.18, maxLife: 0.5 });
       }
@@ -8033,7 +8033,7 @@
       const big = sq.type === "cav", fx0 = Math.cos(sq.facing || 0) * 0.55, fz0 = Math.sin(sq.facing || 0) * 0.55;
       const inWater = !!(T && T.isWater && T.isWater(sq.x / BS, sq.z / BS));
       if (inWater) {
-        sq.fxAcc = (sq.fxAcc || 0) + dt * (big ? 24 : 11);
+        sq.fxAcc = (sq.fxAcc || 0) + dt * (big ? 30 : 13);
         if (sq.fxAcc >= 1) {
           sq.fxAcc -= 1;
           const wy = (T.waterY === undefined ? -0.35 : T.waterY);
@@ -8102,7 +8102,7 @@
         const k = Math.max(0, p.life / p.maxLife);
         if (p.kind === "spark") { p.vel.y -= 6.0 * dt; p.mesh.position.addScaledVector(p.vel, dt); p.mesh.material.opacity = Math.min(1, k * 1.7); p.mesh.scale.setScalar(0.55 + k * 0.7); }
         else if (p.kind === "ember") { p.vel.y += 0.35 * dt; p.vel.x += Math.sin(animT * 3.1 + p.seed) * 0.9 * dt; p.mesh.position.addScaledVector(p.vel, dt); p.mesh.material.opacity = Math.min(1, k * 1.5); p.mesh.scale.setScalar(0.45 + k * 0.6); }
-        else if (p.kind === "splash") { p.vel.y -= 5.2 * dt; p.mesh.position.addScaledVector(p.vel, dt); if (p.mesh.position.y < p.floorY) p.mesh.position.y = p.floorY; const sc2 = p.size0 * (1 + (1 - k) * 1.1); p.mesh.scale.set(sc2, 1, sc2); p.mesh.material.opacity = 0.66 * Math.min(1, k * 1.35); }
+        else if (p.kind === "splash") { p.vel.y -= 5.2 * dt; p.mesh.position.addScaledVector(p.vel, dt); if (p.mesh.position.y < p.floorY) p.mesh.position.y = p.floorY; const sc2 = p.size0 * (1 + (1 - k) * 1.1); p.mesh.scale.set(sc2, 1, sc2); p.mesh.material.opacity = 0.82 * Math.min(1, k * 1.35); }
         else { p.mesh.position.addScaledVector(p.vel, dt); const sc = p.size0 * (1 + (1 - k) * 1.5); p.mesh.scale.set(sc, 1, sc); p.mesh.material.opacity = 0.42 * k; }
       }
     }
