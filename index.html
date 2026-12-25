@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.6" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.7 (인트로 일러스트·군웅할거·3시대 정책 트리)" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.6 (7세기 동양 찰갑·투구·개마무사·겹능선 수묵 산맥)</title>
+  <title>삼국결전 3D · v1.7 (인트로 일러스트·군웅할거 단일 성 시작·3시대 정책 트리)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -941,6 +941,117 @@
     .diff-card[data-diff="normal"] { --dc: #c9a25c; }
     .diff-card[data-diff="hard"] { --dc: #c0786a; }
     .sc-summary .nc-seal.sm { border-color: rgba(224, 198, 140, 0.7); }
+    /* ================= v1.7: 인트로 배경 일러스트 · 0단계 타이틀 · 3시대 정책 트리 ================= */
+    #startOverlay.v17 { padding: 0; background: #080a09; backdrop-filter: none; overflow: hidden; }
+    #startOverlay .intro-scene { position: absolute; inset: 0; overflow: hidden; background: #0b0c0b; z-index: 0; pointer-events: none; }
+    #startOverlay .intro-img { position: absolute; inset: -3.5%; background: url("./assets/intro_bg.jpg") 42% 38% / cover no-repeat; transform-origin: 46% 40%;
+      animation: introKen 30s ease-in-out infinite alternate; will-change: transform; filter: saturate(0.94) contrast(1.03) brightness(0.96); }
+    @keyframes introKen { 0% { transform: scale(1.045) translate3d(-0.7%, 0.3%, 0); } 50% { transform: scale(1.085) translate3d(0.5%, -0.6%, 0); } 100% { transform: scale(1.055) translate3d(1.2%, 0.2%, 0); } }
+    #startOverlay .intro-vig { position: absolute; inset: 0;
+      background:
+        linear-gradient(90deg, rgba(5,7,7,0.88) 0%, rgba(5,7,7,0.62) 22%, rgba(5,7,7,0.22) 44%, rgba(5,7,7,0) 62%, rgba(5,7,7,0.30) 100%),
+        linear-gradient(180deg, rgba(5,7,7,0.66) 0%, rgba(5,7,7,0.18) 26%, rgba(5,7,7,0) 50%, rgba(5,7,7,0.30) 78%, rgba(5,7,7,0.82) 100%),
+        radial-gradient(125% 105% at 56% 44%, rgba(0,0,0,0) 46%, rgba(0,0,0,0.50) 100%); }
+    #startOverlay .intro-motes { position: absolute; inset: 0; overflow: hidden; }
+    #startOverlay .intro-motes .mote { position: absolute; bottom: -6%; width: 4px; height: 4px; border-radius: 50%; background: #ffb45a; opacity: 0;
+      box-shadow: 0 0 8px 2px rgba(255,150,60,0.65); animation: introMote linear infinite; }
+    .title-panel.v14.v17 { position: relative; z-index: 1; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; gap: 0;
+      background: transparent; border: none; border-radius: 0; box-shadow: none; overflow: hidden; }
+    .title-panel.v14.v17::before { content: none; }
+    .title-panel.v17 .title-head { position: relative; z-index: 2; flex-wrap: nowrap; padding: calc(10px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 6px calc(16px + env(safe-area-inset-left, 0px)); }
+    .title-panel.v17 .title-head .title-brand h1 { font-size: 17px; }
+    .title-panel.v17 .title-head .title-brand .sub { display: none; }
+    .title-panel.v17 .title-head .intro-seal { width: 32px; height: 32px; font-size: 10px; border-radius: 7px; }
+    .title-panel.v17 .menu-stage { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .title-panel.v17.is-title .title-head { display: none; }
+    .title-panel.v17:not(.is-title) .menu-stage { margin: 0 auto 2vh; width: min(980px, calc(100% - 28px)); max-height: calc(100% - 12px); justify-content: center;
+      padding: 12px 16px 14px; border-radius: 14px; overflow: hidden;
+      background: linear-gradient(165deg, rgba(20,16,10,0.93) 0%, rgba(11,11,9,0.95) 48%, rgba(17,13,9,0.94) 100%);
+      border: 1.5px solid rgba(242,196,100,0.62); box-shadow: 0 22px 60px rgba(0,0,0,0.62), inset 0 0 0 1px rgba(255,231,166,0.10), inset 0 0 70px rgba(242,196,100,0.05); }
+    .title-panel.v17:not(.is-title) .menu-stage::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(242,196,100,0.22); border-radius: 10px; pointer-events: none; }
+    /* 0단계 타이틀 — 왼쪽 위 하늘 여백에 엄숙하게 */
+    .menu-title.v17 { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start;
+      padding: clamp(10px, 4.2vh, 50px) clamp(18px, 6vw, 104px) clamp(12px, 3vh, 34px); gap: 0; }
+    .t17-block { display: flex; flex-direction: column; align-items: flex-start; gap: 0; max-width: min(640px, 60vw); animation: t17In 0.85s cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+    @keyframes t17In { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .t17-kicker { display: flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: clamp(9.5px, 1.05vw, 12.5px); letter-spacing: 0.42em; color: #d8c08a; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+    .t17-kicker::before { content: ""; width: clamp(18px, 3vw, 40px); height: 1px; background: linear-gradient(90deg, rgba(242,196,100,0), #d8b877); }
+    .t17-kicker .ver { letter-spacing: 0.06em; font-size: 0.82em; padding: 1px 7px; border: 1px solid rgba(242,196,100,0.5); border-radius: 999px; color: #ffe6a6; background: rgba(20,15,8,0.55); }
+    .t17-h1 { margin: clamp(4px, 1.2vh, 12px) 0 0; font-family: var(--serif); font-weight: 900; line-height: 1.02;
+      font-size: clamp(40px, 5.4vw, 88px); letter-spacing: 0.16em; padding-left: 0.04em;
+      background: linear-gradient(180deg, #fff6d8 0%, #f4d286 42%, #c9973f 78%, #9c6f26 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 2px 0 rgba(12,9,5,0.85)) drop-shadow(0 8px 26px rgba(0,0,0,0.75)) drop-shadow(0 0 30px rgba(242,196,100,0.22)); }
+    .t17-sub { margin-top: clamp(4px, 1vh, 10px); font-family: var(--serif); font-size: clamp(10.5px, 1.15vw, 15px); font-weight: 700; letter-spacing: 0.08em; color: #e7dcc4; text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 14px rgba(0,0,0,0.75); }
+    .t17-actions { margin-top: clamp(12px, 3vh, 30px); display: flex; align-items: center; gap: 10px; animation: t17In 0.85s 0.18s cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+    .t17-start { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-family: var(--serif); font-weight: 900;
+      font-size: clamp(14px, 1.5vw, 19px); letter-spacing: 0.22em; color: #1b1306; padding: clamp(9px, 1.5vh, 14px) clamp(22px, 2.6vw, 36px);
+      background: linear-gradient(180deg, #e8c986 0%, #c49a4e 46%, #8f6828 100%); border: 1.5px solid #ffeab4; border-radius: 3px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,240,196,0.35), 0 0 0 4px rgba(20,14,7,0.55); transition: transform 0.15s, box-shadow 0.15s, filter 0.15s; }
+    .t17-start i { font-style: normal; font-size: 0.8em; opacity: 0.75; }
+    .t17-start:hover, .t17-start:focus-visible { transform: translateY(-2px); filter: brightness(1.07); box-shadow: 0 14px 34px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,240,196,0.45), 0 0 0 4px rgba(20,14,7,0.55), 0 0 26px rgba(242,196,100,0.35); outline: none; }
+    .t17-start:active { transform: translateY(0); }
+    .menu-big.v14.warlord { background: linear-gradient(180deg, rgba(92,66,26,0.88), rgba(30,22,11,0.94)); border-color: rgba(242,196,100,0.62); }
+    .menu-big.v14.resume:not(.hidden) { grid-column: 1 / -1; min-height: 58px; flex-direction: row; gap: 10px; }
+    /* ── 3시대 정책 트리 (군웅할거 전용) ── */
+    .modal-card.pt { max-width: 1240px; width: 97vw; max-height: 96vh; overflow: hidden; padding: 12px 14px 10px; gap: 7px; background: linear-gradient(170deg, rgba(22,17,10,0.98), rgba(10,10,8,0.985)); border-color: rgba(242,196,100,0.7); }
+    .pt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .pt-head h2 { margin: 0; font-size: clamp(14px, 1.5vw, 19px); color: #ffe4a0; letter-spacing: 0.08em; }
+    .pt-head .pt-stat { font-family: var(--serif); font-size: 11px; font-weight: 800; color: #e7dcc4; display: flex; gap: 12px; align-items: center; }
+    .pt-head .pt-stat b { color: #f2c464; }
+    .pt-sub { font-size: 10.5px; color: #c9bfae; margin: 0; font-family: var(--serif); font-weight: 700; }
+    .pt-scroll { position: relative; overflow: auto; border: 1px solid rgba(242,196,100,0.28); border-radius: 10px; background: radial-gradient(120% 90% at 50% 0%, rgba(242,196,100,0.06), rgba(0,0,0,0.25) 62%); max-height: 62vh; min-height: 0; }
+    .pt-canvas { position: relative; display: flex; gap: 64px; padding: 26px 34px 26px 28px; min-width: 1080px; align-items: flex-start; }
+    .pt-edges { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 0; }
+    .pt-era { position: relative; z-index: 1; flex: 1 1 0; min-width: 300px; display: flex; flex-direction: column; gap: 10px; }
+    .pt-era-head { display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; border-radius: 8px; background: linear-gradient(90deg, rgba(242,196,100,0.16), rgba(242,196,100,0.02)); border-left: 3px solid #d9b26a; }
+    .pt-era-head b { font-family: var(--serif); font-size: 13.5px; color: #ffe4a0; letter-spacing: 0.1em; }
+    .pt-era-head small { font-size: 9.5px; color: #bdb29c; font-weight: 700; }
+    .pt-nodes { position: relative; display: flex; flex-direction: column; gap: 12px; }
+    .pt-node { position: relative; text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 7px 10px 7px; border-radius: 9px; min-height: 62px;
+      border: 1.5px solid rgba(255,255,255,0.14); background: linear-gradient(180deg, rgba(42,34,22,0.92), rgba(16,13,9,0.95)); color: var(--ink); cursor: pointer; transition: border-color 0.14s, box-shadow 0.14s, transform 0.14s; }
+    .pt-node .ptn-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .pt-node .ptn-name { font-family: var(--serif); font-size: 13px; font-weight: 900; color: #ffe8aa; letter-spacing: 0.04em; }
+    .pt-node .ptn-cost { font-size: 10px; font-weight: 900; color: #f2c464; white-space: nowrap; }
+    .pt-node .ptn-desc { font-family: var(--serif); font-size: 9.6px; line-height: 1.38; color: #cdc3ae; font-weight: 700; }
+    .pt-node .ptn-pre { font-size: 9px; color: #9b9a94; font-weight: 700; }
+    .pt-node.done { border-color: #f2c464; background: linear-gradient(180deg, rgba(92,68,26,0.85), rgba(28,20,10,0.95)); box-shadow: inset 0 0 0 1px rgba(242,196,100,0.35), 0 4px 14px rgba(0,0,0,0.45); }
+    .pt-node.done .ptn-cost { color: #8fe1b4; }
+    .pt-node.ready { border-color: #ffe08a; box-shadow: 0 0 0 1px rgba(255,224,138,0.35), 0 0 20px rgba(242,196,100,0.36); animation: ptGlow 1.9s ease-in-out infinite; }
+    .pt-node.ready:hover { transform: translateY(-1px); border-color: #fff0bc; }
+    .pt-node.poor { border-color: rgba(242,196,100,0.42); }
+    .pt-node.locked { opacity: 0.46; filter: saturate(0.55); cursor: not-allowed; }
+    @keyframes ptGlow { 0%,100% { box-shadow: 0 0 0 1px rgba(255,224,138,0.28), 0 0 12px rgba(242,196,100,0.26); } 50% { box-shadow: 0 0 0 1px rgba(255,224,138,0.55), 0 0 24px rgba(242,196,100,0.5); } }
+    .pt-seal { position: absolute; right: 7px; bottom: 5px; padding: 1px 6px; font-family: var(--serif); font-size: 10px; font-weight: 900; letter-spacing: 0.1em; color: #ffd98a;
+      border: 1.5px solid #f2c464; border-radius: 4px; background: rgba(120,36,26,0.72); transform: rotate(-7deg); box-shadow: 0 2px 8px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,220,140,0.3); text-shadow: 0 1px 1px rgba(0,0,0,0.6); pointer-events: none; }
+    .pt-tag { display: inline-block; font-size: 8.5px; font-weight: 900; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.35); color: #efe3c4; }
+    .pt-node.ready .pt-tag { border-color: #ffe08a; color: #fff2c8; background: rgba(242,196,100,0.22); }
+    .pt-node.done .pt-tag { border-color: #7ef0bd; color: #b6f5d8; background: rgba(56,201,142,0.18); }
+    .pt-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pt-foot .pt-msg { flex: 1; font-size: 10.5px; font-weight: 800; color: #7ef0bd; min-height: 15px; min-width: 160px; }
+    .pt-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 9.5px; color: #bdb29c; font-weight: 700; }
+    .pt-legend i { font-style: normal; }
+    .pt-hint { font-size: 9.5px; color: #d9b26a; font-weight: 800; }
+    @media (max-height: 430px) and (orientation: landscape) {
+      .menu-title.v17 { padding: 8px 22px 8px; }
+      .t17-block { max-width: 72vw; }
+      .t17-h1 { font-size: 34px; margin-top: 2px; }
+      .t17-sub { font-size: 10px; margin-top: 2px; }
+      .t17-actions { margin-top: 8px; }
+      .t17-start { font-size: 13px; padding: 7px 20px; letter-spacing: 0.18em; }
+      .title-panel.v17:not(.is-title) .menu-stage { padding: 7px 10px 8px; margin-bottom: 4px; width: calc(100% - 12px); }
+      .title-panel.v17 .title-head { padding: 5px 10px 2px; }
+      .modal-card.pt { padding: 7px 10px 6px; gap: 4px; max-height: 97vh; }
+      .pt-canvas { padding: 16px 22px 16px 18px; min-width: 1020px; gap: 52px; }
+      .pt-era { min-width: 280px; }
+      .pt-node { min-height: 54px; padding: 5px 8px; }
+      .pt-node .ptn-name { font-size: 11.5px; }
+      .pt-node .ptn-desc { font-size: 8.8px; }
+      .pt-sub { display: none; }
+      .pt-scroll { max-height: 52vh; }
+      .pt-head h2 { font-size: 13.5px; }
+      .pt-head .pt-stat { font-size: 10px; gap: 8px; }
+    }
+    @media (max-width: 620px) { .t17-block { max-width: 86vw; } }
   </style>
 </head>
 <body>
@@ -952,15 +1063,18 @@
   <div class="rotate-hint">🔄 폰을 가로로 돌리면 전장이 훨씬 넓게 보여요!</div>
 
   <!-- ================= 타이틀 화면 (v1.4 · 3단계 인트로: 모드 → 나라 → 난이도) ================= -->
-  <div class="overlay open" id="startOverlay">
-    <div class="title-panel v14">
-      <div class="intro-bg" aria-hidden="true"><div class="sun-disc"></div><i class="mist m1"></i><i class="mist m2"></i><div class="ink-hill"></div><div id="introMotes"></div></div>
+  <div class="overlay open v17" id="startOverlay">
+    <div class="intro-scene" aria-hidden="true">
+      <div class="intro-img"></div>
+      <div class="intro-vig"></div>
+      <div class="intro-motes" id="introMotes"></div>
+    </div>
+    <div class="title-panel v14 v17 is-title" id="titlePanel">
       <div class="title-head">
         <div class="title-brand">
           <div class="intro-seal">三國<br/>決戰</div>
           <div>
-            <h1>삼국결전 3D <span class="ver">v1.6</span></h1>
-            <div class="sub">7세기 삼국쟁패 · 🛡 동양 찰갑·종형 철투구·견갑·갑상·장방패·개마무사 마갑 + 겹능선 수묵 산맥 · 장수·군기수 · 병종별 진형</div>
+            <h1>삼국결전 3D <span class="ver">v1.7</span></h1>
           </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -969,11 +1083,26 @@
         </div>
       </div>
       <div class="menu-stage">
-        <!-- 1단계: 타이틀 & 모드 선택 -->
-        <div class="menu-view menu-main v14 v14-main" id="menuMain">
+        <!-- 0단계: 타이틀 (배경 일러스트 + 타이틀 + 게임 시작 버튼 하나만) -->
+        <div class="menu-view menu-title v17" id="menuTitle">
+          <div class="t17-block">
+            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.7</span></div>
+            <h1 class="t17-h1">삼국결전</h1>
+            <div class="t17-sub">한 성의 깃발이 천하를 가른다 — 7세기 삼국쟁패 3D 전략</div>
+          </div>
+          <div class="t17-actions">
+            <button class="t17-start" id="btnStartGame">게임 시작<i>▸</i></button>
+          </div>
+        </div>
+
+        <!-- 1단계: 모드 선택 -->
+        <div class="menu-view menu-main v14 v14-main hidden" id="menuMain">
+          <div class="step-bar"><span class="st on">1 모드</span><span class="arr">▸</span><span class="st">2 나라</span><span class="arr">▸</span><span class="st">3 난이도</span></div>
+          <div class="menu-step-title v14">1단계 · 어떤 방식으로 천하에 도전하시겠습니까?</div>
           <div class="main-menu-btns">
             <button class="menu-big v14 scenario" id="btnMainScenario"><span class="mb-ico">📜</span><span class="mb-t">시나리오 모드</span><span class="mb-d">역사 사건과 함께 삼국쟁패</span></button>
             <button class="menu-big v14 free" id="btnMainFree"><span class="mb-ico">🗺️</span><span class="mb-t">자유 모드</span><span class="mb-d">고구려 · 백제 · 신라 · 당</span></button>
+            <button class="menu-big v14 warlord" id="btnMainWarlord"><span class="mb-ico">🏯</span><span class="mb-t">군웅할거</span><span class="mb-d">한 성의 성주로 시작해 3시대 정책으로 천하를 도모</span></button>
             <button class="menu-big v14 skirmish" id="btnMainSkirmish"><span class="mb-ico">🏹</span><span class="mb-t">빠른 야전</span><span class="mb-d">5가지 지형 실시간 3D 전투</span></button>
             <button class="menu-big v14 event" id="btnMainEvent"><span class="mb-ico">⚔</span><span class="mb-t">역사 전투</span><span class="mb-d">사료로 검증한 주요 결전</span></button>
             <button class="menu-big v14 settings" id="btnMainSettings"><span class="mb-ico">⚙</span><span class="mb-t">설정</span><span class="mb-d">음악 · 효과음 · 화질</span></button>
@@ -1098,6 +1227,7 @@
       </div>
       <div class="map-actions">
         <button class="hud-btn" id="btnBulkProd" title="병력 일괄 생산 패널 (단축키 B · 1~4 즉시 등록)">⚒ 병력 일괄 생산</button>
+        <button class="hud-btn hidden" id="btnPolicyTree" title="3시대 정책 트리 (군웅할거 전용)">📜 정책 트리</button>
         <button class="hud-btn" id="btnDomestic">🏛 내치</button>
         <button class="hud-btn" id="btnDiplomacy">🤝 외교</button>
         <button class="hud-btn gold" id="btnEndTurn">다음 계절 ▸</button>
@@ -1657,6 +1787,11 @@
       let t;
       if (sea) t = d <= 400 ? 1 : 2;                                   // 해로: 배 수송 — 육로보다 빠름
       else t = d <= 130 ? 1 : (d <= 340 ? 2 : (d <= 640 ? 3 : 4));     // 육로: 거리 4단계(130/340/640)
+      // ★ v1.7 군웅할거 정책 트리: 역참·봉수(육로 −1턴) · 수군·조운(해로 1턴)
+      if (camp && from.owner === camp.faction) {
+        const m = ptOn();
+        if (m) { if (sea && m.seaFast) t = 1; else if (!sea && m.marchFast) t = Math.max(1, t - 1); }
+      }
       if (opts && opts.gear === "ram") t += 1;                         // 공성무기(충차·투석기) 동행 +1턴
       return Math.max(1, t);
     }
@@ -1712,7 +1847,161 @@
     }
     function policy() { return (camp && camp.policies) || { agri: 0, commerce: 0, industry: 0 }; }
     function ramCost() { return Math.round(50 * (1 - 0.12 * policy().industry)); }
-    function wallUpgradeCost(c) { return Math.round(c.wall * 90 * (1 - 0.15 * policy().industry)); }
+    function wallUpgradeCost(c) { const m = ptOn(); return Math.round(c.wall * 90 * (1 - 0.15 * policy().industry) * (1 - (m ? m.wallCost : 0))); }
+
+    // ================= ★ v1.7 3시대 정책 트리 (군웅할거 전용 · 7세기 이전~) =================
+    //  1시대 태동·개간기(7세기 이전 기초) → 2시대 율령·집권기 → 3시대 쟁패·통일기
+    const PT_ERAS = [
+      { id: 1, name: "1시대 · 태동·개간기", sub: "7세기 이전 — 우경·수리·철기·민호의 기초" },
+      { id: 2, name: "2시대 · 율령·집권기", sub: "율령·조세·역참으로 중앙집권을 세우다" },
+      { id: 3, name: "3시대 · 쟁패·통일기", sub: "산성·수군·둔전·군제로 천하를 통일하다" }
+    ];
+    const PT_NODES = [
+      { id: "e1_farm",  era: 1, name: "우경·수리",       cost: 80,  pre: [],                          desc: "논밭 갈이와 둑·수로 정비 — 식량 +12% · 금화 +8% · 민심 +1/계절" },
+      { id: "e1_iron",  era: 1, name: "초기 야철",       cost: 70,  pre: [],                          desc: "단단한 철을 불어 낸다 — 창병·방패병 공격 +10% · 생산비 −10%" },
+      { id: "e1_hoju",  era: 1, name: "민호 편제",       cost: 75,  pre: [],                          desc: "호적을 묶어 징병 — 궁병·기병 생산 −1턴 · 주문당 +5명" },
+      { id: "e1_fort",  era: 1, name: "토성 축조",       cost: 70,  pre: [],                          desc: "흙을 다져 성을 쌓는다 — 성문 내구 +20% · 성벽 수비 +2%/Lv" },
+      { id: "e2_yul",   era: 2, name: "율령 반포",       cost: 150, pre: ["e1_farm", "e1_hoju"],      desc: "율령으로 나라를 다스린다 — 민심 +2/계절 · 피로도의 민심 타격 −1단계 · 전쟁 피로 증가 −1" },
+      { id: "e2_tax",   era: 2, name: "조용조",         cost: 160, pre: ["e1_farm"],                 desc: "조·용·조 삼세를 매긴다 — 턴당 조세 수입(금화) +30%" },
+      { id: "e2_post",  era: 2, name: "역참·봉수",       cost: 130, pre: ["e1_hoju"],                 desc: "역참과 봉수를 잇는다 — 육로 행군 턴 −1 (최소 1턴)" },
+      { id: "e2_school",era: 2, name: "국학·학당",       cost: 150, pre: ["e2_yul"],                  desc: "인재를 길러 낸다 — 정책 연구 비용 −20%" },
+      { id: "e2_armor", era: 2, name: "찰갑·기병 개량",  cost: 170, pre: ["e1_iron"],                 desc: "찰갑과 개마를 손본다 — 전 병종 방어 +12% · 기병 공격 +18%" },
+      { id: "e3_fort",  era: 3, name: "석축 산성",       cost: 240, pre: ["e1_fort", "e2_yul"],       desc: "돌로 쌓은 산성 — 성문 내구 +40% · 성벽 수비 +5%/Lv · 성벽 증축비 −20%" },
+      { id: "e3_navy",  era: 3, name: "수군·조운",       cost: 220, pre: ["e2_post"],                 desc: "배와 뱃길을 쓴다 — 해로 행군 1턴 · 교역 수입 +15%" },
+      { id: "e3_dunjeon",era: 3, name: "둔전제",         cost: 240, pre: ["e2_tax"],                  desc: "군사가 농사도 짓는다 — 군량 생산 +15% · 군량 유지비 −30%" },
+      { id: "e3_gunje", era: 3, name: "군제 개편",       cost: 260, pre: ["e2_armor", "e2_school"],   desc: "군 편제를 일신한다 — 거점별 대기열 +1 · 전 병종 생산비 −15%" },
+      { id: "e3_diplo", era: 3, name: "외교·책봉망",     cost: 230, pre: ["e2_school"],               desc: "책봉과 교역의 위세 — 항복 권고 확률 +15%p · 교역 수입 +30%" }
+    ];
+    const PT_MAP = Object.fromEntries(PT_NODES.map(n => [n.id, n]));
+    function ptUnlocked() { return (camp && camp.pt && camp.pt.unlocked) || {}; }
+    function ptHas(id) { return !!ptUnlocked()[id]; }
+    function ptCount() { return Object.keys(ptUnlocked()).length; }
+    function ptPrereqOk(n) { return n.pre.every(p => ptHas(p)); }
+    function ptCostOf(n) { return Math.max(1, Math.round(n.cost * (1 - (ptHas("e2_school") ? 0.20 : 0)))); }
+    function ptMods() {
+      const u = ptUnlocked();
+      return {
+        income: (u.e1_farm ? 0.08 : 0) + (u.e2_tax ? 0.30 : 0),
+        food: (u.e1_farm ? 0.12 : 0) + (u.e3_dunjeon ? 0.15 : 0),
+        upkeep: (u.e3_dunjeon ? 0.30 : 0),
+        order: (u.e1_farm ? 1 : 0) + (u.e2_yul ? 2 : 0),
+        fatigueGain: u.e2_yul ? 1 : 0,
+        fatigueOrder: u.e2_yul ? 1 : 0,
+        infAtk: u.e1_iron ? 0.10 : 0, infCost: u.e1_iron ? 0.10 : 0,
+        cavAtk: u.e2_armor ? 0.18 : 0, allDef: u.e2_armor ? 0.12 : 0,
+        fastTurn: u.e1_hoju ? 1 : 0, batch: u.e1_hoju ? 5 : 0,
+        gate: (u.e1_fort ? 0.20 : 0) + (u.e3_fort ? 0.40 : 0),
+        wallDef: (u.e1_fort ? 0.02 : 0) + (u.e3_fort ? 0.05 : 0),
+        wallCost: u.e3_fort ? 0.20 : 0,
+        marchFast: u.e2_post ? 1 : 0, seaFast: u.e3_navy ? 1 : 0,
+        trade: (u.e3_navy ? 0.15 : 0) + (u.e3_diplo ? 0.30 : 0),
+        surrender: u.e3_diplo ? 0.15 : 0,
+        allCost: u.e3_gunje ? 0.15 : 0, queueMax: u.e3_gunje ? 1 : 0,
+        policyCost: u.e2_school ? 0.20 : 0,
+        quickAtk: (u.e1_iron ? 0.06 : 0) + (u.e2_armor ? 0.10 : 0) + (u.e3_gunje ? 0.06 : 0),
+        quickDef: (u.e2_armor ? 0.10 : 0) + (u.e1_fort ? 0.03 : 0) + (u.e3_fort ? 0.07 : 0)
+      };
+    }
+    function ptOn() { return isWarlord() ? ptMods() : null; }   // ★ 정책 효과는 군웅할거 모드 전용 (기존 모드는 null)
+    function prodCost(k) { const m = ptOn(); let c = PROD_COST[k]; if (!m) return c; if (k === "spear" || k === "shield") c *= (1 - m.infCost); c *= (1 - m.allCost); return Math.max(1, Math.round(c)); }
+    function prodTurns(k) { const m = ptOn(); let t = PROD_TURNS[k]; if (!m) return t; if (k === "archer" || k === "cav") t -= m.fastTurn; return Math.max(1, t); }
+    function prodBatch() { const m = ptOn(); return PROD_BATCH + (m ? m.batch : 0); }
+    function prodQueueMax() { const m = ptOn(); return PROD_QUEUE_MAX + (m ? m.queueMax : 0); }
+    function ptQuick(atkIsAlly) { const m = ptOn(); if (!m) return null; const a = Math.min(0.45, m.quickAtk), d = Math.min(0.45, m.quickDef); return atkIsAlly ? { atk: 1 + a, def: 1 } : { atk: 1, def: 1 + d }; }
+    let ptMsg = "";
+    function ptNodeState(n) {
+      if (ptHas(n.id)) return "done";
+      if (!ptPrereqOk(n)) return "locked";
+      return camp.gold >= ptCostOf(n) ? "ready" : "poor";
+    }
+    function ptUnlock(id) {
+      if (!isWarlord() || !camp) return { ok: false, msg: "정책 트리는 군웅할거 모드 전용입니다" };
+      const n = PT_MAP[id]; if (!n) return { ok: false, msg: "알 수 없는 정책" };
+      if (ptHas(id)) return { ok: false, msg: "이미 완료된 정책입니다" };
+      if (!ptPrereqOk(n)) return { ok: false, msg: `선행 정책이 필요합니다: ${n.pre.filter(p => !ptHas(p)).map(p => PT_MAP[p].name).join(", ")}` };
+      const cost = ptCostOf(n);
+      if (camp.gold < cost) return { ok: false, msg: `금화가 부족합니다 (${cost}금 필요)` };
+      camp.gold -= cost;
+      camp.pt = camp.pt || { unlocked: {}, order: [] };
+      camp.pt.unlocked[id] = { y: camp.year, s: camp.seasonIdx, cost };
+      camp.pt.order.push(id);
+      diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · 📜 정책 해금: ${n.name} (−${cost}금)`);
+      saveCampaign(); updateMapHud(); drawMap();
+      return { ok: true, cost, gold: Math.floor(camp.gold) };
+    }
+    function ptNodeHtml(n) {
+      const st = ptNodeState(n), cost = ptCostOf(n);
+      const preNames = n.pre.map(p => PT_MAP[p].name);
+      const tag = st === "done" ? `<span class="pt-tag">✓ 완료</span>` : st === "ready" ? `<span class="pt-tag">✦ 연구 가능</span>` : st === "poor" ? `<span class="pt-tag">금화 부족</span>` : `<span class="pt-tag">🔒 잠김</span>`;
+      return `<button class="pt-node ${st}" data-pt="${n.id}" data-era="${n.era}" title="${n.desc}">
+        <div class="ptn-top"><span class="ptn-name">${n.name}</span><span class="ptn-cost">${st === "done" ? "✓ 해금" : cost + "금"}</span></div>
+        <div class="ptn-desc">${n.desc}</div>
+        <div class="ptn-pre">${tag}${preNames.length ? ` · 선행: ${preNames.join(" + ")}` : " · 선행 없음"}</div>
+        ${st === "done" ? `<span class="pt-seal">완료</span>` : ""}
+      </button>`;
+    }
+    function openPolicyTreeModal() {
+      if (!camp) return;
+      if (!isWarlord()) { showToast("📜 정책 트리는 군웅할거 모드 전용입니다."); return; }
+      ptMsg = "";
+      const draw = () => {
+        const prevScr = document.querySelector(".pt-scroll");
+        const prevL = prevScr ? prevScr.scrollLeft : 0, prevT = prevScr ? prevScr.scrollTop : 0;
+        const body = PT_ERAS.map(e => `<div class="pt-era" data-era="${e.id}">
+            <div class="pt-era-head"><b>${e.name}</b><small>${e.sub}</small></div>
+            <div class="pt-nodes">${PT_NODES.filter(n => n.era === e.id).map(ptNodeHtml).join("")}</div>
+          </div>`).join("");
+        openModal(`<div class="pt-head"><h2>📜 3시대 정책 트리</h2>
+            <div class="pt-stat"><span>해금 <b>${ptCount()}</b> / ${PT_NODES.length}</span><span>💰 <b>${Math.floor(camp.gold)}</b> 금</span><span class="step-bar"><span class="st done">1 태동·개간</span><span class="arr">▸</span><span class="st done">2 율령·집권</span><span class="arr">▸</span><span class="st done">3 쟁패·통일</span></span></div></div>
+          <p class="pt-sub">군웅할거 전용 — 선행 정책을 해금하면 화살표 너머의 다음 시대 정책이 열립니다. 금화를 들여 즉시 해금하며, 모든 효과는 실제 게임 수치에 적용됩니다.</p>
+          <div class="pt-scroll"><div class="pt-canvas" id="ptCanvas"><svg class="pt-edges" id="ptEdges" aria-hidden="true"></svg>${body}</div></div>
+          <div class="pt-foot"><div class="pt-msg" id="ptMsg">${ptMsg || ""}</div>
+            <div class="pt-legend"><i>✦ 금테 = 완료</i><i>✦ 빛남 = 연구 가능</i><i>✦ 흐림 = 잠김</i><i>· 선행 화살표 따라 열림</i></div>
+            <button class="sm-btn gold" id="ptClose" style="min-width:64px">닫기</button></div>`);
+        const mc = document.getElementById("modalCard"); if (mc) mc.classList.add("pt");
+        const close = document.getElementById("ptClose"); if (close) close.onclick = closeModal;
+        const drawEdges = () => {
+          const cv = document.getElementById("ptCanvas"), svg = document.getElementById("ptEdges"); if (!cv || !svg) return;
+          const cw = cv.scrollWidth, ch = cv.scrollHeight;
+          svg.setAttribute("width", cw); svg.setAttribute("height", ch); svg.setAttribute("viewBox", `0 0 ${cw} ${ch}`);
+          const base = cv.getBoundingClientRect();
+          const rel = (el) => { const r = el.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }; };
+          let html = `<defs>
+            <marker id="ptArrOn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f2c464"/></marker>
+            <marker id="ptArrOff" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b6659"/></marker>
+          </defs>`;
+          for (const n of PT_NODES) {
+            const toEl = cv.querySelector(`[data-pt="${n.id}"]`); if (!toEl) continue;
+            const tr = rel(toEl);
+            for (const pid of n.pre) {
+              const fromEl = cv.querySelector(`[data-pt="${pid}"]`); if (!fromEl) continue;
+              const fr = rel(fromEl);
+              const x1 = fr.x + fr.w, y1 = fr.y + fr.h / 2;
+              const x2 = tr.x - 2, y2 = tr.y + tr.h / 2;
+              const mx = (x1 + x2) / 2;
+              const on = ptHas(pid);
+              const col = on ? "#f2c464" : "#6b6659";
+              html += `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} C${mx.toFixed(1)},${y1.toFixed(1)} ${mx.toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${on ? 2.4 : 1.6}" stroke-opacity="${on ? 0.95 : 0.7}" ${on ? "" : `stroke-dasharray="5 5"`} marker-end="url(#${on ? "ptArrOn" : "ptArrOff"})"/>`;
+            }
+          }
+          svg.innerHTML = html;
+        };
+        drawEdges();
+        requestAnimationFrame(drawEdges);
+        setTimeout(drawEdges, 120);
+        const sc = document.querySelector(".pt-scroll"); if (sc) { sc.scrollLeft = prevL; sc.scrollTop = prevT; }
+        document.querySelectorAll("#ptCanvas .pt-node").forEach(b => b.onclick = () => {
+          const id = b.dataset.pt;
+          const res = ptUnlock(id);
+          if (!res.ok) { ptMsg = "⚠ " + res.msg; showToast(res.msg); const m = document.getElementById("ptMsg"); if (m) m.textContent = ptMsg; return; }
+          const n = PT_MAP[id];
+          ptMsg = `✅ 「${n.name}」 해금 완료! (−${res.cost}금 · 잔여 ${res.gold}금)`;
+          showToast(`📜 ${n.name} 해금! (−${res.cost}금)`);
+          draw();
+        });
+      };
+      draw();
+    }
 
     let appMode = "title", aiDiff = "normal", pickedEventIdx = 1, pickedSandboxFaction = "goguryeo", skAlly = "goguryeo", skEnemy = "tang";
     let camp = null, selectedCityId = null, selectedPassId = null, mapActionMode = null, moveFromId = null, activeBattleMeta = null;
@@ -1806,7 +2095,7 @@
       // 어느 세력으로 시작해도 한반도·요동·왜 원군항 전체가 한눈에 들어오는 홈 카메라
       return homeCam();
     }
-    function newCampaign(faction, extraAlly = null, scenarioId = null, era = null) {
+    function newCampaign(faction, extraAlly = null, scenarioId = null, era = null, mode = null) {
       const cities = JSON.parse(JSON.stringify(INITIAL_CITIES));
       for (const c of cities) c.prodQueue = [];
       const passes = JSON.parse(JSON.stringify(INITIAL_PASSES));
@@ -1815,9 +2104,15 @@
         cities, passes, relations: Object.assign({}, BASE_RELATIONS), trades: {}, diploLog: [], policies: { agri: 0, commerce: 0, industry: 0 },
         warFatigue: 8, foughtThisSeason: false, scenarioDone: [], marching: [], waCd: 0, marchSeq: 0, startEra: era ? era.id : null,
         stats: { won: 0, lost: 0, casualties: 0, turns: 0 }, ending: null, sandbox: false,
-        provoked: {}, provokedCd: {}, reliefCd: 0, unrest: 0, seasonEventTurns: 0, surrenderCd: {}   // ★ v1.2 도발·구휼·변고 + v1.4 항복 권고 쿨다운
+        provoked: {}, provokedCd: {}, reliefCd: 0, unrest: 0, seasonEventTurns: 0, surrenderCd: {},   // ★ v1.2 도발·구휼·변고 + v1.4 항복 권고 쿨다운
+        mode: mode === "warlord" ? "warlord" : (scenarioId ? "scenario" : "free"),   // ★ v1.7 모드: free | scenario | warlord
+        pt: { unlocked: {}, order: [] }, warlordStart: null   // ★ v1.7 3시대 정책 트리 상태(군웅할거 전용)
       };
       if (extraAlly) setRelation(faction, extraAlly, "alliance");
+      if (mode === "warlord" && !scenarioId) {
+        setupWarlord(camp, faction);
+        camp.gold = 560; camp.food = 470;
+      }
       if (scenarioId && SCENARIOS[scenarioId]) {
         SCENARIOS[scenarioId].setup(camp, faction);
         if (era && era.year) {
@@ -1833,6 +2128,36 @@
       mCam = null; // openMapView 에서 HUD 실측 후 startCampaign(faction)으로 설정
       saveCampaign();
     }
+    // ★ v1.7 군웅할거(단일 성 시작): 선택 세력은 수도 1곳만 보유, 나머지 본토 거점은 다른 3세력이 번갈아 분점 — 사방이 군웅이다
+    const WARLORD_START = { goguryeo: "pyeongyang", baekje: "sabi", silla: "wolseong", tang: "luoyang" };
+    function setupWarlord(c, faction) {
+      const startId = WARLORD_START[faction] || "pyeongyang";
+      const start = c.cities.find(x => x.id === startId);
+      const rivals = FACTIONS_WAR.filter(f => f !== faction);   // 3세력
+      // 시작 거점 기준 연결망(BFS) 순 가까운 거점부터 → 먼 거점 순으로 3세력에 번갈아 배정 (각 10거점)
+      const dist = { [startId]: 0 }; const q = [startId];
+      while (q.length) {
+        const cur = q.shift(); const cc = c.cities.find(x => x.id === cur); if (!cc) continue;
+        for (const nb of cc.links) {
+          const nc = c.cities.find(x => x.id === nb); if (!nc || nc.id === "wa" || dist[nc.id] !== undefined) continue;
+          dist[nc.id] = dist[cur] + 1; q.push(nc.id);
+        }
+      }
+      const pool = c.cities.filter(x => x.id !== "wa" && x.id !== startId).sort((a, b) => {
+        const da = dist[a.id] === undefined ? 99 : dist[a.id], db = dist[b.id] === undefined ? 99 : dist[b.id];
+        return da - db || Math.hypot(a.x - start.x, a.y - start.y) - Math.hypot(b.x - start.x, b.y - start.y);
+      });
+      pool.forEach((city, i) => { city.owner = rivals[i % rivals.length]; city.prodQueue = []; });
+      // 시작 수도 — 성벽 Lv.3 · 수비대 2배 증원 (한 성으로 버텨야 한다)
+      start.owner = faction; start.wall = 3; start.prodQueue = [];
+      start.army = { spear: (start.army.spear || 0) * 2 + 10, shield: (start.army.shield || 0) * 2 + 10, archer: (start.army.archer || 0) * 2 + 5, cav: (start.army.cav || 0) * 2 + 5 };
+      // 외교: 군웅 세력끼리는 모두 전쟁, 플레이어와는 적대 — 사방이 적이되 군웅끼리도 맞붙는다
+      for (let i = 0; i < rivals.length; i++) for (let j = i + 1; j < rivals.length; j++) setRelRaw(c, rivals[i], rivals[j], "war");
+      for (const r of rivals) setRelRaw(c, faction, r, "hostile");
+      c.warlordStart = startId;
+      return startId;
+    }
+    function isWarlord() { return !!(camp && camp.mode === "warlord"); }
     function normalizeCamp(s) {
       if (!s) return s;
       // v0.9 실좌표 지도: 저장된 옛 좌표는 버리고 도시·관문을 실제 lat/lon 투영 좌표로 다시 고정 + 신규 당 내지 3성 보강
@@ -1876,6 +2201,9 @@
       s.provoked = s.provoked || {}; s.provokedCd = s.provokedCd || {}; s.surrenderCd = s.surrenderCd || {};
       s.reliefCd = s.reliefCd || 0; s.unrest = s.unrest || 0; s.seasonEventTurns = s.seasonEventTurns || 0;
       if (s.lastBattle === undefined) s.lastBattle = null;
+      s.mode = s.mode || (s.scenario ? "scenario" : "free");   // ★ v1.7 구버전 세이브 호환
+      s.pt = (s.pt && s.pt.unlocked) ? s.pt : { unlocked: {}, order: [] };
+      if (s.warlordStart === undefined) s.warlordStart = null;
       return s;
     }
     function openMapView() {
@@ -1907,7 +2235,8 @@
       if (hf) { const fa = Math.round(camp.warFatigue || 0); hf.textContent = fa; hf.style.color = fa>=60?"#ff736b":fa>=35?"#f2c464":"#5ce5a8"; }
       // ★ v1.4.3 범례 통일 조건 안내 — 본토 거점 수(왜항 제외) 기준
       const lg = document.getElementById("legendGoal");
-      if (lg) { const mn = camp.cities.filter(c => c.id !== "wa").length; lg.textContent = `🎯 본토 ${mn}거점을 모두 점령하면 천하통일 (왜항은 해외 원정지로 제외)`; }
+      if (lg) { const mn = camp.cities.filter(c => c.id !== "wa").length; lg.textContent = isWarlord() ? `🏯 군웅할거 — ${FACTIONS[camp.faction].name}의 한 성에서 시작 · 본토 ${mn}거점을 모두 점령하면 천하통일 (📜 정책 트리)` : `🎯 본토 ${mn}거점을 모두 점령하면 천하통일 (왜항은 해외 원정지로 제외)`; }
+      const ptb = document.getElementById("btnPolicyTree"); if (ptb) ptb.classList.toggle("hidden", !isWarlord());   // ★ v1.7 정책 트리는 군웅할거 전용
       if (bulkProdOpen) renderBulkProdPanel();   // ★ v1.4.3 일괄 생산 패널 금화·병력·대기열 갱신
     }
     function mProj(x, y) { return { sx: W*0.5+(x-mCam.x)*mCam.zoom, sy: H*0.5+(y-mCam.y)*mCam.zoom }; }
@@ -2785,7 +3114,7 @@
       const enemyOwner = m.owner, enemyStart = totalTroops(m.army);
       _interceptLaunch(prep);
       const terrainKey = fieldTerrainKeyForCity(dst), qKey = QUICK_TERRAIN[terrainKey] ? terrainKey : "plains";
-      const bd = resolveQuickBattle(army, m.army, { mode: "field", terrain: qKey });
+      const bd = resolveQuickBattle(army, m.army, { mode: "field", terrain: qKey, pt: ptQuick(true) });
       const stamp = `${camp.year}년 ${SEASONS[camp.seasonIdx]}`;
       let title, msg;
       if (bd.atkWins) {
@@ -3450,7 +3779,7 @@
       const mc = document.getElementById("modalCard");
       mc.classList.add("ending"); if (!won) mc.classList.add("defeat");
       document.getElementById("endSandbox").onclick = () => { camp.sandbox = true; saveCampaign(); closeModal(); showToast(won ? "👑 천하통일 — 샌드박스 모드로 계속 둘러보기" : "계속 둘러보기"); };
-      document.getElementById("endNew").onclick = () => { closeModal(); camp = null; goTitle(); showMenuView("free"); };
+      document.getElementById("endNew").onclick = () => { closeModal(); camp = null; goTitle(); showMenuView("main"); };
       playSfx(won ? "win" : "horn", 0.8);
     }
 
@@ -3458,12 +3787,15 @@
     function queueOrder(c, type, opts) {
       if (!camp || !c || PROD_COST[type] === undefined) return { ok: false, msg: "알 수 없는 병종" };
       c.prodQueue = Array.isArray(c.prodQueue) ? c.prodQueue : [];
-      if (c.prodQueue.length >= PROD_QUEUE_MAX) return { ok: false, msg: `대기열이 가득 찼습니다 (최대 ${PROD_QUEUE_MAX}건)` };
+      const mine = c.owner === camp.faction;
+      const qMax = mine ? prodQueueMax() : PROD_QUEUE_MAX;   // ★ v1.7 군제 개편 +1
+      if (c.prodQueue.length >= qMax) return { ok: false, msg: `대기열이 가득 찼습니다 (최대 ${qMax}건)` };
       const free = !!(opts && opts.free);
-      const cost = free ? 0 : PROD_COST[type];
+      const cost = free ? 0 : (mine ? prodCost(type) : PROD_COST[type]);   // ★ v1.7 초기 야철·군제 개편
       if (!free && camp.gold < cost) return { ok: false, msg: "금화 부족" };
       if (!free) camp.gold -= cost;
-      const item = { type, men: PROD_BATCH, turnsLeft: PROD_TURNS[type], turns: PROD_TURNS[type], owner: c.owner, cost };
+      const batch = mine ? prodBatch() : PROD_BATCH, tt = mine ? prodTurns(type) : PROD_TURNS[type];   // ★ v1.7 민호 편제
+      const item = { type, men: batch, turnsLeft: tt, turns: tt, owner: c.owner, cost };
       c.prodQueue.push(item);
       camp.warFatigue = Math.min(100, (camp.warFatigue || 0) + 0.4);   // 대규모 징집은 피로도를 조금 높인다
       return { ok: true, item, cost };
@@ -3497,18 +3829,18 @@
         c.prodQueue = Array.isArray(c.prodQueue) ? c.prodQueue : [];
         const qN = c.prodQueue.length;
         const rows=ARMY_KINDS.map(k=>{
-          const t=UNIT_TYPES[k], cost=PROD_COST[k], can=camp.gold>=cost && qN<PROD_QUEUE_MAX;
-          return `<div class="rec-row"><span class="rec-ico">${t.ico}</span><div class="rec-info"><b>${t.name} +${PROD_BATCH}명</b><small><span class="rec-turns">${PROD_TURNS[k]}턴</span> 소요 · ${cost}금 · 보유 ${c.army[k]}명</small></div><button class="sm-btn gold rec-btn" data-add="${k}" ${can?"":"disabled"}>${qN>=PROD_QUEUE_MAX?"대기열 가득":"주문"}</button></div>`;
+          const t=UNIT_TYPES[k], cost=prodCost(k), qMx=prodQueueMax(), can=camp.gold>=cost && qN<qMx;
+          return `<div class="rec-row"><span class="rec-ico">${t.ico}</span><div class="rec-info"><b>${t.name} +${prodBatch()}명</b><small><span class="rec-turns">${prodTurns(k)}턴</span> 소요 · ${cost}금 · 보유 ${c.army[k]}명</small></div><button class="sm-btn gold rec-btn" data-add="${k}" ${can?"":"disabled"}>${qN>=qMx?"대기열 가득":"주문"}</button></div>`;
         }).join("");
         const qHtml = c.prodQueue.length
           ? c.prodQueue.map((it,i)=>`<div class="pq-row"><span class="pq-ico">${UNIT_TYPES[it.type].ico}</span><span class="pq-name">${UNIT_TYPES[it.type].name} ${it.men}명</span><span class="pq-turns">${it.turnsLeft}턴 남음</span><button class="pq-x" data-qcancel="${i}" title="취소 · ${it.cost||0}금 100% 환불">✕</button><div class="pq-bar"><i style="width:${Math.round((1 - it.turnsLeft/Math.max(1,it.turns))*100)}%"></i></div></div>`).join("")
           : `<div style="font-size:9.5px;color:#9aa4b2">대기 중인 주문이 없습니다.</div>`;
         openModal(`<h2>🏛 병력 생산 대기열 · ${c.name}</h2>
           <div class="stat-line"><span>보유 금화</span><b>${Math.floor(camp.gold)} 금</b></div>
-          <div class="stat-line"><span>총병력</span><b>${totalTroops(c.army)}명</b><span style="font-size:9.5px;color:#9df0c8;font-weight:800">대기열 ${qN}/${PROD_QUEUE_MAX}</span></div>
+          <div class="stat-line"><span>총병력</span><b>${totalTroops(c.army)}명</b><span style="font-size:9.5px;color:#9df0c8;font-weight:800">대기열 ${qN}/${prodQueueMax()}</span></div>
           <div class="rec-queue-box"><div class="prod-q-title"><span>⚒ 생산 대기열</span><span>매 계절 1턴 진행 · 완성 시 합류</span></div>${qHtml}</div>
           <div style="display:flex;flex-direction:column;gap:4px">${rows}</div>
-          <p style="font-size:9.5px;color:#bfb6a2;line-height:1.45">주문하면 금화가 먼저 차감되고 <b>병종별 생산 시간</b>(창병·방패병 1턴 · 궁병 2턴 · 기병 3턴) 뒤 거점에 합류합니다. 대기 중 취소하면 금 100% 환불.</p>
+          <p style="font-size:9.5px;color:#bfb6a2;line-height:1.45">주문하면 금화가 먼저 차감되고 <b>병종별 생산 시간</b>(창병·방패병 ${prodTurns("spear")}턴 · 궁병 ${prodTurns("archer")}턴 · 기병 ${prodTurns("cav")}턴) 뒤 거점에 합류합니다. 대기 중 취소하면 금 100% 환불.</p>
           <div style="min-height:15px;font-size:10.5px;font-weight:800;color:#7ef0bd">${msg||""}</div>
           <button class="cta sec" id="mC">닫기</button>`);
         document.getElementById("mC").onclick=closeModal;
@@ -3516,8 +3848,8 @@
           const tp=b.dataset.add, res=queueOrder(c, tp);
           if(!res.ok) return showToast(res.msg);
           saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
-          showToast(`⚒ ${UNIT_TYPES[tp].name} ${PROD_BATCH}명 주문 (−${res.cost}금 · ${PROD_TURNS[tp]}턴)`);
-          draw(`✅ ${UNIT_TYPES[tp].ico} ${UNIT_TYPES[tp].name} ${PROD_BATCH}명 주문 완료 — ${PROD_TURNS[tp]}턴 남음 (−${res.cost}금 · 잔여 ${Math.floor(camp.gold)}금)`);
+          showToast(`⚒ ${UNIT_TYPES[tp].name} ${res.item.men}명 주문 (−${res.cost}금 · ${res.item.turns}턴)`);
+          draw(`✅ ${UNIT_TYPES[tp].ico} ${UNIT_TYPES[tp].name} ${res.item.men}명 주문 완료 — ${res.item.turns}턴 남음 (−${res.cost}금 · 잔여 ${Math.floor(camp.gold)}금)`);
         });
         document.querySelectorAll("[data-qcancel]").forEach(b=>b.onclick=()=>{
           const res=queueCancel(c, Number(b.dataset.qcancel));
@@ -3564,7 +3896,7 @@
       const res = queueOrder(c, type);
       if (!res.ok) { showToast(res.msg); return res; }
       saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
-      showToast(`⚒ ${c.name} ${UNIT_TYPES[type].ico} ${UNIT_TYPES[type].name} +${PROD_BATCH}명 주문 (−${res.cost}금 · ${PROD_TURNS[type]}턴)`);
+      showToast(`⚒ ${c.name} ${UNIT_TYPES[type].ico} ${UNIT_TYPES[type].name} +${res.item.men}명 주문 (−${res.cost}금 · ${res.item.turns}턴)`);
       return res;
     }
     function bulkCancel(cityId, idx) {
@@ -3609,14 +3941,14 @@
           ? q.map((it, i) => `<button class="bq-chip" data-bulk-cancel="${i}" data-bcity="${c.id}" title="취소 · ${it.cost || 0}금 100% 환불">${UNIT_TYPES[it.type].ico}${UNIT_TYPES[it.type].name} ${it.turnsLeft}턴 ✕</button>`).join("")
           : `<span class="bq-none">대기열 비어 있음</span>`;
         const btns = ARMY_KINDS.map((k, ki) => {
-          const t = UNIT_TYPES[k], cost = PROD_COST[k], short = k === "spear" ? "창" : k === "shield" ? "방" : k === "archer" ? "궁" : "기";
-          const full = q.length >= PROD_QUEUE_MAX, poor = camp.gold < cost, can = !full && !poor;
-          return `<button class="bq-btn" data-bulk-order="${k}" data-bcity="${c.id}" ${can ? "" : "disabled"} title="${t.name} +${PROD_BATCH}명 · ${cost}금 · ${PROD_TURNS[k]}턴${full ? " · 대기열 가득" : poor ? " · 금화 부족" : ""}"><i class="k">${ki + 1}</i>+${short}</button>`;
+          const t = UNIT_TYPES[k], cost = prodCost(k), short = k === "spear" ? "창" : k === "shield" ? "방" : k === "archer" ? "궁" : "기";
+          const qMx = prodQueueMax(), full = q.length >= qMx, poor = camp.gold < cost, can = !full && !poor;
+          return `<button class="bq-btn" data-bulk-order="${k}" data-bcity="${c.id}" ${can ? "" : "disabled"} title="${t.name} +${prodBatch()}명 · ${cost}금 · ${prodTurns(k)}턴${full ? " · 대기열 가득" : poor ? " · 금화 부족" : ""}"><i class="k">${ki + 1}</i>+${short}</button>`;
         }).join("");
         return `<div class="bulk-row${foc ? " focus" : ""}" data-bulk-row="${c.id}">
           <div class="bulk-row-head">
             <span class="bulk-name">${isCap ? "🏯 " : ""}${c.name}</span>
-            <span class="bulk-badges">${front ? `<i class="b-tag front">최전선</i>` : ""}${foc ? `<i class="b-tag foc">1~4 대상</i>` : ""}<b class="bulk-count">👥 ${totalTroops(c.army)}</b><b class="bulk-qc${q.length >= PROD_QUEUE_MAX ? " full" : ""}">⚒ ${q.length}/${PROD_QUEUE_MAX}</b></span>
+            <span class="bulk-badges">${front ? `<i class="b-tag front">최전선</i>` : ""}${foc ? `<i class="b-tag foc">1~4 대상</i>` : ""}<b class="bulk-count">👥 ${totalTroops(c.army)}</b><b class="bulk-qc${q.length >= prodQueueMax() ? " full" : ""}">⚒ ${q.length}/${prodQueueMax()}</b></span>
           </div>
           <div class="bulk-chips">${chips}</div>
           <div class="bulk-btns">${btns}</div>
@@ -3704,7 +4036,7 @@
       const incoming=isMine?camp.marching.filter(m=>m.toId===c.id&&m.owner!==camp.faction&&!m.friendly):[];   // ★ v1.4.4 침공 중 적 행군
       const intMarch=incoming.find(isInterceptableMarch);
       const incomingHtml=incoming.length?`<div class="cp-alert">🚨 ${incoming.map(m=>`<b style="color:${FACTIONS[m.owner].hex}">${FACTIONS[m.owner].name}</b> ${totalTroops(m.army)}명 ${m.turnsLeft>0?m.turnsLeft+"턴 후 도착":"도착 임박"}`).join(" · ")}</div>${intMarch?`<button class="sm-btn red" id="cpIntercept">⚔ 야전 요격 — ${FACTIONS[intMarch.owner].name} 행군 격멸</button>`:""}`:"";
-      const pqHtml=isMine&&pq.length?`<div class="prod-q"><div class="prod-q-title"><span>⚒ 생산 대기열</span><span>${pq.length}/${PROD_QUEUE_MAX} · 매 계절 1턴</span></div>${pq.map((it,i)=>`<div class="pq-row"><span class="pq-ico">${UNIT_TYPES[it.type].ico}</span><span class="pq-name">${UNIT_TYPES[it.type].name} ${it.men}명</span><span class="pq-turns">${it.turnsLeft}턴 남음</span><button class="pq-x" data-cp-qcancel="${i}" title="취소 · ${it.cost||0}금 100% 환불">✕</button><div class="pq-bar"><i style="width:${Math.round((1-it.turnsLeft/Math.max(1,it.turns))*100)}%"></i></div></div>`).join("")}</div>`:"";
+      const pqHtml=isMine&&pq.length?`<div class="prod-q"><div class="prod-q-title"><span>⚒ 생산 대기열</span><span>${pq.length}/${isMine ? prodQueueMax() : PROD_QUEUE_MAX} · 매 계절 1턴</span></div>${pq.map((it,i)=>`<div class="pq-row"><span class="pq-ico">${UNIT_TYPES[it.type].ico}</span><span class="pq-name">${UNIT_TYPES[it.type].name} ${it.men}명</span><span class="pq-turns">${it.turnsLeft}턴 남음</span><button class="pq-x" data-cp-qcancel="${i}" title="취소 · ${it.cost||0}금 100% 환불">✕</button><div class="pq-bar"><i style="width:${Math.round((1-it.turnsLeft/Math.max(1,it.turns))*100)}%"></i></div></div>`).join("")}</div>`:"";
       const adjPasses=camp.passes.filter(ps=>ps.a===c.id||ps.b===c.id);
       const passBtns=(isMine&&adjPasses.length)?`<div class="cp-row">${adjPasses.map(ps=>{const t=totalTroops(ps.army), enemy=ps.owner&&ps.owner!==camp.faction&&t>0, ours=ps.owner===camp.faction&&t>0; return `<button class="sm-btn ${enemy?"red":(ours?"":"gold")}" data-city-pass="${ps.id}">${enemy?"⚔":(ours?"🏔":"🙋")} ${ps.name}${t>0?" "+(ours?"주둔 ":"")+t+"명":""}</button>`;}).join("")}</div>`:"";
       p.innerHTML=`
@@ -3712,7 +4044,7 @@
         <div class="garrison-grid"><div class="g-box">🔱 창<b>${c.army.spear}</b></div><div class="g-box">🛡️ 방<b>${c.army.shield}</b></div><div class="g-box">🏹 궁<b>${c.army.archer}</b></div><div class="g-box">🐎 기<b>${c.army.cav}</b></div></div>
         ${incomingHtml}
         ${pqHtml}
-        ${isMine?`<div class="cp-row"><button class="sm-btn gold" id="cpRecruit">병력 생산${pq.length?` (${pq.length}/${PROD_QUEUE_MAX})`:""}</button><button class="sm-btn" id="cpWallUp">성벽 증축 (${c.wall>=3?"최대":wallUpgradeCost(c)+"금"})</button></div><button class="sm-btn red" id="cpMarch" ${acted?"disabled":""}>${acted?"✅ 이번 계절 출진 완료 (다음 계절 가능)":"인접 거점 출진"}</button>`:`<div style="font-size:10px;color:#ffdca0">인접 아군 거점에서 [출진]하세요.</div>`}
+        ${isMine?`<div class="cp-row"><button class="sm-btn gold" id="cpRecruit">병력 생산${pq.length?` (${pq.length}/${prodQueueMax()})`:""}</button><button class="sm-btn" id="cpWallUp">성벽 증축 (${c.wall>=3?"최대":wallUpgradeCost(c)+"금"})</button></div><button class="sm-btn red" id="cpMarch" ${acted?"disabled":""}>${acted?"✅ 이번 계절 출진 완료 (다음 계절 가능)":"인접 거점 출진"}</button>`:`<div style="font-size:10px;color:#ffdca0">인접 아군 거점에서 [출진]하세요.</div>`}
         ${passBtns}`;
       layoutMapHud(); // 패널 내용·높이가 확정된 뒤 실측 (이름표가 패널 밑에 깔리지 않게)
       document.getElementById("cpClose").onclick=()=>{selectedCityId=null;p.classList.add("hidden");syncHudPanelState();drawMap();};
@@ -3847,8 +4179,8 @@
             ARMY_KINDS.forEach(k => src.army[k] -= army[k]);
             markCityActed(src);   // ★ v1.4.3 즉시 전투(자동 결산) 후 같은 계절 재출진 금지
             const bd = bKind === "siege"
-              ? resolveQuickBattle(army, dst.army, { mode: "siege", wallLv: dst.wall, siegeGear: gear === "ram" ? "ram" : "ladder", title: `${src.name} → ${dst.name}` })
-              : resolveQuickBattle(army, dst.army, { mode: "field", title: `${src.name} → ${dst.name}` });
+              ? resolveQuickBattle(army, dst.army, { mode: "siege", wallLv: dst.wall, siegeGear: gear === "ram" ? "ram" : "ladder", title: `${src.name} → ${dst.name}`, pt: ptQuick(true) })
+              : resolveQuickBattle(army, dst.army, { mode: "field", title: `${src.name} → ${dst.name}`, pt: ptQuick(true) });
             camp.foughtThisSeason = true;
             let title, msg;
             if (bd.atkWins) {
@@ -3929,7 +4261,7 @@
           if(hostile){
             if(getRelation(camp.faction, pass.owner)!=="war"){ const ch=declareWar(camp.faction, pass.owner); camp.warFatigue=Math.min(100,(camp.warFatigue||0)+4); if(ch.length) showToast(`⚔ 선전포고! ${ch[0]}`); }
             camp.foughtThisSeason=true;
-            const bd=resolveQuickBattle(army, pass.army, {mode:"pass", title:`${city.name} → ${pass.name}`});
+            const bd=resolveQuickBattle(army, pass.army, {mode:"pass", title:`${city.name} → ${pass.name}`, pt: ptQuick(true)});
             let msg;
             if(bd.atkWins){pass.owner=camp.faction;pass.army=bd.atkRem;markPassActed(pass);cleanupExtinctFactions();msg=`🎉 ${pass.name} 탈환 성공! 주둔 ${totalTroops(pass.army)}명`;}
             else{pass.army=bd.defRem;msg=`후퇴… ${pass.name} 방어군이 버텼습니다.`;}
@@ -4020,13 +4352,13 @@
           let title, text;
           if (nowTgt.kind === "city") {
             const dst = camp.cities.find(c => c.id === nowTgt.id);
-            const bd = resolveQuickBattle(army, dst.army, { mode: "siege", wallLv: dst.wall, siegeGear: "ladder", title: `${pass.name} 출격대 → ${dst.name}` });
+            const bd = resolveQuickBattle(army, dst.army, { mode: "siege", wallLv: dst.wall, siegeGear: "ladder", title: `${pass.name} 출격대 → ${dst.name}`, pt: ptQuick(true) });
             if (bd.atkWins) { dst.owner = camp.faction; dst.army = bd.atkRem; dst.prodQueue = []; markCityActed(dst); cleanupExtinctFactions(); title = `⚡ ${dst.name} 공성 승리!`; text = `${pass.name} 출격대가 ${dst.name} 점령! 남은 병력 ${totalTroops(dst.army)}명 · 이번 계절 행동 완료`; diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · ${pass.name} 출격대, ${dst.name} 공략 승리`); camp.order = Math.min(100, camp.order + 3); }
             else { dst.army = bd.defRem; title = "⚡ 출격 후퇴"; text = `${dst.name} 공략 실패… 적 수비병 ${totalTroops(dst.army)}명`; }
             recordQuickBattle(bd.atkWins, totNow, bd.atkWins ? totalTroops(bd.atkRem) : 0);
           } else {
             const dst = camp.passes.find(p => p.id === nowTgt.id);
-            const bd = resolveQuickBattle(army, dst.army, { mode: "pass", title: `${pass.name} 출격대 → ${dst.name}` });
+            const bd = resolveQuickBattle(army, dst.army, { mode: "pass", title: `${pass.name} 출격대 → ${dst.name}`, pt: ptQuick(true) });
             if (bd.atkWins) { dst.owner = camp.faction; dst.army = bd.atkRem; markPassActed(dst); title = `⚡ ${dst.name} 길목 탈환!`; text = `${pass.name} 출격대가 ${dst.name} 점령! 주둔 ${totalTroops(dst.army)}명`; diploLog(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · ${pass.name} 출격대, ${dst.name} 길목 탈환`); }
             else { dst.army = bd.defRem; title = "⚡ 길목 공격 후퇴"; text = `${dst.name} 방어군이 버텼습니다.`; }
             recordQuickBattle(bd.atkWins, totNow, bd.atkWins ? totalTroops(bd.atkRem) : 0);
@@ -4061,6 +4393,7 @@
     document.getElementById("bulkClose").onclick = () => toggleBulkProdPanel(false);
     document.querySelectorAll("#bulkTabs .bulk-tab").forEach(b => b.onclick = () => { bulkProdFilter = b.dataset.bf; renderBulkProdPanel(); });
     document.getElementById("btnDomestic").onclick = () => { if (!camp) return; openDomesticModal(); };
+    document.getElementById("btnPolicyTree").onclick = () => { if (!camp) return; openPolicyTreeModal(); };   // ★ v1.7 군웅할거 전용 정책 트리
     document.getElementById("btnDiplomacy").onclick = () => { if (!camp) return; openDiplomacyModal(); };
 
     // ================= ★ v0.8 전략 턴 · AI 자동 출병 · 행군/길목 전투 =================
@@ -4127,8 +4460,9 @@
       if (T) defMul *= (T.defMul || 1);
       const ind = Math.max(0, opts.industry || 0);
       if (ind) defMul *= (1 + 0.04 * ind);
-      const atkPower = baseA * counterA;
-      const defPower = baseD * counterD * defMul;
+      const ptq = opts.pt || null;   // ★ v1.7 정책 트리 보정 (공격·수비 배율)
+      const atkPower = baseA * counterA * (ptq && ptq.atk ? ptq.atk : 1);
+      const defPower = baseD * counterD * defMul * (ptq && ptq.def ? ptq.def : 1);
       const rollA = 0.82 + Math.random() * 0.36, rollD = 0.82 + Math.random() * 0.36;   // ±18% 전장 편차
       const ap = atkPower * rollA, dp = defPower * rollD;
       const atkWins = ap >= dp;
@@ -4157,6 +4491,7 @@
         lines.push({ k: "지형", v: `${T.name}${T.defMul > 1 ? ` → 수비 +${pct(T.defMul - 1)}%` : ""} · ${T.note}`, cls: "" });
       }
       if (ind) lines.push({ k: "공업 정책", v: `성벽 수비 +${pct(0.04 * ind)}%`, cls: "" });
+      if (ptq && ((ptq.atk && ptq.atk !== 1) || (ptq.def && ptq.def !== 1))) lines.push({ k: "📜 정책 트리", v: `공격 ×${(ptq.atk || 1).toFixed(2)} · 수비 ×${(ptq.def || 1).toFixed(2)}`, cls: "win" });
       let domA = ARMY_KINDS[0], domD = ARMY_KINDS[0];
       for (const k of ARMY_KINDS) { if (A.c[k] * QUICK_VAL[k] > A.c[domA] * QUICK_VAL[domA]) domA = k; if (D.c[k] * QUICK_VAL[k] > D.c[domD] * QUICK_VAL[domD]) domD = k; }
       const cu = COUNTER[domA][domD];
@@ -4423,7 +4758,7 @@
         <div class="cp-row"><button class="cta" id="dAuto">⚡ 빠른 전투 (자동 결산)</button><button class="cta sec" id="d3d">⚔ 직접 3D 지휘</button></div>`);
       document.getElementById("dAuto").onclick=()=>{
         const defStart=totalTroops(dst.army);
-        const bd=resolveQuickBattle(m.army, dst.army, {mode:"siege", wallLv:dst.wall, siegeGear:m.siegeGear||null, industry:(camp.policies&&camp.policies.industry)||0});
+        const bd=resolveQuickBattle(m.army, dst.army, {mode:"siege", wallLv:dst.wall, siegeGear:m.siegeGear||null, industry:(camp.policies&&camp.policies.industry)||0, pt: ptQuick(false)});
         const res=bd;
         camp.foughtThisSeason=true;
         camp.marching=camp.marching.filter(x=>x.id!==m.id);
@@ -4449,7 +4784,7 @@
         <div class="cp-row"><button class="cta" id="dAuto">⚡ 빠른 전투 (자동 결산)</button><button class="cta sec" id="d3d">⚔ 직접 3D 지휘</button></div>`);
       document.getElementById("dAuto").onclick=()=>{
         const defStart=totalTroops(pass.army);
-        const res=resolveQuickBattle(m.army, pass.army, {mode:"pass"});
+        const res=resolveQuickBattle(m.army, pass.army, {mode:"pass", pt: ptQuick(false)});
         camp.foughtThisSeason=true;
         camp.marching=camp.marching.filter(x=>x.id!==m.id);
         pendingDefenses.shift();
@@ -4543,8 +4878,9 @@
       camp.stats = camp.stats || { won: 0, lost: 0, casualties: 0, turns: 0 }; camp.stats.turns = (camp.stats.turns || 0) + 1;
       const own=camp.cities.filter(c=>c.owner===camp.faction);
       const pol=policy();
+      const pt=ptOn();   // ★ v1.7 군웅할거 정책 트리 효과 (다른 모드에서는 null)
       // --- 상업: 금화 수입 +18%/Lv, 교역 보너스 +20%/Lv ---
-      const commerceMul=1+0.18*pol.commerce;
+      const commerceMul=(1+0.18*pol.commerce)*(1+(pt?pt.income:0));
       let gIn=Math.round(own.reduce((s,c)=>s+c.income,0)*commerceMul);
       cleanupExtinctFactions();   // ★ v1.4.3 멸망 세력과의 교역·동맹 자동 해지(교역 수익 0)
       let tradeIn=0;
@@ -4552,29 +4888,30 @@
         if(f===camp.faction||!hasTrade(camp.faction,f))continue;
         if(factionCastleCount(f)===0)continue;   // ★ v1.4.3 멸망 세력 교역 수입 0 (이중 가드)
         if(getRelation(camp.faction,f)==="war")continue;
-        tradeIn+=Math.round((f==="wa"?28:22)*(1+0.20*pol.commerce));
+        tradeIn+=Math.round((f==="wa"?28:22)*(1+0.20*pol.commerce)*(1+(pt?pt.trade:0)));
       }
       gIn+=tradeIn;
       camp.gold+=gIn;
       if(camp.waCd>0)camp.waCd--;
       if(camp.reliefCd>0)camp.reliefCd--;   // ★ v1.2 구휼 쿨다운
       // --- 농업: 식량 생산 +25%/Lv, 군량 소모 −15%/Lv ---
-      const agriMul=1+0.25*pol.agri;
+      const agriMul=(1+0.25*pol.agri)*(1+(pt?pt.food:0));
       const fIn=Math.round(own.reduce((s,c)=>s+c.food,0)*agriMul);
       const totalOwn=own.reduce((s,c)=>s+totalTroops(c.army),0)+camp.passes.filter(p=>p.owner===camp.faction).reduce((s,p)=>s+totalTroops(p.army),0);
-      const upkeep=Math.ceil(totalOwn*0.10*(1-0.15*pol.agri));
+      const upkeep=Math.ceil(totalOwn*0.10*(1-0.15*pol.agri)*(1-(pt?pt.upkeep:0)));
       camp.food+=fIn;
       let foodShort=false;
       if(camp.food>=upkeep)camp.food-=upkeep; else {foodShort=true;camp.food=0;}
       // --- 전쟁 피로도: 전쟁·교전 중 상승, 평화 시 냉각 ---
       const atWar=FACTIONS_WAR.some(f=>f!==camp.faction&&getRelation(camp.faction,f)==="war");
       const fought=!!camp.foughtThisSeason; camp.foughtThisSeason=false;
-      let fatigue=(camp.warFatigue||0)+((atWar||fought)?(3+(fought?2:0)):-4);
+      let fatigue=(camp.warFatigue||0)+((atWar||fought)?Math.max(1,(3+(fought?2:0))-(pt?pt.fatigueGain:0)):-4);
       fatigue=Math.max(0,Math.min(100,fatigue)); camp.warFatigue=fatigue;
       // --- 민심: 전쟁 피로 과다 시 하락, 농업 정책·평화 시 회복 ---
       let orderD=0;
-      if(fatigue>35)orderD-=Math.ceil((fatigue-35)/15);
+      if(fatigue>35)orderD-=Math.max(0,Math.ceil((fatigue-35)/15)-(pt?pt.fatigueOrder:0));
       if(pol.agri>0)orderD+=pol.agri;
+      if(pt&&pt.order)orderD+=pt.order;
       if(!atWar&&!fought)orderD+=1;
       if(foodShort)orderD-=8;
       camp.order=Math.max(0,Math.min(100,camp.order+orderD));
@@ -4599,7 +4936,7 @@
       if(camp.surrenderCd){ for(const k of Object.keys(camp.surrenderCd)){ camp.surrenderCd[k]=(camp.surrenderCd[k]||0)-1; if(camp.surrenderCd[k]<=0) delete camp.surrenderCd[k]; } }
       saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
       const all=notes.concat(aiNotes);
-      lastTurnInfo = { gIn, tradeIn, gold: Math.floor(camp.gold), notes: all.slice() };   // ★ v1.4.3 마지막 턴 결산(검증 훅용)
+      lastTurnInfo = { gIn, tradeIn, gold: Math.floor(camp.gold), notes: all.slice(), pt: pt ? { incomeMul: commerceMul, agriMul, upkeepMul: 1 - pt.upkeep, orderBonus: pt.order, fatigueGain: pt.fatigueGain } : null };   // ★ v1.4.3 마지막 턴 결산(검증 훅용)
       showToast(all.length>3?all.slice(0,3).join(" · ")+" …":all.join(" · "));
       // 3) 시나리오 역사 사건 → 방어 프롬프트 → 플레이어 행군 순으로 처리
       const next=()=>afterSeasonContinuation();
@@ -6484,7 +6821,7 @@
       document.getElementById("battleHud").classList.remove("hidden");
       // 성문 상태를 먼저 초기화한 뒤 월드(2짝 문 포함)를 만든다
       gateLeaves = null; gateMesh = null; gateAiCd = 0;
-      const gateMul = (isSiege() && activeBattleMeta && activeBattleMeta.defense && camp) ? (1 + 0.12 * policy().industry) : 1;
+      const gateMul = (isSiege() && activeBattleMeta && activeBattleMeta.defense && camp) ? (1 + 0.12 * policy().industry) * (1 + (ptOn() ? ptOn().gate : 0)) : 1;   // ★ v1.7 토성·석축 산성
       const gateHp = Math.round((380 + (cfg.wallLv || 2) * 140) * gateMul);
       gate = isSiege() ? { x: wallXPos(), z: 0, hp: gateHp, maxHp: gateHp, ownerTeam: cfg.siegeSide==="defend"?"ally":"enemy", open: false, openAmt: 0, broken: false, leaves: null, lblEl: null, calledHalf: false, calledBroken: false, vStage: 0 } : null;
       if (gate) { gate.lblEl = document.createElement("div"); gate.lblEl.className = "sq-lbl gate"; labelLayer.appendChild(gate.lblEl); }
@@ -6576,6 +6913,7 @@
       }, 0);
       let ap = powerOf("ally"), ep = powerOf("enemy");
       if (ap <= 0 && ep <= 0) { finishBattle(false); return; }
+      { const _m = ptOn(); if (_m) { ap *= (1 + Math.min(0.45, _m.quickAtk)); ep *= (1 + Math.min(0.45, _m.quickDef)); } }   // ★ v1.7 정책 트리 보정
       if (isSiege()) {
         const allyDef = isDefenderSide("ally"); const gateAlive = gate && gate.hp > 0;
         const bonus = 1.18 * (gateAlive ? 1.08 : 1) * (allyDef ? (1 + 0.05 * (camp ? policy().industry : 0)) : 1);
@@ -6790,7 +7128,13 @@
         }
       }
 
-      const raw = Math.max(3, tA.atk*atkMul - tD.def*0.4) * dmgMul;
+      // ★ v1.7 군웅할거 정책 트리: 초기 야철(창·방 공격 +10%) · 찰갑·기병 개량(기병 공격 +18% · 전 병종 피해 −12%)
+      const _ptm = ptOn();
+      if (_ptm) {
+        if (atkSq.team === "ally") { if (atkSq.type === "spear" || atkSq.type === "shield") atkMul *= (1 + _ptm.infAtk); else if (atkSq.type === "cav") atkMul *= (1 + _ptm.cavAtk); }
+      }
+      let raw = Math.max(3, tA.atk*atkMul - tD.def*0.4) * dmgMul;
+      if (_ptm && defSq.team === "ally") raw *= Math.max(0.5, 1 - _ptm.allDef);
       defSq.hp -= raw; defSq.men = Math.max(0, Math.ceil((defSq.hp/defSq.maxHp)*defSq.maxMen));
       if(defSq.soldiers.length) defSq.soldiers.forEach((m,i)=>{ m.visible = i < defSq.men; });
       if(atkSq.team==="ally") totalDmgDealt += raw;
@@ -8885,6 +9229,7 @@
           </div>`;
         };
         openModal(`<h2>🏛 내치 · 정책과 민심</h2>
+          ${isWarlord() ? `<button class="cta" id="mPt" style="padding:7px 10px;font-size:12px">📜 3시대 정책 트리 열기 — 해금 ${ptCount()}/${PT_NODES.length}</button>` : ""}
           <div class="stat-line"><span>😊 민심</span><b style="color:${camp.order <= 30 ? "#ff736b" : camp.order >= 70 ? "#5ce5a8" : "#f2c464"}">${Math.round(camp.order)}</b></div>
           <div class="stat-line"><span>⚔ 전쟁 피로도</span><b style="color:${fat >= 60 ? "#ff736b" : fat >= 35 ? "#f2c464" : "#5ce5a8"}">${fat} / 100</b></div>
           <div class="fat-bar"><i style="width:${Math.min(100, fat)}%"></i></div>
@@ -8900,6 +9245,7 @@
           <div style="min-height:15px;font-size:10.5px;font-weight:800;color:#7ef0bd">${msg || ""}</div>
           <button class="cta sec" id="mC">닫기</button>`);
         document.getElementById("mC").onclick = closeModal;
+        const mPtBtn = document.getElementById("mPt"); if (mPtBtn) mPtBtn.onclick = () => openPolicyTreeModal();
         document.querySelectorAll("[data-pol]").forEach(b => b.onclick = () => {
           const key = b.dataset.pol, lv = policy()[key], c = cost(lv);
           if (lv >= 3) return;
@@ -8951,7 +9297,8 @@
       const rel = getRelation(camp.faction, f);
       let p = Math.min(0.92, Math.max(0.03, (ratio - 1.0) * 0.34));
       if (rel === "war") p += 0.05;
-      return { myPow, foePow, ratio, p: Math.min(0.94, p) };
+      const _pm = ptOn(); if (_pm && _pm.surrender) p += _pm.surrender;   // ★ v1.7 외교·책봉망
+      return { myPow, foePow, ratio, p: Math.min(0.96, p) };
     }
     function adviseSurrender(f, opts) {
       if (!camp || f === camp.faction || f === "wa") return { ok: false, blocked: true, reason: "target", msg: "항복 권고 대상이 아닙니다." };
@@ -9122,7 +9469,7 @@
     ];
     // ★ v1.4 3단계 인트로: 모드(1) → 나라(2) → 난이도·출정(3)
     let scStep = 1, menuView = "main", menuDir = "fwd", chosenMode = "scenario", pickedScenarioEra = SCENARIO_ERAS[0].id;
-    const MENU_VIEW_IDS = { main: "menuMain", nation: "menuNation", difficulty: "menuDifficulty", settings: "menuSettings", event: "menuEvent", skirmish: "menuSkirmish" };
+    const MENU_VIEW_IDS = { title: "menuTitle", main: "menuMain", nation: "menuNation", difficulty: "menuDifficulty", settings: "menuSettings", event: "menuEvent", skirmish: "menuSkirmish" };
 
     function renderEventList() {
       const clears = loadClears(), box = document.getElementById("eventList"); if (!box) return; box.innerHTML = "";
@@ -9154,17 +9501,19 @@
     }
     function renderNationStep() {
       const isSc = chosenMode === "scenario";
+      const isWl = chosenMode === "warlord";
       document.querySelectorAll("#scFactionRow .nation-card").forEach(card => {
         const f = card.dataset.f;
         card.classList.toggle("hidden", isSc && f === "tang");
         card.classList.toggle("active", f === (isSc ? pickedScenarioFaction : pickedSandboxFaction));
       });
       const t = document.getElementById("nationTitle"), sub = document.getElementById("nationSub");
-      if (t) t.textContent = isSc ? "2단계 · 어느 나라의 역사를 이끌겠습니까?" : "2단계 · 어느 나라로 천하를 노리시겠습니까?";
-      if (sub) sub.textContent = isSc ? "시나리오 모드는 고구려 · 백제 · 신라 3국의 역사 사건과 함께 진행됩니다." : "642년 정세 — 4국의 문장과 특성을 살펴보고 선택하세요.";
+      if (t) t.textContent = isSc ? "2단계 · 어느 나라의 역사를 이끌겠습니까?" : isWl ? "2단계 · 어느 세력의 성주로 천하를 도모하시겠습니까?" : "2단계 · 어느 나라로 천하를 노리시겠습니까?";
+      if (sub) sub.textContent = isSc ? "시나리오 모드는 고구려 · 백제 · 신라 3국의 역사 사건과 함께 진행됩니다." : isWl ? "군웅할거 — 선택한 세력은 단 하나의 거점(수도)에서 시작합니다. 나머지 땅은 세 군웅이 나눠 가졌습니다. 3시대 정책 트리로 국력을 키워 통일하세요." : "642년 정세 — 4국의 문장과 특성을 살펴보고 선택하세요.";
     }
     function renderDifficultyStep() {
       const isSc = chosenMode === "scenario";
+      const isWl = chosenMode === "warlord";
       const fac = isSc ? pickedScenarioFaction : pickedSandboxFaction;
       const F = FACTIONS[fac] || FACTIONS.goguryeo;
       const eraPane = document.getElementById("eraPane"); if (eraPane) eraPane.classList.toggle("hidden", !isSc);
@@ -9185,12 +9534,15 @@
             el.innerHTML = SCENARIO_ERAS.map(era => `<button class="era-card ${era.id === pickedScenarioEra ? "picked" : ""}" data-era="${era.id}"><b>${era.label}</b><small>${era.desc}</small></button>`).join("");
             el.querySelectorAll("[data-era]").forEach(b => b.onclick = () => { pickedScenarioEra = b.dataset.era; renderDifficultyStep(); });
           }
+        } else if (isWl) {
+          const startName = (CITY_DEF[WARLORD_START[fac] || "pyeongyang"] || {}).name || "수도";
+          sum.innerHTML = `<div class="nc-seal sm" style="background:${darkHex}">${F.mark}</div><div><b style="color:${F.hex}">${F.name}</b> 군웅할거 · 642년 봄 · 난이도 <b>${dname}</b><br/><span style="color:#b9ae98;font-size:9.5px">${startName} 단일 거점 시작 · 나머지 30거점은 세 군웅이 분점 · 📜 3시대 정책 트리 개방</span></div>`;
         } else {
           sum.innerHTML = `<div class="nc-seal sm" style="background:${darkHex}">${F.mark}</div><div><b style="color:${F.hex}">${F.name}</b> 자유 모드 · 642년 봄 · 난이도 <b>${dname}</b><br/><span style="color:#b9ae98;font-size:9.5px">본토 31거점(왜항 제외) 통일 목표 · 3관문 · 왜(倭) 원군 해로</span></div>`;
         }
       }
       const go = document.getElementById("startBattleBtn");
-      if (go) go.textContent = isSc ? `📜 출정하기 — ${F.name} 시나리오` : `🗺 출정하기 — ${F.name} 자유 모드`;
+      if (go) go.textContent = isSc ? `📜 출정하기 — ${F.name} 시나리오` : isWl ? `🏯 출정하기 — ${F.name} 군웅할거 (단일 성 시작)` : `🗺 출정하기 — ${F.name} 자유 모드`;
     }
     function renderSettingsPanel() {
       const g = (id) => document.getElementById(id); if (!g("setBgmOn")) return;
@@ -9213,13 +9565,14 @@
         if (on) animateMenuView(el, menuDir);
         else el.classList.remove("slide-in", "slide-back");
       });
-      const back = document.getElementById("menuBackBtn"); if (back) back.classList.toggle("hidden", name === "main");
-      scStep = name === "main" ? 1 : name === "nation" ? 2 : name === "difficulty" ? 3 : 0;
+      const back = document.getElementById("menuBackBtn"); if (back) back.classList.toggle("hidden", name === "main" || name === "title");
+      const tp = document.getElementById("titlePanel"); if (tp) tp.classList.toggle("is-title", name === "title");
+      scStep = name === "title" ? 0 : name === "main" ? 1 : name === "nation" ? 2 : name === "difficulty" ? 3 : 0;
       if (name === "nation") renderNationStep();
       else if (name === "difficulty") renderDifficultyStep();
       else if (name === "event") renderEventList();
       else if (name === "settings") renderSettingsPanel();
-      else if (name === "main") updateResumeButton();
+      else if (name === "main" || name === "title") updateResumeButton();
     }
     function goTitle() {
       appMode = "title"; battleRunning = false; activeBattle = EVENTS[1]; pendingDefenses = []; activeBattleMeta = null;
@@ -9231,7 +9584,7 @@
       document.getElementById("terrainBadge").style.display = "none";
       document.getElementById("startOverlay").classList.add("open");
       const sb = document.getElementById("sfxBtn"); if (sb) sb.textContent = settings.sfxOn ? "🔊" : "🔇";
-      renderIntroMotes(); renderEventList(); showMenuView("main"); updateFullscreenUi();
+      renderIntroMotes(); renderEventList(); showMenuView("title"); updateFullscreenUi();
       BGM.setMode("map");
     }
     // ★ v1.4 인트로 배경 패럴랙스 (먹빛 산 그림자가 시선을 따라 미세하게 흐른다)
@@ -9245,16 +9598,19 @@
       });
     }
 
-    // 대분류 버튼 — 1단계 모드 선택 → 2단계 나라 → 3단계 난이도·출정
+    // 대분류 버튼 — 0단계 타이틀 → 1단계 모드 선택 → 2단계 나라 → 3단계 난이도·출정
+    document.getElementById("btnStartGame").onclick = () => { unlockAudio(); showMenuView("main"); };
     document.getElementById("btnMainScenario").onclick = () => { chosenMode = "scenario"; showMenuView("nation"); };
     document.getElementById("btnMainFree").onclick = () => { chosenMode = "free"; showMenuView("nation"); };
+    document.getElementById("btnMainWarlord").onclick = () => { chosenMode = "warlord"; showMenuView("nation"); };
     document.getElementById("btnMainSettings").onclick = () => showMenuView("settings");
     document.getElementById("btnMainEvent").onclick = () => showMenuView("event");
     document.getElementById("btnMainSkirmish").onclick = () => showMenuView("skirmish");
     document.getElementById("menuBackBtn").onclick = () => {
       if (menuView === "nation") showMenuView("main", "back");
       else if (menuView === "difficulty") showMenuView("nation", "back");
-      else showMenuView("main", "back");
+      else if (menuView === "title") return;
+      else showMenuView("title", "back");
     };
     document.getElementById("diffBackBtn").onclick = () => showMenuView("nation", "back");
     // 2단계 나라 카드 → 3단계 난이도
@@ -9282,6 +9638,11 @@
           if (ev) showScenarioEvent(ev, afterSeasonContinuation);
           else if (SCENARIOS[camp.scenario]) showToast(`${camp.year}년 ${SEASONS[camp.seasonIdx]} — ${SCENARIOS[camp.scenario].name} 시나리오 시작 (다음 역사 사건은 다음 계절부터)`);
         }, 340);
+      } else if (chosenMode === "warlord") {
+        newCampaign(pickedSandboxFaction, null, null, null, "warlord");
+        openMapView();
+        const st = camp.cities.find(c => c.owner === camp.faction);
+        showToast(`🏯 군웅할거 — ${FACTIONS[camp.faction].name} ${st ? st.name : ""} 한 성에서 시작! 📜 정책 트리로 국력을 키우세요`);
       } else {
         newCampaign(pickedSandboxFaction);
         openMapView();
@@ -9344,6 +9705,7 @@
     // 디버그/검증용 읽기 전용 상태 훅 (게임 동작에 영향 없음)
     window.__sg = () => ({
       mode: appMode, menu: menuView, scStep, chosenMode, aiDiff, scenarioEra: pickedScenarioEra, audio: audioCtx ? audioCtx.state : null, fullscreen: isFullscreenNow(),
+      campMode: camp ? (camp.mode || null) : null, warlordStart: camp ? (camp.warlordStart || null) : null, ptUnlocked: camp && camp.pt ? Object.keys(camp.pt.unlocked) : [],
       bgm: BGM.mode, quality: settings.quality, dpr: Math.round(DPR * 100) / 100,
       money: camp ? Math.floor(camp.gold) : null, year: camp ? camp.year : null, season: camp ? camp.seasonIdx : null,
       scenario: camp ? camp.scenario : null, scenarioDone: camp ? camp.scenarioDone.slice() : [],
@@ -9376,6 +9738,46 @@
       addEventListener("error", (e) => { try { window.__sgErrors.push(String(e.message || (e.error && e.error.message) || "error")); } catch (_) {} });
       addEventListener("unhandledrejection", (e) => { try { window.__sgErrors.push("rejection:" + String(e.reason)); } catch (_) {} });
       window.__sgTest = {
+        // ★ v1.7 검증 훅: 0단계 타이틀 · 모드 선택 · 군웅할거 · 3시대 정책 트리
+        menuTitleClick() { const b = document.getElementById("btnStartGame"); if (b) b.click(); return menuView; },
+        clickMain(mode) { const m = { scenario: "btnMainScenario", free: "btnMainFree", warlord: "btnMainWarlord", settings: "btnMainSettings", event: "btnMainEvent", skirmish: "btnMainSkirmish" }[mode]; const b = document.getElementById(m); if (b) b.click(); return { view: menuView, chosenMode }; },
+        clickNation(f) { const c = document.querySelector(`#scFactionRow .nation-card[data-f="${f}"]`); if (c) c.click(); return { view: menuView, chosenMode, faction: f }; },
+        setDiff(d) { const b = document.querySelector(`#diffCards .diff-card[data-diff="${d}"]`); if (b) b.click(); return aiDiff; },
+        startFromMenu() { const b = document.getElementById("startBattleBtn"); if (b) b.click(); return { mode: appMode, campMode: camp ? camp.mode : null }; },
+        startWarlord(f) { newCampaign(f || "goguryeo", null, null, null, "warlord"); openMapView(); return true; },
+        warlordInfo() {
+          if (!camp) return null;
+          const own = camp.cities.filter(c => c.owner === camp.faction);
+          const cnt = {}; for (const f of Object.keys(FACTIONS)) cnt[f] = camp.cities.filter(c => c.owner === f).length;
+          const rivals = FACTIONS_WAR.filter(f => f !== camp.faction);
+          return { campMode: camp.mode, start: camp.warlordStart, own: own.map(c => ({ id: c.id, name: c.name, wall: c.wall, army: totalTroops(c.army) })), counts: cnt, homeland: camp.cities.filter(c => c.id !== "wa").length,
+            relations: rivals.map(f => ({ f, rel: getRelation(camp.faction, f) })),
+            rivalWars: rivals.flatMap((a, i, arr) => arr.slice(i + 1).map(b => ({ pair: a + "-" + b, rel: getRelation(a, b) }))),
+            gold: Math.floor(camp.gold), food: Math.floor(camp.food), ptBtnHidden: document.getElementById("btnPolicyTree").classList.contains("hidden"),
+            capOwned: (CAPITAL_PREF[camp.faction] || []).filter(id => camp.cities.find(c => c.id === id && c.owner === camp.faction)) };
+        },
+        ptTree() { openPolicyTreeModal(); const mc = document.getElementById("modalCard"); const sc = mc.querySelector(".pt-scroll"), cv = document.getElementById("ptCanvas");
+          return { open: document.getElementById("modalOverlay").classList.contains("open"), cls: mc.className, nodes: mc.querySelectorAll(".pt-node").length, done: mc.querySelectorAll(".pt-node.done").length, ready: mc.querySelectorAll(".pt-node.ready").length, poor: mc.querySelectorAll(".pt-node.poor").length, locked: mc.querySelectorAll(".pt-node.locked").length, seals: mc.querySelectorAll(".pt-seal").length, sealText: [...mc.querySelectorAll(".pt-seal")].map(e => e.textContent), edges: [...mc.querySelectorAll("#ptEdges path")].map(p => ({ stroke: p.getAttribute("stroke"), dash: p.getAttribute("stroke-dasharray"), marker: p.getAttribute("marker-end") })),
+            eras: [...mc.querySelectorAll(".pt-era-head b")].map(e => e.textContent), canvasW: cv ? cv.scrollWidth : null, canvasH: cv ? cv.scrollHeight : null, scrollW: sc ? sc.clientWidth : null, scrollH: sc ? sc.clientHeight : null, scrollSW: sc ? sc.scrollWidth : null, scrollSH: sc ? sc.scrollHeight : null, card: (() => { const b = mc.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) }; })() }; },
+        ptClick(id) { const mc = document.getElementById("modalCard"); const b = mc.querySelector(`.pt-node[data-pt="${id}"]`); if (!b) return { ok: false }; b.click(); return { ok: true, state: camp ? ptNodeState(PT_MAP[id]) : null, unlocked: camp ? ptHas(id) : null, gold: camp ? Math.floor(camp.gold) : null, msg: ptMsg }; },
+        ptUnlock(id) { return ptUnlock(id); },
+        ptInfo() { if (!camp) return null; const own = camp.cities.find(c => c.owner === camp.faction);
+          return { mode: camp.mode, unlocked: Object.keys(ptUnlocked()), count: ptCount(), mods: ptMods(), costs: PT_NODES.reduce((o, n) => { o[n.id] = ptCostOf(n); return o; }, {}), states: PT_NODES.reduce((o, n) => { o[n.id] = ptNodeState(n); return o; }, {}),
+            prod: { max: prodQueueMax(), batch: prodBatch(), turns: { spear: prodTurns("spear"), shield: prodTurns("shield"), archer: prodTurns("archer"), cav: prodTurns("cav") }, cost: { spear: prodCost("spear"), shield: prodCost("shield"), archer: prodCost("archer"), cav: prodCost("cav") } },
+            gateMul: ptOn() ? ptOn().gate : 0, wallCost: own ? wallUpgradeCost(own) : null, quickAtk: ptQuick(true), quickDef: ptQuick(false) }; },
+        marchTurns(fromId, toId, gear) { const a = camp.cities.find(c => c.id === fromId), b = camp.cities.find(c => c.id === toId); return a && b ? { turns: marchTurnsFor(a, b, gear ? { gear } : null), sea: isSeaEdge(a.id, b.id) } : null; },
+        hudPolicyButton() { const b = document.getElementById("btnPolicyTree"); return { exists: !!b, hidden: b ? b.classList.contains("hidden") : null, text: b ? b.textContent : null }; },
+        titleLayout() {
+          const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.right), bottom: Math.round(b.bottom) }; };
+          const img = document.querySelector(".intro-img");
+          return { W, H, view: menuView, isTitle: document.getElementById("titlePanel").classList.contains("is-title"), block: r(document.querySelector(".t17-block")), kicker: r(document.querySelector(".t17-kicker")), h1: r(document.querySelector(".t17-h1")), sub: r(document.querySelector(".t17-sub")), btn: r(document.getElementById("btnStartGame")), panel: r(document.querySelector(".title-panel")), img: r(img), bgImg: img ? getComputedStyle(img).backgroundImage : null, bgSize: img ? getComputedStyle(img).backgroundSize : null, bgPos: img ? getComputedStyle(img).backgroundPosition : null, startBtnText: document.getElementById("btnStartGame").textContent.trim(), h1Text: document.querySelector(".t17-h1") ? document.querySelector(".t17-h1").textContent : null, subText: document.querySelector(".t17-sub") ? document.querySelector(".t17-sub").textContent : null, visibleBtns: [...document.querySelectorAll("#startOverlay button")].filter(b => { const s = getComputedStyle(b); const c = b.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && c.width > 0 && c.height > 0; }).map(b => b.id || b.textContent.trim().slice(0, 20)) };
+        },
+        menuLayout() {
+          const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.right), bottom: Math.round(b.bottom) }; };
+          const sc = document.querySelector(".pt-scroll");
+          return { W, H, view: menuView, isTitle: document.getElementById("titlePanel").classList.contains("is-title"), stage: r(document.querySelector(".menu-stage")), cards: [...document.querySelectorAll("#menuMain .menu-big:not(.hidden)")].map(b => Object.assign({ id: b.id, t: b.querySelector(".mb-t").textContent }, r(b))), back: r(document.getElementById("menuBackBtn")), head: r(document.querySelector(".title-head")), modalOpen: document.getElementById("modalOverlay").classList.contains("open"), card: r(document.getElementById("modalCard")), scroll: sc ? { l: sc.scrollLeft, t: sc.scrollTop, sw: sc.scrollWidth, cw: sc.clientWidth, sh: sc.scrollHeight, ch: sc.clientHeight } : null };
+        },
+        ptScrollTo(x, y) { const s = document.querySelector(".pt-scroll"); if (!s) return null; s.scrollLeft = x || 0; if (y !== undefined) s.scrollTop = y; return { l: s.scrollLeft, t: s.scrollTop }; },
         errors() { return (window.__sgErrors || []).slice(-30); },
         clearErrors() { window.__sgErrors = []; return true; },
         aiProfile() { return JSON.parse(JSON.stringify(AI_PROFILE[aiDiff] || {})); },
@@ -9429,7 +9831,7 @@
         prodOrder(id, type, free) { if (!camp) return null; const c = camp.cities.find(x => x.id === id); const res = queueOrder(c, type, { free: !!free }); if (res.ok) { saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); } return res.ok ? { ok: true, cost: res.cost, gold: Math.floor(camp.gold) } : res; },
         prodCancel(id, idx) { if (!camp) return null; const c = camp.cities.find(x => x.id === id); const res = queueCancel(c, idx); if (res.ok) { saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); } return res.ok ? { ok: true, refund: res.refund, gold: Math.floor(camp.gold) } : res; },
         openRecruit(id) { if (!camp) return false; const c = camp.cities.find(x => x.id === id); if (!c) return false; openRecruitModal(c); return true; },
-        prodInfo() { if (!camp) return null; return { max: PROD_QUEUE_MAX, turns: PROD_TURNS, cost: PROD_COST, queueTotal: camp.cities.reduce((a, c) => a + (c.prodQueue || []).length, 0), aiQueues: camp.cities.filter(c => c.owner !== camp.faction && (c.prodQueue || []).length).length }; },
+        prodInfo() { if (!camp) return null; return { max: PROD_QUEUE_MAX, turns: PROD_TURNS, cost: PROD_COST, effMax: prodQueueMax(), effBatch: prodBatch(), effTurns: { spear: prodTurns("spear"), shield: prodTurns("shield"), archer: prodTurns("archer"), cav: prodTurns("cav") }, effCost: { spear: prodCost("spear"), shield: prodCost("shield"), archer: prodCost("archer"), cav: prodCost("cav") }, queueTotal: camp.cities.reduce((a, c) => a + (c.prodQueue || []).length, 0), aiQueues: camp.cities.filter(c => c.owner !== camp.faction && (c.prodQueue || []).length).length }; },
         resolveQuick(atk, def, opts) { const bd = resolveQuickBattle(atk, def, opts); return { atkWins: bd.atkWins, atkRem: bd.atkRem, defRem: bd.defRem, atkLeft: bd.atkLeft, defLeft: bd.defLeft, q: bd.q, keep: bd.keep, atkStart: bd.atkStart, defStart: bd.defStart, breakdown: bd.breakdown }; },
         quickSim(atk, def, opts, trials) {
           const T = trials || 200; let aw = 0, aLoss = 0, dLoss = 0, aLeft = 0, dLeft = 0, aStart = 0, dStart = 0;
