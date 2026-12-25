@@ -5743,13 +5743,13 @@
     // ★ v1.9 안시성 토산(당군이 성벽 맞은편에 쌓은 거대한 흙산) — 성 밖(공격측) 방향에 자리한다
     function ansiMoundParams() {
       const wx = isSiege() ? wallXPos() : -2.5, out = isSiege() ? -interiorSign() : 1;
-      return { x: wx + out * 10.6, z: 8.2, rx: 7.2, rz: 8.8, h: 4.7 };
+      return { x: wx + out * 10.5, z: 8.0, rx: 6.8, rz: 8.4, h: 5.0 };
     }
     function ansiMoundH(x, z) {
       if (!(activeBattle && activeBattle.histKey === "ansi") || !isSiege()) return 0;
       const m = ansiMoundParams();
       const dx = (x - m.x) / m.rx, dz = (z - m.z) / m.rz, d = dx * dx + dz * dz;
-      return d >= 1 ? 0 : m.h * Math.pow(1 - d, 1.22);
+      return d >= 1 ? 0 : m.h * Math.pow(1 - d, 1.12);
     }
     function curTerrain() { return (!isSiege() && activeBattle && activeBattle.terrain) ? activeBattle.terrain : null; }
     function isBridge(x, z) { const T = curTerrain(); return !!(T && T.isBridge && T.isBridge(x / BS, z / BS)); }
@@ -6699,7 +6699,7 @@
         // ★ v1.9 역사 공성 성벽 석재 톤 — 안시성 북방 흑석(회흑) / 대야성 남방 황토(적갈) / 기존 석회색 그대로
         const HKW = activeBattle.histKey;
         const wallTone = HKW === "ansi" ? { stone: 0x4b4f57, mer: 0x585d65, top: 0x3d4148 }
-          : HKW === "daeya" ? { stone: 0x9b6a40, mer: 0xa6774b, top: 0x7d5534 }
+          : HKW === "daeya" ? { stone: 0xa4603a, mer: 0xb06d40, top: 0x804f2c }
           : { stone: 0x817a6c, mer: 0x8f8878, top: 0x59544a };
         const stoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.16, color: wallTone.stone, roughness: 0.96, metalness: 0.02 });
         const merMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.11, color: wallTone.mer, roughness: 0.94, metalness: 0.02 });
@@ -7571,7 +7571,7 @@
         const m = ansiMoundParams();
         const SEGS = 40, RINGS = 12;
         const pos = [], col = [], uv = [], idx = [];
-        const cBase = new THREE.Color(0x4e4337), cMid = new THREE.Color(0x695844), cTop = new THREE.Color(0x857050);
+        const cBase = new THREE.Color(0x5c4b37), cMid = new THREE.Color(0x7d6548), cTop = new THREE.Color(0x9c8054);
         { const y = terrainHeight(m.x, m.z) + 0.06; pos.push(m.x, y, m.z); col.push(cTop.r, cTop.g, cTop.b); uv.push(m.x / (64 * BS) + 0.5, -m.z / (42 * BS) + 0.5); }
         for (let r = 1; r <= RINGS; r++) {
           const f = r / RINGS;
@@ -7582,7 +7582,7 @@
             const y = terrainHeight(x, z) + 0.06;
             pos.push(x, y, z);
             const cc = new THREE.Color().copy(cBase).lerp(cMid, Math.min(1, f * 1.4)).lerp(cTop, Math.max(0, 1 - f * 1.6));
-            const sh = 0.84 + seededRand(r * 5.3 + j * 7.1 + 11) * 0.30;
+            const sh = 0.88 + seededRand(r * 5.3 + j * 7.1 + 11) * 0.30;
             col.push(cc.r * sh, cc.g * sh, cc.b * sh);
             uv.push(x / (64 * BS) + 0.5, -z / (42 * BS) + 0.5);
           }
