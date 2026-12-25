@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.5" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.6" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.5 (엄숙한 사극 톤·병종별 군대 진형·장수·군기수)</title>
+  <title>삼국결전 3D · v1.6 (7세기 동양 찰갑·투구·개마무사·겹능선 수묵 산맥)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -959,8 +959,8 @@
         <div class="title-brand">
           <div class="intro-seal">三國<br/>決戰</div>
           <div>
-            <h1>삼국결전 3D <span class="ver">v1.5</span></h1>
-            <div class="sub">7세기 삼국쟁패 · ⚔ 장창 방진·겹방패 방벽·산개 사수진·쐐기 기병 + 장수·군기수 · 엄숙한 사극 톤(황혼 조명·원경 안개·먹빛 한지 UI)</div>
+            <h1>삼국결전 3D <span class="ver">v1.6</span></h1>
+            <div class="sub">7세기 삼국쟁패 · 🛡 동양 찰갑·종형 철투구·견갑·갑상·장방패·개마무사 마갑 + 겹능선 수묵 산맥 · 장수·군기수 · 병종별 진형</div>
           </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -5306,6 +5306,67 @@
 
     function clearGroup(g) { while (g.children.length) g.remove(g.children[0]); }
 
+    // ★ v1.6 원경 겹능선 수묵 산수화풍 산맥 — 초타원(superellipse) 고리 위에 절차적 능선 높이 곡선을 세운 리본 메쉬 5겹.
+    //   가까운 능선은 짙은 묵빛, 멀수록 잿빛·안개색으로 옅어지며 밑동은 안개 그라데이션(정점색)으로 녹아든다. FogExp2와 함께 이중 안개.
+    let inkRidgeInfo = null;
+    function inkRidgeNoise(t, seed) {
+      const a = 1 - Math.abs(Math.sin(t * 3.1 + seed * 1.7));
+      const b = 1 - Math.abs(Math.sin(t * 6.7 + seed * 3.3));
+      const c = 1 - Math.abs(Math.sin(t * 13.9 + seed * 5.1));
+      const d = 0.5 + 0.5 * Math.sin(t * 29.3 + seed * 7.7);
+      return 0.50 * a * a + 0.30 * b * b + 0.14 * c + 0.06 * d;
+    }
+    function buildInkRidges(worldGroup) {
+      const layers = [
+        { ex: 10.5, ez: 9.0, base: 5.5, amp: 14.0, seed: 1.3, top: 0x0c110e, mid: 0x191e18, bot: 0x35362c, seg: 240, freq: 1.00 },
+        { ex: 22.0, ez: 19.0, base: 7.0, amp: 13.0, seed: 4.1, top: 0x1c2421, mid: 0x2d332d, bot: 0x56544b, seg: 210, freq: 0.86 },
+        { ex: 44.0, ez: 36.0, base: 9.0, amp: 15.0, seed: 7.7, top: 0x34403d, mid: 0x4b534d, bot: 0x7b7969, seg: 190, freq: 0.72 },
+        { ex: 78.0, ez: 60.0, base: 12.0, amp: 17.0, seed: 11.9, top: 0x576562, mid: 0x727a73, bot: 0x96927f, seg: 170, freq: 0.58 },
+        { ex: 126.0, ez: 96.0, base: 16.0, amp: 18.0, seed: 16.3, top: 0x808d88, mid: 0x989e93, bot: 0xaaa48f, seg: 150, freq: 0.46 }
+      ];
+      inkRidgeInfo = { layers: [], skirt: true };
+      for (const L of layers) {
+        const a = BFX + L.ex, b = BFZ + L.ez, N = L.seg;
+        const pos = new Float32Array((N + 1) * 12), col = new Float32Array((N + 1) * 12);
+        const idx = [];
+        const cT = new THREE.Color(L.top), cM = new THREE.Color(L.mid), cB = new THREE.Color(L.bot);
+        let hmin = 1e9, hmax = -1e9;
+        for (let i = 0; i <= N; i++) {
+          const t = i / N * Math.PI * 2;
+          const cs = Math.cos(t), sn = Math.sin(t);
+          const px = a * Math.sign(cs) * Math.sqrt(Math.abs(cs));
+          const pz = b * Math.sign(sn) * Math.sqrt(Math.abs(sn));
+          const hv = inkRidgeNoise(t * L.freq, L.seed);
+          const h = L.base + L.amp * (0.22 + 0.78 * hv);
+          hmin = Math.min(hmin, h); hmax = Math.max(hmax, h);
+          const shade = 1 + (inkRidgeNoise(t * L.freq + 0.7, L.seed + 2.1) - 0.5) * 0.16;
+          const ys = [-5.0, h * 0.40, h * 0.78, h];
+          const colRow = [cB, cM, cT, cT];
+          for (let r = 0; r < 4; r++) {
+            const o = (i * 4 + r) * 3;
+            pos[o] = px; pos[o + 1] = ys[r]; pos[o + 2] = pz;
+            const cc = colRow[r], v = r >= 2 ? shade : 1;
+            col[o] = cc.r * v; col[o + 1] = cc.g * v; col[o + 2] = cc.b * v;
+          }
+        }
+        for (let i = 0; i < N; i++) for (let r = 0; r < 3; r++) {
+          const p0 = i * 4 + r, p1 = p0 + 4;
+          idx.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+        geo.setIndex(idx);
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: true, side: THREE.DoubleSide }));
+        mesh.name = "inkRidge"; mesh.frustumCulled = false;
+        worldGroup.add(mesh);
+        inkRidgeInfo.layers.push({ ex: L.ex, ez: L.ez, a: Math.round(a * 10) / 10, b: Math.round(b * 10) / 10, seg: N, hmin: Math.round(hmin * 10) / 10, hmax: Math.round(hmax * 10) / 10, top: "#" + ("000000" + L.top.toString(16)).slice(-6), bot: "#" + ("000000" + L.bot.toString(16)).slice(-6) });
+      }
+      // 대지 스커트 — 전장 밖 절단면/하늘 배경이 드러나지 않게 먼지빛 대지로 덮는다
+      const skirt = new THREE.Mesh(new THREE.CircleGeometry(330, 40), new THREE.MeshBasicMaterial({ color: 0x2a2618, fog: true }));
+      skirt.rotation.x = -Math.PI / 2; skirt.position.y = -1.9; skirt.name = "inkGroundSkirt"; worldGroup.add(skirt);
+    }
     function buildLowPolyWorld() {
       clearGroup(worldGroup); clearGroup(fxGroup);
       banners = []; waterMats = []; gateMesh = null; braziers = []; gateFx = null; atmo = null; siegeGeoInfo = null; cloudShadow = null;
@@ -5364,13 +5425,8 @@
         }
       }
 
-      // 3) 원경 로우폴리 산봉우리
-      const mMat = new THREE.MeshStandardMaterial({ color: 0x0a0d0b, flatShading: true, roughness: 1 });
-      for (const [mx0, mz0, r0, mh0] of [[-34,-18,8,12],[-16,-22,10,14],[10,-22,9,13],[33,-16,8,11],[-34,16,7,9],[33,17,8,10]]) {
-        const mx = mx0 * BS, mz = mz0 * BS, r = r0 * BS * 0.9, mh = mh0 * BS * 0.72;
-        const m = new THREE.Mesh(new THREE.ConeGeometry(r, mh, 6), mMat);
-        m.position.set(mx, mh*0.38 - 1, mz); worldGroup.add(m);
-      }
+      // 3) ★ v1.6 원경 겹능선 수묵 산맥 — 절차적 능선 곡선 리본 5겹(앞은 먹빛, 뒤는 잿빛 안개) + 대지 스커트
+      buildInkRidges(worldGroup);
 
       // 4) InstancedMesh 바위·관목·소나무 군락 (드로우콜 최소화)
       const trunkMat = new THREE.MeshStandardMaterial({ color: 0x120d08, flatShading: true, roughness: 1.0 });
@@ -5840,9 +5896,9 @@
     const SGEO = {}, SMERGE = {};
     let SMAT_SOLDIER = null, SMAT_HORSE_LEG = null, SMAT_SOLDIER_HIT = null;   // SMAT_SOLDIER_ROUT는 v1.2 상태 블록 참조
     function sGeo(key, make) { if (!SGEO[key]) SGEO[key] = make(); return SGEO[key]; }
-    function sBake(geo, colorHex, x, y, z, rx, rz) {
+    function sBake(geo, colorHex, x, y, z, rx, rz, sx, sy, sz) {
       const g = geo.index ? geo.toNonIndexed() : geo.clone();
-      const m = new THREE.Matrix4().compose(new THREE.Vector3(x || 0, y || 0, z || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, 0, rz || 0)), new THREE.Vector3(1, 1, 1));
+      const m = new THREE.Matrix4().compose(new THREE.Vector3(x || 0, y || 0, z || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, 0, rz || 0)), new THREE.Vector3(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz));
       g.applyMatrix4(m);
       const n = g.attributes.position.count, col = new THREE.Color(colorHex), arr = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
@@ -5863,124 +5919,233 @@
       out.setAttribute("color", new THREE.BufferAttribute(col, 3));
       return out;
     }
+    // ★ v1.6 세력별 찰갑 팔레트 — 고구려(흑철+심청 띠) / 백제(청동·고동+묵황 띠) / 신라(암적+금동 테) / 당(심홍+명광갑 원반)
+    const FACTION_ARMOR = {
+      goguryeo: { accent: 0x1f3a55, trim: 0x9a8548, lam: 0x141d27, bronze: 0x3a4046, lacquer: 0x2a1612, plume: 0x7a1e16 },
+      baekje:   { accent: 0x6b5522, trim: 0xa08a4a, lam: 0x1d261b, bronze: 0x6b5330, lacquer: 0x3a2a16, plume: 0x8a3c1a },
+      silla:    { accent: 0x6e2419, trim: 0xb08e4c, lam: 0x26130e, bronze: 0x4a2a1e, lacquer: 0x35140f, plume: 0x8a2820 },
+      tang:     { accent: 0x7c1e26, trim: 0xc2a05c, lam: 0x2a151d, bronze: 0x4a3038, lacquer: 0x4a1518, plume: 0x9a2e22 },
+      sui:      { accent: 0x6a4e1c, trim: 0xc0a05c, lam: 0x241a0a, bronze: 0x5a431e, lacquer: 0x3a2412, plume: 0x7a2a16 },
+      wa:       { accent: 0x5a4020, trim: 0xc2a878, lam: 0x20180d, bronze: 0x5a452c, lacquer: 0x33200f, plume: 0x7a3418 },
+      rebel:    { accent: 0x4a3a28, trim: 0xa08658, lam: 0x1c150d, bronze: 0x3e3226, lacquer: 0x2c1a10, plume: 0x6e2a1a }
+    };
     function soldierBodyGeo(typeKey, colorHex, darkHex, officer, fk, pose) {
       const F = FACTIONS[fk] || FACTIONS.goguryeo;
       pose = pose || 0;
       const key = typeKey + "|" + colorHex + "|" + darkHex + "|" + (officer ? 1 : 0) + "|" + (fk || "") + "|p" + pose;
       if (SMERGE[key]) return SMERGE[key];
-      const C = { body: colorHex, bodyD: darkHex, skin: 0x6a5541, steel: 0x3a3f45, steelD: 0x1a1e23, leather: 0x1c130b, wood: 0x24190f, woodL: 0x2d2215, horseC: 0x241a12, horseD: 0x0c0805, cloth: 0x4a463b, plume: 0x30110d, gold: F.emblem, emblem: F.emblem, emblem2: F.emblem2, cloak: F.cloak };
-      const gLegs = sGeo("legs", () => new THREE.BoxGeometry(0.21, 0.30, 0.13));
-      const gSkirt = sGeo("skirt", () => new THREE.CylinderGeometry(0.165, 0.225, 0.17, 8, 1, true));
-      const gTorso = sGeo("torso", () => new THREE.CylinderGeometry(0.118, 0.148, 0.28, 8));
-      const gArmor = sGeo("armor", () => new THREE.CylinderGeometry(0.14, 0.165, 0.22, 8));
-      const gLam = sGeo("lam", () => new THREE.CylinderGeometry(0.153, 0.160, 0.042, 8));
-      const gPlack = sGeo("plack", () => new THREE.BoxGeometry(0.175, 0.15, 0.04));
-      const gShoulder = sGeo("shoulder", () => new THREE.BoxGeometry(0.37, 0.075, 0.14));
-      const gHead = sGeo("head", () => new THREE.SphereGeometry(0.092, 8, 6));
-      const gHelm = sGeo("helm", () => new THREE.SphereGeometry(0.108, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.62));
-      const gBrim = sGeo("brim", () => new THREE.CylinderGeometry(0.122, 0.13, 0.035, 8));
-      const gSpike = sGeo("spike", () => new THREE.ConeGeometry(0.027, 0.085, 5));
-      const gPlume = sGeo("plume", () => new THREE.ConeGeometry(0.034, 0.25, 5));
-      const gCrest = sGeo("crest", () => new THREE.ConeGeometry(0.022, 0.10, 4));
-      const gNeck = sGeo("neck", () => new THREE.BoxGeometry(0.18, 0.10, 0.065));
-      const gCheek = sGeo("cheek", () => new THREE.BoxGeometry(0.032, 0.105, 0.10));
-      const gCape = sGeo("cape", () => new THREE.BoxGeometry(0.30, 0.42, 0.032));
-      const gTasset = sGeo("tasset", () => new THREE.BoxGeometry(0.10, 0.17, 0.035));
-      const gEmblem = sGeo("emblem", () => new THREE.BoxGeometry(0.125, 0.125, 0.025));
-      const gEmblemS = sGeo("emblemS", () => new THREE.BoxGeometry(0.065, 0.065, 0.03));
-      const gShaft = sGeo("shaft", () => new THREE.CylinderGeometry(0.015, 0.015, 1.34, 5));
-      const gSpearH = sGeo("spearH", () => new THREE.ConeGeometry(0.038, 0.17, 4));
-      const gScab = sGeo("scab", () => new THREE.BoxGeometry(0.032, 0.30, 0.02));
-      const gShieldRim = sGeo("shieldRim", () => new THREE.BoxGeometry(0.32, 0.60, 0.022));
-      const gShield = sGeo("shield", () => new THREE.BoxGeometry(0.28, 0.56, 0.04));
-      const gBand = sGeo("band", () => new THREE.BoxGeometry(0.285, 0.075, 0.045));
-      const gBoss = sGeo("boss", () => new THREE.SphereGeometry(0.04, 6, 4));
-      const gSword = sGeo("sword", () => new THREE.BoxGeometry(0.034, 0.30, 0.014));
-      const gHilt = sGeo("hilt", () => new THREE.BoxGeometry(0.075, 0.042, 0.032));
-      const gBow = sGeo("bow", () => { const g = new THREE.TorusGeometry(0.185, 0.016, 4, 10, Math.PI * 0.86); g.rotateZ(-Math.PI / 2); g.rotateY(-Math.PI / 2); return g; });
-      const gString = sGeo("string", () => new THREE.CylinderGeometry(0.006, 0.006, 0.36, 3));
-      const gQuiver = sGeo("quiver", () => new THREE.CylinderGeometry(0.044, 0.052, 0.30, 6));
-      const gArrow = sGeo("arrow", () => new THREE.CylinderGeometry(0.008, 0.008, 0.22, 3));
-      const gHNeck = sGeo("hneck", () => new THREE.BoxGeometry(0.15, 0.34, 0.20));
-      const gHHead = sGeo("hhead", () => new THREE.BoxGeometry(0.13, 0.16, 0.30));
-      const gEar = sGeo("ear", () => new THREE.ConeGeometry(0.026, 0.075, 4));
-      const gMane = sGeo("mane", () => new THREE.BoxGeometry(0.035, 0.24, 0.14));
-      const gTail = sGeo("tail", () => new THREE.ConeGeometry(0.055, 0.26, 5));
-      const gSaddleC = sGeo("saddleC", () => new THREE.BoxGeometry(0.36, 0.10, 0.42));
-      const gSaddle = sGeo("saddle", () => new THREE.BoxGeometry(0.30, 0.07, 0.30));
-      const gHorse = sGeo("horse", () => new THREE.BoxGeometry(0.28, 0.30, 0.56));
-      const gChest = sGeo("chest", () => new THREE.BoxGeometry(0.26, 0.32, 0.24));
-      // ★ v1.2 디테일 부품: 투구 능선 · 세력색 전포 · 창 광채 · 창술 · 마갑
-      const gRidge = sGeo("ridge", () => new THREE.BoxGeometry(0.03, 0.085, 0.25));
-      const gTab = sGeo("tab", () => new THREE.BoxGeometry(0.21, 0.25, 0.034));
-      const gGlint = sGeo("glint", () => new THREE.SphereGeometry(0.028, 4, 3));
-      const gTassel = sGeo("tassel", () => new THREE.ConeGeometry(0.058, 0.15, 5));
-      const gCapa = sGeo("capa", () => new THREE.BoxGeometry(0.05, 0.30, 0.48));
-      const parts = [];
-      const P = (geo, c, x, y, z, rx, rz) => parts.push(sBake(geo, c, x, y, z, rx, rz));
-
-      const addArmorDetails = (by, zBack, mounted) => {
-        // 찰갑 3단 겹판
-        for (let li = 0; li < 3; li++) P(gLam, li % 2 ? C.bodyD : C.steelD, 0, by + 0.03 + li * 0.055, 0);
-        // 어깨 장식 견갑 + 금장
-        P(gShoulder, C.bodyD, 0, by + 0.135, 0);
-        P(gEmblemS, C.gold, 0.115, by + 0.175, 0.03, 0, 0.2); P(gEmblemS, C.gold, -0.115, by + 0.175, 0.03, 0, -0.2);
-        // 목가리개·볼가리개
-        P(gNeck, C.steelD, 0, by + 0.225, -0.075, 0.28);
-        P(gCheek, C.steelD, 0.088, by + 0.215, 0.015); P(gCheek, C.steelD, -0.088, by + 0.215, 0.015);
-        // 세력 외투(망토)
-        P(gCape, C.cloak, 0, by + 0.01, zBack, -0.14);
-        // ★ v1.2: 세력색 전포(戰袍) + 금장 — 병종·세력 색 대비를 또렷하게
-        if (!mounted) { P(gTab, C.body, 0, by - 0.155, 0.195, 0.10); P(gEmblemS, C.gold, 0, by - 0.125, 0.219, 0.10); }
-        P(gTab, C.body, 0, by - 0.155, zBack - 0.045, -0.10);
-        P(gEmblemS, C.gold, 0, by - 0.125, zBack - 0.069, -0.10);
+      const FA = FACTION_ARMOR[fk] || FACTION_ARMOR.goguryeo;
+      const C = {
+        body: colorHex, bodyD: darkHex, skin: 0x6a5541, steel: 0x424850, steelD: 0x1b2025, steelL: 0x5a6169,
+        leather: 0x1c130b, wood: 0x24190f, woodL: 0x2d2215, horseC: 0x241a12, horseD: 0x0c0805, cloth: 0x4a463b,
+        plume: FA.plume, gold: F.emblem, emblem: F.emblem, emblem2: F.emblem2, cloak: F.cloak,
+        accent: FA.accent, trim: FA.trim, lam: FA.lam, bronze: FA.bronze, lacquer: FA.lacquer
       };
+      // ── v1.6 지오메트리(정점색 병합용 · 세그먼트 최소) ──
+      const gLegs = sGeo("v16legs", () => new THREE.BoxGeometry(0.20, 0.28, 0.13));
+      const gBoot = sGeo("v16boot", () => new THREE.BoxGeometry(0.215, 0.07, 0.17));
+      const gTorso = sGeo("v16torso", () => new THREE.CylinderGeometry(0.120, 0.150, 0.28, 8));
+      const gRing = sGeo("v16ring", () => new THREE.CylinderGeometry(0.150, 0.166, 0.050, 8, 1, true));
+      const gSkirt = sGeo("v16skirt", () => new THREE.CylinderGeometry(0.150, 0.205, 0.20, 8, 1, true));
+      const gSkirtRow = sGeo("v16skirtrow", () => new THREE.CylinderGeometry(0.164, 0.178, 0.056, 8, 1, true));
+      const gTasset = sGeo("v16tasset", () => new THREE.BoxGeometry(0.098, 0.195, 0.028));
+      const gBelt = sGeo("v16belt", () => new THREE.CylinderGeometry(0.166, 0.170, 0.040, 8, 1, true));
+      const gChestPlate = sGeo("v16chestplate", () => new THREE.BoxGeometry(0.17, 0.15, 0.03));
+      const gDisc = sGeo("v16disc", () => new THREE.CylinderGeometry(0.052, 0.052, 0.022, 8));
+      const gDiscS = sGeo("v16discs", () => new THREE.CylinderGeometry(0.028, 0.028, 0.02, 8));
+      const gKnot = sGeo("v16knot", () => new THREE.BoxGeometry(0.016, 0.022, 0.014));
+      const gPaul1 = sGeo("v16paul1", () => new THREE.BoxGeometry(0.135, 0.042, 0.195));
+      const gPaul2 = sGeo("v16paul2", () => new THREE.BoxGeometry(0.115, 0.040, 0.175));
+      const gPaul3 = sGeo("v16paul3", () => new THREE.BoxGeometry(0.092, 0.036, 0.152));
+      const gPaulEdge = sGeo("v16paulatedge", () => new THREE.BoxGeometry(0.030, 0.008, 0.198));
+      const gBoss = sGeo("v16boss", () => new THREE.SphereGeometry(0.022, 5, 3));
+      const gNeckS = sGeo("v16necks", () => new THREE.CylinderGeometry(0.060, 0.078, 0.10, 6));
+      const gHead = sGeo("v16head", () => new THREE.SphereGeometry(0.090, 8, 5));
+      const gDome = sGeo("v16dome", () => new THREE.SphereGeometry(0.112, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.56));
+      const gBell = sGeo("v16bell", () => new THREE.CylinderGeometry(0.106, 0.128, 0.086, 8, 1, true));
+      const gHelmBrim = sGeo("v16helmbrim", () => new THREE.CylinderGeometry(0.128, 0.138, 0.028, 8));
+      const gNeckG = sGeo("v16neckg", () => new THREE.CylinderGeometry(0.114, 0.182, 0.118, 8, 1, false, Math.PI * 0.36, Math.PI * 1.28));
+      const gCheek = sGeo("v16cheek", () => new THREE.BoxGeometry(0.030, 0.105, 0.085));
+      const gCrestRidge = sGeo("v16crestridge", () => new THREE.BoxGeometry(0.026, 0.055, 0.205));
+      const gFinial = sGeo("v16finial", () => new THREE.BoxGeometry(0.05, 0.05, 0.05));
+      const gSpike = sGeo("v16spike", () => new THREE.ConeGeometry(0.024, 0.078, 4));
+      const gPlume = sGeo("v16plume", () => new THREE.ConeGeometry(0.032, 0.21, 5));
+      const gPlumeL = sGeo("v16plumel", () => new THREE.ConeGeometry(0.040, 0.34, 5));
+      const gBrimWide = sGeo("v16brimwide", () => new THREE.CylinderGeometry(0.170, 0.178, 0.026, 8));
+      const gCrown = sGeo("v16crown", () => new THREE.CylinderGeometry(0.056, 0.104, 0.155, 8));
+      const gCrownBand = sGeo("v16crownband", () => new THREE.CylinderGeometry(0.108, 0.112, 0.030, 8, 1, true));
+      const gCapeS = sGeo("v16capes", () => new THREE.BoxGeometry(0.28, 0.30, 0.030));
+      const gCapeO = sGeo("v16capeo", () => new THREE.BoxGeometry(0.38, 0.56, 0.032));
+      const gTab = sGeo("v16tab", () => new THREE.BoxGeometry(0.115, 0.19, 0.028));
+      const gEdge = sGeo("v16edge", () => new THREE.BoxGeometry(0.30, 0.022, 0.036));
+      const gEmblem = sGeo("v16emblem", () => new THREE.BoxGeometry(0.095, 0.095, 0.022));
+      const gEmblemS = sGeo("v16emblems", () => new THREE.BoxGeometry(0.050, 0.050, 0.024));
+      // 무기
+      const gShaft = sGeo("v16shaft", () => new THREE.CylinderGeometry(0.015, 0.015, 1.34, 5));
+      const gSpearH = sGeo("v16spearh", () => new THREE.ConeGeometry(0.038, 0.17, 4));
+      const gTassel = sGeo("v16tassel", () => new THREE.ConeGeometry(0.050, 0.13, 5));
+      const gGlint = sGeo("v16glint", () => new THREE.SphereGeometry(0.026, 4, 3));
+      const gScab = sGeo("v16scab", () => new THREE.BoxGeometry(0.032, 0.30, 0.02));
+      const gSword = sGeo("v16sword", () => new THREE.BoxGeometry(0.034, 0.30, 0.014));
+      const gHilt = sGeo("v16hilt", () => new THREE.BoxGeometry(0.075, 0.042, 0.032));
+      const gBow = sGeo("v16bow", () => { const g = new THREE.TorusGeometry(0.185, 0.016, 4, 10, Math.PI * 0.86); g.rotateZ(-Math.PI / 2); g.rotateY(-Math.PI / 2); return g; });
+      const gString = sGeo("v16string", () => new THREE.CylinderGeometry(0.006, 0.006, 0.36, 3));
+      const gQuiver = sGeo("v16quiver", () => new THREE.CylinderGeometry(0.044, 0.052, 0.30, 6));
+      const gArrow = sGeo("v16arrow", () => new THREE.CylinderGeometry(0.008, 0.008, 0.22, 3));
+      // ★ v1.6 7세기 상단 아치형 장방패(옻칠 테두리·철 보강·중앙 철징)
+      const gShMain = sGeo("v16shmain", () => new THREE.BoxGeometry(0.30, 0.62, 0.028));
+      const gShBack = sGeo("v16shback", () => new THREE.BoxGeometry(0.336, 0.66, 0.014));
+      const gShArch = sGeo("v16sharch", () => { const g = new THREE.CylinderGeometry(0.150, 0.150, 0.028, 10, 1, false, Math.PI / 2, Math.PI); g.rotateX(Math.PI / 2); return g; });
+      const gShArchBack = sGeo("v16sharchback", () => { const g = new THREE.CylinderGeometry(0.164, 0.164, 0.014, 10, 1, false, Math.PI / 2, Math.PI); g.rotateX(Math.PI / 2); return g; });
+      const gShEdge = sGeo("v16shedge", () => new THREE.BoxGeometry(0.040, 0.66, 0.042));
+      const gShSpline = sGeo("v16shspline", () => new THREE.BoxGeometry(0.036, 0.70, 0.022));
+      const gShBand = sGeo("v16shband", () => new THREE.BoxGeometry(0.306, 0.030, 0.018));
+      const gShBoss = sGeo("v16shboss", () => new THREE.CylinderGeometry(0.060, 0.060, 0.030, 8));
+      // 말
+      const gHNeck = sGeo("v16hneck", () => new THREE.BoxGeometry(0.15, 0.34, 0.20));
+      const gHHead = sGeo("v16hhead", () => new THREE.BoxGeometry(0.13, 0.16, 0.30));
+      const gEar = sGeo("v16ear", () => new THREE.ConeGeometry(0.026, 0.075, 4));
+      const gMane = sGeo("v16mane", () => new THREE.BoxGeometry(0.035, 0.24, 0.14));
+      const gTail = sGeo("v16tail", () => new THREE.ConeGeometry(0.055, 0.26, 5));
+      const gSaddleC = sGeo("v16saddlec", () => new THREE.BoxGeometry(0.34, 0.10, 0.42));
+      const gSaddle = sGeo("v16saddle", () => new THREE.BoxGeometry(0.30, 0.07, 0.30));
+      const gHorse = sGeo("v16horse", () => new THREE.BoxGeometry(0.28, 0.30, 0.56));
+      const gHorseChest = sGeo("v16horsechest", () => new THREE.BoxGeometry(0.26, 0.32, 0.24));
+      const gHBreast = sGeo("v16hbreast", () => new THREE.BoxGeometry(0.30, 0.125, 0.050));
+      const gHNeckPlate = sGeo("v16hneckplate", () => new THREE.BoxGeometry(0.172, 0.050, 0.205));
+      const gHSkirt = sGeo("v16hskirt", () => new THREE.BoxGeometry(0.036, 0.115, 0.52));
+      const gHEdge = sGeo("v16hedge", () => new THREE.BoxGeometry(0.042, 0.024, 0.52));
+      const gMaskTop = sGeo("v16masktop", () => new THREE.BoxGeometry(0.136, 0.046, 0.125));
+      const gMaskFace = sGeo("v16maskface", () => new THREE.BoxGeometry(0.112, 0.036, 0.24));
+      const gMaskNose = sGeo("v16masknose", () => new THREE.BoxGeometry(0.064, 0.105, 0.034));
+      const parts = [];
+      const P = (geo, c, x, y, z, rx, rz, sx, sy, sz) => parts.push(sBake(geo, c, x, y, z, rx, rz, sx, sy, sz));
+
+      // ★ v1.6 동양 찰갑 몸통(보병·기수 공용): 가로 찰(비늘 띠) 5단 + 가죽 끈 매듭 + 흉판·원반 + 세력 허리 띠 + 갑상 + 겹견갑
+      const addBody = (baseY, mounted) => {
+        for (let i = 0; i < 5; i++) {
+          const t = i / 4, y = baseY + 0.112 - i * 0.052, k = 0.90 + t * 0.16;
+          P(gRing, i % 2 ? C.lam : C.steel, 0, y, 0, 0, 0, k, 1, k);
+        }
+        for (let i = 0; i < 3; i++) P(gKnot, C.leather, 0, baseY + 0.112 - i * 0.052, 0.134 + i * 0.008);
+        // 흉판 + 세력 원반 (당=명광갑 둥근 원반 · 백제=청동 · 고구려·신라=흑철)
+        P(gChestPlate, C.steelD, 0, baseY + 0.072, 0.128, 0.06);
+        P(gDisc, fk === "tang" ? C.steelL : (fk === "baekje" ? C.bronze : C.steel), 0, baseY + 0.078, 0.146, Math.PI / 2);
+        P(gDiscS, fk === "tang" ? C.gold : C.trim, 0, baseY + 0.078, 0.160, Math.PI / 2);
+        // 허리 띠(세력 색) + 금동 버클
+        P(gBelt, C.accent, 0, baseY - 0.090, 0, 0, 0, 0.98);
+        P(gEmblemS, C.trim, 0, baseY - 0.090, 0.168, 0, Math.PI / 4);
+        // 갑상(치마갑옷): 허리 아래로 살짝 퍼지는 찰갑 치마 3단 + 앞·옆 갑상판 4장
+        P(gSkirt, C.lam, 0, baseY - 0.180, 0);
+        P(gSkirtRow, C.steelD, 0, baseY - 0.130, 0, 0, 0, 1.02);
+        P(gSkirtRow, C.lam, 0, baseY - 0.188, 0, 0, 0, 1.10);
+        P(gSkirtRow, C.steelD, 0, baseY - 0.246, 0, 0, 0, 1.17);
+        P(gTasset, C.steel, 0.076, baseY - 0.205, 0.186, 0.14, 0.14);
+        P(gTasset, C.steel, -0.076, baseY - 0.205, 0.186, 0.14, -0.14);
+        P(gTasset, C.steelD, 0.200, baseY - 0.205, 0, 0, 0.22);
+        P(gTasset, C.steelD, -0.200, baseY - 0.205, 0, 0, -0.22);
+        P(gEmblemS, C.trim, 0.076, baseY - 0.272, 0.224, 0.14, 0.14);
+        P(gEmblemS, C.trim, -0.076, baseY - 0.272, 0.224, 0.14, -0.14);
+        // 겹쳐진 동양식 견갑(어깨갑) 3단 × 좌우 + 금동 테두리·징
+        for (const sd of [-1, 1]) {
+          P(gPaul1, C.steel, sd * 0.142, baseY + 0.150, 0, 0, -sd * 0.26);
+          P(gPaulEdge, C.trim, sd * 0.205, baseY + 0.133, 0, 0, -sd * 0.26);
+          P(gPaul2, C.lam, sd * 0.196, baseY + 0.104, 0, 0, -sd * 0.62);
+          P(gPaul3, C.steelD, sd * 0.228, baseY + 0.040, 0, 0, -sd * 0.96);
+          P(gBoss, C.gold, sd * 0.140, baseY + 0.176, 0.070);
+          P(gBoss, C.gold, sd * 0.140, baseY + 0.176, -0.070);
+        }
+        // 세력 전포(앞뒤) — 세력색 식별
+        if (!mounted) P(gTab, C.body, 0, baseY - 0.165, 0.200, 0.16);
+        P(gEmblemS, C.gold, 0, baseY - 0.195, mounted ? -0.170 : 0.218, 0.16);
+        if (mounted) P(gTab, C.body, 0, baseY - 0.165, -0.190, -0.16);
+        // 망토(병사: 짧게)
+        if (!officer) P(gCapeS, C.cloak, 0, baseY - 0.010, -0.140, 0.12);
+      };
+
+      // ★ v1.6 종형 첨주형 철투구 — 돔 + 종형 밑동 + 밑단 테두리 + 호항(목드림) + 볼가리개 + 꼭지 + 붉은 깃
+      const addHelmet = (hy) => {
+        P(gNeckS, C.steelD, 0, hy - 0.040, 0);
+        P(gHead, C.skin, 0, hy, 0);
+        P(gDome, C.steel, 0, hy + 0.018, 0);
+        P(gBell, C.steelD, 0, hy - 0.024, 0);
+        P(gHelmBrim, C.steel, 0, hy - 0.070, 0);
+        P(gNeckG, C.lam, 0, hy - 0.104, 0);
+        P(gCheek, C.steelD, 0.088, hy - 0.052, 0.024);
+        P(gCheek, C.steelD, -0.088, hy - 0.052, 0.024);
+        P(gCrestRidge, C.steelL, 0, hy + 0.078, 0);
+        P(gFinial, C.gold, 0, hy + 0.120, 0, 0, Math.PI / 4);
+        P(gSpike, C.steelL, 0, hy + 0.166, 0);
+        if (!officer) P(gPlume, C.plume, 0, hy + 0.215, -0.020, 0.26);
+      };
+      // ★ v1.6 장수/백부장: 관모형 투구(넓은 테 + 높은 관모 + 금동 띠) + 雙깃털 + 긴 망토
+      const addOfficer = (baseY, hy) => {
+        P(gBrimWide, C.steelD, 0, hy + 0.062, 0);
+        P(gCrownBand, C.trim, 0, hy + 0.092, 0);
+        P(gCrown, C.steel, 0, hy + 0.170, 0);
+        P(gFinial, C.gold, 0, hy + 0.262, 0, 0, Math.PI / 4);
+        P(gPlumeL, C.plume, 0.060, hy + 0.360, -0.020, 0.22, -0.26);
+        P(gPlumeL, C.plume, -0.060, hy + 0.360, -0.020, 0.22, 0.26);
+        P(gEmblem, C.gold, 0, baseY + 0.070, 0.172);
+        P(gCapeO, C.cloak, 0, baseY - 0.075, -0.170, 0.12);
+        P(gEdge, C.trim, 0, baseY - 0.340, -0.205, 0.12);
+      };
+
       if (typeKey === "cav") {
+        // ── 말 + ★ v1.6 마갑(개마무사): 앞가슴 갑옷·목 갑옷·안장 갑상·후면 갑옷·마면(머리 철면) ──
         P(gHorse, C.horseC, 0, 0.56, 0.12);
-        P(gChest, C.horseC, 0, 0.58, 0.27);
+        P(gHorseChest, C.horseC, 0, 0.58, 0.27);
         P(gHorse, C.horseC, 0, 0.56, -0.20);
         P(gHNeck, C.horseC, 0, 0.80, 0.40, -0.42);
         P(gHHead, C.horseC, 0, 0.97, 0.55, 0.28);
         P(gEar, C.horseD, 0.045, 1.07, 0.48); P(gEar, C.horseD, -0.045, 1.07, 0.48);
         P(gMane, C.horseD, 0, 0.90, 0.35, -0.42);
         P(gTail, C.horseD, 0, 0.62, -0.44, 0.7);
-        // ★ v1.2: 세력색 마갑(軍旗天)과 금장, 이마 장식
-        P(gCapa, C.body, 0.158, 0.56, 0.02); P(gCapa, C.body, -0.158, 0.56, 0.02);
-        P(gEmblemS, C.gold, 0.186, 0.58, 0.02); P(gEmblemS, C.gold, -0.186, 0.58, 0.02);
-        P(gEmblemS, C.gold, 0, 0.83, 0.47, -0.42);
-        P(gSaddleC, C.body, 0, 0.74, 0);
-        P(gSaddle, C.leather, 0, 0.80, 0);
+        // 앞가슴 갑옷 3단 + 가슴 금장
+        P(gHBreast, C.steelD, 0, 0.668, 0.402, 0.34);
+        P(gHBreast, C.steel, 0, 0.578, 0.432, 0.14);
+        P(gHBreast, C.lam, 0, 0.486, 0.418, -0.04);
+        P(gEmblemS, C.trim, 0, 0.580, 0.464, Math.PI / 2, Math.PI / 4);
+        // 목 갑옷 3단
+        P(gHNeckPlate, C.steelD, 0, 0.900, 0.352, -0.42);
+        P(gHNeckPlate, C.lam, 0, 0.820, 0.420, -0.42);
+        P(gHNeckPlate, C.steel, 0, 0.742, 0.488, -0.42);
+        // 안장 덮개 + 찰갑 갑상(양옆 3단) + 후면 갑옷
+        P(gSaddleC, C.body, 0, 0.742, 0);
+        P(gSaddle, C.leather, 0, 0.800, 0);
+        for (const sd of [-1, 1]) {
+          P(gHSkirt, C.steel, sd * 0.176, 0.662, 0.02, 0, sd * 0.14);
+          P(gHSkirt, C.lam, sd * 0.192, 0.562, 0.02, 0, sd * 0.20);
+          P(gHSkirt, C.steelD, sd * 0.208, 0.462, 0.02, 0, sd * 0.26);
+          P(gHEdge, C.trim, sd * 0.220, 0.404, 0.02, 0, sd * 0.26);
+        }
+        P(gHBreast, C.steelD, 0, 0.662, -0.398, -0.34);
+        P(gHBreast, C.lam, 0, 0.566, -0.438, -0.16);
+        // 마면(머리 철면): 이마 판 + 얼굴 판 + 코 가리개 + 이마 금장·붉은 술
+        P(gMaskTop, C.steel, 0, 1.056, 0.498, 0.42);
+        P(gMaskFace, C.steelD, 0, 0.948, 0.590, 0.30);
+        P(gMaskNose, C.trim, 0, 0.892, 0.700, 0.36);
+        P(gEmblemS, C.gold, 0, 1.066, 0.514, 0.42, Math.PI / 4);
+        P(gTassel, C.plume, 0, 1.105, 0.452, -0.15);
+        // 기수(개마무사)
         P(gTorso, C.bodyD, 0, 1.02, 0);
-        P(gArmor, C.body, 0, 1.05, 0);
-        P(gPlack, C.steel, 0, 1.08, 0.145);
-        P(gHead, C.skin, 0, 1.25, 0);
-        P(gHelm, C.steel, 0, 1.275, 0);
-        P(gBrim, C.steelD, 0, 1.235, 0);
-        P(gSpike, C.steel, 0, 1.39, 0);
-        P(gRidge, C.plume, 0, 1.33, 0);
-        addArmorDetails(0.96, -0.16, true);
-        if (officer) { P(gPlume, C.plume, 0, 1.48, 0, 0.18); P(gPlume, C.gold, 0, 1.455, 0.07, 0.34); P(gEmblem, C.gold, 0, 1.12, 0.17); P(gEmblemS, C.gold, 0.155, 1.07, 0.15, 0.25); P(gEmblemS, C.gold, -0.155, 1.07, 0.15, -0.25); } else P(gCrest, C.plume, 0, 1.40, -0.01, 0.15);
+        addBody(1.02, true);
+        addHelmet(1.265);
+        if (officer) addOfficer(1.02, 1.265);
         const lr = 0.62;
         P(gShaft, C.wood, 0.19, 0.95 + 0.72 * Math.cos(lr), 0.02 + 0.72 * Math.sin(lr), lr);
         P(gSpearH, 0x55524a, 0.19, 0.95 + 1.46 * Math.cos(lr), 0.02 + 1.46 * Math.sin(lr), lr);
         P(gTassel, C.plume, 0.19, 0.95 + 1.32 * Math.cos(lr), 0.02 + 1.32 * Math.sin(lr), lr);
         P(gGlint, 0x6b675c, 0.19, 0.95 + 1.55 * Math.cos(lr), 0.02 + 1.55 * Math.sin(lr), lr);
       } else {
-        P(gLegs, C.bodyD, 0, 0.15, 0);
-        P(gSkirt, C.bodyD, 0, 0.285, 0);
-        P(gTasset, C.bodyD, 0.125, 0.265, 0.055, 0.05, 0.16); P(gTasset, C.bodyD, -0.125, 0.265, 0.055, 0.05, -0.16);
-        P(gTorso, C.body, 0, 0.44, 0);
-        P(gArmor, C.bodyD, 0, 0.48, 0);
-        P(gPlack, C.steel, 0, 0.50, 0.145);
-        P(gHead, C.skin, 0, 0.685, 0);
-        P(gHelm, C.steel, 0, 0.71, 0);
-        P(gBrim, C.steelD, 0, 0.665, 0);
-        P(gSpike, C.steel, 0, 0.825, 0);
-        P(gRidge, C.plume, 0, 0.795, 0);
-        addArmorDetails(0.38, -0.145, false);
-        if (officer) { P(gPlume, C.plume, 0, 0.91, 0, 0.16); P(gPlume, C.gold, 0, 0.885, 0.065, 0.30); P(gEmblem, C.gold, 0, 0.545, 0.165); P(gEmblemS, C.gold, 0.155, 0.51, 0.15, 0.25); P(gEmblemS, C.gold, -0.155, 0.51, 0.15, -0.25); } else P(gCrest, C.plume, 0, 0.845, -0.01, 0.14);
+        P(gLegs, C.bodyD, 0, 0.155, 0);
+        P(gBoot, C.leather, 0, 0.040, 0.018);
+        P(gTorso, C.bodyD, 0, 0.44, 0);
+        addBody(0.44, false);
+        addHelmet(0.685);
+        if (officer) addOfficer(0.44, 0.685);
         if (typeKey === "spear") {
-          // ★ v1.5 장창 방진: pose 1 = 전열 수평 돌출(1.12rad) · 0 = 중열 거치(0.52) · 2 = 후열 상향 거치(0.10) — 앞열일수록 낮고 수평, 뒷열은 하늘로
+          // 장창 방진: pose 1 = 전열 수평 돌출(1.12) · 0 = 중열 거치(0.52) · 2 = 후열 상향 거치(0.10)
           const rx = pose === 1 ? 1.12 : pose === 2 ? 0.10 : 0.52;
           const sx = pose === 1 ? 0.225 : 0.185, sz0 = pose === 1 ? 0.00 : 0.05;
           P(gShaft, C.wood, sx, 0.62 * Math.cos(rx), sz0 + 0.62 * Math.sin(rx), rx);
@@ -5990,31 +6155,31 @@
           P(gHilt, C.steelD, sx, 1.10 * Math.cos(rx), sz0 + 1.10 * Math.sin(rx), rx);
           P(gScab, C.leather, -0.165, 0.40, 0.02, 0.25, 0.35);
         } else if (typeKey === "shield") {
-          P(gShieldRim, C.steelD, 0.03, 0.43, 0.225, -0.06);
-          P(gShield, C.woodL, 0.03, 0.43, 0.238, -0.06);
-          P(gBand, C.body, 0.03, 0.60, 0.256, -0.06);
-          P(gBand, C.body, 0.03, 0.26, 0.256, -0.06);
-          // 세력별 방패 문양 (고구려 금환·백제 초승달·신라 마름모·당 방환)
-          P(gEmblem, C.gold, 0.03, 0.44, 0.264, -0.06);
-          if (fk === "baekje") { P(gEmblemS, C.emblem2, 0.03, 0.475, 0.268, -0.06); P(gEmblemS, C.emblem2, 0.03, 0.405, 0.268, -0.06); }
-          else if (fk === "silla") { P(gEmblemS, C.emblem2, 0.03, 0.44, 0.268, -0.06, Math.PI / 4); }
-          else if (fk === "tang") { P(gEmblemS, C.emblem2, 0.03, 0.44, 0.268, -0.06); P(gBoss, C.gold, 0.03, 0.44, 0.285); }
-          else { P(gEmblemS, C.emblem2, 0.03, 0.44, 0.268, -0.06); P(gBoss, C.gold, 0.03, 0.44, 0.285); }
-          // ★ v1.2: 방패 모서리 금장 못 4개 + 번쩍이는 검날
-          for (const ox of [-0.095, 0.095]) for (const oy of [-0.2, 0.2]) P(gBoss, C.gold, 0.03 + ox, 0.43 + oy, 0.252, -0.06);
-          P(gSword, 0x55524a, 0.215, 0.57, 0.16, 0.55);
-          P(gHilt, C.leather, 0.205, 0.43, 0.11, 0.55);
-          if (pose === 1) {
-            // ★ v1.5 겹방패 방벽: 전열 웅크린 수비 자세 — 얼굴 높이로 치켜든 큰 방패판(위로 겹침)
-            P(gShieldRim, C.steelD, 0.12, 0.56, 0.335, -0.16);
-            P(gShield, C.woodL, 0.12, 0.56, 0.352, -0.16);
-            P(gBand, C.body, 0.12, 0.74, 0.375, -0.16);
-            P(gEmblem, C.gold, 0.12, 0.57, 0.385, -0.16);
-            P(gBoss, C.gold, 0.12, 0.57, 0.40);
-            P(gEmblemS, C.gold, -0.14, 0.50, 0.33, -0.16, 0.22);
-          }
+          // ★ v1.6 7세기 상단 아치형 장방패 — 옻칠 테두리 + 철 보강 띠·중앙 철징 + 세력 문장
+          const wall = pose === 1;
+          const cy = wall ? 0.545 : 0.405, cz = wall ? 0.345 : 0.236, tilt = wall ? 0.13 : -0.05;
+          const ct = Math.cos(tilt), st = Math.sin(tilt);
+          const SP = (geo, c, lx, ly, lz, rx, rz) => {
+            const yy = ly * ct - lz * st, zz = ly * st + lz * ct;
+            P(geo, c, lx, cy + yy, cz + zz, (rx || 0) + tilt, rz || 0);
+          };
+          SP(gShBack, C.lacquer, 0, -0.02, -0.020);
+          SP(gShArchBack, C.lacquer, 0, 0.325, -0.020);
+          SP(gShMain, C.lam, 0, 0.0, 0);
+          SP(gShArch, C.lam, 0, 0.310, 0);
+          SP(gShEdge, C.lacquer, 0.150, 0.0, 0.004);
+          SP(gShEdge, C.lacquer, -0.150, 0.0, 0.004);
+          SP(gShSpline, C.steelD, 0, 0.02, 0.022);
+          SP(gShBand, C.steel, 0, 0.185, 0.022);
+          SP(gShBand, C.steel, 0, -0.185, 0.022);
+          SP(gShBoss, C.steel, 0, 0.055, 0.030, Math.PI / 2);
+          SP(gDiscS, C.gold, 0, 0.055, 0.046, Math.PI / 2);
+          SP(gEmblem, C.gold, 0, -0.095, 0.030);
+          SP(gBoss, C.gold, 0.122, 0.28, 0.024); SP(gBoss, C.gold, -0.122, 0.28, 0.024);
+          SP(gBoss, C.gold, 0.122, -0.28, 0.024); SP(gBoss, C.gold, -0.122, -0.28, 0.024);
+          P(gSword, 0x55524a, 0.235, 0.57, 0.16, 0.55);
+          P(gHilt, C.leather, 0.225, 0.43, 0.11, 0.55);
         } else if (typeKey === "archer") {
-          // ★ v1.5 산개 사수진: 전열(pose 1)은 활을 정면으로 겨누고 시위를 뒤로 당긴 자세
           const ay = pose === 1 ? 0.535 : 0.47, az = pose === 1 ? 0.25 : 0.13;
           P(gBow, C.wood, -0.185, ay, az);
           P(gString, C.cloth, -0.185 + (pose === 1 ? 0.095 : 0.02), ay + 0.02, az - (pose === 1 ? 0.125 : 0));
@@ -6909,6 +7074,71 @@
       if (v.z > 1) return null;
       return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H };
     }
+    // ★ v1.6 3D 부대 이름표 겹침 정리 — 화면상 겹치는 이름표를 최소 수직 이동(필요 시 좌우)으로 부드럽게 분리.
+    //   앵커(부대 머리 위 지점)는 그대로, marginLeft/marginTop 오프셋만 프레임 보간으로 서서히 적용한다.
+    let lastSquadLabelInfo = { count: 0, overlaps: 0, moved: 0, rects: [] };
+    function resolveSquadLabelOverlaps(jobs) {
+      const n = jobs.length;
+      if (!n) { lastSquadLabelInfo = { count: 0, overlaps: 0, moved: 0, rects: [] }; return; }
+      const PAD = 3, MAX_DY = 64, MAX_DX = 96;
+      const items = [];
+      for (const j of jobs) {
+        const sq = j.sq;
+        const w = j.el.offsetWidth || 62, h = j.el.offsetHeight || 30;
+        if (!sq._lblOff) sq._lblOff = { dx: 0, dy: 0, tx: 0, ty: 0 };
+        items.push({ sq, el: j.el, ax: j.x, ay: j.y, w, h, baseL: j.x - w / 2, baseT: j.y - h, baseR: j.x + w / 2, baseB: j.y, dx: 0, dy: 0 });
+      }
+      const order = items.slice().sort((a, b) => (a.ay - b.ay) || (a.ax - b.ax));
+      const placed = [];
+      for (const it of order) {
+        let dx = 0, dy = 0;
+        for (let iter = 0; iter < 10; iter++) {
+          let hit = null;
+          for (const p of placed) {
+            if (it.baseL + dx < p.baseR + p.dx + PAD && it.baseR + dx > p.baseL + p.dx - PAD &&
+                it.baseT + dy < p.baseB + p.dy + PAD && it.baseB + dy > p.baseT + p.dy - PAD) { hit = p; break; }
+          }
+          if (!hit) break;
+          const below = (hit.baseB + hit.dy + PAD) - it.baseT;
+          const above = (hit.baseT + hit.dy - PAD) - it.baseB;
+          const right = (hit.baseR + hit.dx + PAD) - it.baseL;
+          const left = (hit.baseL + hit.dx - PAD) - it.baseR;
+          const cands = [];
+          if (Math.abs(below) <= MAX_DY) cands.push({ dx: dx, dy: below });
+          if (Math.abs(above) <= MAX_DY) cands.push({ dx: dx, dy: above });
+          if (Math.abs(right) <= MAX_DX) cands.push({ dx: right, dy: dy });
+          if (Math.abs(left) <= MAX_DX) cands.push({ dx: left, dy: dy });
+          if (!cands.length) break;
+          cands.sort((a, b) => (Math.abs(a.dx) + Math.abs(a.dy) * 1.4) - (Math.abs(b.dx) + Math.abs(b.dy) * 1.4));
+          dx = cands[0].dx; dy = cands[0].dy;
+        }
+        it.dx = dx; it.dy = dy; placed.push(it);
+      }
+      const K = 0.28; let moved = 0;
+      for (const it of placed) {
+        const st = it.sq._lblOff;
+        st.tx = it.dx; st.ty = it.dy;
+        st.dx += (st.tx - st.dx) * K; st.dy += (st.ty - st.dy) * K;
+        if (Math.abs(st.tx - st.dx) < 0.08) st.dx = st.tx;
+        if (Math.abs(st.ty - st.dy) < 0.08) st.dy = st.ty;
+        if (Math.abs(st.dx) > 0.15 || Math.abs(st.dy) > 0.15) {
+          moved++;
+          it.el.style.marginLeft = st.dx.toFixed(1) + "px";
+          it.el.style.marginTop = st.dy.toFixed(1) + "px";
+        } else if (it.el.style.marginLeft) { it.el.style.marginLeft = ""; it.el.style.marginTop = ""; }
+      }
+      const doms = placed.map(it => it.el.getBoundingClientRect());
+      let overlapsNow = 0;
+      for (let a = 0; a < doms.length; a++) for (let b = a + 1; b < doms.length; b++) {
+        const A = doms[a], B = doms[b];
+        if (A.left < B.right - 0.5 && A.right > B.left + 0.5 && A.top < B.bottom - 0.5 && A.bottom > B.top + 0.5) overlapsNow++;
+      }
+      lastSquadLabelInfo = {
+        count: n, overlaps: overlapsNow, moved,
+        targets: placed.filter(it => Math.abs(it.dx) > 0.1 || Math.abs(it.dy) > 0.1).length,
+        rects: placed.map(it => ({ id: it.sq.id, ax: Math.round(it.ax * 10) / 10, ay: Math.round(it.ay * 10) / 10, w: it.w, h: it.h, tx: Math.round(it.dx * 10) / 10, ty: Math.round(it.dy * 10) / 10, dx: Math.round(it.sq._lblOff.dx * 10) / 10, dy: Math.round(it.sq._lblOff.dy * 10) / 10 }))
+      };
+    }
     function drawMinimap(){
       const MX = 106 / (BFX * 2), MZ = 70 / (BFZ * 2);
       mmCtx.fillStyle="#243a21"; mmCtx.fillRect(0,0,106,70);
@@ -7483,6 +7713,7 @@
       // 3D 모델 위치·보행 애니메이션 & 라벨·접촉 그림자 동기화
       let selCenter = null;
       let lockSq = null;
+      const lblJobs = [];   // ★ v1.6 이름표 겹침 해소용 수집
       for (const id of selectedIds) { const q = squads.find(x => x.id === id); if (!q || q.dead) continue; const t = q.targetEnemyId ? squads.find(x => x.id === q.targetEnemyId && !x.dead) : null; if (t) { lockSq = t; break; } }
       for (const sq of squads) {
         if (sq.dead) {
@@ -7568,6 +7799,7 @@
         const sp = toScreen(sq.x, y + 2.35, sq.z);
         if (sp) {
           sq.lblEl.style.display = "block"; sq.lblEl.style.left = sp.x + "px"; sq.lblEl.style.top = sp.y + "px";
+          lblJobs.push({ sq, el: sq.lblEl, x: sp.x, y: sp.y });
           const morShown = sq.type !== "ram" && sq.type !== "catapult";
           const morTier = (morShown && !sq.routing) ? moraleColorTier(sq.morale) : "steady";
           sq.lblEl.className = "sq-lbl" + (sq.team === "enemy" ? " enemy" : "") + (sq.onWall ? " wall" : "") + (lockSq && lockSq.id === sq.id ? " targeted" : "") + (sq.routing ? " routing" : "") + ((morShown && morTier !== "steady") ? " mor-" + morTier : "");
@@ -7589,6 +7821,7 @@
           sq.lblEl.innerHTML = `${UNIT_TYPES[sq.type].ico}${UNIT_TYPES[sq.type].name}${cnt}${sq.onWall ? "🧱" : ""}${act}<div class="hpbar"><i style="width:${Math.max(0, sq.hp / sq.maxHp * 100)}%"></i></div>${morHtml}${cue}`;
         } else sq.lblEl.style.display = "none";
       }
+      resolveSquadLabelOverlaps(lblJobs);   // ★ v1.6 이름표 겹침 최소 이동 분리
       // ★ v1.4 패주병 집결 링: 패주 부대 발밑 점선 링(아군 파랑 · 적군 빨강), 집결 진행에 따라 링이 좁혀진다
       {
         let rk = 0;
@@ -9350,6 +9583,32 @@
             atmo: !!(atmo && atmo.visible), atmoSize: atmo ? atmo.material.size : null, atmoOpacity: atmo ? atmo.material.opacity : null, atmoN: atmo ? atmo.geometry.attributes.position.count : 0,
             worldChildren: worldGroup.children.length, fxChildren: fxGroup.children.length, fogType: scene.fog && scene.fog.isFogExp2 ? "FogExp2" : "Fog"
           };
+        },
+        // ★ v1.6 검증 훅: 동양 찰갑·투구·개마무사 지오메트리/팔레트 · 겹능선 산맥 · 이름표 겹침
+        armorInfo() {
+          const out = {};
+          for (const sq of squads) {
+            if (sq.dead) continue;
+            const m = sq.soldiers || [];
+            const offIdx = m.findIndex(x => x.scale.y > 1.06);
+            const geo = m[0] && m[0].userData.body ? m[0].userData.body.geometry : null;
+            const ogeo = offIdx >= 0 && m[offIdx].userData.body ? m[offIdx].userData.body.geometry : null;
+            const meta = Object.keys(SMERGE).filter(k => k.indexOf(sq.type + "|") === 0).map(k => ({ key: k, verts: SMERGE[k].attributes.position.count }));
+            out[sq.id] = { team: sq.team, type: sq.type, faction: sq.faction, men: m.length,
+              verts: geo ? geo.attributes.position.count : 0, tris: geo ? Math.round(geo.attributes.position.count / 3) : 0,
+              officerVerts: ogeo ? ogeo.attributes.position.count : null, keys: meta.length };
+          }
+          const pal = {};
+          for (const k of ["goguryeo", "baekje", "silla", "tang"]) {
+            const a = FACTION_ARMOR[k]; pal[k] = {};
+            Object.keys(a).forEach(kk => { pal[k][kk] = "#" + ("000000" + a[kk].toString(16)).slice(-6); });
+          }
+          return { squads: out, palette: pal, smat: SMAT_SOLDIER ? { rough: SMAT_SOLDIER.roughness, metal: SMAT_SOLDIER.metalness } : null };
+        },
+        ridgeInfo() { return inkRidgeInfo ? JSON.parse(JSON.stringify(inkRidgeInfo)) : null; },
+        labelOverlapInfo() { return JSON.parse(JSON.stringify(lastSquadLabelInfo)); },
+        labelDomRects() {
+          return squads.filter(sq => !sq.dead && sq.lblEl && sq.lblEl.style.display !== "none").map(sq => { const b = sq.lblEl.getBoundingClientRect(); return { id: sq.id, team: sq.team, type: sq.type, x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) }; });
         },
         debugKey(key) { document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); return true; }
       };
