@@ -5307,7 +5307,7 @@
     function clearGroup(g) { while (g.children.length) g.remove(g.children[0]); }
 
     // ★ v1.6 원경 겹능선 수묵 산수화풍 산맥 — 초타원(superellipse) 고리 위에 절차적 능선 높이 곡선을 세운 리본 메쉬 5겹.
-    //   가까운 능선은 짙은 묵빛, 멀수록 잿빛·안개색으로 옅어지며 밑동은 안개 그라데이션(정점색)으로 녹아든다. FogExp2와 함께 이중 안개.
+    //   가까운 능선은 짙은 묵빛, 멀수록 잿빛·안개색으로 옅어지며 밑동은 안개 그라데이션(정점색)으로 녹아든다. FogExp2와 이중 안개.
     let inkRidgeInfo = null;
     function inkRidgeNoise(t, seed, k) {
       const kk = k || 1;
@@ -5319,15 +5319,13 @@
     }
     function buildInkRidges(worldGroup) {
       // 원근 카메라(위에서 내려다보는 구도)에서 5겹이 화면 위쪽으로 차례로 겹치도록 높이를 원거리일수록 낮춘다.
-      // 능선 밑동은 바깥쪽으로 foot만큼 물러나 있어(사면) 안쪽에서 보면 산비탈이 완만히 솟는 형태가 된다.
       const layers = [
-        { ex: 10.5, ez: 9.0, foot: 12, base: 4.5, amp: 15.0, seed: 1.3, top: 0x070a08, mid: 0x0e1310, low: 0x161a14, bot: 0x1e2018, seg: 260, k: 1 },
-        { ex: 22.0, ez: 19.0, foot: 14, base: 5.5, amp: 13.5, seed: 4.1, top: 0x0c110f, mid: 0x161b16, low: 0x20241c, bot: 0x2b2c23, seg: 230, k: 1 },
-        { ex: 44.0, ez: 36.0, foot: 16, base: 4.5, amp: 10.0, seed: 7.7, top: 0x1a2220, mid: 0x262e29, low: 0x32382f, bot: 0x45453c, seg: 200, k: 1 },
-        { ex: 78.0, ez: 60.0, foot: 18, base: 2.5, amp: 7.0, seed: 11.9, top: 0x323c3a, mid: 0x434b45, low: 0x51564c, bot: 0x656358, seg: 170, k: 1 },
-        { ex: 126.0, ez: 96.0, foot: 20, base: -1.5, amp: 4.0, seed: 16.3, top: 0x56625f, mid: 0x69726b, low: 0x767a70, bot: 0x868374, seg: 150, k: 1 }
+        { ex: 10.5, ez: 9.0, base: 6.0, amp: 16.0, seed: 1.3, top: 0x070a08, mid: 0x0e1310, low: 0x161a14, bot: 0x25271e, seg: 260, k: 1 },
+        { ex: 22.0, ez: 19.0, base: 6.0, amp: 14.0, seed: 4.1, top: 0x0c110f, mid: 0x161b16, low: 0x21251d, bot: 0x36372d, seg: 230, k: 1 },
+        { ex: 44.0, ez: 36.0, base: 5.0, amp: 12.0, seed: 7.7, top: 0x1a2220, mid: 0x262e29, low: 0x32382f, bot: 0x515046, seg: 200, k: 1 },
+        { ex: 78.0, ez: 60.0, base: 3.0, amp: 8.0, seed: 11.9, top: 0x323c3a, mid: 0x434b45, low: 0x51564c, bot: 0x706e60, seg: 170, k: 1 },
+        { ex: 126.0, ez: 96.0, base: 0.5, amp: 4.0, seed: 16.3, top: 0x56625f, mid: 0x69726b, low: 0x767a70, bot: 0x918d7c, seg: 150, k: 1 }
       ];
-      const ROWS = [1.0, 0.60, 0.30, 0.10, 0.0];
       inkRidgeInfo = { layers: [], skirt: true };
       for (const L of layers) {
         const a = BFX + L.ex, b = BFZ + L.ez, N = L.seg;
@@ -5338,17 +5336,17 @@
         for (let i = 0; i <= N; i++) {
           const t = i / N * Math.PI * 2;
           const cs = Math.cos(t), sn = Math.sin(t);
-          const ux = Math.sign(cs) * Math.sqrt(Math.abs(cs)), uz = Math.sign(sn) * Math.sqrt(Math.abs(sn));
+          const px = a * Math.sign(cs) * Math.sqrt(Math.abs(cs));
+          const pz = b * Math.sign(sn) * Math.sqrt(Math.abs(sn));
           const hv = inkRidgeNoise(t, L.seed, L.k);
           const h = L.base + L.amp * (0.22 + 0.78 * hv);
           hmin = Math.min(hmin, h); hmax = Math.max(hmax, h);
           const shade = 1 + (inkRidgeNoise(t + 0.7, L.seed + 2.1, L.k) - 0.5) * 0.18;
-          const ys = [-4.0, h * 0.30, h * 0.58, h * 0.84, h];
+          const ys = [-5.0, h * 0.28, h * 0.58, h * 0.85, h];
           const colRow = [cB, cL, cM, cT, cT];
           for (let r = 0; r < 5; r++) {
-            const off = L.foot * (1 - ROWS[r]);
             const o = (i * 5 + r) * 3;
-            pos[o] = (a + off) * ux; pos[o + 1] = ys[r]; pos[o + 2] = (b + off) * uz;
+            pos[o] = px; pos[o + 1] = ys[r]; pos[o + 2] = pz;
             const cc = colRow[r], v = r >= 3 ? shade : 1;
             col[o] = cc.r * v; col[o + 1] = cc.g * v; col[o + 2] = cc.b * v;
           }
@@ -5365,7 +5363,7 @@
         const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: true, side: THREE.DoubleSide }));
         mesh.name = "inkRidge"; mesh.frustumCulled = false;
         worldGroup.add(mesh);
-        inkRidgeInfo.layers.push({ ex: L.ex, ez: L.ez, foot: L.foot, a: Math.round(a * 10) / 10, b: Math.round(b * 10) / 10, seg: N, hmin: Math.round(hmin * 10) / 10, hmax: Math.round(hmax * 10) / 10, top: "#" + ("000000" + L.top.toString(16)).slice(-6), bot: "#" + ("000000" + L.bot.toString(16)).slice(-6) });
+        inkRidgeInfo.layers.push({ ex: L.ex, ez: L.ez, a: Math.round(a * 10) / 10, b: Math.round(b * 10) / 10, seg: N, hmin: Math.round(hmin * 10) / 10, hmax: Math.round(hmax * 10) / 10, top: "#" + ("000000" + L.top.toString(16)).slice(-6), bot: "#" + ("000000" + L.bot.toString(16)).slice(-6) });
       }
       // 대지 스커트 — 전장 밖 절단면/하늘 배경이 드러나지 않게 먼지빛 대지로 덮는다
       const skirt = new THREE.Mesh(new THREE.CircleGeometry(330, 40), new THREE.MeshBasicMaterial({ color: 0x1c1a12, fog: true }));
