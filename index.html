@@ -2644,6 +2644,8 @@
         const legacy = {};
         for (const id of ["goguryeo", "baekje", "silla", "tang", "wa"]) legacy[id] = Object.assign({}, BASE_FACTIONS[id], { id });
         s.factions = legacy;
+        s.playerFaction = s.playerFaction || s.faction;
+        if (!s.warlordRivals) s.warlordRivals = ["goguryeo", "baekje", "silla", "tang"].filter(f => f !== s.faction);
       }
       if (!s.factions) s.factions = null;
       s.warlordCfg = s.warlordCfg || null;
@@ -2689,7 +2691,7 @@
       if (lgd) {
         lgd.classList.toggle("hidden", !isWarlord());
         if (isWarlord()) {
-          const order = ["player"].concat(camp.warlordRivals || [], ["wa"]);
+          const order = [camp.faction].concat((camp.warlordRivals || []).filter(f => f !== camp.faction), ["wa"]);
           const fl = order.filter(f => FACTIONS[f]);
           lgd.innerHTML = fl.map(f => `<span style="display:inline-flex;align-items:center"><span class="dot" style="background:${FACTIONS[f].dot}"></span>${escHtml(FACTIONS[f].name)}${f === "wa" ? "(원군)" : ""}</span>`).join("");
         }
@@ -10536,6 +10538,7 @@
         startWarlordCfg(cfg) { newCampaign("player", null, null, null, "warlord", cfg || {}); openMapView(); return this.warlordInfo(); },
         setWarlordCfg(patch) { Object.assign(warlordCfg, patch || {}); const n = document.getElementById("wlName"), m = document.getElementById("wlMark"); if (n) n.value = warlordCfg.name; if (m) m.value = warlordCfg.mark; renderWarlordStep(); return Object.assign({}, warlordCfg); },
         warlordCfg() { return Object.assign({}, warlordCfg); },
+        normalizeTest(obj) { const c = normalizeCamp(JSON.parse(JSON.stringify(obj || {}))); return { mode: c.mode, year: c.year, yearBase: c.yearBase, yearLabel: yearLabel(c.year, c), playerFaction: c.playerFaction, factions: Object.keys(c.factions || {}), warlordRivals: c.warlordRivals, inRegistry: Object.keys(c.factions || {}).filter(f => !!FACTIONS[f]), cities: c.cities.length, faction: c.faction }; },
         clickWarlordNext() { const b = document.getElementById("warlordNextBtn"); if (b) b.click(); return { view: menuView, chosenMode }; },
         clickWarlordBack() { const b = document.getElementById("warlordBackBtn"); if (b) b.click(); return { view: menuView }; },
         clickWarlordRnd() { const b = document.getElementById("wlNameRnd"); if (b) b.click(); return { name: warlordCfg.name, input: document.getElementById("wlName").value }; },
