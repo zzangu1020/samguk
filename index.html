@@ -1415,8 +1415,8 @@
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.near = 5; sun.shadow.camera.far = 230;
-    sun.shadow.camera.left = -56; sun.shadow.camera.right = 56;
-    sun.shadow.camera.top = 44; sun.shadow.camera.bottom = -44;
+    sun.shadow.camera.left = -82; sun.shadow.camera.right = 82;   // ★ v1.7.1 확장 대지·구릉까지 그림자 수신
+    sun.shadow.camera.top = 62; sun.shadow.camera.bottom = -62;
     sun.shadow.bias = -0.0008;
     scene.add(sun);
     // ★ v1.2: 따뜻한 태양 림라이트 + 차가운 하늘 필 라이트 — 모델 실루엣과 금속 광택을 살린다
