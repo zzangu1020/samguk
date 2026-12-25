@@ -5904,7 +5904,7 @@
           const z0 = sgn * (BFZ - 0.6), z1 = sgn * zEnd, base = vi;
           for (let r = 0; r <= RG; r++) {
             const z = z0 + (z1 - z0) * (r / RG), cx = BS * riverCenter(z / BS);
-            for (const sx of [-1, 1]) { const x = cx + sx * halfW; wPos.push(x, -0.352, z); wUv.push(x / (64 * BS) + 0.5, -z / (42 * BS) + 0.5); vi++; }
+            for (const sx of [-1, 1]) { const x = cx + sx * halfW; wPos.push(x, -0.352, z); wUv.push(x / 64 + 0.5 * BS, -z / 42 + 0.5 * BS); vi++; }
             if (r < RG) { const q0 = base + r * 2; wIdx.push(q0, q0 + 1, q0 + 2, q0 + 1, q0 + 3, q0 + 2); }
           }
         }
@@ -6011,7 +6011,9 @@
           const wMap = makeTex("water", 128, (g, S) => drawWaterTex(g, S, false), true, 4, 3);
           const wBump = makeTex("waterBump", 128, (g, S) => drawWaterTex(g, S, true), false, 4, 3);
           const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.32, color: T.id === "marsh" ? 0x3a3c30 : 0xffffff, transparent: true, opacity: T.id === "marsh" ? 0.78 : 0.86, roughness: 0.24, metalness: 0.22 });
-          const water = new THREE.Mesh(new THREE.PlaneGeometry(64, 42), wMat);
+          const wgeo = new THREE.PlaneGeometry(64 * BS, 42 * BS);   // ★ v1.7.1 확장 전장 크기(±BFX·±BFZ) — 강물이 전장 끝까지 이어짐
+          { const uva = wgeo.attributes.uv; for (let i = 0; i < uva.count; i++) uva.setXY(i, uva.getX(i) * BS, uva.getY(i) * BS); uva.needsUpdate = true; }
+          const water = new THREE.Mesh(wgeo, wMat);
           water.rotation.x = -Math.PI / 2; water.position.y = (T.waterY === undefined ? -0.35 : T.waterY); water.receiveShadow = true; worldGroup.add(water);
           waterMats.push({ map: wMap, bump: wBump });
         }
