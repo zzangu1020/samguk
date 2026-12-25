@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.8 (군웅할거 도시국가 — 내 국호·깃발·시작 성·랜덤 군웅 5~7세력 + 동적 외교 + 스카이돔)" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.9 (역사 전투 6종 전용 전장 지형·시간대 톤 — 살수·백강·황산벌·매소성·안시성·대야성 + 이동 먼지·도하 물보라 입자)" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.8 (군웅할거 도시국가 — 내 국호·깃발·시작 성 + 랜덤 군웅 5~7 + 동적 외교 + 스카이돔)</title>
+  <title>삼국결전 3D · v1.9 (역사 전투 6종 전용 전장 지형 — 살수·백강·황산벌·매소성·안시성·대야성 + 시간대 톤·입자)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -1174,7 +1174,7 @@
         <div class="title-brand">
           <div class="intro-seal">三國<br/>決戰</div>
           <div>
-            <h1>삼국결전 3D <span class="ver">v1.8</span></h1>
+            <h1>삼국결전 3D <span class="ver">v1.9</span></h1>
           </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -1186,7 +1186,7 @@
         <!-- 0단계: 타이틀 (배경 일러스트 + 타이틀 + 게임 시작 버튼 하나만) -->
         <div class="menu-view menu-title v17" id="menuTitle">
           <div class="t17-block">
-            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.8</span></div>
+            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.9</span></div>
             <h1 class="t17-h1">삼국결전</h1>
             <div class="t17-sub">한 성의 깃발이 천하를 가른다 — 7세기 삼국쟁패 3D 전략</div>
           </div>
@@ -1493,81 +1493,173 @@
     // ================= ★ v1.8 스카이돔 — 그라데이션 하늘 + 은은한 구름 결 + 해/달 빛무리 =================
     //  위/멀리 볼 때 밋밋한 단색 배경 대신 황혼/새벽 사극 톤의 깊은 하늘이 수묵 산맥 너머에 깔린다.
     //  MeshBasicMaterial(BackSide, fog:false, depthWrite:false) — 원경 안개·수묵 능선 뒤에 항상 배경으로.
-    let skyDome = null, skyDomeInfo = null;
-    function makeSkyDomeTex() {
+    let skyDome = null, skyDomeInfo = null, skyToneKey = "default", skyToneCache = {};
+    // ★ v1.9 스카이돔·시간대 톤 — 기본(황혼) + 역사 전투 6종 전용 하늘/안개/조명
+    //   salsu: 짙은 물안개 아침 / baekgang: 불타는 붉은 노을 / hwangsan: 황금빛 석양 / maeso: 가을빛 오후 / ansi: 차가운 요동 흐린 새벽 / daeya: 남방 녹음 오후
+    const SKY_TONES = {
+      default: {
+        label: "기본 황혼",
+        stops: [[0, "#0a101c"], [0.16, "#131f33"], [0.32, "#283549"], [0.44, "#54505a"], [0.505, "#8c7658"], [0.545, "#a08662"], [0.60, "#5a4e40"], [0.72, "#2c2a24"], [1, "#1c1a16"]],
+        stars: 90, starAlpha: 0.34, clouds: 46, cloudLight: [214, 190, 152], cloudDark: [20, 26, 40], cloudA: [0.05, 0.18], haze: [196, 150, 96, 0.24],
+        sun: { u: 0.63, v: 0.472, r: 30, glowR: 150, core: [255, 244, 214, 0.98], rim: [255, 220, 150, 0.85], g1: [255, 214, 140, 0.78], g2: [255, 190, 110, 0.46], g3: [240, 150, 84, 0.18], ray: 0.20, visible: true },
+        moon: { u: 0.24, v: 0.21, alpha: 0.88, glow: 0.34 }, mists: [],
+        fog: 0x8b8676, fogDensity: 0.0056, hemi: [0x9aa6b0, 0x3a382a, 0.48], sunLight: [0xffb675, 1.55, 38, 21, 22], rim: [0x9db0c4, 0.30], cool: [0x7f93a8, 0.20], exposure: 0.98
+      },
+      salsu: {
+        label: "살수 — 짙은 물안개 아침",
+        stops: [[0, "#0b141f"], [0.18, "#152233"], [0.34, "#26384a"], [0.45, "#46596a"], [0.505, "#7f9199"], [0.545, "#a9b6b6"], [0.60, "#6a7578"], [0.72, "#333a3c"], [1, "#1e2224"]],
+        stars: 26, starAlpha: 0.22, clouds: 64, cloudLight: [176, 196, 206], cloudDark: [26, 38, 52], cloudA: [0.06, 0.22], haze: [178, 198, 206, 0.26],
+        sun: { u: 0.42, v: 0.468, r: 22, glowR: 150, core: [246, 248, 242, 0.85], rim: [220, 232, 234, 0.6], g1: [206, 224, 230, 0.5], g2: [170, 196, 208, 0.30], g3: [120, 150, 168, 0.14], ray: 0.12, visible: true },
+        moon: { u: 0.26, v: 0.24, alpha: 0.2, glow: 0.12 }, mists: [{ v: 0.495, h: 0.03, c: [214, 226, 230], a: 0.55 }, { v: 0.462, h: 0.022, c: [196, 212, 220], a: 0.4 }, { v: 0.53, h: 0.03, c: [186, 200, 206], a: 0.32 }],
+        fog: 0x8f9ea5, fogDensity: 0.0105, hemi: [0xb2c0c8, 0x3a4042, 0.62], sunLight: [0xdbe4e8, 0.95, -28, 16, 24], rim: [0x9fb8c8, 0.32], cool: [0x8fa6b4, 0.28], exposure: 0.93
+      },
+      baekgang: {
+        label: "백강 — 불타는 붉은 노을",
+        stops: [[0, "#170c14"], [0.18, "#32141d"], [0.34, "#6a241f"], [0.44, "#a63c24"], [0.505, "#d9682e"], [0.545, "#f2a04a"], [0.60, "#8a3c20"], [0.72, "#3a1d16"], [1, "#1c100d"]],
+        stars: 16, starAlpha: 0.18, clouds: 58, cloudLight: [236, 128, 64], cloudDark: [30, 14, 16], cloudA: [0.07, 0.24], haze: [250, 150, 74, 0.36],
+        sun: { u: 0.56, v: 0.485, r: 42, glowR: 190, core: [255, 226, 150, 0.98], rim: [255, 170, 84, 0.88], g1: [255, 150, 70, 0.78], g2: [236, 98, 44, 0.5], g3: [180, 60, 30, 0.2], ray: 0.24, visible: true },
+        moon: { u: 0.22, v: 0.22, alpha: 0, glow: 0 }, mists: [{ v: 0.45, h: 0.05, c: [34, 18, 16], a: 0.5 }, { v: 0.49, h: 0.03, c: [60, 28, 22], a: 0.4 }],
+        fog: 0x7a4534, fogDensity: 0.0074, hemi: [0xd0a084, 0x3a221a, 0.52], sunLight: [0xff8a48, 1.55, 30, 15, 20], rim: [0xd88a64, 0.36], cool: [0x8a6268, 0.22], exposure: 1.02
+      },
+      hwangsan: {
+        label: "황산벌 — 황금빛 석양",
+        stops: [[0, "#131d2a"], [0.18, "#222c40"], [0.34, "#4a4450"], [0.44, "#7d5f4e"], [0.505, "#b98452"], [0.545, "#e8b468"], [0.60, "#8a5e38"], [0.72, "#3e2c1e"], [1, "#1f1812"]],
+        stars: 30, starAlpha: 0.24, clouds: 50, cloudLight: [238, 186, 110], cloudDark: [28, 24, 36], cloudA: [0.06, 0.2], haze: [240, 180, 96, 0.34],
+        sun: { u: 0.68, v: 0.462, r: 36, glowR: 180, core: [255, 240, 196, 0.98], rim: [255, 206, 120, 0.88], g1: [255, 196, 104, 0.82], g2: [240, 154, 72, 0.5], g3: [200, 110, 50, 0.2], ray: 0.24, visible: true },
+        moon: { u: 0.2, v: 0.2, alpha: 0.42, glow: 0.16 }, mists: [{ v: 0.49, h: 0.028, c: [240, 186, 112], a: 0.34 }],
+        fog: 0xb08654, fogDensity: 0.0066, hemi: [0xd8c098, 0x4a3824, 0.55], sunLight: [0xffc070, 1.78, 40, 17, 18], rim: [0xd8b890, 0.32], cool: [0x8a88a0, 0.18], exposure: 1.0
+      },
+      maeso: {
+        label: "매소성 — 가을빛 오후",
+        stops: [[0, "#152334"], [0.18, "#283c52"], [0.34, "#4c6274"], [0.44, "#868b78"], [0.505, "#c2ae7a"], [0.545, "#e2c482"], [0.60, "#7c6a44"], [0.72, "#3c3424"], [1, "#1e1a14"]],
+        stars: 20, starAlpha: 0.2, clouds: 44, cloudLight: [232, 210, 160], cloudDark: [32, 38, 52], cloudA: [0.05, 0.18], haze: [228, 198, 128, 0.26],
+        sun: { u: 0.54, v: 0.452, r: 30, glowR: 160, core: [255, 246, 212, 0.98], rim: [255, 224, 150, 0.85], g1: [255, 214, 140, 0.74], g2: [236, 178, 96, 0.42], g3: [190, 140, 70, 0.18], ray: 0.2, visible: true },
+        moon: { u: 0.24, v: 0.22, alpha: 0.22, glow: 0.1 }, mists: [],
+        fog: 0xa4946c, fogDensity: 0.0052, hemi: [0xbac4c8, 0x50462c, 0.56], sunLight: [0xffd08a, 1.66, 34, 26, 16], rim: [0xa8b8c8, 0.28], cool: [0x8898a8, 0.20], exposure: 0.99
+      },
+      ansi: {
+        label: "안시성 — 차가운 요동 흐린 새벽",
+        stops: [[0, "#0a0f15"], [0.18, "#151d26"], [0.34, "#283440"], [0.44, "#43505a"], [0.505, "#6e7b82"], [0.545, "#8d989c"], [0.60, "#4e585c"], [0.72, "#2a3032"], [1, "#191d1f"]],
+        stars: 34, starAlpha: 0.2, clouds: 70, cloudLight: [150, 168, 180], cloudDark: [18, 24, 32], cloudA: [0.07, 0.25], haze: [150, 168, 178, 0.22],
+        sun: { u: 0.5, v: 0.462, r: 18, glowR: 120, core: [228, 236, 240, 0.6], rim: [200, 214, 222, 0.4], g1: [182, 200, 212, 0.34], g2: [140, 160, 176, 0.2], g3: [100, 120, 136, 0.1], ray: 0.08, visible: true },
+        moon: { u: 0.28, v: 0.22, alpha: 0.3, glow: 0.14 }, mists: [{ v: 0.495, h: 0.045, c: [206, 216, 222], a: 0.5 }, { v: 0.455, h: 0.03, c: [190, 204, 212], a: 0.4 }],
+        fog: 0x7c888f, fogDensity: 0.0128, hemi: [0xa4b2ba, 0x2e3436, 0.64], sunLight: [0xc8d6de, 0.88, 22, 13, -18], rim: [0x9cb0c0, 0.36], cool: [0x8a9caa, 0.30], exposure: 0.90
+      },
+      daeya: {
+        label: "대야성 — 남방 녹음 오후",
+        stops: [[0, "#132028"], [0.18, "#22363c"], [0.34, "#3e5650"], [0.44, "#6a7a60"], [0.505, "#9fa074"], [0.545, "#c4b080"], [0.60, "#6e6a44"], [0.72, "#34321f"], [1, "#1b1a12"]],
+        stars: 18, starAlpha: 0.18, clouds: 56, cloudLight: [206, 196, 150], cloudDark: [22, 32, 30], cloudA: [0.06, 0.2], haze: [206, 188, 130, 0.28],
+        sun: { u: 0.65, v: 0.468, r: 26, glowR: 150, core: [255, 244, 210, 0.9], rim: [244, 214, 140, 0.78], g1: [236, 200, 120, 0.62], g2: [200, 164, 90, 0.36], g3: [150, 124, 70, 0.16], ray: 0.16, visible: true },
+        moon: { u: 0.24, v: 0.21, alpha: 0, glow: 0 }, mists: [{ v: 0.49, h: 0.03, c: [190, 196, 150], a: 0.26 }],
+        fog: 0x8b8d70, fogDensity: 0.0072, hemi: [0xb4bc9c, 0x3a3a22, 0.56], sunLight: [0xffd28a, 1.5, 36, 22, 14], rim: [0xa8b8a0, 0.28], cool: [0x8198a0, 0.22], exposure: 0.97
+      }
+    };
+    function makeSkyDomeTex(key) {
+      const T0 = SKY_TONES[key] || SKY_TONES.default;
       const W = 1024, H = 512, c = document.createElement("canvas"); c.width = W; c.height = H;
       const g = c.getContext("2d");
-      // 세로 그라데이션: 천정(먹청) → 지평선(황혼 황토·안개) → 지평선 아래(먹갈)
+      // 세로 그라데이션 (톤별 9단)
       const gr = g.createLinearGradient(0, 0, 0, H);
-      gr.addColorStop(0.00, "#0a101c");
-      gr.addColorStop(0.16, "#131f33");
-      gr.addColorStop(0.32, "#283549");
-      gr.addColorStop(0.44, "#54505a");
-      gr.addColorStop(0.505, "#8c7658");
-      gr.addColorStop(0.545, "#a08662");
-      gr.addColorStop(0.60, "#5a4e40");
-      gr.addColorStop(0.72, "#2c2a24");
-      gr.addColorStop(1.00, "#1c1a16");
+      for (const st of T0.stops) gr.addColorStop(st[0], st[1]);
       g.fillStyle = gr; g.fillRect(0, 0, W, H);
       // 별 — 천정 부근 옅은 점
-      for (let i = 0; i < 90; i++) {
+      for (let i = 0; i < T0.stars; i++) {
         const x = seededRand(i * 7.1 + 3) * W, y = seededRand(i * 3.7 + 9) * H * 0.30;
-        g.fillStyle = `rgba(224,226,218,${0.10 + seededRand(i * 2.3) * 0.34})`;
+        g.fillStyle = `rgba(224,226,218,${(0.10 + seededRand(i * 2.3) * T0.starAlpha).toFixed(3)})`;
         g.fillRect(x, y, 1.6, 1.6);
       }
-      // 구름 결 — 지평선 위로 흐르는 은은한 층운 (수묵 사극 톤, 좌우로 이어지게 3중 복사)
-      for (let i = 0; i < 46; i++) {
+      // 구름 결 — 톤별 밝은/어두운 층운 (좌우로 이어지게 3중 복사)
+      const cl = T0.cloudLight, cd = T0.cloudDark;
+      for (let i = 0; i < T0.clouds; i++) {
         const band = seededRand(i * 5.3 + 11), y = H * (0.26 + band * 0.25);
         const cx = seededRand(i * 9.1 + 13) * W, w = 90 + seededRand(i * 2.9 + 17) * 300, h = 5 + seededRand(i * 3.3 + 19) * 16;
         const light = seededRand(i * 4.1 + 21) > 0.42;
-        const a = 0.05 + seededRand(i * 1.7 + 23) * 0.13;
+        const a = T0.cloudA[0] + seededRand(i * 1.7 + 23) * (T0.cloudA[1] - T0.cloudA[0]);
         for (const ox of [-W, 0, W]) {
           const rg = g.createRadialGradient(cx + ox, y, 0, cx + ox, y, w * 0.5);
-          rg.addColorStop(0, light ? `rgba(214,190,152,${a})` : `rgba(20,26,40,${a + 0.04})`);
-          rg.addColorStop(0.6, light ? `rgba(190,166,130,${a * 0.5})` : `rgba(24,30,44,${a * 0.5})`);
+          rg.addColorStop(0, light ? `rgba(${cl[0]},${cl[1]},${cl[2]},${a.toFixed(3)})` : `rgba(${cd[0]},${cd[1]},${cd[2]},${(a + 0.04).toFixed(3)})`);
+          rg.addColorStop(0.6, light ? `rgba(${Math.round(cl[0] * 0.89)},${Math.round(cl[1] * 0.87)},${Math.round(cl[2] * 0.86)},${(a * 0.5).toFixed(3)})` : `rgba(${cd[0]},${cd[1]},${cd[2]},${(a * 0.5).toFixed(3)})`);
           rg.addColorStop(1, "rgba(0,0,0,0)");
           g.save(); g.translate(cx + ox, y); g.scale(1, h / (w * 0.5)); g.translate(-(cx + ox), -y);
           g.fillStyle = rg; g.beginPath(); g.arc(cx + ox, y, w * 0.5, 0, Math.PI * 2); g.fill(); g.restore();
         }
       }
-      // 지평선 먼지 띠 (따뜻한 안개)
+      // 지평선 먼지 띠
       const hz = g.createLinearGradient(0, H * 0.44, 0, H * 0.60);
-      hz.addColorStop(0, "rgba(196,150,96,0)"); hz.addColorStop(0.42, "rgba(206,158,100,0.24)"); hz.addColorStop(0.6, "rgba(150,120,90,0.12)"); hz.addColorStop(1, "rgba(60,50,40,0)");
+      hz.addColorStop(0, `rgba(${T0.haze[0]},${T0.haze[1]},${T0.haze[2]},0)`);
+      hz.addColorStop(0.42, `rgba(${T0.haze[0]},${T0.haze[1]},${T0.haze[2]},${T0.haze[3]})`);
+      hz.addColorStop(0.6, `rgba(${Math.round(T0.haze[0] * 0.72)},${Math.round(T0.haze[1] * 0.75)},${Math.round(T0.haze[2] * 0.78)},${(T0.haze[3] * 0.5).toFixed(3)})`);
+      hz.addColorStop(1, "rgba(60,50,40,0)");
       g.fillStyle = hz; g.fillRect(0, H * 0.44, W, H * 0.16);
-      // 태양 빛무리 — 지평선 바로 위 낮게 깔린 황혼 해 (수묵 산맥 너머로 번짐)
-      const sunX = W * 0.63, sunY = H * 0.472;
-      let rg = g.createRadialGradient(sunX, sunY, 0, sunX, sunY, 150);
-      rg.addColorStop(0, "rgba(255,214,140,0.78)"); rg.addColorStop(0.14, "rgba(255,190,110,0.46)");
-      rg.addColorStop(0.42, "rgba(240,150,84,0.18)"); rg.addColorStop(1, "rgba(240,150,84,0)");
-      g.fillStyle = rg; g.fillRect(sunX - 160, sunY - 160, 320, 320);
-      rg = g.createRadialGradient(sunX, sunY, 0, sunX, sunY, 30);
-      rg.addColorStop(0, "rgba(255,244,214,0.98)"); rg.addColorStop(0.55, "rgba(255,220,150,0.85)"); rg.addColorStop(1, "rgba(255,200,120,0)");
-      g.fillStyle = rg; g.beginPath(); g.arc(sunX, sunY, 30, 0, Math.PI * 2); g.fill();
-      // 가로 번짐 광선
-      const fl = g.createLinearGradient(sunX - 220, 0, sunX + 220, 0);
-      fl.addColorStop(0, "rgba(255,190,110,0)"); fl.addColorStop(0.5, "rgba(255,196,120,0.20)"); fl.addColorStop(1, "rgba(255,190,110,0)");
-      g.fillStyle = fl; g.fillRect(sunX - 220, sunY - 4, 440, 8);
+      // 해 — 낮게 깔린 해 또는 흐린 새벽의 옅은 빛무리
+      const S = T0.sun;
+      if (S && S.visible !== false) {
+        const sunX = W * S.u, sunY = H * S.v;
+        let rg = g.createRadialGradient(sunX, sunY, 0, sunX, sunY, S.glowR);
+        rg.addColorStop(0, `rgba(${S.g1[0]},${S.g1[1]},${S.g1[2]},${S.g1[3]})`);
+        rg.addColorStop(0.14, `rgba(${S.g2[0]},${S.g2[1]},${S.g2[2]},${S.g2[3]})`);
+        rg.addColorStop(0.42, `rgba(${S.g3[0]},${S.g3[1]},${S.g3[2]},${S.g3[3]})`);
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = rg; g.fillRect(sunX - S.glowR - 10, sunY - S.glowR - 10, (S.glowR + 10) * 2, (S.glowR + 10) * 2);
+        rg = g.createRadialGradient(sunX, sunY, 0, sunX, sunY, S.r);
+        rg.addColorStop(0, `rgba(${S.core[0]},${S.core[1]},${S.core[2]},${S.core[3]})`);
+        rg.addColorStop(0.55, `rgba(${S.rim[0]},${S.rim[1]},${S.rim[2]},${S.rim[3]})`);
+        rg.addColorStop(1, `rgba(${S.g2[0]},${S.g2[1]},${S.g2[2]},0)`);
+        g.fillStyle = rg; g.beginPath(); g.arc(sunX, sunY, S.r, 0, Math.PI * 2); g.fill();
+        const fl = g.createLinearGradient(sunX - 220, 0, sunX + 220, 0);
+        fl.addColorStop(0, `rgba(${S.g2[0]},${S.g2[1]},${S.g2[2]},0)`); fl.addColorStop(0.5, `rgba(${S.g2[0]},${S.g2[1]},${S.g2[2]},${S.ray})`); fl.addColorStop(1, `rgba(${S.g2[0]},${S.g2[1]},${S.g2[2]},0)`);
+        g.fillStyle = fl; g.fillRect(sunX - 220, sunY - 4, 440, 8);
+      }
       // 달 — 반대편 높은 하늘에 옅은 달빛 무리
-      const moonX = W * 0.24, moonY = H * 0.21;
-      rg = g.createRadialGradient(moonX, moonY, 0, moonX, moonY, 62);
-      rg.addColorStop(0, "rgba(214,224,236,0.34)"); rg.addColorStop(0.35, "rgba(190,204,222,0.14)"); rg.addColorStop(1, "rgba(180,196,216,0)");
-      g.fillStyle = rg; g.fillRect(moonX - 64, moonY - 64, 128, 128);
-      g.fillStyle = "rgba(226,232,238,0.88)"; g.beginPath(); g.arc(moonX, moonY, 11, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "rgba(160,178,198,0.22)"; g.beginPath(); g.arc(moonX - 3.4, moonY - 1.8, 3, 0, Math.PI * 2); g.arc(moonX + 3.6, moonY + 2.6, 2.2, 0, Math.PI * 2); g.fill();
+      const M = T0.moon;
+      if (M && M.alpha > 0) {
+        const moonX = W * M.u, moonY = H * M.v;
+        let rg = g.createRadialGradient(moonX, moonY, 0, moonX, moonY, 62);
+        rg.addColorStop(0, `rgba(214,224,236,${M.glow})`); rg.addColorStop(0.35, `rgba(190,204,222,${(M.glow * 0.4).toFixed(3)})`); rg.addColorStop(1, "rgba(180,196,216,0)");
+        g.fillStyle = rg; g.fillRect(moonX - 64, moonY - 64, 128, 128);
+        g.fillStyle = `rgba(226,232,238,${M.alpha})`; g.beginPath(); g.arc(moonX, moonY, 11, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(160,178,198,0.22)"; g.beginPath(); g.arc(moonX - 3.4, moonY - 1.8, 3, 0, Math.PI * 2); g.arc(moonX + 3.6, moonY + 2.6, 2.2, 0, Math.PI * 2); g.fill();
+      }
+      // 톤별 가로 띠 (물안개·연기·먼지 띠)
+      for (const ms of (T0.mists || [])) {
+        const y = H * ms.v, hh = H * ms.h;
+        const mg = g.createLinearGradient(0, y - hh, 0, y + hh);
+        mg.addColorStop(0, `rgba(${ms.c[0]},${ms.c[1]},${ms.c[2]},0)`);
+        mg.addColorStop(0.5, `rgba(${ms.c[0]},${ms.c[1]},${ms.c[2]},${ms.a})`);
+        mg.addColorStop(1, `rgba(${ms.c[0]},${ms.c[1]},${ms.c[2]},0)`);
+        g.fillStyle = mg; g.fillRect(0, y - hh, W, hh * 2);
+      }
       const t = new THREE.CanvasTexture(c);
       t.encoding = THREE.sRGBEncoding; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true;
       return t;
     }
     function buildSkyDome() {
-      const tex = makeSkyDomeTex();
+      const tex = makeSkyDomeTex("default");
       const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false });
       const geo = new THREE.SphereGeometry(250, 48, 24);
       skyDome = new THREE.Mesh(geo, mat);
       skyDome.name = "skydome"; skyDome.frustumCulled = false; skyDome.renderOrder = -1000; skyDome.visible = true;
       scene.add(skyDome);
-      skyDomeInfo = { radius: 250, texW: 1024, texH: 512, sunU: 0.63, sunV: 0.472, moonU: 0.24, moonV: 0.21, clouds: 46, stars: 90, fog: false, gradientStops: 9 };
+      skyToneCache.default = tex;
+      skyDomeInfo = { tone: "default", radius: 250, texW: 1024, texH: 512, sunU: 0.63, sunV: 0.472, moonU: 0.24, moonV: 0.21, clouds: 46, stars: 90, fog: false, gradientStops: 9 };
       return skyDome;
     }
+    // ★ v1.9 시간대 톤 적용 — 스카이돔 텍스처·안개·조명·노출을 전투별로 바꾼다 ("default" = 기존 황혼)
+    function applySkyTone(key) {
+      const k = SKY_TONES[key] ? key : "default";
+      const t = SKY_TONES[k]; skyToneKey = k;
+      if (!skyToneCache[k]) skyToneCache[k] = makeSkyDomeTex(k);
+      if (skyDome && skyDome.material) { skyDome.material.map = skyToneCache[k]; skyDome.material.needsUpdate = true; }
+      if (scene.fog) { scene.fog.color.setHex(t.fog); scene.fog.density = t.fogDensity; }
+      hemi.color.setHex(t.hemi[0]); hemi.groundColor.setHex(t.hemi[1]); hemi.intensity = t.hemi[2];
+      sun.color.setHex(t.sunLight[0]); sun.intensity = t.sunLight[1]; sun.position.set(t.sunLight[2], t.sunLight[3], t.sunLight[4]);
+      rimLight.color.setHex(t.rim[0]); rimLight.intensity = t.rim[1];
+      coolFill.color.setHex(t.cool[0]); coolFill.intensity = t.cool[1];
+      renderer.toneMappingExposure = t.exposure;
+      skyDomeInfo = { tone: k, label: t.label, radius: 250, texW: 1024, texH: 512, sunU: t.sun.u, sunV: t.sun.v, moonU: t.moon.u, moonV: t.moon.v, clouds: t.clouds, stars: t.stars, fog: false, gradientStops: t.stops.length, fogColor: hexCss(t.fog), fogDensity: t.fogDensity, sunIntensity: t.sunLight[1], exposure: t.exposure, mists: (t.mists || []).length };
+      return skyDomeInfo;
+    }
+
     buildSkyDome();
 
 
@@ -5484,6 +5576,7 @@
     let cam = { tx: 0, tz: 0, yaw: 0.55, pitch: 0.58, dist: 46 }, camTarget = { ...cam };
     let battleRunning = false, paused = false, gameSpeed = 1, battleTime = 0, aiTimer = 0, totalDmgDealt = 0, animT = 0, gateAiCd = 0;
     let banners = [], waterMats = [], braziers = [], gateFx = null, atmo = null;
+    let histFx = null, fxStats = { dust: 0, splash: 0 };   // ★ v1.9 역사 전투 전용 연출(불꽃·불씨·안개) · 이동 먼지/물보라 카운터
     let squadFlags = [];   // ★ v1.5 부대별 군기수 깃발(펄럭이는 천)
     let cloudShadow = null;   // ★ v1.5 천천히 흘러가는 구름 그림자
     let siegeGeoInfo = null;   // ★ v1.4.1 공성 성벽·절벽 빌드 정보 (debug 검증 훅용)
@@ -5628,13 +5721,43 @@
     function wallXPos() { return isSiege() ? (activeBattle.siegeSide === "defend" ? -2.5 : 2.5) : 999; }
     function isDefenderSide(team) { return isSiege() && ((activeBattle.siegeSide==="defend"&&team==="ally")||(activeBattle.siegeSide==="attack"&&team==="enemy")); }
     function riverCenter(z) { return Math.sin(z * 0.14) * 3.0; }
+    // ★ v1.9 역사 전투 6종 판별 — 역사 사건(EVENTS) id · 시나리오 발진(sc_*) id · 제목으로 연결
+    const HIST_ID_MAP = {
+      ev_salsu: "salsu", ev_baekgang: "baekgang", ev_hwangsan: "hwangsan", ev_maeso: "maeso", ev_ansi: "ansi", ev_daeya: "daeya",
+      sc_salsu: "salsu", sc_baekgang: "baekgang", sc_hwangsan: "hwangsan", sc_maeso: "maeso", sc_ansi: "ansi", sc_daeya: "daeya", sc_daeya_def: "daeya"
+    };
+    function histKeyForBattle(cfg) {
+      if (!cfg) return null;
+      if (cfg.histKey && HIST_FIELD_PRESETS[cfg.histKey] || cfg.histKey === "ansi" || cfg.histKey === "daeya") return cfg.histKey;
+      const id = cfg.id || "";
+      if (HIST_ID_MAP[id]) return HIST_ID_MAP[id];
+      const title = cfg.title || "";
+      if (title.indexOf("대야성") >= 0) return "daeya";
+      if (title.indexOf("안시성") >= 0) return "ansi";
+      if (title.indexOf("황산벌") >= 0) return "hwangsan";
+      if (title.indexOf("백강") >= 0) return "baekgang";
+      if (title.indexOf("살수") >= 0) return "salsu";
+      if (title.indexOf("매소성") >= 0) return "maeso";
+      return null;
+    }
+    // ★ v1.9 안시성 토산(당군이 성벽 맞은편에 쌓은 거대한 흙산) — 성 밖(공격측) 방향에 자리한다
+    function ansiMoundParams() {
+      const wx = isSiege() ? wallXPos() : -2.5, out = isSiege() ? -interiorSign() : 1;
+      return { x: wx + out * 10.6, z: 8.2, rx: 7.2, rz: 8.8, h: 4.7 };
+    }
+    function ansiMoundH(x, z) {
+      if (!(activeBattle && activeBattle.histKey === "ansi") || !isSiege()) return 0;
+      const m = ansiMoundParams();
+      const dx = (x - m.x) / m.rx, dz = (z - m.z) / m.rz, d = dx * dx + dz * dz;
+      return d >= 1 ? 0 : m.h * Math.pow(1 - d, 1.22);
+    }
     function curTerrain() { return (!isSiege() && activeBattle && activeBattle.terrain) ? activeBattle.terrain : null; }
     function isBridge(x, z) { const T = curTerrain(); return !!(T && T.isBridge && T.isBridge(x / BS, z / BS)); }
     function isRiver(x, z) { const T = curTerrain(); return !!(T && T.isWater && T.isWater(x / BS, z / BS)); }
     function terrainHeight(x, z) {
       if (isSiege()) {
         const wx = wallXPos(), inside = activeBattle.siegeSide==="defend"?(x<wx?1.0:0):(x>wx?1.0:0);
-        return inside + Math.sin(x*0.09)*Math.cos(z*0.09)*0.18;
+        return inside + Math.sin(x*0.09)*Math.cos(z*0.09)*0.18 + ansiMoundH(x, z);   // ★ v1.9 안시성 당군 토산
       }
       const T = curTerrain();
       return T ? T.height(x / BS, z / BS) : 0;   // ★ v1.4: 프리셋 기준 좌표로 평가 → 지형 특징이 1.45배로 함께 확장
@@ -5643,6 +5766,7 @@
     function groundSpeedMul(sq) {
       const T = curTerrain(); if (!T) return 1;
       const bx = sq.x / BS, bz = sq.z / BS;
+      if (T.histSpeed && T.speedMul) return T.speedMul(sq, bx, bz);   // ★ v1.9 역사 전투 전용 지형 이동 보정 (여울·강물·황토 능선·현무암 언덕)
       if (T.id === "river") return T.isWater(bx, bz) ? 0.6 : 1;
       if (T.id === "marsh") { if (sq.type === "ram" || sq.type === "catapult") return 1; const p = T.poolAt(bx, bz); return p > 0.25 ? (sq.type === "archer" ? 0.78 : 0.55) : 1; }
       if (T.id === "valley") return terrainHeight(sq.x, sq.z) > 2.2 && sq.type === "cav" ? 0.72 : 1;
@@ -5782,6 +5906,34 @@
         else if (braziers.length) { const b = braziers[Math.floor(Math.random() * braziers.length)]; spawnEmbers(b.x, b.y - 0.1, b.z, 1); }
       }
     }
+    // ★ v1.9 역사 전투 전용 연출 갱신 — 불타는 전선 불꽃·연기·물안개·횃불(밧줄 기둥)·불씨 방출기·불빛
+    function updateHistFx(rawDt) {
+      if (!histFx) return;
+      for (const f of histFx.flames) {
+        const k = 0.84 + Math.sin(animT * 18 + f.seed) * 0.13 + Math.sin(animT * 36 + f.seed * 2.7) * 0.07;
+        f.sprite.scale.set(f.fw * k, f.fh * (1.1 - k * 0.16), 1);
+        f.sprite.material.opacity = 0.78 + Math.sin(animT * 22 + f.seed) * 0.16;
+      }
+      for (const m of histFx.mist) {
+        m.sprite.position.x = m.x + Math.sin(animT * 0.12 + m.seed) * m.driftX;
+        m.sprite.material.opacity = m.op * (0.82 + 0.18 * Math.sin(animT * 0.35 + m.seed));
+      }
+      for (const s of histFx.smoke) {
+        const k = ((animT * 0.15 + s.phase) % 1 + 1) % 1;
+        s.sprite.position.y = s.y + k * s.rise;
+        s.sprite.material.opacity = s.op * Math.sin(k * Math.PI);
+        s.sprite.scale.set(s.w * (0.65 + k * 0.9), s.h * (0.65 + k * 0.9), 1);
+      }
+      if (histFx.light) histFx.light.intensity = (settings.quality === "low" ? 0 : (1.15 + Math.sin(animT * 13) * 0.22 + Math.sin(animT * 29) * 0.1));
+      if (histFx.emitters.length) {
+        histFx.emberT = (histFx.emberT || 0) - rawDt;
+        if (histFx.emberT <= 0) {
+          histFx.emberT = settings.quality === "low" ? 0.42 : 0.14;
+          const e = histFx.emitters[Math.floor(Math.random() * histFx.emitters.length)];
+          spawnEmbers(e.x + (Math.random() - 0.5) * e.spread, e.y + (Math.random() - 0.5) * 0.8, e.z + (Math.random() - 0.5) * e.spread, 1);
+        }
+      }
+    }
     // ★ v1.3 전술 태세 버튼(🛡 고수 → 👁 경계 → ⚔ 자유) — 선택 부대(없으면 전군)에 순환 적용
     function stanceTargets() {
       const sel = [...selectedIds].map(id => squads.find(q => q.id === id && q.team === "ally" && !q.dead && !q.routing)).filter(Boolean);
@@ -5839,6 +5991,17 @@
         if (showGate) { gt.textContent = gate.hp <= 0 ? "💥 성문 파괴됨" : (gate.open ? "🔒 성문 닫기" : "🚪 성문 열기"); }
       }
       if (gs) gs.classList.toggle("hidden", !showGate);
+    }
+    // ★ v1.9 역사 전투 물가·도하 상태줄 — 강물·여울·갯벌 위에 서면 이동 속도 감소율을 이름표에 표시
+    function waterStatusHtml(sq) {
+      const T = curTerrain(); if (!T || !T.isWater) return "";
+      const bx = sq.x / BS, bz = sq.z / BS; if (!T.isWater(bx, bz)) return "";
+      const mul = (T.speedMul && T.id && T.id.indexOf("hist_") === 0) ? T.speedMul(sq, bx, bz) : 1;
+      const pct = Math.round(mul * 100);
+      if (T.id === "hist_salsu") return `<div class="act-line">${(T.isBridge && T.isBridge(bx, bz)) ? "🪨 여울목 도하" : "🌊 강물 도하"} · 속도 ${pct}%</div>`;
+      if (T.id === "hist_baekgang") return `<div class="act-line">🌊 하구 갯벌 · 속도 ${pct}%</div>`;
+      if (T.id === "hist_maeso") return `<div class="act-line">🌊 한탄강 도하 · 속도 ${pct}%</div>`;
+      return "";
     }
     function unitY(sq) {
       if (sq.desc) {
@@ -6235,7 +6398,13 @@
       // ★ v1.7.1 전장 테두리 자연화 — 사각 전장 밖으로 확장 대지(완만한 구릉 링)를 이어 붙여
       //   전장 가장자리 색·높이 → 구릉 → 먼 대지(스커트)·수묵 산맥 밑동으로 끊김 없이 색조 그라데이션 블렌딩.
       const T = curTerrain();
-      const isRiverT = !!(T && T.id === "river");
+      const isRiverT = !!(T && (T.id === "river" || T.extendRiver));   // ★ v1.9 역사 강 지형까지 확장 대지 강줄기 연장
+      const rivAxisX = !!(T && T.riverAxis === "x");                   // ★ v1.9 동서로 흐르는 강(금강 하구·한탄강)
+      const rivCtrFn = (b) => (T && T.riverCenterAt) ? T.riverCenterAt(b) : riverCenter(b);
+      const rivHalfW = (T && T.riverExtHalfW) ? T.riverExtHalfW : 2.35;
+      const rivCarveW = (T && T.riverCarveW) ? T.riverCarveW : 6.0;
+      const rivInnerW = (T && T.riverInnerW) ? T.riverInnerW : ((T && T.riverExtHalfW) ? T.riverExtHalfW * 0.9 : 2.7 * BS);
+      const rivWaterY = (T && T.waterY !== undefined) ? T.waterY - 0.002 : -0.352;
       const outA = BFX + 25.9, outB = BFZ + 24.8;     // 제1겹 겹능선 밑동(a=72.0·b=54.95) 바로 바깥까지
       const inA = BFX - 1.2, inB = BFZ - 1.2;         // 전장 사각형 안쪽 1.2유닛 겹침(틈 없음)
       const ROWS = [0, 0.04, 0.085, 0.13, 0.19, 0.25, 0.32, 0.39, 0.46, 0.54, 0.62, 0.70, 0.78, 0.86, 0.93, 1.0];
@@ -6263,9 +6432,10 @@
         let riv = 0;
         if (isRiverT) {
           // 하천 지형: 강기슭 구릉을 낮춰 물가 평지(0.12)로 끌어올리고, 강줄기 가운데를 파서 강물이 확장 대지로 이어지게
-          const rcx = BS * riverCenter(pz / BS), dRiv = Math.abs(px - rcx);
-          let corr = Math.max(0, 1 - dRiv / (6.0 * BS)); corr = corr * corr * (3 - 2 * corr);
-          riv = Math.max(0, 1 - dRiv / (2.7 * BS)); riv = riv * riv * (3 - 2 * riv);
+          // ★ v1.9 riverAxis "x": 동서로 흐르는 강은 z 기준으로 판다 / 역사 프리셋은 강 중심·폭을 프리셋 값으로
+          const dRiv = rivAxisX ? Math.abs(pz - BS * rivCtrFn(px / BS)) : Math.abs(px - BS * rivCtrFn(pz / BS));
+          let corr = Math.max(0, 1 - dRiv / (rivCarveW * BS)); corr = corr * corr * (3 - 2 * corr);
+          riv = Math.max(0, 1 - dRiv / rivInnerW); riv = riv * riv * (3 - 2 * riv);
           const ur = smu(Math.min(1, u / 0.09));
           const floorY = 0.12 + 0.16 * Math.sin(pz * 0.11 + px * 0.07);
           y = y + (floorY - y) * corr * ur;
@@ -6308,14 +6478,19 @@
       inkRidgeInfo.apron = { on: true, seg: SEG, rows: RN, inA: Math.round(inA * 100) / 100, inB: Math.round(inB * 100) / 100, outA: Math.round(outA * 100) / 100, outB: Math.round(outB * 100) / 100, hillMax: 3.8, outerY: -1.8, outer: "#7e7350(pre-map)", tris: SEG * (RN - 1) * 2, riverCarve: isRiverT };
       // 하천 지형: 확장 대지의 강줄기 위로 물길(반투명 물 평면)을 전장 밖까지 연장 — 기존 물 텍스처 공유(같은 물결 애니메이션)
       if (isRiverT && TEX["water"]) {
-        const wMat2 = new THREE.MeshStandardMaterial({ map: TEX["water"], bumpMap: TEX["waterBump"] || null, bumpScale: 0.32, transparent: true, opacity: 0.86, roughness: 0.24, metalness: 0.22, side: THREE.DoubleSide });
-        const zEnd = outB - 1.5, halfW = 2.35, RG = 16;
+        const wMat2 = new THREE.MeshStandardMaterial({ map: TEX["water"], bumpMap: TEX["waterBump"] || null, bumpScale: 0.32, transparent: true, opacity: 0.86, roughness: 0.24, metalness: 0.22, side: THREE.DoubleSide, color: (T && T.waterTint) || 0xffffff });
+        const zEnd = (rivAxisX ? outA : outB) - 1.5, halfW = rivHalfW, RG = 16;
         const wPos = [], wUv = [], wIdx = []; let vi = 0;
         for (const sgn of [1, -1]) {
-          const z0 = sgn * (BFZ - 0.6), z1 = sgn * zEnd, base = vi;
+          const z0 = sgn * ((rivAxisX ? BFX : BFZ) - 0.6), z1 = sgn * zEnd, base = vi;
           for (let r = 0; r <= RG; r++) {
-            const z = z0 + (z1 - z0) * (r / RG), cx = BS * riverCenter(z / BS);
-            for (const sx of [-1, 1]) { const x = cx + sx * halfW; wPos.push(x, -0.352, z); wUv.push(x / 64 + 0.5 * BS, -z / 42 + 0.5 * BS); vi++; }
+            const cc = z0 + (z1 - z0) * (r / RG), ctr = BS * rivCtrFn(cc / BS);
+            for (const sx of [-1, 1]) {
+              const d = ctr + sx * halfW;
+              if (rivAxisX) { wPos.push(cc, rivWaterY, d); wUv.push(cc / 64 + 0.5 * BS, -d / 42 + 0.5 * BS); }
+              else { wPos.push(d, rivWaterY, cc); wUv.push(d / 64 + 0.5 * BS, -cc / 42 + 0.5 * BS); }
+              vi++;
+            }
             if (r < RG) { const q0 = base + r * 2; wIdx.push(q0, q0 + 1, q0 + 2, q0 + 1, q0 + 3, q0 + 2); }
           }
         }
@@ -6324,7 +6499,7 @@
         wg.setAttribute("uv", new THREE.Float32BufferAttribute(wUv, 2));
         wg.setIndex(wIdx); wg.computeVertexNormals();
         const wr = new THREE.Mesh(wg, wMat2); wr.name = "inkRiverExt"; wr.frustumCulled = false; wr.receiveShadow = true; worldGroup.add(wr);
-        inkRidgeInfo.riverExt = { on: true, halfW, zEnd: Math.round(zEnd * 10) / 10, rows: RG * 2 };
+        inkRidgeInfo.riverExt = { on: true, halfW, axis: rivAxisX ? "x" : "z", zEnd: Math.round(zEnd * 10) / 10, rows: RG * 2 };
       }
     }
     // ★ v1.7.1 다층 수관 나무·자연석 — 기존 초록 삼각뿔(Cone) 나무를 교체.
@@ -6383,6 +6558,7 @@
     function buildLowPolyWorld() {
       clearGroup(worldGroup); clearGroup(fxGroup);
       banners = []; waterMats = []; gateMesh = null; braziers = []; gateFx = null; atmo = null; siegeGeoInfo = null; cloudShadow = null; v171ScatterInfo = null;
+      histFx = { flames: [], emitters: [], mist: [], smoke: [], light: null, emberT: 0 };   // ★ v1.9 역사 전투 전용 연출 초기화
       // 절차적 텍스처 (한 번 만들어 재사용)
       const stoneMap = makeTex("stone", 256, (g, S) => drawStoneTex(g, S, false, false), true, 2, 1.5);
       const stoneBump = makeTex("stoneBump", 256, (g, S) => drawStoneTex(g, S, false, true), false, 2, 1.5);
@@ -6408,6 +6584,9 @@
         else if (h > 1.8) col.setHex(0x5b6444);
         else if (h > 0.7) col.setHex(0x747753);
         else col.setHex(0x8b8a66);
+        // ★ v1.9 역사 공성 지형 색조 — 안시성 차가운 북방 회록 / 대야성 남방 황토·녹음
+        if (isSiege() && activeBattle.histKey === "ansi") col.lerp(new THREE.Color(0x6b7376), 0.42);
+        else if (isSiege() && activeBattle.histKey === "daeya") col.lerp(new THREE.Color(0x8a7448), 0.30);
         col.offsetHSL(Math.sin(x * 0.31 + z * 0.17) * 0.012, Math.sin(x * 0.53 - z * 0.41) * 0.028, Math.sin(x * 0.7 + z * 0.9) * 0.032 + Math.sin(x * 1.9 - z * 1.3) * 0.012);
         colors.push(col.r, col.g, col.b);
       }
@@ -6416,12 +6595,15 @@
       const terr = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, map: terrMap, bumpMap: terrBump, bumpScale: 0.26, flatShading: true, roughness: 0.94, metalness: 0.0 }));
       terr.receiveShadow = true; worldGroup.add(terr);
 
+      // ★ v1.9 역사 공성 전용 지형·소품 (안시성 토산·한기 / 대야성 녹음·전초 목책·화로)
+      if (isSiege() && (activeBattle.histKey === "ansi" || activeBattle.histKey === "daeya")) buildHistSiegeExtra(worldGroup, terrMap, terrBump, woodMap, woodBump);
+
       // 2) 야전 지형 프리셋 — 반짝이는 물결纹理·나무다리·장식물
       if (!isSiege() && T) {
         if (T.showWater) {
           const wMap = makeTex("water", 128, (g, S) => drawWaterTex(g, S, false), true, 4, 3);
           const wBump = makeTex("waterBump", 128, (g, S) => drawWaterTex(g, S, true), false, 4, 3);
-          const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.32, color: T.id === "marsh" ? 0x3a3c30 : 0xffffff, transparent: true, opacity: T.id === "marsh" ? 0.78 : 0.86, roughness: 0.24, metalness: 0.22 });
+          const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.32, color: T.id === "marsh" ? 0x3a3c30 : (T.waterTint || 0xffffff), transparent: true, opacity: T.id === "marsh" ? 0.78 : 0.86, roughness: 0.24, metalness: 0.22 });
           const wgeo = new THREE.PlaneGeometry(64 * BS, 42 * BS);   // ★ v1.7.1 확장 전장 크기(±BFX·±BFZ) — 강물이 전장 끝까지 이어짐
           { const uva = wgeo.attributes.uv; for (let i = 0; i < uva.count; i++) uva.setXY(i, uva.getX(i) * BS, uva.getY(i) * BS); uva.needsUpdate = true; }
           const water = new THREE.Mesh(wgeo, wMat);
@@ -6514,14 +6696,19 @@
         const wx = wallXPos(), sign = interiorSign();
         const defFk = activeBattle.siegeSide === "defend" ? activeBattle.faction : activeBattle.enemy;
         const atkFk = activeBattle.siegeSide === "defend" ? activeBattle.enemy : activeBattle.faction;
-        const stoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.16, color: 0x817a6c, roughness: 0.96, metalness: 0.02 });
-        const merMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.11, color: 0x8f8878, roughness: 0.94, metalness: 0.02 });
+        // ★ v1.9 역사 공성 성벽 석재 톤 — 안시성 북방 흑석(회흑) / 대야성 남방 황토(적갈) / 기존 석회색 그대로
+        const HKW = activeBattle.histKey;
+        const wallTone = HKW === "ansi" ? { stone: 0x4b4f57, mer: 0x585d65, top: 0x3d4148 }
+          : HKW === "daeya" ? { stone: 0x9b6a40, mer: 0xa6774b, top: 0x7d5534 }
+          : { stone: 0x817a6c, mer: 0x8f8878, top: 0x59544a };
+        const stoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.16, color: wallTone.stone, roughness: 0.96, metalness: 0.02 });
+        const merMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.11, color: wallTone.mer, roughness: 0.94, metalness: 0.02 });
         const woodMat = new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodBump, bumpScale: 0.09, color: 0x3a2f23, roughness: 0.9, metalness: 0.02 });
         const roofMat = new THREE.MeshStandardMaterial({ map: roofMap, bumpMap: roofBump, bumpScale: 0.20, color: 0x33383c, roughness: 0.76, metalness: 0.08 });
         const roofDarkMat = new THREE.MeshStandardMaterial({ color: 0x0a0c0e, roughness: 0.68, metalness: 0.14 });
         const gateMat = new THREE.MeshStandardMaterial({ map: gateMap, bumpMap: gateBump, bumpScale: 0.16, color: 0x40372a, roughness: 0.88, metalness: 0.06 });
         const ironMat = new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: 0.62, metalness: 0.48 });
-        const topStoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.08, color: 0x59544a, roughness: 0.96 });
+        const topStoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.08, color: wallTone.top, roughness: 0.96 });
 
         // ★ v1.4.1: 성벽을 확장 전장 양끝(-BFZ-2 ~ +BFZ+2)까지 빈틈없이 연장 — v1.4의 '투명 벽' 시각-충돌 불일치 해소
         const WALL_END = BFZ + 2, WALL_GATE_HALF = 2.9, WALL_SIDE_LEN = WALL_END - WALL_GATE_HALF, WALL_SIDE_ZC = (WALL_END + WALL_GATE_HALF) / 2;
@@ -6842,11 +7029,17 @@
         const n = 150;
         const aPos = new Float32Array(n * 3), aCol = new Float32Array(n * 3), aSp = new Float32Array(n);
         const siegeAt = isSiege();
+        const HK19 = activeBattle ? activeBattle.histKey : null;   // ★ v1.9 역사 전투 대기 입자 톤
+        const emberAtmo = siegeAt || HK19 === "baekgang";
+        const mistAtmo = HK19 === "salsu" || HK19 === "ansi";
+        const dustAtmo = HK19 === "hwangsan" || HK19 === "maeso";
         for (let i = 0; i < n; i++) {
           aPos[i * 3] = (seededRand(i * 2.7 + 1) - 0.5) * 60 * BS;
           aPos[i * 3 + 1] = 0.5 + seededRand(i * 4.1 + 3) * (siegeAt ? 5.0 : 3.4);
           aPos[i * 3 + 2] = (seededRand(i * 6.3 + 5) - 0.5) * 38 * BS;
-          if (siegeAt) { aCol[i * 3] = 1.0; aCol[i * 3 + 1] = 0.42 + seededRand(i) * 0.24; aCol[i * 3 + 2] = 0.16; }   // 바람에 날리는 불티
+          if (emberAtmo) { aCol[i * 3] = 1.0; aCol[i * 3 + 1] = 0.42 + seededRand(i) * 0.24; aCol[i * 3 + 2] = 0.16; }   // 바람에 날리는 불티
+          else if (mistAtmo) { aCol[i * 3] = 0.70 + seededRand(i) * 0.10; aCol[i * 3 + 1] = 0.78 + seededRand(i) * 0.08; aCol[i * 3 + 2] = 0.84; }   // 물안개·찬 이슬
+          else if (dustAtmo) { aCol[i * 3] = 0.84; aCol[i * 3 + 1] = 0.70; aCol[i * 3 + 2] = 0.46; }   // 황토·가을 먼지
           else if (seededRand(i * 5.7 + 7) > 0.55) { aCol[i * 3] = 0.44; aCol[i * 3 + 1] = 0.42; aCol[i * 3 + 2] = 0.39; }   // 잿가루
           else { aCol[i * 3] = 0.74; aCol[i * 3 + 1] = 0.69; aCol[i * 3 + 2] = 0.59; }   // 전장 먼지
           aSp[i] = 0.25 + seededRand(i * 3.3 + 9) * 0.55;
@@ -6854,9 +7047,9 @@
         const ag = new THREE.BufferGeometry();
         ag.setAttribute("position", new THREE.BufferAttribute(aPos, 3));
         ag.setAttribute("color", new THREE.BufferAttribute(aCol, 3));
-        const am = new THREE.PointsMaterial({ size: siegeAt ? 0.11 : 0.105, map: getAtmoDotTex(), transparent: true, opacity: siegeAt ? 0.82 : 0.56, depthWrite: false, vertexColors: true, sizeAttenuation: true, blending: siegeAt ? THREE.AdditiveBlending : THREE.NormalBlending });
+        const am = new THREE.PointsMaterial({ size: emberAtmo ? 0.11 : (HK19 === "salsu" ? 0.13 : 0.105), map: getAtmoDotTex(), transparent: true, opacity: emberAtmo ? 0.82 : (mistAtmo ? 0.62 : 0.56), depthWrite: false, vertexColors: true, sizeAttenuation: true, blending: emberAtmo ? THREE.AdditiveBlending : THREE.NormalBlending });
         atmo = new THREE.Points(ag, am); atmo.frustumCulled = false; atmo.visible = settings.quality !== "low";
-        atmo.userData = { base: aPos.slice(), sp: aSp, n, siege: siegeAt };
+        atmo.userData = { base: aPos.slice(), sp: aSp, n, siege: emberAtmo, hist: HK19 };
         fxGroup.add(atmo);
       }
 
@@ -7367,6 +7560,123 @@
       squadFlags.push({ mesh: cloth, base: geo.attributes.position.array.slice(), phase: squadFlags.length * 1.37 + 0.4 });
     }
 
+    // ★ v1.9 역사 공성 전용 전장 — 안시성: 흑석 성벽 밖 거대한 당군 토산(흙산) + 한기 안개 / 대야성: 남방 녹음 산자락 + 성 밖 공성 전초 목책·화로
+    function buildHistSiegeExtra(worldGroup, terrMap, terrBump, woodMap, woodBump) {
+      const HK = activeBattle.histKey; if (!isSiege()) return;
+      const wx = wallXPos(), sign = interiorSign(), outSign = -sign;
+      const defFk = activeBattle.siegeSide === "defend" ? activeBattle.faction : activeBattle.enemy;
+      const atkFk = activeBattle.siegeSide === "defend" ? activeBattle.enemy : activeBattle.faction;
+      if (HK === "ansi") {
+        // ── 당군 토산: 성벽과 맞먹는 높이(4.7)의 거대한 흙산 — 공격측(성 밖) 벽 앞에
+        const m = ansiMoundParams();
+        const SEGS = 40, RINGS = 12;
+        const pos = [], col = [], uv = [], idx = [];
+        const cBase = new THREE.Color(0x4e4337), cMid = new THREE.Color(0x695844), cTop = new THREE.Color(0x857050);
+        { const y = terrainHeight(m.x, m.z) + 0.06; pos.push(m.x, y, m.z); col.push(cTop.r, cTop.g, cTop.b); uv.push(m.x / (64 * BS) + 0.5, -m.z / (42 * BS) + 0.5); }
+        for (let r = 1; r <= RINGS; r++) {
+          const f = r / RINGS;
+          for (let j = 0; j < SEGS; j++) {
+            const a = j / SEGS * Math.PI * 2;
+            const jit = 1 + (seededRand(r * 13.1 + j * 3.7 + 5) - 0.5) * 0.08;
+            const x = m.x + m.rx * f * jit * Math.cos(a), z = m.z + m.rz * f * jit * Math.sin(a);
+            const y = terrainHeight(x, z) + 0.06;
+            pos.push(x, y, z);
+            const cc = new THREE.Color().copy(cBase).lerp(cMid, Math.min(1, f * 1.4)).lerp(cTop, Math.max(0, 1 - f * 1.6));
+            const sh = 0.84 + seededRand(r * 5.3 + j * 7.1 + 11) * 0.30;
+            col.push(cc.r * sh, cc.g * sh, cc.b * sh);
+            uv.push(x / (64 * BS) + 0.5, -z / (42 * BS) + 0.5);
+          }
+        }
+        for (let j = 0; j < SEGS; j++) { const j2 = (j + 1) % SEGS; idx.push(0, 1 + j, 1 + j2); }
+        for (let r = 1; r < RINGS; r++) for (let j = 0; j < SEGS; j++) {
+          const j2 = (j + 1) % SEGS, a0 = 1 + (r - 1) * SEGS + j, a1 = 1 + (r - 1) * SEGS + j2, b0 = 1 + r * SEGS + j, b1 = 1 + r * SEGS + j2;
+          idx.push(a0, b0, a1, a1, b0, b1);
+        }
+        const mg = new THREE.BufferGeometry();
+        mg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        mg.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+        mg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        mg.setIndex(idx); mg.computeVertexNormals();
+        const mound = new THREE.Mesh(mg, new THREE.MeshStandardMaterial({ vertexColors: true, map: terrMap, bumpMap: terrBump, bumpScale: 0.26, flatShading: true, roughness: 0.97, metalness: 0 }));
+        mound.receiveShadow = true; mound.castShadow = true; mound.name = "ansiMound"; worldGroup.add(mound);
+        // 토산 정상 목책 말뚝 + 흙덩이 + 당군 군기 2기
+        v171TreeGeos();
+        const stakeMat = new THREE.MeshStandardMaterial({ color: 0x2b2016, flatShading: true, roughness: 0.95 });
+        const crest = [];
+        for (let k = -4; k <= 4; k++) {
+          const z = m.z + k * 1.1, x = m.x - outSign * m.rx * 0.18 + (seededRand(k * 2.1 + 3) - 0.5) * 0.5;
+          if (terrainHeight(x, z) < 2.3) continue;
+          crest.push([x, terrainHeight(x, z) + 0.78, z, (seededRand(k) - 0.5) * 0.3, seededRand(k * 1.7) * 6, (seededRand(k * 3.1) - 0.5) * 0.3, 1]);
+        }
+        instanced(worldGroup, new THREE.CylinderGeometry(0.09, 0.12, 1.55, 5), stakeMat, crest, true);
+        addBanner(atkFk, m.x + outSign * 0.3, terrainHeight(m.x + outSign * 0.3, m.z - 3.6), m.z - 3.6, worldGroup, 0.7);
+        addBanner(atkFk, m.x + outSign * 0.3, terrainHeight(m.x + outSign * 0.3, m.z + 3.8), m.z + 3.8, worldGroup, 2.2);
+        const clods = [];
+        for (let i = 0; i < 18; i++) {
+          const a = seededRand(i * 3.1 + 7) * 6.283, f = 0.16 + seededRand(i * 2.3 + 9) * 0.6;
+          const x = m.x + m.rx * f * Math.cos(a), z = m.z + m.rz * f * Math.sin(a), sc = 0.42 + seededRand(i * 1.7 + 11) * 0.55;
+          clods.push([x, terrainHeight(x, z) + sc * 0.2, z, 0, seededRand(i) * 6, 0, sc]);
+        }
+        instanced(worldGroup, SGEO.v171Rock, new THREE.MeshStandardMaterial({ color: 0x463b2d, flatShading: true, roughness: 1 }), clods, false);
+        // 찬 요동 새벽 한기 — 성벽 앞뒤 낮게 깔린 안개띠
+        histMistSprite(worldGroup, m.x + outSign * 1.5, 1.5, m.z - 11, 28, 5.6, 0.13, 2.6, 0.4);
+        histMistSprite(worldGroup, wx + outSign * 3.5, 1.1, -15, 26, 5.0, 0.11, 2.2, 1.7);
+        histMistSprite(worldGroup, wx + outSign * 2.5, 1.0, 17, 24, 4.6, 0.10, 2.2, 2.9);
+        histMistSprite(worldGroup, wx - outSign * 12, 1.3, -6, 26, 4.8, 0.09, 2.4, 3.6);
+        if (siegeGeoInfo) siegeGeoInfo.hist = { ansiMound: { x: Math.round(m.x * 100) / 100, z: m.z, rx: m.rx, rz: m.rz, h: m.h } };
+      } else if (HK === "daeya") {
+        // ── 짙은 녹음 산자락 — 성 밖 양쪽·성 안쪽에 남방 활엽수 밀집
+        v19TreeGeos();
+        const fm = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1.0 });
+        const trees = [];
+        const spots = [];
+        for (let i = 0; i < 11; i++) {
+          const z = (seededRand(i * 3.1 + 11) - 0.5) * 54;
+          spots.push([wx + outSign * (7.6 + seededRand(i * 2.3 + 13) * 9.5), z]);
+          spots.push([wx - outSign * (18 + seededRand(i * 4.1 + 17) * 9), z * 0.78]);
+        }
+        spots.forEach((q, i) => {
+          if (Math.abs(q[1]) > BFZ - 2.4) return;
+          const sc = (0.95 + seededRand(i * 5.3 + 19) * 0.5) * 1.1;
+          trees.push([q[0], terrainHeight(q[0], q[1]) - 0.06, q[1], 0, seededRand(i * 2.9 + 23) * 6.283, 0, sc]);
+        });
+        instanced(worldGroup, SGEO.v171LeafTrunk, fm, trees.map(p => p.slice()), false);
+        instanced(worldGroup, SGEO.v19LushCrown, fm, trees.map(p => p.slice()), true);
+        // ── 성 밖 공성 전초 목책 2열 (가운데 성문 접근 통로 개방)
+        const stakeMat = new THREE.MeshStandardMaterial({ color: 0x33261a, flatShading: true, roughness: 0.94 });
+        const tipMat = new THREE.MeshStandardMaterial({ color: 0x57432c, flatShading: true, roughness: 0.92 });
+        for (const rowOff of [15.6, 18.2]) {
+          const pts = [], tips = [];
+          for (let k = -20; k <= 20; k++) {
+            const z = k * 0.92 + (rowOff > 17 ? 0.45 : 0);
+            if (Math.abs(z) < 2.7 || Math.abs(z) > 17.5) continue;
+            const x = wx + outSign * (rowOff + Math.sin(k * 0.5 + rowOff) * 0.4);
+            if (Math.abs(x) > BFX - 2) continue;
+            const sc = 0.9 + seededRand(k * 2.1 + rowOff) * 0.25, y = terrainHeight(x, z);
+            const r0 = (seededRand(k * 3.1 + rowOff) - 0.5) * 0.32, ry = seededRand(k * 1.7 + rowOff) * 6;
+            pts.push([x, y + 0.9 * sc, z, r0, ry, (seededRand(k * 2.3 + rowOff) - 0.5) * 0.32, sc]);
+            tips.push([x, y + 1.9 * sc, z, r0, ry, (seededRand(k * 2.3 + rowOff) - 0.5) * 0.32, sc]);
+          }
+          instanced(worldGroup, new THREE.CylinderGeometry(0.10, 0.135, 1.8, 5), stakeMat, pts, true);
+          instanced(worldGroup, new THREE.ConeGeometry(0.115, 0.45, 5), tipMat, tips, false);
+        }
+        // ── 공성 전초 화로(모닥불) 6곳 — 깜빡이는 불꽃 + 불티 (braziers 에 등록 → updateGateFx 가 불티 방출)
+        const ironMat2 = new THREE.MeshStandardMaterial({ color: 0x14171b, roughness: 0.66, metalness: 0.5 });
+        const campSpots = [[15.9, -9.5], [15.9, -5.2], [15.9, 5.2], [15.9, 9.5], [18.6, -13.0], [18.6, 13.0]];
+        campSpots.forEach((q, i) => {
+          const bx = wx + outSign * q[0], bz = q[1], foot = terrainHeight(bx, bz);
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.14, 6), ironMat2); base.position.set(bx, foot + 0.07, bz); worldGroup.add(base);
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.9, 5), ironMat2); pole.position.set(bx, foot + 0.5, bz); worldGroup.add(pole);
+          const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.14, 0.24, 7), ironMat2); bowl.position.set(bx, foot + 1.02, bz); worldGroup.add(bowl);
+          const fmat = new THREE.SpriteMaterial({ map: getHistFlameTex(), color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending });
+          const fl = new THREE.Sprite(fmat); fl.position.set(bx, foot + 1.50, bz); worldGroup.add(fl);
+          braziers.push({ flame: fl, fw: 0.74, fh: 1.14, seed: i * 1.37 + 0.4, x: bx, y: foot + 1.50, z: bz });
+          histFlameSprite(worldGroup, bx, foot + 0.32, bz, 1.0, 1.0, i * 2.3 + 1.1);   // 화로 곁 장작불
+          histEmberEmitter(bx, foot + 1.3, bz, 1.1);
+        });
+        if (siegeGeoInfo) siegeGeoInfo.hist = { daeyaCampBraziers: campSpots.length, daeyaLushTrees: trees.length };
+      }
+    }
     // ★ v1.5 전장 드레싱 — 천천히 흘러가는 구름 그림자 · 흙길·바퀴 자국 · 부러진 창/방패 잔해 · 마른 풀 클러스터
     function buildBattleDressing() {
       const siegeAt = isSiege();
@@ -7507,9 +7817,13 @@
 
     function startBattle(cfg) {
       activeBattle = cfg; appMode = "battle";
+      // ★ v1.9 역사 전투 6종 판별 → 전용 전장 지형·시간대 톤 적용 (일반 야전·공성은 기존 그대로)
+      const hk19 = histKeyForBattle(cfg);
+      activeBattle.histKey = hk19;
+      applySkyTone(hk19 || "default");
       if (cfg.mode === "field") {
         let urlT = null; try { urlT = new URLSearchParams(location.search).get("terrain"); } catch (e) {}
-        activeBattle.terrain = (cfg.terrain && FIELD_PRESETS[cfg.terrain]) || (urlT && FIELD_PRESETS[urlT]) || pickRandomTerrain();
+        activeBattle.terrain = (hk19 && HIST_FIELD_PRESETS[hk19]) || (cfg.terrain && FIELD_PRESETS[cfg.terrain]) || (urlT && FIELD_PRESETS[urlT]) || pickRandomTerrain();
       } else activeBattle.terrain = null;
       if (typeof BGM !== "undefined") BGM.setMode("battle");
       mapCanvas.style.display = "none"; renderer.domElement.style.display = "block"; labelLayer.style.display = "block";
@@ -7533,7 +7847,7 @@
         }
       }
       squads = []; arrows = []; particles = []; floats = []; ladders = []; selectedIds = new Set(); squadFlags = [];
-      resetFxPool(); resetArrowPool();
+      resetFxPool(); resetArrowPool(); fxStats.dust = 0; fxStats.splash = 0;
       battleTime = 0; totalDmgDealt = 0; markerFade = 0; routGraceT = -1;
       // ★ v1.2 전투 연출 상태 초기화
       shakeT = 0; shakeAmp = 0; aiCmdT = 0; aiCmdIdx = 0; aiTimer = 0; brazierEmberT = 0.3; calloutLog.length = 0; aiCmdLog.length = 0; for (const k in calloutCd) delete calloutCd[k];
@@ -7658,7 +7972,7 @@
 
     // ================= ★ v1.1 전투 연출: 불똥·먼지 풀, 화살비(화살 풀) =================
     const fxParts = [];
-    const fxPool = { sparks: [], dust: [], embers: [], scorch: [], stuck: [], scorchShift: 0, stuckShift: 0 };
+    const fxPool = { sparks: [], dust: [], splash: [], embers: [], scorch: [], stuck: [], scorchShift: 0, stuckShift: 0 };   // ★ v1.9 물보라(splash) 풀 추가
     let dustTex = null;
     function initFxPool() {
       if (fxPool.sparks.length) return;
@@ -7666,12 +7980,15 @@
       const sg = new THREE.BoxGeometry(0.075, 0.075, 0.075);
       for (let i = 0; i < 36; i++) { const m = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 1, depthWrite: false })); m.visible = false; fxGroup.add(m); fxPool.sparks.push(m); }
       const dg = new THREE.PlaneGeometry(1, 1); dg.rotateX(-Math.PI / 2);
-      for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ map: dustTex, transparent: true, opacity: 0, depthWrite: false, color: 0xd9c9a8 })); m.visible = false; fxGroup.add(m); fxPool.dust.push(m); }
+      const dustN = settings.quality === "low" ? 12 : 30, splashN = settings.quality === "low" ? 8 : 22;
+      for (let i = 0; i < dustN; i++) { const m = new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ map: dustTex, transparent: true, opacity: 0, depthWrite: false, color: 0xd9c9a8 })); m.visible = false; fxGroup.add(m); fxPool.dust.push(m); }
+      // ★ v1.9 물보라 — 도하·여울목을 지날 때 튀는 푸른빛 물방울 (별도 풀·별도 색)
+      for (let i = 0; i < splashN; i++) { const m = new THREE.Mesh(dg, new THREE.MeshBasicMaterial({ map: dustTex, transparent: true, opacity: 0, depthWrite: false, color: 0xb9d6e4 })); m.visible = false; fxGroup.add(m); fxPool.splash.push(m); }
       // ★ v1.2 불티(엠버) 풀
       const eg = new THREE.BoxGeometry(0.055, 0.055, 0.055);
       for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending })); m.visible = false; fxGroup.add(m); fxPool.embers.push(m); }
     }
-    function resetFxPool() { fxParts.length = 0; fxPool.sparks.length = 0; fxPool.dust.length = 0; fxPool.embers.length = 0; fxPool.scorch.length = 0; fxPool.stuck.length = 0; fxPool.scorchShift = 0; fxPool.stuckShift = 0; }
+    function resetFxPool() { fxParts.length = 0; fxPool.sparks.length = 0; fxPool.dust.length = 0; fxPool.splash.length = 0; fxPool.embers.length = 0; fxPool.scorch.length = 0; fxPool.stuck.length = 0; fxPool.scorchShift = 0; fxPool.stuckShift = 0; }
     function spawnSparks(x, y, z, n, col) {
       initFxPool();
       for (let i = 0; i < (n || 4); i++) {
@@ -7684,6 +8001,7 @@
     }
     function spawnDust(x, y, z, n, size) {
       initFxPool();
+      fxStats.dust += (n || 2);   // ★ v1.9 검증용 카운터
       for (let i = 0; i < (n || 2); i++) {
         const m = fxPool.dust.find(q => !q.visible); if (!m) break;
         m.visible = true; m.material.opacity = 0.5;
@@ -7691,6 +8009,43 @@
         const s0 = (size || 0.5) * (0.8 + Math.random() * 0.5);
         m.scale.set(s0, 1, s0);
         fxParts.push({ mesh: m, kind: "dust", vel: new THREE.Vector3((Math.random() - 0.5) * 0.5, 0.22 + Math.random() * 0.22, (Math.random() - 0.5) * 0.5), life: 0.45 + Math.random() * 0.25, maxLife: 0.7, size0: s0 });
+      }
+    }
+    // ★ v1.9 물보라 — 강물·여울·갯벌을 밟을 때 수면 위로 튀는 물방울(낮게 포물선, 푸른빛)
+    function spawnSplash(x, y, z, n, big) {
+      initFxPool();
+      fxStats.splash += (n || 1);
+      for (let i = 0; i < (n || 1); i++) {
+        const m = fxPool.splash.find(q => !q.visible); if (!m) break;
+        m.visible = true; m.material.opacity = 0.72;
+        m.position.set(x + (Math.random() - 0.5) * 0.9, y + 0.03, z + (Math.random() - 0.5) * 0.9);
+        const s0 = (big ? 0.64 : 0.42) * (0.8 + Math.random() * 0.5);
+        m.scale.set(s0, 1, s0);
+        fxParts.push({ mesh: m, kind: "splash", floorY: y + 0.01, size0: s0, vel: new THREE.Vector3((Math.random() - 0.5) * 0.7, 1.0 + Math.random() * 1.1, (Math.random() - 0.5) * 0.7), life: 0.32 + Math.random() * 0.18, maxLife: 0.5 });
+      }
+    }
+    // ★ v1.9 이동 먼지·도하 물보라 — 부대가 프레임당 실제로 움직인 거리로 판정 (기병 ↑, 보병 은은)
+    function squadMoveFx(sq, pdx, pdz, dt) {
+      if (!(dt > 0) || sq.dead || sq.routing || sq.onWall || sq.desc || (sq.climbP > 0 && sq.climbP < 1)) return;
+      const spd = Math.hypot(pdx, pdz) / dt;
+      if (spd < 0.85) return;
+      const T = curTerrain();
+      const big = sq.type === "cav", fx0 = Math.cos(sq.facing || 0) * 0.55, fz0 = Math.sin(sq.facing || 0) * 0.55;
+      const inWater = !!(T && T.isWater && T.isWater(sq.x / BS, sq.z / BS));
+      if (inWater) {
+        sq.fxAcc = (sq.fxAcc || 0) + dt * (big ? 24 : 11);
+        if (sq.fxAcc >= 1) {
+          sq.fxAcc -= 1;
+          const wy = (T.waterY === undefined ? -0.35 : T.waterY);
+          const shallow = T.isBridge && T.isBridge(sq.x / BS, sq.z / BS);
+          spawnSplash(sq.x - fx0, wy + 0.02, sq.z - fz0, big ? 2 : 1, big && !shallow);
+        }
+      } else {
+        sq.fxAcc = (sq.fxAcc || 0) + dt * (big ? 8.5 : 2.6);
+        if (sq.fxAcc >= 1) {
+          sq.fxAcc -= 1;
+          spawnDust(sq.x - fx0, terrainHeight(sq.x, sq.z), sq.z - fz0, 1, big ? 0.60 : 0.40);
+        }
       }
     }
     // ★ v1.2 불티: 위로 피어오르며 흩어지는 주홍 불똥
@@ -7747,6 +8102,7 @@
         const k = Math.max(0, p.life / p.maxLife);
         if (p.kind === "spark") { p.vel.y -= 6.0 * dt; p.mesh.position.addScaledVector(p.vel, dt); p.mesh.material.opacity = Math.min(1, k * 1.7); p.mesh.scale.setScalar(0.55 + k * 0.7); }
         else if (p.kind === "ember") { p.vel.y += 0.35 * dt; p.vel.x += Math.sin(animT * 3.1 + p.seed) * 0.9 * dt; p.mesh.position.addScaledVector(p.vel, dt); p.mesh.material.opacity = Math.min(1, k * 1.5); p.mesh.scale.setScalar(0.45 + k * 0.6); }
+        else if (p.kind === "splash") { p.vel.y -= 5.2 * dt; p.mesh.position.addScaledVector(p.vel, dt); if (p.mesh.position.y < p.floorY) p.mesh.position.y = p.floorY; const sc2 = p.size0 * (1 + (1 - k) * 1.1); p.mesh.scale.set(sc2, 1, sc2); p.mesh.material.opacity = 0.66 * Math.min(1, k * 1.35); }
         else { p.mesh.position.addScaledVector(p.vel, dt); const sc = p.size0 * (1 + (1 - k) * 1.5); p.mesh.scale.set(sc, 1, sc); p.mesh.material.opacity = 0.42 * k; }
       }
     }
@@ -8661,6 +9017,7 @@
           if (sq.dead) continue;
           const pdx = sq.x - (sq.px === undefined ? sq.x : sq.px), pdz = sq.z - (sq.pz === undefined ? sq.z : sq.pz);
           sq.px = sq.x; sq.pz = sq.z;
+          squadMoveFx(sq, pdx, pdz, dt);   // ★ v1.9 기병·보병 이동 먼지 + 도하·여울 물보라
           if (sq.type !== "cav" || sq.routing || sq.onWall || sq.desc) { sq.chargeRun = 0; continue; }
           if ((sq.chargeCd || 0) > 0) sq.chargeCd = Math.max(0, sq.chargeCd - dt);
           const spdC = dt > 0 ? Math.hypot(pdx, pdz) / dt : 0;
@@ -8766,6 +9123,7 @@
 
       // ★ v1.2 대기 입자·화로 불꽃·성문 파손 단계 갱신
       updateGateFx(rawDt);
+      updateHistFx(rawDt);   // ★ v1.9 역사 전투 전용 불꽃·연기·물안개·불씨 갱신
 
       // 3D 모델 위치·보행 애니메이션 & 라벨·접촉 그림자 동기화
       let selCenter = null;
@@ -8886,7 +9244,7 @@
           const cnt = (sq.type === "ram" || sq.type === "catapult") ? "" : ` ${sq.men}명`;
           const act = (sq.climbP > 0 && sq.climbP < 1) ? `<div class="act-line">🪜 등반 ${Math.round(sq.climbP * 100)}%</div>`
             : sq.desc ? `<div class="act-line">${sq.desc.phase === "toStair" ? "🪜 계단으로 이동" : sq.desc.phase === "down" ? "⬇ 계단 하강" : "⬇ 성 안 진입"}</div>`
-            : (sq.afterClimb && isSiege() && !sq.onWall ? `<div class="act-line">🪜 사다리로 이동</div>` : "");
+            : (sq.afterClimb && isSiege() && !sq.onWall ? `<div class="act-line">🪜 사다리로 이동</div>` : waterStatusHtml(sq));   // ★ v1.9 물 위 이동 속도 감소 표시
           // ★ v1.4.2 사기 게이지(52×5px · 색 단계 · 숫자) + 상태 표시 (동요 ≤40 / 위기 ≤20 / 패주)
           const showMor = morShown;
           const morV = Math.max(0, Math.min(100, Math.round(sq.morale)));
@@ -9454,6 +9812,432 @@
           }
           DI(worldGroup, new THREE.ConeGeometry(0.05, 1.0, 3), reedMat, rp, false);
           DI(worldGroup, new THREE.CylinderGeometry(0.035, 0.035, 0.2, 4), tipMat, tp, false);
+        }
+      }
+    };
+
+    // ================= ★ v1.9 역사 전투 전용 야전 지형 4종 (살수·백강·황산벌·매소성) =================
+    function s19(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+
+    // ── 살수대첩(612) — 청천강(살수) 세로 강줄기 + 3곳의 얕은 여울목(돌다리) + 서쪽 고구려 고지대 + 물안개
+    const SALT_FORDS = [-9.2, 0.4, 9.6];
+    function salsuRiverCenter(z) { return Math.sin(z * 0.17 + 0.5) * 1.5 - 0.4; }
+    function salsuFordNear(z) { let d = 99; for (const f of SALT_FORDS) d = Math.min(d, Math.abs(z - f)); return d; }
+
+    // ── 백강 전투(663) — 금강 하구(남쪽 가로 강줄기) + 모래톱·갯벌·갈대밭 + 불타는 왜/당 수군 목선
+    function baekShoreLine(x) { return 16.3 + Math.sin(x * 0.16 + 0.7) * 0.9; }
+    function baekSandbar(x, z) {
+      const s1 = 1 - (((x - 7) / 3.4) ** 2 + ((z - 18.6) / 1.9) ** 2);
+      const s2 = 1 - (((x + 13) / 2.6) ** 2 + ((z - 18.2) / 1.5) ** 2);
+      return Math.max(s1, s2);
+    }
+
+    // ── 황산벌(660) — 계백 고지대 능선 + 목책 방어선(4열·틈새 통로) + 황금빛 석양
+    function hwangSide() { return (activeBattle && activeBattle.faction === "baekje") ? -1 : 1; }   // 백제 진영(계백)이 서는 쪽
+
+    // ── 매소성(675) — 트인 가을빛 황금 들판 + 한탄강 강줄기 + 현무암 바위 언덕
+    function maesoRiverCenter(x) { return 18.7 + Math.sin(x * 0.15 + 0.5) * 1.2; }
+
+    // 역사 전투 연출 헬퍼 (불꽃·연기·안개·불씨)
+    function getHistFlameTex() { return makeTex("flame", 64, (g, S) => drawFlameTex(g, S), true, 1, 1); }
+    function histFlameSprite(worldGroup, x, y, z, fw, fh, seed) {
+      if (!histFx) return null;
+      const m = new THREE.SpriteMaterial({ map: getHistFlameTex(), color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending });
+      const sp = new THREE.Sprite(m); sp.position.set(x, y, z); sp.scale.set(fw, fh, 1);
+      worldGroup.add(sp); histFx.flames.push({ sprite: sp, fw, fh, seed: seed || 0 });
+      return sp;
+    }
+    function histSmokeSprite(worldGroup, x, y, z, w, h, op, rise, phase) {
+      if (!histFx) return null;
+      const m = new THREE.SpriteMaterial({ map: getAtmoDotTex(), color: 0x241c17, transparent: true, opacity: op, depthWrite: false });
+      const sp = new THREE.Sprite(m); sp.position.set(x, y, z); sp.scale.set(w, h, 1);
+      worldGroup.add(sp); histFx.smoke.push({ sprite: sp, x, y, z, w, h, op: op, rise: rise || 9, phase: phase === undefined ? Math.random() : phase });
+      return sp;
+    }
+    function histMistSprite(worldGroup, x, y, z, w, h, op, driftX, seed, col) {
+      if (!histFx) return null;
+      const m = new THREE.SpriteMaterial({ map: getAtmoDotTex(), color: col || 0xd2dce0, transparent: true, opacity: op, depthWrite: false });
+      const sp = new THREE.Sprite(m); sp.position.set(x, y, z); sp.scale.set(w, h, 1); sp.renderOrder = 3;
+      worldGroup.add(sp); histFx.mist.push({ sprite: sp, x, y, z, op: op, driftX: driftX || 2.2, seed: seed || 0 });
+      return sp;
+    }
+    function histEmberEmitter(x, y, z, spread) { if (histFx) histFx.emitters.push({ x, y, z, spread: spread || 1.2 }); }
+
+    // 금수 전선(목선) — 낮은 선체·뱃머리·판옥·돛대·사각 돛의 로우폴리 실루엣
+    function buildHistShip(worldGroup, x, z, opts) {
+      const o = opts || {};
+      const g = new THREE.Group();
+      const hullMat = new THREE.MeshStandardMaterial({ color: o.hull || 0x1e150d, flatShading: true, roughness: 0.93, metalness: 0.02 });
+      const deckMat = new THREE.MeshStandardMaterial({ color: 0x2a1d12, flatShading: true, roughness: 0.91 });
+      const sailMat = new THREE.MeshStandardMaterial({ color: o.sail || 0x2c2318, flatShading: true, roughness: 0.96, side: THREE.DoubleSide });
+      const len = o.len || 9.2, wid = o.wid || 2.3;
+      const bottom = new THREE.Mesh(new THREE.BoxGeometry(len * 0.86, 0.55, wid * 0.55), hullMat); bottom.position.y = 0.28; g.add(bottom);
+      const sideL = new THREE.Mesh(new THREE.BoxGeometry(len, 1.15, 0.26), hullMat); sideL.position.set(0, 0.95, wid / 2); g.add(sideL);
+      const sideR = new THREE.Mesh(new THREE.BoxGeometry(len, 1.15, 0.26), hullMat); sideR.position.set(0, 0.95, -wid / 2); g.add(sideR);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(len * 0.94, 0.16, wid * 0.86), deckMat); deck.position.y = 1.42; g.add(deck);
+      const prow = new THREE.Mesh(new THREE.ConeGeometry(wid * 0.42, 2.4, 4), hullMat); prow.rotation.z = -Math.PI / 2; prow.rotation.y = Math.PI / 4; prow.position.set(len / 2 + 0.62, 1.32, 0); g.add(prow);
+      const stern = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.9, wid * 0.8), hullMat); stern.position.set(-len / 2 + 0.5, 1.95, 0); g.add(stern);
+      if (o.castle) {
+        const c1 = new THREE.Mesh(new THREE.BoxGeometry(len * 0.46, 1.5, wid * 0.72), deckMat); c1.position.set(-len * 0.06, 2.25, 0); g.add(c1);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(wid * 0.62, 1.05, 4), hullMat); roof.rotation.y = Math.PI / 4; roof.scale.x = 2.3; roof.position.set(-len * 0.06, 3.5, 0); g.add(roof);
+      }
+      const mastH = o.mast || 6.2, mx = o.mastX !== undefined ? o.mastX : 0.6;
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.15, mastH, 5), hullMat); mast.position.set(mx, 1.5 + mastH / 2, 0); mast.rotation.z = (o.tilt || 0.1); g.add(mast);
+      const yard = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.4, 4), hullMat); yard.rotation.x = Math.PI / 2; yard.position.set(mx, 1.5 + mastH * 0.78, 0.2); g.add(yard);
+      if (o.sail !== false) {
+        const sail = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 3.2), sailMat);
+        sail.position.set(mx + 0.12, 1.5 + mastH * 0.56, 0.36); sail.rotation.y = 0.85; sail.rotation.z = (o.sailTilt === undefined ? -0.22 : o.sailTilt); g.add(sail);
+      }
+      if (o.rows !== false) for (let k = -2; k <= 2; k++) {
+        const oar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 2.6), hullMat);
+        oar.position.set(k * 1.35 + 0.2, 0.62, (k % 2 ? 1 : -1) * (wid / 2 + 0.9)); oar.rotation.x = (k % 2 ? 1 : -1) * 0.55; g.add(oar);
+      }
+      g.traverse(ch => { if (ch.isMesh) ch.castShadow = true; });
+      g.position.set(x, o.y === undefined ? -0.34 : o.y, z);
+      g.rotation.y = o.rotY === undefined ? 0 : o.rotY;
+      if (o.roll) g.rotation.z = o.roll;
+      g.name = "histShip"; worldGroup.add(g);
+      return g;
+    }
+    // 불타는 전선 — 배체 + 불꽃 스프라이트 + 연기 + 불씨 방출기
+    function buildBurningShip(worldGroup, x, z, opts) {
+      const o = opts || {};
+      const y0 = o.y === undefined ? -0.34 : o.y;
+      buildHistShip(worldGroup, x, z, o);
+      const n = o.flames === undefined ? 3 : o.flames;
+      for (let k = 0; k < n; k++) {
+        const fx = x + (seededRand(k * 3.7 + x) - 0.5) * 6.0, fz = z + (seededRand(k * 5.1 + z) - 0.5) * 1.6;
+        const fy = y0 + (o.castle ? 2.6 : 1.9) + seededRand(k * 2.3 + 1) * 1.6;
+        histFlameSprite(worldGroup, fx, fy, fz, 1.5 + seededRand(k + 3) * 1.5, 2.6 + seededRand(k * 1.9 + 5) * 2.2, k * 1.73 + x * 0.37);
+      }
+      histSmokeSprite(worldGroup, x, y0 + 5.6, z, 6.5, 5.0, 0.34, 10, seededRand(x * 0.31 + z));
+      histSmokeSprite(worldGroup, x + 1.4, y0 + 4.6, z + 0.6, 4.2, 3.6, 0.26, 9, seededRand(x * 0.53 + z + 2));
+      histEmberEmitter(x, y0 + 2.2, z, 3.2);
+    }
+
+    // 가을빛 황금 수관 · 남방 짙은 녹음 수관 (v1.7.1 다층 수관 지오메트리와 같은 형식)
+    function v19TreeGeos() {
+      if (SGEO.v19GoldCrown) return;
+      v171TreeGeos();
+      SGEO.v19GoldCrown = sMerge([
+        sBake(new THREE.IcosahedronGeometry(1.34, 0), 0x7a5d24, 0.0, 2.9, 0.0, 0.35, 0.18, 1.02, 0.88, 1.0),
+        sBake(new THREE.IcosahedronGeometry(1.0, 0), 0x92702c, 0.84, 3.4, 0.24, 0.8, -0.35, 1.0, 0.86, 1.0),
+        sBake(new THREE.IcosahedronGeometry(0.95, 0), 0x6a4f1f, -0.78, 3.32, -0.3, 1.25, 0.5, 1.0, 0.86, 1.0),
+        sBake(new THREE.IcosahedronGeometry(0.82, 0), 0xa8813a, 0.16, 4.02, -0.08, 0.6, 0.35, 1.0, 0.88, 1.0)
+      ]);
+      SGEO.v19LushCrown = sMerge([
+        sBake(new THREE.IcosahedronGeometry(1.38, 0), 0x153019, 0.0, 3.0, 0.0, 0.35, 0.18, 1.05, 0.9, 1.0),
+        sBake(new THREE.IcosahedronGeometry(1.02, 0), 0x1c3d20, 0.86, 3.5, 0.24, 0.8, -0.35, 1.0, 0.86, 1.0),
+        sBake(new THREE.IcosahedronGeometry(0.98, 0), 0x17371b, -0.8, 3.42, -0.3, 1.25, 0.5, 1.0, 0.86, 1.0),
+        sBake(new THREE.IcosahedronGeometry(0.84, 0), 0x204623, 0.16, 4.1, -0.08, 0.6, 0.35, 1.0, 0.88, 1.0)
+      ]);
+    }
+
+    const HIST_FIELD_PRESETS = {
+      // ───────────────────────── 1) 살수대첩 (612) ─────────────────────────
+      salsu: {
+        id: "hist_salsu", name: "살수 도하", badge: "🌊 살수대첩 · 청천강 도하", desc: "청천강 여울목 3곳 + 서쪽 고구려 고지대 — 물안개 아침",
+        histSpeed: true, showWater: true, waterY: -0.35, extendRiver: true, riverAxis: "z", riverCenterAt: salsuRiverCenter, riverExtHalfW: 3.15, riverCarveW: 4.8,
+        archerHighBonus: true,
+        height(x, z) {
+          const rc = salsuRiverCenter(z), d = Math.abs(x - rc);
+          const ford = 1 - s19(1.25, 2.9, salsuFordNear(z));
+          const depth = 1.30 - ford * 0.98;
+          let h = d < 3.2 ? -Math.cos(Math.min(1, d / 3.2) * Math.PI / 2) * depth : 0;
+          h += s19(-4, -20, x) * 2.7 + s19(-10, -30, x) * 0.9;   // 서쪽 고구려 고지대
+          h += Math.sin(x * 0.13 + 0.6) * Math.cos(z * 0.11) * 0.22 + Math.sin(z * 0.23) * 0.10;
+          h += s19(18, 30, x) * 0.35;                            // 동쪽 수나라군 낮은 강변
+          return h;
+        },
+        colorAt(x, z, h) {
+          const rc = salsuRiverCenter(z), d = Math.abs(x - rc);
+          if (d < 2.6) return h < -0.45 ? 0x4e5b58 : 0x6e7263;
+          if (d < 4.2) return 0x777766;
+          if (h > 3.0) return 0x5d6a52;
+          if (h > 1.4) return 0x67714f;
+          if (h > 0.35) return 0x757a59;
+          return 0x858566;
+        },
+        isWater(x, z) { return Math.abs(x - salsuRiverCenter(z)) < 2.35; },
+        isBridge(x, z) { return Math.abs(x - salsuRiverCenter(z)) < 2.35 && salsuFordNear(z) < 1.75; },
+        speedMul(sq, bx, bz) { return this.isWater(bx, bz) ? (this.isBridge(bx, bz) ? 0.84 : 0.56) : 1; },
+        decor(worldGroup, gh, DI) {
+          v171TreeGeos();
+          // 갈대·부들 — 여울목을 뺀 양 기슭에 촘촘히
+          const reedMat = new THREE.MeshStandardMaterial({ color: 0x1b2218, flatShading: true });
+          const tipMat = new THREE.MeshStandardMaterial({ color: 0x2d2a1c, flatShading: true });
+          const reeds = [], tips = [];
+          for (let i = 0; i < 150; i++) {
+            const z = (seededRand(i * 2.7 + 3) - 0.5) * 41;
+            if (salsuFordNear(z) < 2.1) continue;
+            const side = i % 2 ? 1 : -1;
+            const x = salsuRiverCenter(z) + side * (2.6 + seededRand(i * 3.1 + 5) * 1.2);
+            reeds.push([x, gh(x, z) + 0.55, z, 0, seededRand(i) * 6, (seededRand(i * 1.3) - 0.5) * 0.3, 0.8 + seededRand(i * 1.7) * 0.5]);
+            if (i % 3 === 0) tips.push([x, gh(x, z) + 1.14, z, 0, 0, 0, 1]);
+          }
+          DI(worldGroup, new THREE.ConeGeometry(0.055, 1.15, 3), reedMat, reeds, false);
+          DI(worldGroup, new THREE.CylinderGeometry(0.04, 0.04, 0.22, 4), tipMat, tips, false);
+          // 돌다리(여울목 디딤돌) — 3곳 여울을 가로지르는 낮은 바위 줄
+          const stoneMat = new THREE.MeshStandardMaterial({ color: 0x394045, flatShading: true, roughness: 0.95 });
+          const stones = [];
+          for (const fz of SALT_FORDS) for (let k = -4; k <= 4; k++) {
+            const z = fz + ((k % 2) ? 0.56 : -0.46) + (seededRand(k * 3.3 + fz) - 0.5) * 0.3;
+            const x = salsuRiverCenter(z) + k * 0.56;
+            const sc = 0.55 + seededRand(k * 2.1 + fz * 1.7) * 0.30;
+            stones.push([x, -0.16 + sc * 0.16, z, 0, seededRand(k + fz) * 6.283, 0, sc]);
+          }
+          DI(worldGroup, SGEO.v171Rock, stoneMat, stones, false);
+          // 기슭 버드나무·소나무
+          const fm = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1.0 });
+          const pines = [], leaves = [];
+          const treeSpots = [[-24, -15], [-22, 13], [-26, 2], [-17, -16], [-15, 14], [9, -17], [11, 15], [18, -14], [20, 13], [24, -4], [-9, -18], [-11, 18], [6, -12], [-6, 12]];
+          treeSpots.forEach((q, i) => {
+            const sc = 0.95 + seededRand(i * 3.7 + 2) * 0.45, arr = (i % 3 === 0) ? leaves : pines;
+            arr.push([q[0], gh(q[0], q[1]) - 0.05, q[1], 0, seededRand(i * 2.3 + 5) * 6.283, 0, sc]);
+          });
+          DI(worldGroup, SGEO.v171PineTrunk, fm, pines.map(p => p.slice()), false);
+          DI(worldGroup, SGEO.v171PineLeaf, fm, pines.map(p => p.slice()), true);
+          DI(worldGroup, SGEO.v171LeafTrunk, fm, leaves.map(p => p.slice()), false);
+          DI(worldGroup, SGEO.v171LeafCrown, fm, leaves.map(p => p.slice()), true);
+          // 강물 위 짙은 물안개 띠 (천천히 흔들림)
+          for (let i = 0; i < 9; i++) {
+            const z = (-18 + i * 4.5) * BS, x = salsuRiverCenter(z / BS) * BS;
+            histMistSprite(worldGroup, x, 0.75 + (i % 3) * 0.45, z, 15 + (i % 4) * 3.5, 3.2 + (i % 3) * 0.9, 0.14 + (i % 3) * 0.035, 2.4 + (i % 2) * 1.2, i * 1.37);
+          }
+        }
+      },
+      // ───────────────────────── 2) 백강 전투 (663) ─────────────────────────
+      baekgang: {
+        id: "hist_baekgang", name: "백강 하구", badge: "🔥 백강 전투 · 금강 하구", desc: "넓은 금강 하구 + 모래톱·갯벌 + 불타는 왜·당 수군 전선 — 붉은 노을",
+        histSpeed: true, showWater: true, waterY: -0.30, extendRiver: true, riverAxis: "x", riverCenterAt: baekShoreLine, riverExtHalfW: 10.2, riverCarveW: 8.6,
+        archerHighBonus: false,
+        height(x, z) {
+          const shore = baekShoreLine(x), d = z - shore;
+          let h = Math.sin(x * 0.11 + 0.4) * Math.cos(z * 0.13) * 0.18 + s19(-14, -30, x) * 0.7;
+          if (d > -3.0) { const k = Math.min(1, (d + 3.0) / 3.0); h -= k * k * 1.45; }
+          const sb = baekSandbar(x, z);
+          if (sb > 0) h = Math.max(h, -0.42 + sb * 0.62);
+          return h;
+        },
+        colorAt(x, z, h) {
+          const shore = baekShoreLine(x), d = z - shore;
+          if (d > 0.4) { if (h > -0.42) return 0x9a8a62; return h < -1.0 ? 0x465a60 : 0x5c6a62; }
+          if (d > -2.4) return 0x8f8462;
+          if (d > -5.5) return 0x8a8162;
+          if (h > 0.4) return 0x837b5a;
+          return 0x93875f;
+        },
+        isWater(x, z) { return z > baekShoreLine(x) && baekSandbar(x, z) <= 0.02; },
+        isBridge() { return false; },
+        speedMul(sq, bx, bz) { return this.isWater(bx, bz) ? 0.50 : 1; },
+        decor(worldGroup, gh, DI) {
+          v171TreeGeos();
+          // 갯벌·모래톱 갈대밭
+          const reedMat = new THREE.MeshStandardMaterial({ color: 0x1d2117, flatShading: true });
+          const tipMat = new THREE.MeshStandardMaterial({ color: 0x3a3220, flatShading: true });
+          const reeds = [], tips = [];
+          for (let i = 0; i < 170; i++) {
+            const x = (seededRand(i * 2.9 + 3) - 0.5) * 59;
+            const off = -2.8 + seededRand(i * 4.1 + 7) * 3.1;
+            const z = baekShoreLine(x) + off;
+            if (z > 20.5) continue;
+            const y = gh(x, z);
+            reeds.push([x, y + 0.55, z, 0, seededRand(i) * 6, (seededRand(i * 1.3) - 0.5) * 0.32, 0.8 + seededRand(i * 1.7) * 0.55]);
+            if (i % 3 === 0) tips.push([x, y + 1.15, z, 0, 0, 0, 1]);
+          }
+          DI(worldGroup, new THREE.ConeGeometry(0.055, 1.2, 3), reedMat, reeds, false);
+          DI(worldGroup, new THREE.CylinderGeometry(0.042, 0.042, 0.24, 4), tipMat, tips, false);
+          // 모래톱 위 드리프트우드·조개 더미 바위
+          const rockMat = new THREE.MeshStandardMaterial({ color: 0x45443c, flatShading: true, roughness: 0.95 });
+          DI(worldGroup, SGEO.v171Rock, rockMat, [[7, 18.4, 0.55], [-13, 18.1, 0.5], [9.2, 18.9, 0.38], [-11.8, 18.4, 0.36]].map((q, i) => [q[0], gh(q[0], q[1]) + 0.12, q[1], 0, seededRand(i * 2.7 + 1) * 6.283, 0, q[2]]), false);
+          // 서쪽 해안 소나무 숲 (왜·백제 부흥군 진영 쪽)
+          const fm = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1.0 });
+          const pines = [];
+          [[-27, -14], [-25, -3], [-26, 9], [-21, -17], [-20, 14], [-28, 3], [-22, 6], [-18, -12]].forEach((q, i) => pines.push([q[0], gh(q[0], q[1]) - 0.05, q[1], 0, seededRand(i * 2.3 + 5) * 6.283, 0, 0.95 + seededRand(i * 3.7 + 2) * 0.4]));
+          DI(worldGroup, SGEO.v171PineTrunk, fm, pines.map(p => p.slice()), false);
+          DI(worldGroup, SGEO.v171PineLeaf, fm, pines.map(p => p.slice()), true);
+          // ── 불타는 왜·당 수군 전선 실루엣 (필드 안 하구 + 앞쪽 확장 대지 물길)
+          const wy = -0.30;
+          const shipsIn = [
+            { x: -20.5, z: 18.4, o: { rotY: 0.08, len: 9.6, castle: true, sail: true } },
+            { x: -9.5, z: 19.1, o: { rotY: -0.06, len: 8.8, sail: false, tilt: 0.22, roll: 0.10 } },
+            { x: 1.5, z: 18.3, o: { rotY: 0.10, len: 10.2, castle: true, sail: true, mast: 6.8 } },
+            { x: 12.0, z: 19.0, o: { rotY: -0.04, len: 9.0, sail: true, tilt: -0.18, roll: -0.08 } },
+            { x: 23.5, z: 18.5, o: { rotY: 0.07, len: 8.6, sail: false, tilt: 0.28 } }
+          ];
+          shipsIn.forEach((sh, i) => buildBurningShip(worldGroup, sh.x * BS, sh.z * BS, Object.assign({ y: wy, flames: i % 2 ? 3 : 4 }, sh.o)));
+          // 앞쪽 물길(확장 대지)에도 불타는 전선 3척 — 가까이서 실루엣이 크게 보인다
+          [[-17, 24.0, 0.05, 10.2, true], [3, 25.4, -0.05, 9.4, false], [19, 24.2, 0.09, 9.8, true]].forEach((sh, i) =>
+            buildBurningShip(worldGroup, sh[0] * BS, sh[1] * BS, { y: wy, rotY: sh[2], len: sh[3], castle: sh[4], sail: i !== 1, flames: 4, mast: 7.0 }));
+          // 불타는 수군에 비친 주홍 불빛
+          const glow = new THREE.PointLight(0xff7a34, 1.3, 42, 1.8); glow.position.set(0, 4.2, 21 * BS); worldGroup.add(glow);
+          if (histFx) histFx.light = glow;
+        }
+      },
+      // ───────────────────────── 3) 황산벌 전투 (660) ─────────────────────────
+      hwangsan: {
+        id: "hist_hwangsan", name: "황산벌 능선", badge: "🏔 황산벌 · 계백 고지 능선", desc: "고지대 능선 + 나무 목책 4열(틈새 통로) — 황금빛 석양·황토 흙먼지",
+        histSpeed: true, showWater: false, bridges: [], archerHighBonus: true,
+        height(x, z) {
+          const rx = x * hwangSide();   // rx > 0 = 백제(계백) 진영 쪽
+          const ridge = s19(3, 19, rx);
+          let h = Math.pow(ridge, 1.08) * 3.0;
+          h += Math.exp(-((rx - 15) ** 2 + (z - 11) ** 2) / 70) * 1.1;
+          h += Math.exp(-((rx - 24) ** 2 + (z + 12) ** 2) / 60) * 0.8;
+          h += Math.sin(x * 0.12 + 0.3) * Math.cos(z * 0.11) * 0.22 + Math.sin(z * 0.2) * 0.08;
+          h -= s19(6, 26, rx) * 0.25;
+          return h;
+        },
+        colorAt(x, z, h) {
+          if (h > 3.3) return 0x74643f;
+          if (h > 1.8) return 0x86724a;
+          if (h > 0.6) return 0x94805a;
+          return Math.sin(x * 0.31 + z * 0.23) > 0.1 ? 0x9a8355 : 0x8f7c52;
+        },
+        isWater() { return false; },
+        isBridge() { return false; },
+        speedMul(sq, bx, bz, h) {
+          const rx = bx * hwangSide();
+          const hh = (h === undefined ? this.height(bx, bz) : h);
+          if (hh > 2.2 && rx > 8) return sq.type === "cav" ? 0.84 : (sq.type === "ram" || sq.type === "catapult" ? 0.78 : 0.92);   // 능선 경사 감속
+          return 1;
+        },
+        decor(worldGroup, gh, DI) {
+          v171TreeGeos();
+          const bs = hwangSide();   // 백제 쪽 부호
+          // ── 나무 목책 방어선 4열 (가로질러 3중 틈새 통로: z=-5.6 / z=+6.2, 폭 2.4)
+          const woodMat = new THREE.MeshStandardMaterial({ color: 0x33261a, flatShading: true, roughness: 0.95 });
+          const tipMat = new THREE.MeshStandardMaterial({ color: 0x57432c, flatShading: true, roughness: 0.92 });
+          const gapAt = [-5.6, 6.2];
+          const inGap = (z) => gapAt.some(g => Math.abs(z - g) < 1.25);
+          const rows = [5.4, 8.4, 11.6, 15.0];
+          let logs = 0;
+          for (const rw of rows) {
+            const rowX = bs * rw;
+            const pts = [], tips = [];
+            for (let z = -18.5; z <= 18.5; z += 0.62) {
+              if (inGap(z)) continue;
+              const x = rowX + Math.sin(z * 0.45 + rw) * 0.22;
+              const y = gh(x, z);
+              const sc = 0.9 + seededRand(z * 3.1 + rw) * 0.3;
+              pts.push([x, y + 0.92 * sc, z, (seededRand(z + rw) - 0.5) * 0.12, seededRand(z * 1.7 + rw) * 6, (seededRand(z * 2.3 + rw) - 0.5) * 0.12, sc]);
+              tips.push([x, y + 1.9 * sc, z, (seededRand(z + rw) - 0.5) * 0.12, seededRand(z * 1.7 + rw) * 6, (seededRand(z * 2.3 + rw) - 0.5) * 0.12, sc]);
+              logs++;
+            }
+            DI(worldGroup, new THREE.CylinderGeometry(0.105, 0.14, 1.9, 5), woodMat, pts, true);
+            DI(worldGroup, new THREE.ConeGeometry(0.12, 0.46, 5), tipMat, tips, false);
+          }
+          // 통로 표시 — 틈새 양옆 밧줄 기둥(짧은 말뚝)과 횃불
+          for (const rw of rows) for (const g of gapAt) for (const sgn of [-1, 1]) {
+            const x = bs * rw, z = g + sgn * 1.35, y = gh(x, z);
+            histFlameSprite(worldGroup, x * BS, gh(x, z) + 2.1, z * BS, 0.55, 0.9, rw + g + sgn);
+          }
+          // ── 구릉 위 소나무와 활엽수(계백 진영 뒤편)
+          const fm = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1.0 });
+          const pines = [], leaves = [];
+          [[19.5, -14], [21.5, -5], [20.5, 4], [22.5, 13], [25, -16], [26, 8], [17.5, 16]].forEach((q, i) => {
+            const x = bs * q[0], z = q[1], sc = 0.95 + seededRand(i * 3.3 + 7) * 0.45;
+            ((i % 2) ? leaves : pines).push([x, gh(x, z) - 0.05, z, 0, seededRand(i * 2.7 + 3) * 6.283, 0, sc]);
+          });
+          DI(worldGroup, SGEO.v171PineTrunk, fm, pines.map(p => p.slice()), false);
+          DI(worldGroup, SGEO.v171PineLeaf, fm, pines.map(p => p.slice()), true);
+          DI(worldGroup, SGEO.v171LeafTrunk, fm, leaves.map(p => p.slice()), false);
+          DI(worldGroup, SGEO.v171LeafCrown, fm, leaves.map(p => p.slice()), true);
+          // ── 능선 정상의 계백(백제) 군기 2기
+          const fk = "baekje";
+          addBanner(fk, bs * 18.6 * BS, gh(bs * 18.6, -3.5), -3.5 * BS, worldGroup, 0.6);
+          addBanner(fk, bs * 18.6 * BS, gh(bs * 18.6, 7.5), 7.5 * BS, worldGroup, 2.1);
+          // ── 황토 흙먼지·바위·마른 풀
+          const rockMat = new THREE.MeshStandardMaterial({ color: 0x4a4133, flatShading: true });
+          DI(worldGroup, SGEO.v171Rock, rockMat, [[-8, -12, 0.6], [10, 14, 0.55], [-14, 4, 0.5], [6, -16, 0.45], [17, 10, 0.5]].map((q, i) => [q[0], gh(q[0], q[1]) + 0.16, q[1], 0, seededRand(i * 2.1 + 5) * 6.283, 0, q[2]]), false);
+          const dryMat = new THREE.MeshStandardMaterial({ color: 0x4a3c20, flatShading: true, roughness: 1.0 });
+          const dry = [];
+          for (let i = 0; i < 120; i++) {
+            const x = (seededRand(i * 3.1 + 3) - 0.5) * 58, z = (seededRand(i * 4.3 + 7) - 0.5) * 36;
+            if (Math.abs(x * bs) < 3) continue;
+            dry.push([x, gh(x, z) + 0.2, z, (seededRand(i) - 0.5) * 0.3, seededRand(i * 1.7) * 6, (seededRand(i * 2.1) - 0.5) * 0.3, 0.8 + seededRand(i * 1.9) * 0.7]);
+          }
+          DI(worldGroup, new THREE.ConeGeometry(0.15, 0.46, 4), dryMat, dry, false);
+          // 황토 흙먼지 띠 (바람에 낮게 깔린 먼지)
+          for (let i = 0; i < 5; i++) histMistSprite(worldGroup, (-16 + i * 8) * BS, 1.3, (i % 2 ? 6 : -6) * BS, 15, 3.4, 0.09, 2.8, i * 1.9, 0xc59a5c);
+          if (histFx) { histFx.palisadeRows = rows.length; histFx.palisadeLogs = logs; }
+        }
+      },
+      // ───────────────────────── 4) 매소성 대격돌 (675) ─────────────────────────
+      maeso: {
+        id: "hist_maeso", name: "매소성 들판", badge: "🍂 매소성 · 한탄강 들판", desc: "트인 가을빛 황금 초원 + 한탄강 강줄기 + 현무암 바위 언덕",
+        histSpeed: true, showWater: true, waterY: -0.34, extendRiver: true, riverAxis: "x", riverCenterAt: maesoRiverCenter, riverExtHalfW: 2.9, riverCarveW: 3.3,
+        archerHighBonus: true,
+        height(x, z) {
+          let h = Math.sin(x * 0.10 + 0.4) * Math.cos(z * 0.09) * 0.20 + Math.sin(x * 0.17 - z * 0.12) * 0.08;
+          h += Math.exp(-((x + 17) ** 2 / 40 + (z + 13) ** 2 / 22)) * 3.4;   // 북서 현무암 언덕
+          h += Math.exp(-((x - 16) ** 2 / 46 + (z + 14) ** 2 / 24)) * 3.0;   // 북동 현무암 언덕
+          const rc = maesoRiverCenter(x), d = Math.abs(z - rc);
+          if (d < 2.7) h -= Math.cos(Math.min(1, d / 2.7) * Math.PI / 2) * 1.05;   // 한탄강
+          return h;
+        },
+        colorAt(x, z, h) {
+          const rc = maesoRiverCenter(x), d = Math.abs(z - rc);
+          if (d < 2.1) return h < -0.35 ? 0x5e5a48 : 0x8a7a52;
+          if (h > 2.2) return 0x39383a;
+          if (h > 1.2) return 0x50493a;
+          if (h > 0.45) return 0x8d7c46;
+          return Math.sin(x * 0.31 + z * 0.23) > 0.2 ? 0xa68d4c : 0x94803f;
+        },
+        isWater(x, z) { return Math.abs(z - maesoRiverCenter(x)) < 1.9; },
+        isBridge() { return false; },
+        speedMul(sq, bx, bz, h) {
+          if (this.isWater(bx, bz)) return 0.62;
+          const hh = (h === undefined ? this.height(bx, bz) : h);
+          if (hh > 1.6) return sq.type === "cav" ? 0.80 : 0.92;      // 현무암 바위 언덕
+          return sq.type === "cav" ? 1.12 : 1;                        // 트인 중앙 들판 — 기병 돌격 가속
+        },
+        decor(worldGroup, gh, DI) {
+          v171TreeGeos(); v19TreeGeos();
+          // ── 현무암 주상절리 바위 언덕 2곳 (6각 기둥 군집)
+          const basaltMat = new THREE.MeshStandardMaterial({ color: 0x2c2c31, flatShading: true, roughness: 0.9 });
+          const colGeo = new THREE.CylinderGeometry(0.46, 0.6, 1, 6);
+          const cols = [], caps = [];
+          for (const hill of [[-17, -13], [16, -14]]) for (let i = 0; i < 15; i++) {
+            const a = seededRand(i * 2.7 + hill[0]) * 6.283, rr = Math.sqrt(seededRand(i * 3.9 + hill[1] + 7)) * 4.6;
+            const x = hill[0] + Math.cos(a) * rr, z = hill[1] + Math.sin(a) * rr * 0.75;
+            const hh = (1.5 + seededRand(i * 5.3 + hill[0] + 11) * 2.8) * (1 - rr / 6.4);
+            if (hh < 0.5) continue;
+            cols.push([x, gh(x, z) - 0.2 + hh / 2, z, (seededRand(i + 3) - 0.5) * 0.10, seededRand(i * 1.7 + 5) * 6.283, (seededRand(i * 2.3 + 9) - 0.5) * 0.10, 1, hh, 1]);
+          }
+          // 비균일 스케일은 instanced()가 지원하지 않으므로 높이 누적 기둥은 개별 메시 대신 스택으로
+          const stack = (arr) => { const im = new THREE.InstancedMesh(colGeo, basaltMat, arr.length); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sv = new THREE.Vector3(); arr.forEach((p, i) => { v.set(p[0], p[1], p[2]); e.set(p[3], p[4], p[5]); q.setFromEuler(e); sv.set(1, p[7], 1); m4.compose(v, q, sv); im.setMatrixAt(i, m4); }); im.instanceMatrix.needsUpdate = true; im.castShadow = true; im.receiveShadow = true; worldGroup.add(im); };
+          stack(cols);
+          // ── 억새(가을빛 황금 풀) — 중앙 들판은 트여 있게 비워 둔다
+          const stemMat = new THREE.MeshStandardMaterial({ color: 0x6a5c30, flatShading: true });
+          const plumeMat = new THREE.MeshStandardMaterial({ color: 0xc2b078, flatShading: true, roughness: 0.9 });
+          const stems = [], plumes = [];
+          for (let i = 0; i < 190; i++) {
+            const x = (seededRand(i * 2.9 + 3) - 0.5) * 59, z = (seededRand(i * 4.3 + 7) - 0.5) * 37;
+            if (Math.abs(z) < 3.5 && Math.abs(x) < 16) continue;   // 중앙 돌격로는 비움
+            if (this.isWater(x, z)) continue;
+            const y = gh(x, z), sc = 0.8 + seededRand(i * 1.9 + 11) * 0.6;
+            stems.push([x, y + 0.5 * sc, z, (seededRand(i) - 0.5) * 0.22, seededRand(i * 1.7) * 6, (seededRand(i * 2.3) - 0.5) * 0.22, sc]);
+            plumes.push([x, y + 1.08 * sc, z, (seededRand(i) - 0.5) * 0.22, 0, (seededRand(i * 2.3) - 0.5) * 0.22, sc]);
+          }
+          DI(worldGroup, new THREE.ConeGeometry(0.045, 1.0, 3), stemMat, stems, false);
+          DI(worldGroup, new THREE.ConeGeometry(0.11, 0.44, 4), plumeMat, plumes, false);
+          // ── 가을빛 활엽수(황금 수관) + 소나무
+          const fm = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1.0 });
+          const gold = [], pines = [];
+          [[-27, -10], [-25, 8], [-19, 12], [24, 9], [26, -4], [20, 6], [-7, -18], [8, -18], [-3, 13], [16, 14]].forEach((q, i) => {
+            const sc = 0.95 + seededRand(i * 3.1 + 5) * 0.45;
+            ((i % 4 === 0) ? pines : gold).push([q[0], gh(q[0], q[1]) - 0.05, q[1], 0, seededRand(i * 2.7 + 3) * 6.283, 0, sc]);
+          });
+          DI(worldGroup, SGEO.v171LeafTrunk, fm, gold.map(p => p.slice()), false);
+          DI(worldGroup, SGEO.v19GoldCrown, fm, gold.map(p => p.slice()), true);
+          DI(worldGroup, SGEO.v171PineTrunk, fm, pines.map(p => p.slice()), false);
+          DI(worldGroup, SGEO.v171PineLeaf, fm, pines.map(p => p.slice()), true);
+          // ── 강변 바위·갈대
+          const rockMat = new THREE.MeshStandardMaterial({ color: 0x3d3c3a, flatShading: true });
+          DI(worldGroup, SGEO.v171Rock, rockMat, [[-22, 17, 0.5], [4, 16.6, 0.42], [21, 17.5, 0.48], [-8, 17.2, 0.36]].map((q, i) => [q[0], gh(q[0], q[1]) + 0.12, q[1], 0, seededRand(i * 2.1 + 5) * 6.283, 0, q[2]]), false);
+          // 가을 햇살 먼지 띠
+          for (let i = 0; i < 4; i++) histMistSprite(worldGroup, (-12 + i * 9) * BS, 1.4, (i % 2 ? 4 : -5) * BS, 16, 3.2, 0.08, 2.6, i * 1.6, 0xd8b878);
         }
       }
     };
@@ -10360,6 +11144,8 @@
     }
     function goTitle() {
       appMode = "title"; battleRunning = false; activeBattle = EVENTS[1]; pendingDefenses = []; activeBattleMeta = null;
+      activeBattle.histKey = null;
+      applySkyTone("default");   // ★ v1.9 타이틀 복귀 시 기본 황혼 톤으로 원복
       resetBulkProdPanel();   // ★ v1.4.3 타이틀 복귀 시 일괄 생산 패널 닫기
       buildLowPolyWorld(); clearGroup(unitsGroup); labelLayer.innerHTML = ""; labelLayer.style.display = "none";
       mapCanvas.style.display = "none"; renderer.domElement.style.display = "block";
@@ -10513,6 +11299,7 @@
       labels: lastLabelRects.slice(), labelOverlaps: lastLabelOverlaps, labelSkipped: lastLabelSkipped,
       labelAnchors: lastLabelAnchors.slice(), zoomBounds: mapZoomBounds(), ms: MS, dprNote: null,
       terrain: activeBattle && activeBattle.terrain ? activeBattle.terrain.id : null,
+      histKey: activeBattle ? (activeBattle.histKey || null) : null, skyTone: skyToneKey,
       lockTargetId: (() => { for (const id of selectedIds) { const q = squads.find(x => x.id === id); if (q && q.targetEnemyId) return q.targetEnemyId; } return null; })(),
       lockRingVisible: !!(lockRing && lockRing.visible), atkLineVisible: !!(atkLine && atkLine.visible), quality2: settings.quality,
       isSiege: isSiege(), defenderSide: isSiege() ? isDefenderSide("ally") : null,
@@ -10865,7 +11652,40 @@
         squadFacingInfo() {
           return squads.filter(q => !q.dead).map(q => ({ id: q.id, team: q.team, type: q.type, men: q.men, x: Math.round(q.x * 10) / 10, z: Math.round(q.z * 10) / 10, facing: q.facing === undefined ? null : Math.round(q.facing * 1000) / 1000, rotY: Math.round(q.group.rotation.y * 1000) / 1000, front: [Math.round(Math.sin(q.group.rotation.y) * 1000) / 1000, Math.round(Math.cos(q.group.rotation.y) * 1000) / 1000], moveOrder: !!q.moveOrder, targetX: q.targetX === undefined ? null : Math.round(q.targetX * 10) / 10, targetZ: q.targetZ === undefined ? null : Math.round(q.targetZ * 10) / 10 }));
         },
-        skyInfo() { return skyDomeInfo ? Object.assign({}, skyDomeInfo, { dome: !!(skyDome && skyDome.visible), inScene: !!(skyDome && skyDome.parent === scene), mapW: skyDome && skyDome.material && skyDome.material.map ? skyDome.material.map.image.width : null, mapH: skyDome && skyDome.material && skyDome.material.map ? skyDome.material.map.image.height : null, sideBack: skyDome ? skyDome.material.side === THREE.BackSide : null, fogOff: skyDome ? skyDome.material.fog === false : null, geoVerts: skyDome ? skyDome.geometry.attributes.position.count : null }) : null; },
+        skyInfo() { return skyDomeInfo ? Object.assign({}, skyDomeInfo, { toneKey: skyToneKey, dome: !!(skyDome && skyDome.visible), inScene: !!(skyDome && skyDome.parent === scene), mapW: skyDome && skyDome.material && skyDome.material.map ? skyDome.material.map.image.width : null, mapH: skyDome && skyDome.material && skyDome.material.map ? skyDome.material.map.image.height : null, sideBack: skyDome ? skyDome.material.side === THREE.BackSide : null, fogOff: skyDome ? skyDome.material.fog === false : null, geoVerts: skyDome ? skyDome.geometry.attributes.position.count : null }) : null; },
+        // ★ v1.9 검증 훅: 역사 전투 전용 전장 지형·시간대 톤·소품·입자
+        histInfo() {
+          const b = activeBattle || {}; const T = curTerrain(); const m = (b.histKey === "ansi") ? ansiMoundParams() : null;
+          return {
+            histKey: b.histKey || null, mode: b.mode || null, title: b.title || null, faction: b.faction || null, enemy: b.enemy || null,
+            terrainId: T ? T.id : null, terrainName: T ? T.name : null, terrainBadge: (document.getElementById("terrainBadge") || {}).textContent || "",
+            skyTone: skyToneKey, sky: skyDomeInfo ? Object.assign({}, skyDomeInfo) : null,
+            fog: scene.fog ? { color: hexCss(scene.fog.color.getHex()), density: scene.fog.density } : null,
+            sun: { color: hexCss(sun.color.getHex()), int: sun.intensity, pos: [sun.position.x, sun.position.y, sun.position.z] },
+            hemi: { sky: hexCss(hemi.color.getHex()), ground: hexCss(hemi.groundColor.getHex()), int: hemi.intensity },
+            exposure: renderer.toneMappingExposure,
+            hist: histFx ? { flames: histFx.flames.length, emitters: histFx.emitters.length, mist: histFx.mist.length, smoke: histFx.smoke.length, light: !!histFx.light, palisadeRows: histFx.palisadeRows || 0, palisadeLogs: histFx.palisadeLogs || 0 } : null,
+            mound: m ? Object.assign({}, m, { centerH: Math.round(ansiMoundH(m.x, m.z) * 100) / 100, edgeH: Math.round(ansiMoundH(m.x + m.rx, m.z) * 100) / 100, hasMesh: !!worldGroup.getObjectByName("ansiMound") }) : null,
+            wall: isSiege() ? { wx: wallXPos(), sign: interiorSign() } : null,
+            siegeGeo: siegeGeoInfo ? JSON.parse(JSON.stringify(siegeGeoInfo)) : null,
+            atmo: atmo ? { n: atmo.userData.n, siege: atmo.userData.siege, hist: atmo.userData.hist || null, size: atmo.material.size, opacity: atmo.material.opacity, additive: atmo.material.blending === THREE.AdditiveBlending } : null,
+            fx: { dust: fxStats.dust, splash: fxStats.splash, active: fxParts.length, activeSplash: fxParts.filter(p => p.kind === "splash").length, activeDust: fxParts.filter(p => p.kind === "dust").length, pools: { dust: fxPool.dust.length, splash: fxPool.splash.length, embers: fxPool.embers.length } },
+            river: T && T.isWater ? { axis: T.riverAxis || "z", ext: inkRidgeInfo && inkRidgeInfo.riverExt ? inkRidgeInfo.riverExt : null, apronRiverCarve: !!(inkRidgeInfo && inkRidgeInfo.apron && inkRidgeInfo.apron.riverCarve) } : null,
+            ships: (() => { const out = []; worldGroup.traverse(o => { if (o.name === "histShip") out.push({ x: Math.round(o.position.x * 10) / 10, y: Math.round(o.position.y * 10) / 10, z: Math.round(o.position.z * 10) / 10 }); }); return out; })(),
+            worldChildren: worldGroup.children.length
+          };
+        },
+        terrainProbe(pts) {
+          return (pts || []).map(p => { const x = p[0] * BS, z = p[1] * BS; const T = curTerrain(); const sq = { type: p[2] || "spear", x: x, z: z }; return { bx: p[0], bz: p[1], h: Math.round(terrainHeight(x, z) * 100) / 100, water: isRiver(x, z), ford: isBridge(x, z), speed: Math.round(groundSpeedMul(sq) * 100) / 100 }; });
+        },
+        startHistEvent(hid, patch) {
+          const ev = EVENTS.find(e => e.id === hid); if (!ev) return { ok: false };
+          const cfg = Object.assign({ id: ev.id, title: ev.title, year: ev.year, faction: ev.faction, enemy: ev.enemy, mode: ev.mode, siegeSide: ev.siegeSide, siegeGear: ev.siegeGear, wallLv: 3,
+            allySpec: [{ t: "shield", m: 40 }, { t: "spear", m: 40 }, { t: "archer", m: 30 }, { t: "cav", m: 20 }],
+            enemySpec: ev.enemySpec || [{ t: "shield", m: 40 }, { t: "spear", m: 40 }, { t: "archer", m: 30 }, { t: "cav", m: 20 }] }, patch || {});
+          activeBattleMeta = null; startBattle(cfg);
+          return { ok: true, histKey: activeBattle.histKey, terrain: activeBattle.terrain ? activeBattle.terrain.id : null, skyTone: skyToneKey };
+        },
         skyProbe() {   // 현재 카메라 뷰에서 상단 중앙 픽셀이 하늘(스카이돔)인지 — WebGL 캔버스 직접 샘플
           try {
             const gl = renderer.getContext(); const px = new Uint8Array(4);
