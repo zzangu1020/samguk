@@ -5828,8 +5828,10 @@
       const inA = BFX - 1.2, inB = BFZ - 1.2;         // 전장 사각형 안쪽 1.2유닛 겹침(틈 없음)
       const ROWS = [0, 0.06, 0.14, 0.25, 0.38, 0.51, 0.64, 0.77, 0.89, 1.0];
       const SEG = 168, RN = ROWS.length;
-      const aPos = new Float32Array((SEG + 1) * RN * 3), aCol = new Float32Array((SEG + 1) * RN * 3), aIdx = [];
-      const cOut = new THREE.Color(0x34301f);
+      const aPos = new Float32Array((SEG + 1) * RN * 3), aCol = new Float32Array((SEG + 1) * RN * 3), aUv = new Float32Array((SEG + 1) * RN * 2), aIdx = [];
+      // 지형과 같은 절차적 텍스처를 곱하므로(맵 평균 선형값 ~0.34 × 조명 ~1.1) 그만큼 밝게 잡은 '맵 적용 전' 먼 대지색
+      const cOut = new THREE.Color(0x7e7350);
+      const terrMap = TEX["terrain"] || null, terrBump = TEX["terrainBump"] || null;
       const smu = (u) => u * u * (3 - 2 * u);
       const edgeCol = new THREE.Color(), tmpC = new THREE.Color();
       const apronAt = (t, u) => {
@@ -5858,6 +5860,7 @@
           const q = apronAt(t, ROWS[r]);
           const o = (i * RN + r) * 3;
           aPos[o] = q.px; aPos[o + 1] = q.y; aPos[o + 2] = q.pz;
+          const uo = (i * RN + r) * 2; aUv[uo] = q.px / (64 * BS) + 0.5; aUv[uo + 1] = -q.pz / (42 * BS) + 0.5;   // 지형 텍스처와 같은 밀도로 이어짐
           tmpC.copy(edgeCol).lerp(cOut, smu(Math.min(1, q.u / 0.86)));
           const sh = Math.max(0.84, Math.min(1.2, 1 + (q.hillH - 0.95) * 0.085));   // 구릉 높낮이 명암
           aCol[o] = Math.min(1, tmpC.r * sh); aCol[o + 1] = Math.min(1, tmpC.g * sh); aCol[o + 2] = Math.min(1, tmpC.b * sh);
@@ -5870,13 +5873,14 @@
       const ag = new THREE.BufferGeometry();
       ag.setAttribute("position", new THREE.BufferAttribute(aPos, 3));
       ag.setAttribute("color", new THREE.BufferAttribute(aCol, 3));
+      ag.setAttribute("uv", new THREE.BufferAttribute(aUv, 2));
       ag.setIndex(aIdx); ag.computeVertexNormals();
-      const apron = new THREE.Mesh(ag, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.96, metalness: 0 }));
+      const apron = new THREE.Mesh(ag, new THREE.MeshStandardMaterial({ vertexColors: true, map: terrMap, bumpMap: terrBump, bumpScale: 0.26, flatShading: true, roughness: 0.94, metalness: 0 }));
       apron.name = "inkApron"; apron.frustumCulled = false; worldGroup.add(apron);
       // 대지 스커트 — 확장 대지 바깥(겹능선 뒤)은 먼 대지색 원판으로 덮는다
       const skirt = new THREE.Mesh(new THREE.CircleGeometry(330, 40), new THREE.MeshBasicMaterial({ color: 0x34301f, fog: true }));
       skirt.rotation.x = -Math.PI / 2; skirt.position.y = -1.9; skirt.name = "inkGroundSkirt"; worldGroup.add(skirt);
-      inkRidgeInfo.apron = { on: true, seg: SEG, rows: RN, inA: Math.round(inA * 100) / 100, inB: Math.round(inB * 100) / 100, outA: Math.round(outA * 100) / 100, outB: Math.round(outB * 100) / 100, hillMax: 3.8, outerY: -1.8, outer: "#34301f", tris: SEG * (RN - 1) * 2 };
+      inkRidgeInfo.apron = { on: true, seg: SEG, rows: RN, inA: Math.round(inA * 100) / 100, inB: Math.round(inB * 100) / 100, outA: Math.round(outA * 100) / 100, outB: Math.round(outB * 100) / 100, hillMax: 3.8, outerY: -1.8, outer: "#7e7350(pre-map)", tris: SEG * (RN - 1) * 2 };
     }
     // ★ v1.7.1 다층 수관 나무·자연석 — 기존 초록 삼각뿔(Cone) 나무를 교체.
     //   굽은 두 마디 밑동+밑동 벌침 위에 층층이 줄어드는 소나무 4겹 수관 / 둥근 활엽수 수관 블롭 4개.
