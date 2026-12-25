@@ -6695,7 +6695,9 @@
           const dRiv = Math.abs(rivSigned);
           let corr = Math.max(0, 1 - dRiv / (rivCarveW * BS)); corr = corr * corr * (3 - 2 * corr);
           riv = Math.max(0, 1 - dRiv / rivInnerW); riv = riv * riv * (3 - 2 * riv);
-          if (T && T.riverOneSide && rivSigned < 0) riv = 0;
+          if (T && T.riverOneSide && rivSigned < 0) {   // ★ v1.9.1 하구 북쪽: 파냄 없음 + 물가 모래 기슭(6.5유닛)만 완만히 끌어올림
+            riv = 0; const cn = Math.max(0, 1 - dRiv / 6.5); corr = cn * cn * (3 - 2 * cn);
+          }
           const ur = smu(Math.min(1, u / 0.09));
           const floorBase = (T && T.riverFloorY !== undefined) ? T.riverFloorY : 0.12;
           const floorY = floorBase + 0.16 * Math.sin(pz * 0.11 + px * 0.07);
@@ -6896,7 +6898,7 @@
           // ★ v1.9.1 이중 물결 UV 스크롤 — 물결 하이라이트 겹층(가산 합성, 물결 맵과 다른 속도·방향으로 흐른다)
           const glintMap = makeTex("waterGlint", 512, (g, S) => drawWaterGlintTex(g, S), true, 4, 3);
           const glintCol = (SKY_TONES[skyToneKey] && SKY_TONES[skyToneKey].glint) || 0xcdbf9c;
-          waterGlintMat = new THREE.MeshBasicMaterial({ map: glintMap, transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending, color: glintCol });
+          waterGlintMat = new THREE.MeshBasicMaterial({ map: glintMap, transparent: true, opacity: 0.46, depthWrite: false, blending: THREE.AdditiveBlending, color: glintCol });
           const glintMesh = new THREE.Mesh(wgeo, waterGlintMat);
           glintMesh.rotation.x = -Math.PI / 2; glintMesh.position.y = water.position.y + 0.008; glintMesh.renderOrder = 2; glintMesh.name = "waterGlint"; worldGroup.add(glintMesh);
           waterMats.push({ map: wMap, bump: wBump, glint: glintMap, glintMat: waterGlintMat });
@@ -10437,7 +10439,7 @@
       // ───────────────────────── 2) 백강 전투 (663) ─────────────────────────
       baekgang: {
         id: "hist_baekgang", name: "백강 하구", badge: "🔥 백강 전투 · 금강 하구", desc: "넓은 금강 하구 + 모래톱·갯벌 + 불타는 왜·당 수군 전선 — 붉은 노을",
-        histSpeed: true, showWater: true, waterY: -0.30, extendRiver: true, riverAxis: "x", riverCenterAt: baekShoreLine, riverExtHalfW: 34, riverCarveW: 26, riverDip: 2.6, riverFloorY: 0.06, riverOneSide: true, waterTint: 0xffc2a0,
+        histSpeed: true, showWater: true, waterY: -0.30, extendRiver: true, riverAxis: "x", riverCenterAt: baekShoreLine, riverExtHalfW: 30, riverCarveW: 45, riverDip: 2.6, riverFloorY: 0.06, riverOneSide: true, waterTint: 0xffc2a0,
         archerHighBonus: false,
         height(x, z) {
           const shore = baekShoreLine(x), d = z - shore;
