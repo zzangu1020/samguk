@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.7 (인트로 일러스트·군웅할거·3시대 정책 트리)" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.7.1 (전체화면·모달 스크롤 수정 + 전장 테두리·다층 수관 나무·세력색 이름표 띠)" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.7 (인트로 일러스트·군웅할거 단일 성 시작·3시대 정책 트리)</title>
+  <title>삼국결전 3D · v1.7.1 (전체화면·모달 스크롤 수정 + 전장 테두리·다층 수관 나무·세력색 이름표 띠)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -1053,6 +1053,46 @@
       .pt-head .pt-stat { font-size: 10px; gap: 8px; }
     }
     @media (max-width: 620px) { .t17-block { max-width: 86vw; } }
+    /* ★ v1.7.1 0단계 타이틀 화면 우측 상단 전체화면 버튼 (v1.7에서 헤더와 함께 숨겨졌던 버튼 복구) */
+    .t17-fs { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); z-index: 4;
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 3px; cursor: pointer;
+      font-family: var(--serif); font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: #e6d5ab; white-space: nowrap;
+      background: linear-gradient(180deg, rgba(24,19,12,0.82), rgba(10,9,7,0.88)); border: 1px solid rgba(201,162,94,0.55);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,232,175,0.06); text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+      opacity: 0.86; transition: opacity 0.15s, border-color 0.15s, color 0.15s, background 0.15s; }
+    .t17-fs:hover, .t17-fs:focus-visible { opacity: 1; border-color: #e8c986; color: #ffe9b8; outline: none; background: linear-gradient(180deg, rgba(36,28,16,0.9), rgba(14,12,8,0.92)); }
+    .title-panel.v17:not(.is-title) .t17-fs { display: none; }
+    @media (max-height: 430px) and (orientation: landscape) {
+      .t17-fs { top: calc(6px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); padding: 5px 10px; font-size: 9.5px; }
+    }
+    /* ================= ★ v1.7.1 모달 셸: 상단 헤더(제목+✕) 고정 · 중간 본문만 스크롤 · 하단 버튼 고정 ================= */
+    .modal-card.shell { overflow: hidden; max-height: calc(100dvh - 16px); }
+    .modal-card.shell .modal-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(201, 162, 94, 0.24); }
+    .modal-card.shell .modal-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .modal-x { flex: 0 0 auto; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 4px;
+      border: 1px solid rgba(201, 162, 94, 0.62); background: rgba(240, 224, 190, 0.07); color: #ffe6a6; font-size: 13px; font-weight: 900; line-height: 1; cursor: pointer; }
+    .modal-x:hover, .modal-x:focus-visible { background: rgba(242, 196, 100, 0.24); border-color: #f2c464; color: #fff3cf; outline: none; }
+    .modal-card.shell .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 4px;
+      display: flex; flex-direction: column; gap: 8px; }
+    .modal-card.shell .modal-body > * { flex-shrink: 0; }
+    .modal-card.shell > .modal-foot { flex: 0 0 auto; margin-top: 2px; }
+    .modal-card.shell.diplo { max-height: calc(100dvh - 16px); }
+    .modal-card.diplo.shell .diplo-list { max-height: none; overflow: visible; }
+    .modal-card.diplo.shell .diplo-side { height: auto; }
+    @media (max-height: 430px) and (orientation: landscape) {
+      .modal-card.shell { padding: 8px 11px 8px; gap: 6px; }
+      .modal-card.shell .modal-head { padding-bottom: 4px; }
+      .modal-card.shell .modal-head h2 { font-size: 13.5px; }
+      .modal-x { width: 25px; height: 25px; font-size: 12px; }
+      .modal-card.shell .modal-body { gap: 5px; }
+    }
+    @media (max-height: 560px) and (orientation: landscape) {
+      .modal-card.shell { max-height: calc(100dvh - 16px); }
+      .modal-card.diplo.shell .diplo-list { max-height: none; overflow: visible; }
+      .modal-card.diplo.shell .diplo-side { height: auto; }
+      .modal-card.diplo.shell .log-box { max-height: 116px; min-height: 60px; height: auto; }
+    }
+    .bulk-head, .bulk-tabs, .bulk-sub { flex: 0 0 auto; }
   </style>
 </head>
 <body>
@@ -1071,11 +1111,12 @@
       <div class="intro-motes" id="introMotes"></div>
     </div>
     <div class="title-panel v14 v17 is-title" id="titlePanel">
+      <button class="t17-fs" id="btnTitleFs" type="button" aria-label="전체화면 전환" title="전체화면">⛶ 전체화면</button>
       <div class="title-head">
         <div class="title-brand">
           <div class="intro-seal">三國<br/>決戰</div>
           <div>
-            <h1>삼국결전 3D <span class="ver">v1.7</span></h1>
+            <h1>삼국결전 3D <span class="ver">v1.7.1</span></h1>
           </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -1087,7 +1128,7 @@
         <!-- 0단계: 타이틀 (배경 일러스트 + 타이틀 + 게임 시작 버튼 하나만) -->
         <div class="menu-view menu-title v17" id="menuTitle">
           <div class="t17-block">
-            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.7</span></div>
+            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.7.1</span></div>
             <h1 class="t17-h1">삼국결전</h1>
             <div class="t17-sub">한 성의 깃발이 천하를 가른다 — 7세기 삼국쟁패 3D 전략</div>
           </div>
@@ -1611,13 +1652,13 @@
 
     const FACTIONS = {
       // ★ v1.5 엄숙한 사극 팔레트: 고구려 흑철·심청 / 백제 고동·묵황 / 신라 암적·오커 / 당 심홍·청동
-      goguryeo: { name: "고구려", color: 0x1a2533, dark: 0x0c121a, hex: "#a8bdd2", dot: "#3f5872", tint: "rgba(63,88,114,0.24)", emblem: 0xc2a05c, emblem2: 0x8299b0, cloak: 0x0d1622, mark: "高" },
-      baekje:   { name: "백제",   color: 0x223228, dark: 0x0f1a14, hex: "#a7c2b0", dot: "#4c6a58", tint: "rgba(76,106,88,0.24)", emblem: 0xc0a05a, emblem2: 0x7f9a88, cloak: 0x101a14, mark: "百" },
-      silla:    { name: "신라",   color: 0x3d2116, dark: 0x1c0e09, hex: "#d6a796", dot: "#7a3c2a", tint: "rgba(122,60,42,0.24)", emblem: 0xd2ae68, emblem2: 0xa8754e, cloak: 0x20110c, mark: "新" },
-      sui:      { name: "수나라", color: 0x3d2d13, dark: 0x1b1306, hex: "#d8bf8a", dot: "#826328", tint: "rgba(130,99,40,0.24)", emblem: 0xd0b070, emblem2: 0x826328, cloak: 0x1b1306, mark: "隋" },
-      tang:     { name: "당나라", color: 0x32141f, dark: 0x160812, hex: "#c48f9e", dot: "#57243a", tint: "rgba(90,38,56,0.24)", emblem: 0xb39254, emblem2: 0x7e4559, cloak: 0x160812, mark: "唐" },
-      wa:       { name: "왜(倭)", color: 0x3c2c17, dark: 0x1a120a, hex: "#d3b48c", dot: "#8a6638", tint: "rgba(138,102,56,0.22)", emblem: 0xd6bd92, emblem2: 0x8a6638, cloak: 0x1a120a, mark: "倭" },
-      rebel:    { name: "반란군", color: 0x2d2217, dark: 0x140f09, hex: "#c2ab8e", dot: "#6a5038", tint: "rgba(106,80,56,0.24)", emblem: 0xb0926e, emblem2: 0x6a5038, cloak: 0x140f09, mark: "反" }
+      goguryeo: { name: "고구려", color: 0x1a2533, dark: 0x0c121a, hex: "#a8bdd2", dot: "#3f5872", band: "#5f9bd1", tint: "rgba(63,88,114,0.24)", emblem: 0xc2a05c, emblem2: 0x8299b0, cloak: 0x0d1622, mark: "高" },
+      baekje:   { name: "백제",   color: 0x223228, dark: 0x0f1a14, hex: "#a7c2b0", dot: "#4c6a58", band: "#c9a24a", tint: "rgba(76,106,88,0.24)", emblem: 0xc0a05a, emblem2: 0x7f9a88, cloak: 0x101a14, mark: "百" },
+      silla:    { name: "신라",   color: 0x3d2116, dark: 0x1c0e09, hex: "#d6a796", dot: "#7a3c2a", band: "#c2563b", tint: "rgba(122,60,42,0.24)", emblem: 0xd2ae68, emblem2: 0xa8754e, cloak: 0x20110c, mark: "新" },
+      sui:      { name: "수나라", color: 0x3d2d13, dark: 0x1b1306, hex: "#d8bf8a", dot: "#826328", band: "#b8964a", tint: "rgba(130,99,40,0.24)", emblem: 0xd0b070, emblem2: 0x826328, cloak: 0x1b1306, mark: "隋" },
+      tang:     { name: "당나라", color: 0x32141f, dark: 0x160812, hex: "#c48f9e", dot: "#57243a", band: "#c2445f", tint: "rgba(90,38,56,0.24)", emblem: 0xb39254, emblem2: 0x7e4559, cloak: 0x160812, mark: "唐" },
+      wa:       { name: "왜(倭)", color: 0x3c2c17, dark: 0x1a120a, hex: "#d3b48c", dot: "#8a6638", band: "#3aa79e", tint: "rgba(138,102,56,0.22)", emblem: 0xd6bd92, emblem2: 0x8a6638, cloak: 0x1a120a, mark: "倭" },
+      rebel:    { name: "반란군", color: 0x2d2217, dark: 0x140f09, hex: "#c2ab8e", dot: "#6a5038", band: "#9b7650", tint: "rgba(106,80,56,0.24)", emblem: 0xb0926e, emblem2: 0x6a5038, cloak: 0x140f09, mark: "反" }
     };
     const FACTIONS_WAR = ["goguryeo", "baekje", "silla", "tang"];   // 지도 위 실체 세력 (왜는 해상 원군 전용)
     const REL_INFO = {
@@ -2733,14 +2774,25 @@
       mctx.font = `900 ${fs}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
       mctx.textAlign = "left"; mctx.textBaseline = "middle";
       const tw = mctx.measureText(text).width;
-      const dotW = opts.dot ? 11 : 0, padX = 7, h = opts.h || (fs + 9), w = tw + padX * 2 + dotW;
+      const bandW = opts.band ? 8 : 0;   // ★ v1.7.1 세력색 얇은 띠
+      const dotW = opts.dot ? 11 : 0, padX = 7, h = opts.h || (fs + 9), w = tw + padX * 2 + dotW + bandW;
       const x = cx - w / 2, y = cy - h / 2;
       mctx.fillStyle = "rgba(0,0,0,0.35)"; roundRectPath(mctx, x + 1, y + 2, w, h, h / 2); mctx.fill();
       mctx.fillStyle = opts.bg || "rgba(24,19,13,0.92)"; roundRectPath(mctx, x, y, w, h, h / 2); mctx.fill();
-      mctx.strokeStyle = opts.border || "rgba(176,146,94,0.85)"; mctx.lineWidth = opts.lw || 1.3; mctx.stroke();
-      if (opts.dot) { mctx.fillStyle = opts.dot; mctx.beginPath(); mctx.arc(x + padX + 3.4, cy, 3.4, 0, Math.PI * 2); mctx.fill(); }
+      if (opts.band) {
+        // 좌측 세력색 띠: 알약 모양 안쪽에 클립해 얇은 실선 띠 + 안쪽으로 번지는 은은한 빛무리
+        mctx.save(); roundRectPath(mctx, x, y, w, h, h / 2); mctx.clip();
+        const bg2 = mctx.createLinearGradient(x, 0, x + 15, 0);
+        bg2.addColorStop(0, opts.band); bg2.addColorStop(0.42, opts.band); bg2.addColorStop(1, "rgba(0,0,0,0)");
+        mctx.globalAlpha = 0.30; mctx.fillStyle = bg2; mctx.fillRect(x, y, 15, h);
+        mctx.globalAlpha = 1; mctx.fillStyle = opts.band; mctx.fillRect(x + 2.4, y, 3.4, h);
+        mctx.fillStyle = "rgba(255,255,255,0.30)"; mctx.fillRect(x + 2.4, y, 1.1, h);
+        mctx.restore();
+      }
+      mctx.strokeStyle = opts.border || "rgba(176,146,94,0.85)"; mctx.lineWidth = opts.lw || 1.3; roundRectPath(mctx, x, y, w, h, h / 2); mctx.stroke();
+      if (opts.dot) { mctx.fillStyle = opts.dot; mctx.beginPath(); mctx.arc(x + padX + bandW + 3.4, cy, 3.4, 0, Math.PI * 2); mctx.fill(); }
       mctx.fillStyle = opts.fg || "#f6ecd6";
-      mctx.fillText(text, x + padX + dotW, cy + 0.5);
+      mctx.fillText(text, x + padX + dotW + bandW, cy + 0.5);
       mctx.restore();
     }
 
@@ -2791,8 +2843,8 @@
         text: `${ps.name}${tot > 0 ? " · " + tot : ""}`,
         fs: mapLabelFs(z) + 0.3,
         bg: held ? "rgba(30,22,14,0.92)" : "rgba(40,34,24,0.86)",
-        border: sel ? "#ffe375" : (held ? rgba(FACTIONS[ps.owner].dot, 0.9) : "rgba(156,136,100,0.8)"),
-        fg: held ? "#ffe9b8" : "#e2d6bc", dot: held ? FACTIONS[ps.owner].dot : null, lw: sel ? 1.8 : 1.1,
+        border: sel ? "#ffe375" : (held ? rgba(FACTIONS[ps.owner].band || FACTIONS[ps.owner].dot, 0.78) : "rgba(156,136,100,0.8)"),
+        fg: held ? "#ffe9b8" : "#e2d6bc", dot: held ? FACTIONS[ps.owner].dot : null, band: held ? (FACTIONS[ps.owner].band || null) : null, lw: sel ? 1.8 : 1.1,
         pref: ps.lblPref || "b", compactText: ps.name, must: sel
       });
     }
@@ -3265,10 +3317,10 @@
       r: ["r", "tr", "br", "t", "b", "tl", "bl", "l", "outR", "outL", "outT", "outB"],
       l: ["l", "tl", "bl", "t", "b", "tr", "br", "r", "outL", "outR", "outT", "outB"]
     };
-    function measurePill(text, fs, hasDot) {
+    function measurePill(text, fs, hasDot, hasBand) {
       mctx.save(); mctx.font = `900 ${fs}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
       const tw = mctx.measureText(text).width; mctx.restore();
-      return { w: Math.ceil(tw + 14 + (hasDot ? 11 : 0)), h: Math.round(fs + 8) };
+      return { w: Math.ceil(tw + 14 + (hasDot ? 11 : 0) + (hasBand ? 8 : 0)), h: Math.round(fs + 8) };
     }
     function overlapArea(a, b) {
       const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
@@ -3324,7 +3376,7 @@
       for (const j of ordered) {
         const text = compact ? (j.compactText || j.text) : j.text;
         const jfs = compact ? Math.max(9.2, Math.min(j.fs, 9.6)) : Math.max(9.2, j.fs);   // ★ v1.3 축소 시에도 최소 9.2px 가독성
-        const m = measurePill(text, jfs, !!j.dot);
+        const m = measurePill(text, jfs, !!j.dot, !!j.band);
         const trySlots = j.trySlots && j.trySlots.length ? [j.pref || "b"].concat(j.trySlots.filter(x => x !== (j.pref || "b"))) : [j.pref || "b"];
         const evalSlot = (slot) => {
           const rr = labelSlotRect(slot, j.ax, j.ay, m.w, m.h, j.s);
@@ -3342,9 +3394,9 @@
           continue;
         }
         occupied.push({ x: r.x - 2, y: r.y - 2, w: r.w + 4, h: r.h + 4 });
-        lastLabelRects.push({ text, x: r.x, y: r.y, w: r.w, h: r.h, kind: j.kind || "city", id: j.id || null, marchId: j.marchId || null });
+        lastLabelRects.push({ text, x: r.x, y: r.y, w: r.w, h: r.h, kind: j.kind || "city", id: j.id || null, marchId: j.marchId || null, band: j.band || null });
         lastLabelAnchors.push({ id: j.id || null, kind: j.kind || "city", ax: Math.round(j.ax), ay: Math.round(j.ay), cx, cy, drawn: true });
-        drawPill(cx, cy, text, { fs: jfs, bg: j.bg, border: j.border, fg: j.fg, dot: j.dot, h: m.h, lw: j.lw });
+        drawPill(cx, cy, text, { fs: jfs, bg: j.bg, border: j.border, fg: j.fg, dot: j.dot, h: m.h, lw: j.lw, band: j.band });
       }
       let ovc = 0;
       for (let i = 0; i < lastLabelRects.length; i++) for (let j = i + 1; j < lastLabelRects.length; j++) {
@@ -3529,8 +3581,8 @@
           text: `${c.short || c.name} · ${totalTroops(c.army)}`,
           fs: mapLabelFs(z),
           bg: sel ? "#2f2413" : "rgba(24,19,13,0.92)",
-          border: sel ? "#f2c464" : rgba(FACTIONS[c.owner].dot, 0.9),
-          fg: sel ? "#ffe9a8" : "#f7eed9", dot: FACTIONS[c.owner].dot, lw: sel ? 2 : 1.3,
+          border: sel ? "#f2c464" : rgba(FACTIONS[c.owner].band || FACTIONS[c.owner].dot, 0.78),   // ★ v1.7.1 세력색 띠·테두리
+          fg: sel ? "#ffe9a8" : "#f7eed9", dot: FACTIONS[c.owner].dot, band: FACTIONS[c.owner].band || null, lw: sel ? 2 : 1.3,
           pref: c.lblPref || "b", compactText: c.short || c.name, must: sel
         });
       }
@@ -3715,8 +3767,50 @@
       if (c) { focusCityOnMap(c); const anyInt = camp.marching.some(m => m.toId === c.id && isInterceptableMarch(m)); showToast(`⚠ ${a.text}${anyInt ? " · ⚔ 야전 요격 가능 (거점 패널)" : ""}`); }
     };
 
-    function openModal(html){const mc=document.getElementById("modalCard");mc.classList.remove("ending","defeat","diplo");mc.innerHTML=html;mc.scrollTop=0;document.getElementById("modalOverlay").classList.add("open");}
-    function closeModal(){document.getElementById("modalOverlay").classList.remove("open");document.getElementById("modalOverlay").classList.remove("ptdim");}
+    // ★ v1.7.1 모달 셸: 상단 헤더(제목 + ✕) 고정 · 중간 본문만 스크롤 · 하단 버튼 고정
+    //   v1.7에서 정책 트리 모달의 .pt 클래스가 닫은 뒤에도 남아 다음 모달(생산 대기열)이 overflow:hidden·97vh로 굳어
+    //   스크롤 없이 닫기 버튼이 화면 아래로 잘리던 버그를 함께 수정한다.
+    const MODAL_FOOT_IDS = /^(mC|mRst|mQClose|mMarchClose|iClose|mScNext|mN|mB)$/;
+    function buildModalShell(mc) {
+      if (mc.querySelector(".pt-head")) return;   // 정책 트리 모달은 자체 헤더·스크롤·푸터 구조 사용
+      const kids = [...mc.children];
+      if (!kids.length) return;
+      let headEl = null;
+      if (kids[0].tagName === "H2") headEl = kids[0];
+      let footEl = null;
+      const last = kids[kids.length - 1];
+      if (last !== headEl) {
+        if (last.tagName === "BUTTON" && MODAL_FOOT_IDS.test(last.id || "")) footEl = last;
+        else if (last.classList.contains("cp-row") || last.classList.contains("pt-foot")) footEl = last;
+      }
+      const head = document.createElement("div"); head.className = "modal-head";
+      if (headEl) head.appendChild(headEl);
+      const x = document.createElement("button"); x.type = "button"; x.className = "modal-x"; x.id = "mX";
+      x.setAttribute("aria-label", "닫기"); x.title = "닫기 (Esc)"; x.textContent = "✕";
+      x.onclick = closeModal;
+      head.appendChild(x);
+      const body = document.createElement("div"); body.className = "modal-body";
+      for (const el of kids) { if (el === headEl || el === footEl) continue; body.appendChild(el); }
+      mc.appendChild(head); mc.appendChild(body);
+      if (footEl) { footEl.classList.add("modal-foot"); mc.appendChild(footEl); }
+      mc.classList.add("shell");
+    }
+    function openModal(html){
+      const mc = document.getElementById("modalCard");
+      mc.classList.remove("ending", "defeat", "diplo", "pt", "shell");
+      mc.innerHTML = html;
+      buildModalShell(mc);
+      mc.scrollTop = 0;
+      const mb = mc.querySelector(".modal-body"); if (mb) mb.scrollTop = 0;
+      document.getElementById("modalOverlay").classList.add("open");
+    }
+    function closeModal(){ const ov = document.getElementById("modalOverlay"); ov.classList.remove("open", "ptdim"); }
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" && e.key !== "Esc") return;
+      const ov = document.getElementById("modalOverlay"); if (!ov || !ov.classList.contains("open")) return;
+      const tag = (e.target && e.target.tagName) || ""; if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+      closeModal();
+    });
     function showResultModal(title, body, cb){
       openModal(`<h2>${title}</h2><p>${body}</p><button class="cta" id="mRst">확인</button>`);
       document.getElementById("mRst").onclick=()=>{closeModal(); if(cb) cb();};
@@ -5665,6 +5759,8 @@
     // ★ v1.6 원경 겹능선 수묵 산수화풍 산맥 — 초타원(superellipse) 고리 위에 절차적 능선 높이 곡선을 세운 리본 메쉬 5겹.
     //   가까운 능선은 짙은 묵빛, 멀수록 잿빛·안개색으로 옅어지며 밑동은 안개 그라데이션(정점색)으로 녹아든다. FogExp2와 이중 안개.
     let inkRidgeInfo = null;
+    let apronSample = null;
+    let v171ScatterInfo = null;   // ★ v1.7.1 확장 대지(구릉 링) 위 임의 지점 샘플 — 전장 밖 나무 배치용
     function inkRidgeNoise(t, seed, k) {
       const kk = k || 1;
       const a = 1 - Math.abs(Math.sin(t * 3 * kk + seed * 1.7));
@@ -5725,13 +5821,119 @@
         worldGroup.add(mesh);
         inkRidgeInfo.layers.push({ ex: L.ex, ez: L.ez, a: Math.round(a * 10) / 10, b: Math.round(b * 10) / 10, seg: N, hmin: Math.round(hmin * 10) / 10, hmax: Math.round(hmax * 10) / 10, top: "#" + ("000000" + L.top.toString(16)).slice(-6), bot: "#" + ("000000" + L.bot.toString(16)).slice(-6) });
       }
-      // 대지 스커트 — 전장 밖 절단면/하늘 배경이 드러나지 않게 먼지빛 대지로 덮는다
-      const skirt = new THREE.Mesh(new THREE.CircleGeometry(330, 40), new THREE.MeshBasicMaterial({ color: 0x35301f, fog: true }));
+      // ★ v1.7.1 전장 테두리 자연화 — 사각 전장 밖으로 확장 대지(완만한 구릉 링)를 이어 붙여
+      //   전장 가장자리 색·높이 → 구릉 → 먼 대지(스커트)·수묵 산맥 밑동으로 끊김 없이 색조 그라데이션 블렌딩.
+      const T = curTerrain();
+      const outA = BFX + 25.9, outB = BFZ + 24.8;     // 제1겹 겹능선 밑동(a=72.0·b=54.95) 바로 바깥까지
+      const inA = BFX - 1.2, inB = BFZ - 1.2;         // 전장 사각형 안쪽 1.2유닛 겹침(틈 없음)
+      const ROWS = [0, 0.06, 0.14, 0.25, 0.38, 0.51, 0.64, 0.77, 0.89, 1.0];
+      const SEG = 168, RN = ROWS.length;
+      const aPos = new Float32Array((SEG + 1) * RN * 3), aCol = new Float32Array((SEG + 1) * RN * 3), aIdx = [];
+      const cOut = new THREE.Color(0x34301f);
+      const smu = (u) => u * u * (3 - 2 * u);
+      const edgeCol = new THREE.Color(), tmpC = new THREE.Color();
+      const apronAt = (t, u) => {
+        const cs = Math.cos(t), sn = Math.sin(t);
+        const ox = outA * Math.sign(cs) * Math.pow(Math.abs(cs), 0.62), oz = outB * Math.sign(sn) * Math.pow(Math.abs(sn), 0.62);
+        const sIn = 1 / Math.max(Math.abs(cs) / inA, Math.abs(sn) / inB);
+        const ix = sIn * cs, iz = sIn * sn;
+        const px = ix + (ox - ix) * u, pz = iz + (oz - iz) * u;
+        // 전장 가장자리(사각형 변) 기준 높이·색 — 전장 정점색과 같은 함수·같은 노이즈로 맞춘다
+        const sB = 1 / Math.max(Math.abs(cs) / BFX, Math.abs(sn) / BFZ);
+        const bx = sB * cs, bz = sB * sn, hE = terrainHeight(bx, bz);
+        if (T && T.colorAt) edgeCol.setHex(T.colorAt(bx, bz, hE));
+        else if (hE > 1.8) edgeCol.setHex(0x5b6444); else if (hE > 0.7) edgeCol.setHex(0x747753); else edgeCol.setHex(0x8b8a66);
+        edgeCol.offsetHSL(Math.sin(bx * 0.31 + bz * 0.17) * 0.012, Math.sin(bx * 0.53 - bz * 0.41) * 0.028, Math.sin(bx * 0.7 + bz * 0.9) * 0.032 + Math.sin(bx * 1.9 - bz * 1.3) * 0.012);
+        // 완만한 구릉 링: 중간 반지름에서 가장 높고 양 끝(전장·겹능선 밑동)에서 0
+        const hn = 0.52 * (1 - Math.abs(Math.sin(t * 4 + 0.8))) + 0.32 * (1 - Math.abs(Math.sin(t * 9 + 2.1))) + 0.16 * (0.5 + 0.5 * Math.sin(t * 19 + 4.3));
+        const prof = Math.pow(Math.max(0, Math.sin(Math.PI * u)), 1.35);
+        const hillH = (0.8 + 3.0 * hn) * prof + Math.sin(t * 23 + u * 7.3) * 0.32 * prof;
+        const y = hE + (-1.80 - hE) * smu(u) + hillH - 0.08 * (1 - u) * (1 - u);
+        return { px, pz, y, hE, hn, hillH, u, t };
+      };
+      apronSample = (t, u) => { const q = apronAt(t, u); return [q.px, q.y, q.pz]; };
+      for (let i = 0; i <= SEG; i++) {
+        const t = i / SEG * Math.PI * 2;
+        for (let r = 0; r < RN; r++) {
+          const q = apronAt(t, ROWS[r]);
+          const o = (i * RN + r) * 3;
+          aPos[o] = q.px; aPos[o + 1] = q.y; aPos[o + 2] = q.pz;
+          tmpC.copy(edgeCol).lerp(cOut, smu(Math.min(1, q.u / 0.86)));
+          const sh = Math.max(0.84, Math.min(1.2, 1 + (q.hillH - 0.95) * 0.085));   // 구릉 높낮이 명암
+          aCol[o] = Math.min(1, tmpC.r * sh); aCol[o + 1] = Math.min(1, tmpC.g * sh); aCol[o + 2] = Math.min(1, tmpC.b * sh);
+        }
+      }
+      for (let i = 0; i < SEG; i++) for (let r = 0; r < RN - 1; r++) {
+        const p0 = i * RN + r, p1 = p0 + RN;
+        aIdx.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1);
+      }
+      const ag = new THREE.BufferGeometry();
+      ag.setAttribute("position", new THREE.BufferAttribute(aPos, 3));
+      ag.setAttribute("color", new THREE.BufferAttribute(aCol, 3));
+      ag.setIndex(aIdx); ag.computeVertexNormals();
+      const apron = new THREE.Mesh(ag, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.96, metalness: 0 }));
+      apron.name = "inkApron"; apron.frustumCulled = false; worldGroup.add(apron);
+      // 대지 스커트 — 확장 대지 바깥(겹능선 뒤)은 먼 대지색 원판으로 덮는다
+      const skirt = new THREE.Mesh(new THREE.CircleGeometry(330, 40), new THREE.MeshBasicMaterial({ color: 0x34301f, fog: true }));
       skirt.rotation.x = -Math.PI / 2; skirt.position.y = -1.9; skirt.name = "inkGroundSkirt"; worldGroup.add(skirt);
+      inkRidgeInfo.apron = { on: true, seg: SEG, rows: RN, inA: Math.round(inA * 100) / 100, inB: Math.round(inB * 100) / 100, outA: Math.round(outA * 100) / 100, outB: Math.round(outB * 100) / 100, hillMax: 3.8, outerY: -1.8, outer: "#34301f", tris: SEG * (RN - 1) * 2 };
+    }
+    // ★ v1.7.1 다층 수관 나무·자연석 — 기존 초록 삼각뿔(Cone) 나무를 교체.
+    //   굽은 두 마디 밑동+밑동 벌침 위에 층층이 줄어드는 소나무 4겹 수관 / 둥근 활엽수 수관 블롭 4개.
+    //   종별 지오메트리는 정점색 단일 메시로 병합하고 InstancedMesh로 인스턴싱해 드로우콜을 가볍게 유지한다.
+    function v171TreeGeos() {
+      if (!SGEO.v171PineTrunk) {
+        SGEO.v171PineTrunk = sMerge([
+          sBake(new THREE.CylinderGeometry(0.21, 0.36, 1.3, 6), 0x120d08, 0, 0.64, 0, 0.05, 0.10),
+          sBake(new THREE.CylinderGeometry(0.13, 0.21, 1.05, 6), 0x140f09, 0.14, 1.58, 0.03, -0.06, -0.20),
+          sBake(new THREE.CylinderGeometry(0.46, 0.6, 0.3, 6), 0x0f0b07, 0, 0.1, 0, 0, 0)
+        ]);
+        const t2 = new THREE.ConeGeometry(1.28, 1.85, 7); t2.rotateY(0.42);
+        const t3 = new THREE.ConeGeometry(0.9, 1.6, 7); t3.rotateY(0.85);
+        const t4 = new THREE.ConeGeometry(0.52, 1.3, 6); t4.rotateY(0.2);
+        SGEO.v171PineLeaf = sMerge([
+          sBake(new THREE.ConeGeometry(1.66, 2.05, 7), 0x080d09, 0.0, 2.42, 0.0, 0.03, 0.05, 1, 1, 0.93),
+          sBake(t2, 0x0b120c, 0.13, 3.34, 0.07, -0.03, -0.06, 1, 1, 0.92),
+          sBake(t3, 0x0e160f, 0.04, 4.24, -0.05, 0.03, 0.05, 1, 1, 0.94),
+          sBake(t4, 0x111a12, 0.09, 5.0, 0.02, 0, 0, 1, 1, 1)
+        ]);
+      }
+      if (!SGEO.v171LeafTrunk) {
+        SGEO.v171LeafTrunk = sMerge([
+          sBake(new THREE.CylinderGeometry(0.22, 0.38, 1.55, 6), 0x120d08, 0, 0.76, 0, 0.04, 0.07),
+          sBake(new THREE.CylinderGeometry(0.14, 0.22, 1.25, 6), 0x140f09, 0.12, 1.95, 0.05, -0.05, -0.18),
+          sBake(new THREE.CylinderGeometry(0.5, 0.64, 0.32, 6), 0x0f0b07, 0, 0.11, 0, 0, 0)
+        ]);
+        SGEO.v171LeafCrown = sMerge([
+          sBake(new THREE.IcosahedronGeometry(1.34, 0), 0x0a110b, 0.0, 3.05, 0.0, 0.35, 0.18, 1.02, 0.86, 1.0),
+          sBake(new THREE.IcosahedronGeometry(1.0, 0), 0x0d140d, 0.84, 3.52, 0.24, 0.8, -0.35, 1.0, 0.84, 1.0),
+          sBake(new THREE.IcosahedronGeometry(0.95, 0), 0x0c130d, -0.78, 3.44, -0.3, 1.25, 0.5, 1.0, 0.84, 1.0),
+          sBake(new THREE.IcosahedronGeometry(0.82, 0), 0x11190f, 0.16, 4.12, -0.08, 0.6, 0.35, 1.0, 0.86, 1.0)
+        ]);
+      }
+      if (!SGEO.v171Rock) {
+        // 자연석: 20면체 정점을 해시로 불규칙하게 밀고 상단을 낮춰(윗면 평평) 각진 바위로
+        const g = new THREE.IcosahedronGeometry(0.8, 0);
+        const p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+          const k = 1 + 0.24 * Math.sin(x * 12.9898 + y * 78.233 + z * 37.719);
+          const yy = y * 0.7; p.setXYZ(i, x * k * 1.08, yy * k + (yy > 0 ? 0.03 : -0.02), z * k * 0.92);
+        }
+        g.computeVertexNormals(); SGEO.v171Rock = g;
+        const g2 = new THREE.DodecahedronGeometry(0.46, 0);
+        const p2 = g2.attributes.position;
+        for (let i = 0; i < p2.count; i++) {
+          const x = p2.getX(i), y = p2.getY(i), z = p2.getZ(i);
+          const k = 1 + 0.2 * Math.sin(x * 9.1 + y * 41.3 + z * 17.7);
+          p2.setXYZ(i, x * k * 1.15, y * k * 0.62, z * k * 0.95);
+        }
+        g2.computeVertexNormals(); SGEO.v171RockSmall = g2;
+      }
     }
     function buildLowPolyWorld() {
       clearGroup(worldGroup); clearGroup(fxGroup);
-      banners = []; waterMats = []; gateMesh = null; braziers = []; gateFx = null; atmo = null; siegeGeoInfo = null; cloudShadow = null;
+      banners = []; waterMats = []; gateMesh = null; braziers = []; gateFx = null; atmo = null; siegeGeoInfo = null; cloudShadow = null; v171ScatterInfo = null;
       // 절차적 텍스처 (한 번 만들어 재사용)
       const stoneMap = makeTex("stone", 256, (g, S) => drawStoneTex(g, S, false, false), true, 2, 1.5);
       const stoneBump = makeTex("stoneBump", 256, (g, S) => drawStoneTex(g, S, false, true), false, 2, 1.5);
@@ -5790,13 +5992,13 @@
       // 3) ★ v1.6 원경 겹능선 수묵 산맥 — 절차적 능선 곡선 리본 5겹(앞은 먹빛, 뒤는 잿빛 안개) + 대지 스커트
       buildInkRidges(worldGroup);
 
-      // 4) InstancedMesh 바위·관목·소나무 군락 (드로우콜 최소화)
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x120d08, flatShading: true, roughness: 1.0 });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x0b110c, flatShading: true, roughness: 1.0 });
-      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x0e150e, flatShading: true, roughness: 1.0 });
+      // 4) ★ v1.7.1 다층 수관 나무(소나무·활엽수 군집)·자연석·관목 (InstancedMesh — 드로우콜 최소화)
+      v171TreeGeos();
+      const foliageMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1.0 });
       const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e1c18, flatShading: true, roughness: 1.0 });
+      const rockMat2 = new THREE.MeshStandardMaterial({ color: 0x2a2721, flatShading: true, roughness: 1.0 });
       const shrubMat = new THREE.MeshStandardMaterial({ color: 0x0d110c, flatShading: true, roughness: 1.0 });
-      const tTrunks = [], tL1 = [], tL2 = [], rPts = [], sPts = [];
+      const pinePts = [], leafPts = [], rPts = [], r2Pts = [], sPts = [];
       for (let cl = 0; cl < 14; cl++) {
         const side = cl % 4; let cx, cz;
         if (side === 0) { cx = (seededRand(cl * 3.1 + 11) - 0.5) * 56; cz = -(12.8 + seededRand(cl * 5.7 + 13) * 6.4); }
@@ -5807,23 +6009,34 @@
         for (let k = 0; k < 3; k++) {
           const px = cx + (seededRand(cl * 17.1 + k * 7.3 + 3) - 0.5) * 4.6 * BS, pz = cz + (seededRand(cl * 13.7 + k * 5.9 + 5) - 0.5) * 4.2 * BS;
           if (isRiver(px, pz)) continue;
-          const h = terrainHeight(px, pz), sc = (0.82 + seededRand(cl * 7.3 + k * 2.1 + 9) * 0.55) * 1.15;
-          tTrunks.push([px, h + 0.65 * sc, pz, 0, 0, 0, sc]);
-          tL1.push([px, h + 1.95 * sc, pz, 0, seededRand(cl * 3 + k) * 6, 0, sc]);
-          tL2.push([px, h + 3.0 * sc, pz, 0, seededRand(cl * 5 + k) * 6, 0, sc]);
+          const h = terrainHeight(px, pz), sc = (0.8 + seededRand(cl * 7.3 + k * 2.1 + 9) * 0.55) * 1.12;
+          const rotY = seededRand(cl * 3.3 + k * 5.1 + 2) * 6.283;
+          ((cl * 7 + k * 3) % 5 < 2 ? leafPts : pinePts).push([px, h - 0.05, pz, 0, rotY, 0, sc]);
         }
         for (let k = 0; k < 2; k++) {
           const rx = cx + (seededRand(cl * 23.1 + k * 4.7 + 7) - 0.5) * 6.2 * BS, rz = cz + (seededRand(cl * 19.3 + k * 6.1 + 9) - 0.5) * 5.2 * BS;
-          if (!isRiver(rx, rz)) rPts.push([rx, terrainHeight(rx, rz) + 0.22, rz, seededRand(cl + k) * 2, seededRand(cl * 2 + k) * 6, 0, 0.6 + seededRand(cl * 5 + k * 3) * 0.7]);
+          if (!isRiver(rx, rz)) { const rs = 0.72 + seededRand(cl * 5 + k * 3) * 0.72; rPts.push([rx, terrainHeight(rx, rz) + 0.2 * rs, rz, (seededRand(cl + k) - 0.5) * 0.5, seededRand(cl * 2 + k) * 6.283, 0, rs]); }
+          if (!isRiver(rx + 1.1, rz + 0.7)) { const r2s = 0.8 + seededRand(cl * 9 + k * 4) * 0.9; r2Pts.push([rx + 1.1, terrainHeight(rx + 1.1, rz + 0.7) + 0.12 * r2s, rz + 0.7, 0, seededRand(cl * 4 + k) * 6.283, 0, r2s]); }
           const sx = cx + (seededRand(cl * 29.3 + k * 8.1 + 11) - 0.5) * 7.0 * BS, sz = cz + (seededRand(cl * 31.7 + k * 7.9 + 13) - 0.5) * 5.8 * BS;
           if (!isRiver(sx, sz)) sPts.push([sx, terrainHeight(sx, sz) + 0.28, sz, 0, seededRand(cl + k * 2) * 6, 0, 0.75 + seededRand(cl * 3 + k * 5) * 0.55]);
         }
       }
-      instanced(worldGroup, sGeo("treeTrunk", () => new THREE.CylinderGeometry(0.2, 0.28, 1.3, 5)), trunkMat, tTrunks, true);
-      instanced(worldGroup, sGeo("treeL1", () => new THREE.ConeGeometry(1.3, 2.2, 6)), leafMat, tL1, true);
-      instanced(worldGroup, sGeo("treeL2", () => new THREE.ConeGeometry(0.95, 1.7, 6)), leafMat2, tL2, true);
-      instanced(worldGroup, sGeo("rockCluster", () => new THREE.DodecahedronGeometry(0.62, 0)), rockMat, rPts, true);
+      // ★ v1.7.1 전장 밖 확장 구릉에도 나무를 이어 심어 전장 사각형 테두리가 자연스럽게 숲·구릉으로 이어지게
+      if (apronSample) for (let i = 0; i < 16; i++) {
+        const t = (i + 0.35 + (seededRand(i * 4.3 + 61) - 0.5) * 0.5) / 16 * Math.PI * 2;
+        const u = 0.2 + seededRand(i * 7.1 + 67) * 0.34;
+        const q = apronSample(t, u);
+        const sc = (0.86 + seededRand(i * 3.7 + 69) * 0.5) * 1.12;
+        (i % 3 === 0 ? leafPts : pinePts).push([q[0], q[1] - 0.06, q[2], 0, seededRand(i * 2.3 + 71) * 6.283, 0, sc]);
+      }
+      instanced(worldGroup, SGEO.v171PineTrunk, foliageMat, pinePts, true);
+      instanced(worldGroup, SGEO.v171PineLeaf, foliageMat, pinePts, true);
+      instanced(worldGroup, SGEO.v171LeafTrunk, foliageMat, leafPts, true);
+      instanced(worldGroup, SGEO.v171LeafCrown, foliageMat, leafPts, true);
+      instanced(worldGroup, SGEO.v171Rock, rockMat, rPts, true);
+      instanced(worldGroup, SGEO.v171RockSmall, rockMat2, r2Pts, true);
       instanced(worldGroup, sGeo("shrubCluster", () => new THREE.IcosahedronGeometry(0.55, 0)), shrubMat, sPts, false);
+      v171ScatterInfo = { pines: pinePts.length, leaves: leafPts.length, rocks: rPts.length, smallRocks: r2Pts.length, shrubs: sPts.length, apronTrees: apronSample ? 16 : 0 };
 
       // ★ v1.2: 잔디 군락(InstancedMesh) — 들판을 풍성하게 (절약 화질은 수 감소, 중앙 교전 지대·성벽·하천 제외)
       {
@@ -8430,7 +8643,7 @@
     function isFullscreenNow() { return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement); }
     function updateFullscreenUi() {
       const on = isFullscreenNow();
-      for (const id of ["btnFullscreen", "btnTitleFullscreen"]) { const b = document.getElementById(id); if (b) b.textContent = on ? "⛶ 전체화면 종료" : "⛶ 전체화면"; }
+      for (const id of ["btnFullscreen", "btnTitleFullscreen", "btnTitleFs"]) { const b = document.getElementById(id); if (b) b.textContent = on ? "⛶ 전체화면 종료" : "⛶ 전체화면"; }
       const bb = document.getElementById("btnFullscreenB"); if (bb) bb.textContent = on ? "⛶ 끄기" : "⛶";
       const sf = document.getElementById("setFullscreen"); if (sf) { sf.textContent = on ? "종료" : "전체화면"; sf.classList.toggle("off", !on); }
     }
@@ -8453,7 +8666,7 @@
     }
     document.addEventListener("fullscreenchange", () => { updateFullscreenUi(); scheduleResize(); });
     document.addEventListener("webkitfullscreenchange", () => { updateFullscreenUi(); scheduleResize(); });
-    for (const id of ["btnFullscreen", "btnFullscreenB", "btnTitleFullscreen", "setFullscreen"]) { const b = document.getElementById(id); if (b) b.onclick = () => toggleFullscreen(); }
+    for (const id of ["btnFullscreen", "btnFullscreenB", "btnTitleFullscreen", "btnTitleFs", "setFullscreen"]) { const b = document.getElementById(id); if (b) b.onclick = () => toggleFullscreen(); }
 
     // ================= ★ v0.9: 절차적 배경음악 (Web Audio 전용 · 외부 파일 0) =================
     //  · 지도/평화: 평조(D-E-G-A-B) 가야금 아르페지오 + 대금/패드 드론
@@ -8674,8 +8887,9 @@
             gp.push([x, gh(x, z) + 0.22, z, 0, seededRand(i) * 6, 0, 0.8 + seededRand(i + 2) * 0.6]);
           }
           DI(worldGroup, new THREE.ConeGeometry(0.16, 0.5, 4), grassMat, gp, false);
-          const rp = [[-6, -11, 0.5], [8, 12, 0.6], [-12, 13, 0.4], [15, -12, 0.45]].map(q => [q[0], gh(q[0], q[1]) + q[2] * 0.4, q[1], 0, 0, 0, q[2] * 2]);
-          DI(worldGroup, new THREE.DodecahedronGeometry(0.5, 0), rockMat, rp, true);
+          v171TreeGeos();
+          const rp = [[-6, -11, 0.5], [8, 12, 0.6], [-12, 13, 0.4], [15, -12, 0.45]].map((q, i) => [q[0], gh(q[0], q[1]) + q[2] * 0.42, q[1], 0, seededRand(i * 2.7 + 5) * 6.283, 0, q[2] * 1.7]);
+          DI(worldGroup, SGEO.v171Rock, rockMat, rp, true);
         }
       },
       river: {
@@ -8704,13 +8918,14 @@
         showWater: false, bridges: [], archerHighBonus: true,
         speedMul(sq) { return terrainHeight(sq.x, sq.z) > 2.2 && sq.type === "cav" ? 0.72 : 1; },
         decor(worldGroup, gh, DI) {
-          const pineMat = new THREE.MeshStandardMaterial({ color: 0x0b110c, flatShading: true });
-          const trunk = new THREE.MeshStandardMaterial({ color: 0x120d08, flatShading: true });
+          v171TreeGeos();
+          const fm = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1.0 });
           const pts = [[-22, -12], [-14, -13], [-4, -13], [6, -12], [15, -13], [22, -11], [-20, 12], [-10, 13], [2, 12], [12, 13], [21, 12]];
-          DI(worldGroup, new THREE.CylinderGeometry(0.16, 0.2, 0.9, 5), trunk, pts.map(q => [q[0], gh(q[0], q[1]) + 0.45, q[1], 0, 0, 0, 1]), false);
-          DI(worldGroup, new THREE.ConeGeometry(0.9, 1.9, 6), pineMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.6, q[1], 0, 0, 0, 1]), true);
+          const tq = pts.map((q, i) => [q[0], gh(q[0], q[1]) - 0.05, q[1], 0, seededRand(i * 3.3 + 7) * 6.283, 0, 0.92 + seededRand(i * 5.1 + 3) * 0.36]);
+          DI(worldGroup, SGEO.v171PineTrunk, fm, tq.map(p => p.slice()), false);
+          DI(worldGroup, SGEO.v171PineLeaf, fm, tq.map(p => p.slice()), true);
           const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e1c18, flatShading: true });
-          DI(worldGroup, new THREE.DodecahedronGeometry(0.55, 0), rockMat, [[-18, -8], [16, 8], [-6, 10], [10, -11]].map(q => [q[0], gh(q[0], q[1]) + 0.25, q[1], 0, 0, 0, 1]), false);
+          DI(worldGroup, SGEO.v171Rock, rockMat, [[-18, -8], [16, 8], [-6, 10], [10, -11]].map((q, i) => [q[0], gh(q[0], q[1]) + 0.24, q[1], 0, seededRand(i * 2.1 + 1) * 6.283, 0, 0.72 + seededRand(i + 2) * 0.42]), false);
         }
       },
       hills: {
@@ -8719,11 +8934,12 @@
         colorAt(x, z, h) { return h > 2.7 ? 0x817e70 : h > 1.8 ? 0x616a48 : h > 0.7 ? 0x747854 : 0x8b8a63; },
         showWater: false, bridges: [], archerHighBonus: true,
         decor(worldGroup, gh, DI) {
-          const leafMat = new THREE.MeshStandardMaterial({ color: 0x0b110c, flatShading: true });
-          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x120d08, flatShading: true });
+          v171TreeGeos();
+          const fm = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1.0 });
           const pts = [[-4, -12], [4, -13], [-2, 12], [5, 12]];
-          DI(worldGroup, new THREE.CylinderGeometry(0.18, 0.24, 1.1, 5), trunkMat, pts.map(q => [q[0], gh(q[0], q[1]) + 0.55, q[1], 0, 0, 0, 1]), false);
-          DI(worldGroup, new THREE.ConeGeometry(1.0, 1.9, 6), leafMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.7, q[1], 0, 0, 0, 1]), true);
+          const tq = pts.map((q, i) => [q[0], gh(q[0], q[1]) - 0.05, q[1], 0, seededRand(i * 4.7 + 9) * 6.283, 0, 0.95 + seededRand(i * 3.9 + 2) * 0.3]);
+          DI(worldGroup, SGEO.v171LeafTrunk, fm, tq.map(p => p.slice()), false);
+          DI(worldGroup, SGEO.v171LeafCrown, fm, tq.map(p => p.slice()), true);
         }
       },
       marsh: {
@@ -9789,7 +10005,7 @@
         titleLayout() {
           const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.right), bottom: Math.round(b.bottom) }; };
           const img = document.querySelector(".intro-img");
-          return { W, H, view: menuView, isTitle: document.getElementById("titlePanel").classList.contains("is-title"), block: r(document.querySelector(".t17-block")), kicker: r(document.querySelector(".t17-kicker")), h1: r(document.querySelector(".t17-h1")), sub: r(document.querySelector(".t17-sub")), btn: r(document.getElementById("btnStartGame")), panel: r(document.querySelector(".title-panel")), img: r(img), bgImg: img ? getComputedStyle(img).backgroundImage : null, bgSize: img ? getComputedStyle(img).backgroundSize : null, bgPos: img ? getComputedStyle(img).backgroundPosition : null, startBtnText: document.getElementById("btnStartGame").textContent.trim(), h1Text: document.querySelector(".t17-h1") ? document.querySelector(".t17-h1").textContent : null, subText: document.querySelector(".t17-sub") ? document.querySelector(".t17-sub").textContent : null, visibleBtns: [...document.querySelectorAll("#startOverlay button")].filter(b => { const s = getComputedStyle(b); const c = b.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && c.width > 0 && c.height > 0; }).map(b => b.id || b.textContent.trim().slice(0, 20)) };
+          return { W, H, view: menuView, isTitle: document.getElementById("titlePanel").classList.contains("is-title"), block: r(document.querySelector(".t17-block")), kicker: r(document.querySelector(".t17-kicker")), h1: r(document.querySelector(".t17-h1")), sub: r(document.querySelector(".t17-sub")), btn: r(document.getElementById("btnStartGame")), panel: r(document.querySelector(".title-panel")), img: r(img), bgImg: img ? getComputedStyle(img).backgroundImage : null, bgSize: img ? getComputedStyle(img).backgroundSize : null, bgPos: img ? getComputedStyle(img).backgroundPosition : null, startBtnText: document.getElementById("btnStartGame").textContent.trim(), h1Text: document.querySelector(".t17-h1") ? document.querySelector(".t17-h1").textContent : null, subText: document.querySelector(".t17-sub") ? document.querySelector(".t17-sub").textContent : null, fsBtn: r(document.getElementById("btnTitleFs")), fsBtnText: document.getElementById("btnTitleFs") ? document.getElementById("btnTitleFs").textContent.trim() : null, fsBtnHasClick: !!(document.getElementById("btnTitleFs") && document.getElementById("btnTitleFs").onclick), ctaBtns: [...document.querySelectorAll("#startOverlay .t17-start")].filter(b => { const s = getComputedStyle(b); const c = b.getBoundingClientRect(); return s.display !== "none" && c.width > 0; }).map(b => b.id), visibleBtns: [...document.querySelectorAll("#startOverlay button")].filter(b => { const s = getComputedStyle(b); const c = b.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && c.width > 0 && c.height > 0; }).map(b => b.id || b.textContent.trim().slice(0, 20)) };
         },
         menuLayout() {
           const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.right), bottom: Math.round(b.bottom) }; };
@@ -10042,6 +10258,26 @@
           return { squads: out, palette: pal, smat: SMAT_SOLDIER ? { rough: SMAT_SOLDIER.roughness, metal: SMAT_SOLDIER.metalness } : null };
         },
         ridgeInfo() { return inkRidgeInfo ? JSON.parse(JSON.stringify(inkRidgeInfo)) : null; },
+        // ★ v1.7.1 검증 훅: 모달 셸(헤더 ✕·본문 스크롤·하단 닫기 고정) 측정
+        modalInfo() {
+          const mc = document.getElementById("modalCard"), ov = document.getElementById("modalOverlay");
+          if (!mc || !ov) return null;
+          const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.right), bottom: Math.round(b.bottom), scrollH: el.scrollHeight, clientH: el.clientHeight, scrollTop: Math.round(el.scrollTop) }; };
+          const body = mc.querySelector(".modal-body"), x = mc.querySelector(".modal-x"), foot = mc.querySelector(".modal-foot"), h2 = mc.querySelector(".modal-head h2");
+          return { open: ov.classList.contains("open"), cls: mc.className, viewport: { W: innerWidth, H: innerHeight }, card: r(mc), head: r(mc.querySelector(".modal-head")), title: h2 ? h2.textContent.trim() : null, x: r(x), xText: x ? x.textContent : null, body: r(body), foot: r(foot), hasFoot: !!foot, footId: foot ? foot.id || null : null, bodyScrollable: body ? body.scrollHeight > body.clientHeight + 1 : null, inside: (() => { const b = mc.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), inViewport: b.top >= 0 && b.bottom <= innerHeight + 0.5 }; })(), footVisible: foot ? (() => { const b = foot.getBoundingClientRect(); return b.height > 0 && b.bottom <= innerHeight + 0.5 && b.top >= 0; })() : null, xVisible: x ? (() => { const b = x.getBoundingClientRect(); return b.height > 0 && b.bottom <= innerHeight + 0.5 && b.top >= 0; })() : null };
+        },
+        modalXClick() { const x = document.getElementById("mX"); if (!x) return false; x.click(); return document.getElementById("modalOverlay").classList.contains("open"); },
+        // ★ v1.7.1 검증 훅: 전장 그래픽(확장 대지·다층 수관 나무·자연석)
+        fieldLookInfo() {
+          const geoVert = (k) => (SGEO[k] && SGEO[k].attributes && SGEO[k].attributes.position) ? SGEO[k].attributes.position.count : null;
+          return { worldChildren: worldGroup.children.length, scatter: v171ScatterInfo ? JSON.parse(JSON.stringify(v171ScatterInfo)) : null, apron: inkRidgeInfo && inkRidgeInfo.apron ? JSON.parse(JSON.stringify(inkRidgeInfo.apron)) : null, ridgeLayers: inkRidgeInfo ? inkRidgeInfo.layers.length : 0, hasSkirt: !!(inkRidgeInfo && inkRidgeInfo.skirt), geos: { pineTrunk: geoVert("v171PineTrunk"), pineLeaf: geoVert("v171PineLeaf"), leafTrunk: geoVert("v171LeafTrunk"), leafCrown: geoVert("v171LeafCrown"), rock: geoVert("v171Rock"), rockSmall: geoVert("v171RockSmall") }, oldConeTrees: worldGroup.children.filter(c => c.name && /treeL|treeTrunk|rockCluster/.test(c.name)).length };
+        },
+        // ★ v1.7.1 검증 훅: 지도 이름표 세력색 띠
+        bandInfo() {
+          const labels = lastLabelRects.map(l => ({ text: l.text, kind: l.kind, id: l.id, band: l.band || null, x: l.x, y: l.y, w: l.w, h: l.h }));
+          const byBand = {}; for (const l of labels) { if (l.band) byBand[l.band] = (byBand[l.band] || 0) + 1; }
+          return { overlaps: lastLabelOverlaps, count: labels.length, withBand: labels.filter(l => l.band).length, byBand, sample: labels.slice(0, 12), palette: Object.keys(FACTIONS).reduce((o, f) => { o[f] = FACTIONS[f].band || null; return o; }, {}) };
+        },
         labelOverlapInfo() { return JSON.parse(JSON.stringify(lastSquadLabelInfo)); },
         labelDomRects() {
           return squads.filter(sq => !sq.dead && sq.lblEl && sq.lblEl.style.display !== "none").map(sq => { const b = sq.lblEl.getBoundingClientRect(); return { id: sq.id, team: sq.team, type: sq.type, x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) }; });
