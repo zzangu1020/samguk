@@ -2529,19 +2529,24 @@
         }
         return seen.size === ids.length;
       };
-      for (let iter = 0; iter < 30; iter++) {
+      for (let iter = 0; iter < 80; iter++) {
         const sizes = seeds.map((s, i) => rest.filter(x => ownerOf[x.id] === i).length);
-        let maxI = 0; sizes.forEach((n, i) => { if (n > sizes[maxI]) maxI = i; });
         const minOrder = seeds.map((s, i) => i).sort((a, b) => sizes[a] - sizes[b]);
-        if (sizes[maxI] - sizes[minOrder[0]] <= 1) break;
+        if (sizes[minOrder[minOrder.length - 1]] - sizes[minOrder[0]] <= 1) break;
         let moved = false;
         for (const mi of minOrder) {
-          if (mi === maxI) continue;
-          const cands = rest.filter(x => ownerOf[x.id] === maxI && !seeds.includes(x) && (x.links || []).some(id => ownerOf[id] === mi));
-          for (const city of cands) {
-            ownerOf[city.id] = mi;
-            if (regionConn(maxI)) { moved = true; break; }
-            ownerOf[city.id] = maxI;
+          // 작은 영토에 맞닿은 큰 영토 중에서 국경 거점 하나를 넘겨받는다 (큰 영토 연결 유지)
+          const adjRegions = new Set();
+          for (const city of rest) if (ownerOf[city.id] === mi) for (const nb of (city.links || [])) if (ownerOf[nb] !== undefined && ownerOf[nb] !== mi) adjRegions.add(ownerOf[nb]);
+          for (const ai of [...adjRegions].sort((a, b) => sizes[b] - sizes[a])) {
+            if (sizes[ai] - sizes[mi] < 2) continue;
+            const cands = rest.filter(x => ownerOf[x.id] === ai && !seeds.includes(x) && (x.links || []).some(id => ownerOf[id] === mi));
+            for (const city of cands) {
+              ownerOf[city.id] = mi;
+              if (regionConn(ai)) { moved = true; break; }
+              ownerOf[city.id] = ai;
+            }
+            if (moved) break;
           }
           if (moved) break;
         }
