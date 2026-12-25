@@ -5827,8 +5827,8 @@
       const isRiverT = !!(T && T.id === "river");
       const outA = BFX + 25.9, outB = BFZ + 24.8;     // 제1겹 겹능선 밑동(a=72.0·b=54.95) 바로 바깥까지
       const inA = BFX - 1.2, inB = BFZ - 1.2;         // 전장 사각형 안쪽 1.2유닛 겹침(틈 없음)
-      const ROWS = [0, 0.06, 0.14, 0.25, 0.38, 0.51, 0.64, 0.77, 0.89, 1.0];
-      const SEG = 168, RN = ROWS.length;
+      const ROWS = [0, 0.04, 0.085, 0.13, 0.19, 0.25, 0.32, 0.39, 0.46, 0.54, 0.62, 0.70, 0.78, 0.86, 0.93, 1.0];
+      const SEG = 256, RN = ROWS.length;
       const aPos = new Float32Array((SEG + 1) * RN * 3), aCol = new Float32Array((SEG + 1) * RN * 3), aUv = new Float32Array((SEG + 1) * RN * 2), aIdx = [];
       // 지형과 같은 절차적 텍스처를 곱하므로(맵 평균 선형값 ~0.34 × 조명 ~1.1) 그만큼 밝게 잡은 '맵 적용 전' 먼 대지색
       const cOut = new THREE.Color(0x7e7350);
@@ -5854,11 +5854,11 @@
           // 하천 지형: 강기슭 구릉을 낮춰 물가 평지(0.12)로 끌어올리고, 강줄기 가운데를 파서 강물이 확장 대지로 이어지게
           const rcx = BS * riverCenter(pz / BS), dRiv = Math.abs(px - rcx);
           let corr = Math.max(0, 1 - dRiv / (6.0 * BS)); corr = corr * corr * (3 - 2 * corr);
-          riv = Math.max(0, 1 - dRiv / (2.4 * BS)); riv = riv * riv * (3 - 2 * riv);
+          riv = Math.max(0, 1 - dRiv / (2.7 * BS)); riv = riv * riv * (3 - 2 * riv);
           const ur = smu(Math.min(1, u / 0.09));
           const floorY = 0.12 + 0.16 * Math.sin(pz * 0.11 + px * 0.07);
           y = y + (floorY - y) * corr * ur;
-          y -= riv * 1.5 * ur;
+          y -= riv * 1.9 * ur;
           hillH *= (1 - corr * ur);
         }
         // 전장 정점색과 같은 함수·같은 노이즈(월드 좌표) — 강줄기·기슭 색까지 자연스럽게 이어진다
@@ -5898,7 +5898,7 @@
       // 하천 지형: 확장 대지의 강줄기 위로 물길(반투명 물 평면)을 전장 밖까지 연장 — 기존 물 텍스처 공유(같은 물결 애니메이션)
       if (isRiverT && TEX["water"]) {
         const wMat2 = new THREE.MeshStandardMaterial({ map: TEX["water"], bumpMap: TEX["waterBump"] || null, bumpScale: 0.32, transparent: true, opacity: 0.86, roughness: 0.24, metalness: 0.22, side: THREE.DoubleSide });
-        const zEnd = outB + 3.0, halfW = 2.2, RG = 14;
+        const zEnd = outB - 1.5, halfW = 2.35, RG = 16;
         const wPos = [], wUv = [], wIdx = []; let vi = 0;
         for (const sgn of [1, -1]) {
           const z0 = sgn * (BFZ - 0.6), z1 = sgn * zEnd, base = vi;
