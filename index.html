@@ -1231,7 +1231,7 @@
     const scene = new THREE.Scene();
     // ★ v1.5 엄숙한 사극 톤: 흐린 황혼 하늘 그라데이션 + 원경 안개(FogExp2) — 묵직한 영화적 공기
     scene.background = makeSkyTex();
-    scene.fog = new THREE.FogExp2(0x8b8676, 0.0062);
+    scene.fog = new THREE.FogExp2(0x8b8676, 0.0056);
 
     const camera = new THREE.PerspectiveCamera(44, W / H, 0.5, 380);
 
@@ -5365,7 +5365,7 @@
       }
 
       // 3) 원경 로우폴리 산봉우리
-      const mMat = new THREE.MeshStandardMaterial({ color: 0x4b5147, flatShading: true, roughness: 1 });
+      const mMat = new THREE.MeshStandardMaterial({ color: 0x3c423b, flatShading: true, roughness: 1 });
       for (const [mx0, mz0, r0, mh0] of [[-34,-18,8,12],[-16,-22,10,14],[10,-22,9,13],[33,-16,8,11],[-34,16,7,9],[33,17,8,10]]) {
         const mx = mx0 * BS, mz = mz0 * BS, r = r0 * BS * 0.9, mh = mh0 * BS * 0.72;
         const m = new THREE.Mesh(new THREE.ConeGeometry(r, mh, 6), mMat);
@@ -5409,8 +5409,8 @@
 
       // ★ v1.2: 잔디 군락(InstancedMesh) — 들판을 풍성하게 (절약 화질은 수 감소, 중앙 교전 지대·성벽·하천 제외)
       {
-        const tuftMat = new THREE.MeshStandardMaterial({ color: 0x666a47, flatShading: true, roughness: 0.97 });
-        const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x77754f, flatShading: true, roughness: 0.97 });
+        const tuftMat = new THREE.MeshStandardMaterial({ color: 0x53573a, flatShading: true, roughness: 0.97 });
+        const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x615f3f, flatShading: true, roughness: 0.97 });
         const tuftN = settings.quality === "low" ? 120 : 360;
         const gPts = [], gPts2 = [];
         let made = 0;
@@ -5868,7 +5868,7 @@
       pose = pose || 0;
       const key = typeKey + "|" + colorHex + "|" + darkHex + "|" + (officer ? 1 : 0) + "|" + (fk || "") + "|p" + pose;
       if (SMERGE[key]) return SMERGE[key];
-      const C = { body: colorHex, bodyD: darkHex, skin: 0xd0ac88, steel: 0xaab0b6, steelD: 0x4b525b, leather: 0x44301d, wood: 0x594028, woodL: 0x775a38, horseC: 0x594330, horseD: 0x20150a, cloth: 0xb2ab97, plume: 0x8c3a30, gold: F.emblem, emblem: F.emblem, emblem2: F.emblem2, cloak: F.cloak };
+      const C = { body: colorHex, bodyD: darkHex, skin: 0xc9a57f, steel: 0x9aa1a8, steelD: 0x444b54, leather: 0x3f2c1a, wood: 0x523a24, woodL: 0x6c5233, horseC: 0x503c2a, horseD: 0x1d130a, cloth: 0xa59e8b, plume: 0x6e2e27, gold: F.emblem, emblem: F.emblem, emblem2: F.emblem2, cloak: F.cloak };
       const gLegs = sGeo("legs", () => new THREE.BoxGeometry(0.21, 0.30, 0.13));
       const gSkirt = sGeo("skirt", () => new THREE.CylinderGeometry(0.165, 0.225, 0.17, 8, 1, true));
       const gTorso = sGeo("torso", () => new THREE.CylinderGeometry(0.118, 0.148, 0.28, 8));
@@ -6234,10 +6234,10 @@
         }
         const spearMat = new THREE.MeshStandardMaterial({ color: 0x4a3a27, flatShading: true, roughness: 0.96 });
         const shieldMat = new THREE.MeshStandardMaterial({ color: 0x51432f, flatShading: true, roughness: 0.95 });
-        const dryMat = new THREE.MeshStandardMaterial({ color: 0x8a7c55, flatShading: true, roughness: 0.98 });
+        const dryMat = new THREE.MeshStandardMaterial({ color: 0x6d6446, flatShading: true, roughness: 0.98 });
         instanced(worldGroup, sGeo("debrisSpear", () => { const g = new THREE.CylinderGeometry(0.02, 0.032, 1.2, 4); g.translate(0, 0.44, 0); return g; }), spearMat, sp, true);
         instanced(worldGroup, sGeo("debrisShield", () => new THREE.BoxGeometry(0.56, 0.07, 0.40)), shieldMat, sh, true);
-        instanced(worldGroup, sGeo("dryTuft", () => new THREE.ConeGeometry(0.19, 0.52, 4)), dryMat, dg, false);
+        instanced(worldGroup, sGeo("dryTuft", () => new THREE.ConeGeometry(0.17, 0.44, 4)), dryMat, dg, false);
       }
     }
 
