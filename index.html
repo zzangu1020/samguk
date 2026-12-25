@@ -7141,7 +7141,10 @@
         for (let k = 0; k < 3; k++) {
           const px = cx + (seededRand(cl * 17.1 + k * 7.3 + 3) - 0.5) * 4.6 * BS, pz = cz + (seededRand(cl * 13.7 + k * 5.9 + 5) - 0.5) * 4.2 * BS;
           if (isRiver(px, pz)) continue;
-          const h = terrainHeight(px, pz), sc = (0.8 + seededRand(cl * 7.3 + k * 2.1 + 9) * 0.55) * 1.12;
+          const h = terrainHeight(px, pz);
+          // ★ v1.9.3 물가 완만한 사면(지형이 수면 아래로 잠기는 기슭)에도 나무를 심지 않는다 — 하구 물 위 소나무 0
+          if (T && T.showWater && h <= ((T.waterY === undefined ? -0.35 : T.waterY) + 0.16)) continue;
+          const sc = (0.8 + seededRand(cl * 7.3 + k * 2.1 + 9) * 0.55) * 1.12;
           const rotY = seededRand(cl * 3.3 + k * 5.1 + 2) * 6.283;
           ((cl * 7 + k * 3) % 5 < 2 ? leafPts : pinePts).push([px, h - 0.05, pz, 0, rotY, 0, sc]);
         }
@@ -7173,7 +7176,7 @@
       instanced(worldGroup, SGEO.v171RockSmall, rockMat2, r2Pts, true);
       instanced(worldGroup, sGeo("shrubCluster", () => new THREE.IcosahedronGeometry(0.55, 0)), shrubMat, sPts, false);
       v171ScatterInfo = { pines: pinePts.length, leaves: leafPts.length, rocks: rPts.length, smallRocks: r2Pts.length, shrubs: sPts.length, apronTrees: apronSample ? 16 : 0 };
-      { const wy2 = (T && T.waterY !== undefined) ? T.waterY : -0.35; const badT = []; for (const p of pinePts.concat(leafPts)) { if (isRiver(p[0], p[2]) || (T && T.showWater && p[1] <= wy2 + 0.12)) badT.push([Math.round(p[0] * 10) / 10, Math.round(p[1] * 100) / 100, Math.round(p[2] * 10) / 10]); } v171ScatterInfo.waterTrees = badT.length; v171ScatterInfo.waterTreePts = badT.slice(0, 6); }
+      { const wy2 = (T && T.waterY !== undefined) ? T.waterY : -0.35; const badT = []; for (const p of pinePts.concat(leafPts)) { if (isRiver(p[0], p[2]) || (T && T.showWater && p[1] <= wy2 - 0.02)) badT.push([Math.round(p[0] * 10) / 10, Math.round(p[1] * 100) / 100, Math.round(p[2] * 10) / 10]); } v171ScatterInfo.waterTrees = badT.length; v171ScatterInfo.waterTreePts = badT.slice(0, 6); }
 
       // ★ v1.2: 잔디 군락(InstancedMesh) — 들판을 풍성하게 (절약 화질은 수 감소, 중앙 교전 지대·성벽·하천 제외)
       {
@@ -10840,7 +10843,7 @@
       const deckMat = new THREE.MeshStandardMaterial({ map: TEX.wood || null, bumpMap: TEX.woodBump || null, bumpScale: 0.07, color: 0x8f7050, flatShading: true, roughness: 0.88, side: THREE.DoubleSide });
       const shieldMat = new THREE.MeshStandardMaterial({ map: TEX.wood || null, bumpMap: TEX.woodBump || null, bumpScale: 0.08, color: 0x6a4326, flatShading: true, roughness: 0.82, metalness: 0.04 });
       const ironMat = new THREE.MeshStandardMaterial({ color: 0x2a2e35, flatShading: true, roughness: 0.40, metalness: 0.68 });
-      const ropeMat = new THREE.MeshStandardMaterial({ color: 0x9a7a48, flatShading: true, roughness: 0.96, metalness: 0.0 });
+      const ropeMat = new THREE.MeshStandardMaterial({ color: 0x7d6440, flatShading: true, roughness: 0.96, metalness: 0.0 });
       const sailMap = getBambooSailTex(false), sailBump = getBambooSailTex(true);
       const sailMat = new THREE.MeshStandardMaterial({ map: sailMap, bumpMap: sailBump, bumpScale: 0.09, color: (typeof o.sail === "number" ? o.sail : 0xffffff), flatShading: true, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide });
       const roofMatS = new THREE.MeshStandardMaterial({ map: TEX.roof || null, bumpMap: TEX.roofBump || null, bumpScale: 0.14, color: 0x3c4247, roughness: 0.74, metalness: 0.10, flatShading: true, side: THREE.DoubleSide });
@@ -11022,7 +11025,7 @@
       {
         // 삭구(밧줄) — 돛대 꼭대기에서 선수·선미 곡두·양현으로 뻗는 지삭과 삭구
         const mt3 = new THREE.Vector3(topX, topY - 0.14, 0);
-        const stay = (bx2, by2, bz2) => put(ropeMat, new THREE.TubeGeometry(new THREE.LineCurve3(mt3, new THREE.Vector3(bx2, by2, bz2)), 1, 0.028, 4, false), 0, 0, 0);
+        const stay = (bx2, by2, bz2) => put(ropeMat, new THREE.TubeGeometry(new THREE.LineCurve3(mt3, new THREE.Vector3(bx2, by2, bz2)), 1, 0.021, 4, false), 0, 0, 0);
         stay(X(0.985) + 0.24, topAt(1) + 0.26, 0);
         stay(X(0.02) - 0.22, topAt(0) + 0.30, 0);
         for (const sd of [-1, 1]) for (const dx of [0.75, -0.75]) { const t = clamp01((mx + dx) / L + 0.5); stay(mx + dx, topAt(t) - 0.02, sd * (hwAt(t) + 0.04)); }
@@ -11235,7 +11238,7 @@
           const wy = -0.30;
           const shipsIn = [
             { x: -20.5, z: 18.4, o: { rotY: 0.08, len: 9.6, castle: true, sail: true } },
-            { x: -9.5, z: 19.1, o: { rotY: -0.06, len: 8.8, sail: false, tilt: 0.22, roll: 0.10 } },
+            { x: -8.4, z: 19.1, o: { rotY: -0.06, len: 8.8, sail: false, tilt: 0.22, roll: 0.10 } },
             { x: 1.5, z: 18.3, o: { rotY: 0.10, len: 10.2, castle: true, sail: true, mast: 6.8 } },
             { x: 12.0, z: 19.0, o: { rotY: -0.04, len: 9.0, sail: true, tilt: -0.18, roll: -0.08 } },
             { x: 23.5, z: 18.5, o: { rotY: 0.07, len: 8.6, sail: false, tilt: 0.28 } }
