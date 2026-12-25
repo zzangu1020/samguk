@@ -6695,8 +6695,9 @@
           const dRiv = Math.abs(rivSigned);
           let corr = Math.max(0, 1 - dRiv / (rivCarveW * BS)); corr = corr * corr * (3 - 2 * corr);
           riv = Math.max(0, 1 - dRiv / rivInnerW); riv = riv * riv * (3 - 2 * riv);
-          if (T && T.riverOneSide && rivSigned < 0) {   // ★ v1.9.1 하구 북쪽: 파냄 없음 + 물가 모래 기슭(6.5유닛)만 완만히 끌어올림
-            riv = 0; const cn = Math.max(0, 1 - dRiv / 6.5); corr = cn * cn * (3 - 2 * cn);
+          if (T && T.riverOneSide) {   // ★ v1.9.1 하구: 북쪽은 파냄 없음 + 물가 모래 기슭(6.5유닛)만 완만히 / 남쪽은 대지 끝까지 모래 기슭으로 끌어올림
+            if (rivSigned < 0) { riv = 0; const cn = Math.max(0, 1 - dRiv / 6.5); corr = cn * cn * (3 - 2 * cn); }
+            else { corr = Math.min(1, corr * 1.8); corr = corr * corr * (3 - 2 * corr); }
           }
           const ur = smu(Math.min(1, u / 0.09));
           const floorBase = (T && T.riverFloorY !== undefined) ? T.riverFloorY : 0.12;
