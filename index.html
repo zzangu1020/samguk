@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.9.2 (충차·투석기 리모델링 · 백강 하구 수면·전경 정리)</title>
+  <title>삼국결전 3D · v1.9.3 (창병 장창 각도 · 대야성 화강암 석성 · 백강 곡면 전선 리모델링 · 그래픽 업그레이드)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -1182,7 +1182,7 @@
         <div class="title-brand">
           <div class="intro-seal">三國<br/>決戰</div>
           <div>
-            <h1>삼국결전 3D <span class="ver">v1.9.2</span></h1>
+            <h1>삼국결전 3D <span class="ver">v1.9.3</span></h1>
           </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -1194,7 +1194,7 @@
         <!-- 0단계: 타이틀 (배경 일러스트 + 타이틀 + 게임 시작 버튼 하나만) -->
         <div class="menu-view menu-title v17" id="menuTitle">
           <div class="t17-block">
-            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.9.2</span></div>
+            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.9.3</span></div>
             <h1 class="t17-h1">삼국결전</h1>
             <div class="t17-sub">한 성의 깃발이 천하를 가른다 — 7세기 삼국쟁패 3D 전략</div>
           </div>
@@ -1563,7 +1563,7 @@
         stars: 18, starAlpha: 0.18, clouds: 56, cloudLight: [206, 196, 150], cloudDark: [22, 32, 30], cloudA: [0.06, 0.2], haze: [206, 188, 130, 0.28],
         sun: { u: 0.65, v: 0.468, r: 26, glowR: 150, core: [255, 244, 210, 0.9], rim: [244, 214, 140, 0.78], g1: [236, 200, 120, 0.62], g2: [200, 164, 90, 0.36], g3: [150, 124, 70, 0.16], ray: 0.16, visible: true },
         moon: { u: 0.24, v: 0.21, alpha: 0, glow: 0 }, mists: [{ v: 0.49, h: 0.03, c: [190, 196, 150], a: 0.26 }],
-        fog: 0x8b8d70, fogDensity: 0.0072, hemi: [0xb4bc9c, 0x3a3a22, 0.56], sunLight: [0xffd28a, 1.5, 36, 22, 14], rim: [0xa8b8a0, 0.28], cool: [0x8198a0, 0.22], exposure: 0.97, glint: 0xffe0a6
+        fog: 0x8b8d70, fogDensity: 0.0072, hemi: [0xb9c0a2, 0x3a3a22, 0.60], sunLight: [0xffd28a, 1.5, 36, 22, 14], rim: [0xb0bfa8, 0.34], cool: [0x879ea6, 0.24], exposure: 0.98, glint: 0xffe0a6
       }
     };
     function makeSkyDomeTex(key) {
@@ -1689,6 +1689,7 @@
     sun.shadow.camera.left = -82; sun.shadow.camera.right = 82;   // ★ v1.7.1 확장 대지·구릉까지 그림자 수신
     sun.shadow.camera.top = 62; sun.shadow.camera.bottom = -62;
     sun.shadow.bias = -0.0008;
+    sun.shadow.normalBias = 0.035;   // ★ v1.9.3 곡면 선체·갑판·성벽의 그림자 아크네 완화
     scene.add(sun);
     // ★ v1.2: 따뜻한 태양 림라이트 + 차가운 하늘 필 라이트 — 모델 실루엣과 금속 광택을 살린다
     const rimLight = new THREE.DirectionalLight(0x9db0c4, 0.30);
@@ -6079,13 +6080,13 @@
       t.encoding = THREE.sRGBEncoding; t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true;
       makeSkyTex._t = t; return t;
     }
-    // ★ v1.9.1 성벽 석재 텍스처 업그레이드(512) — 스타일별(회석 default / 안시성 흑석 ansi / 대야성 황토 daeya)
+    // ★ v1.9.1 성벽 석재 텍스처 업그레이드(512) — 스타일별(회석 default / 안시성 흑석 ansi) · ★ v1.9.3 대야성 화강암 daeya는 전용 drawGraniteTex
     //   블록 크기·켜 높이 변주, 깊은 줄눈, 모서리 베벨, 균열·돌결 얼룩, 이끼·풍화·빗물 자국, 상하단 명암 그라데이션 + 미세 노이즈
     function drawStoneTex(g, S, light, bump, style) {
       const PAL = {
         default: { tint: [1.0, 0.955, 0.865], lo: 124, hi: 186, joint: [34, 27, 18], hiEdge: [250, 240, 214], loEdge: [22, 16, 10], moss: [[74, 100, 56], [52, 78, 44]], stain: [26, 20, 14], dust: [216, 204, 178], mossN: 30, streakN: 16 },
         ansi: { tint: [0.84, 0.94, 1.08], lo: 58, hi: 112, joint: [6, 8, 12], hiEdge: [182, 198, 212], loEdge: [2, 4, 8], moss: [[58, 84, 66], [40, 62, 48]], stain: [6, 8, 12], dust: [172, 186, 198], mossN: 26, streakN: 20 },
-        daeya: { tint: [1.0, 0.64, 0.40], lo: 116, hi: 192, joint: [58, 28, 14], hiEdge: [255, 212, 158], loEdge: [48, 20, 8], moss: [[120, 96, 50], [98, 88, 44]], stain: [76, 32, 12], dust: [242, 184, 124], mossN: 16, streakN: 12 }
+        daeya: { tint: [1.0, 0.975, 0.925], lo: 158, hi: 224, joint: [86, 78, 66], hiEdge: [250, 244, 230], loEdge: [64, 56, 44], moss: [[104, 118, 82], [86, 104, 74]], stain: [70, 64, 54], dust: [244, 238, 224], mossN: 16, streakN: 12 }
       };
       const P = PAL[style] || PAL.default;
       const mix = (v, k) => [Math.min(255, Math.round(v * P.tint[0] * k)), Math.min(255, Math.round(v * P.tint[1] * k)), Math.min(255, Math.round(v * P.tint[2] * k))];
@@ -6181,6 +6182,139 @@
         }
       }
       fineNoise(g, S, bump ? 12 : 8);
+    }
+    // ★ v1.9.3 대야성 화강암 석축 성벽 텍스처(512) — 밝은 회백색·미색 화강암 불규칙 석축(켜 높이·블록 폭 변주, 줄눈 미세 요철) · 자연 줄눈 · 하단 미세 이끼·풍화 얼룩
+    //   실제 합천 대야성(대야산성)은 화강암 석성. 기존 황토색 가로 줄눈(나무판자처럼 보임)을 대체한다. 안시성(흑석)·일반 성벽(중간 회색)과 색·결이 구분된다.
+    function drawGraniteTex(g, S, bump) {
+      const TAU = Math.PI * 2;
+      const JOINT = [86, 78, 66];          // 자연 줄눈 — 어두운 회갈색 모르타르
+      const LO = 164, HI = 228;            // 밝은 회백색 화강암 블록 명도 범위
+      if (bump) { g.fillStyle = "rgb(22,22,22)"; g.fillRect(0, 0, S, S); }
+      else { g.fillStyle = `rgb(${JOINT[0]},${JOINT[1]},${JOINT[2]})`; g.fillRect(0, 0, S, S); }
+      const rgb = (c, a2) => a2 === undefined ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a2})`;
+      // 블록 하나 — 모서리를 살짝 흔든 불규칙 사각형(석축 쪼갠 면) + 베벨 + 화강암 결정 반점 + 가는 균열
+      const block = (r, c, x0, x1, y0, y1, rh, seedBase) => {
+        const w = x1 - x0, h = y1 - y0; if (w < 6 || h < 6) return;
+        const inset = 2.4 + seededRand(seedBase + 1.3) * 1.5;
+        const jx = Math.min(7, w * 0.07), jy = Math.min(rh * 0.085, 9);
+        const pts = [
+          [x0 + inset + (seededRand(seedBase + 2.1) - 0.5) * jx * 0.6, y0 + inset + (seededRand(seedBase + 3.7) - 0.5) * jy],
+          [x1 - inset + (seededRand(seedBase + 4.3) - 0.5) * jx * 0.6, y0 + inset + (seededRand(seedBase + 5.1) - 0.5) * jy],
+          [x1 - inset + (seededRand(seedBase + 6.7) - 0.5) * jx * 0.6, y1 - inset + (seededRand(seedBase + 7.3) - 0.5) * jy],
+          [x0 + inset + (seededRand(seedBase + 8.9) - 0.5) * jx * 0.6, y1 - inset + (seededRand(seedBase + 9.1) - 0.5) * jy]
+        ];
+        const rv = seededRand(seedBase + 11.7), warm = seededRand(seedBase + 13.1);
+        const v = LO + rv * (HI - LO);
+        const col = [Math.min(255, Math.round(v * (1.0 + 0.02 * warm))), Math.round(v * 0.985), Math.round(v * (0.935 + 0.035 * (1 - warm)))];
+        const path = (x, y) => {
+          const rr = 2.6;
+          g.beginPath(); g.moveTo(pts[0][0] + x + rr, pts[0][1] + y);
+          g.lineTo(pts[1][0] + x - rr, pts[1][1] + y); g.quadraticCurveTo(pts[1][0] + x, pts[1][1] + y, pts[1][0] + x, pts[1][1] + y + rr);
+          g.lineTo(pts[2][0] + x, pts[2][1] + y - rr); g.quadraticCurveTo(pts[2][0] + x, pts[2][1] + y, pts[2][0] + x - rr, pts[2][1] + y);
+          g.lineTo(pts[3][0] + x + rr, pts[3][1] + y); g.quadraticCurveTo(pts[3][0] + x, pts[3][1] + y, pts[3][0] + x, pts[3][1] + y - rr);
+          g.lineTo(pts[0][0] + x, pts[0][1] + y + rr); g.quadraticCurveTo(pts[0][0] + x, pts[0][1] + y, pts[0][0] + x + rr, pts[0][1] + y);
+          g.closePath();
+        };
+        if (bump) {
+          const bv = 150 + Math.floor(rv * 74);
+          g.fillStyle = `rgb(${bv},${bv},${bv})`; path(0, 0); g.fill();
+          g.save(); path(0, 0); g.clip();
+          g.fillStyle = "rgba(255,255,255,0.30)"; g.fillRect(x0, y0, w, Math.max(2, h * 0.07));
+          g.fillStyle = "rgba(0,0,0,0.42)"; g.fillRect(x0, y1 - Math.max(2.5, h * 0.09), w, Math.max(2.5, h * 0.09));
+          g.fillStyle = "rgba(0,0,0,0.30)"; g.fillRect(x1 - 3.2, y0, 3.2, h);
+          for (let k = 0; k < 14; k++) {
+            const px = x0 + seededRand(seedBase + k * 3.3 + 17) * w, py = y0 + seededRand(seedBase + k * 4.7 + 19) * h;
+            const rr2 = 1.2 + seededRand(seedBase + k * 1.9 + 23) * 3.4;
+            g.fillStyle = seededRand(seedBase + k * 2.7) > 0.5 ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.20)";
+            g.beginPath(); g.arc(px, py, rr2, 0, TAU); g.fill();
+          }
+          g.restore();
+        } else {
+          g.fillStyle = rgb(col); path(0, 0); g.fill();
+          g.save(); path(0, 0); g.clip();
+          const lg = g.createLinearGradient(0, y0, 0, y1);
+          lg.addColorStop(0, "rgba(255,252,244,0.20)"); lg.addColorStop(0.35, "rgba(255,252,244,0.02)"); lg.addColorStop(1, "rgba(52,44,34,0.16)");
+          g.fillStyle = lg; g.fillRect(x0, y0, w, h);
+          g.fillStyle = "rgba(250,244,230,0.42)"; g.fillRect(x0 + 2, y0 + 1, w - 4, Math.max(1.6, h * 0.045));
+          g.fillStyle = "rgba(64,56,44,0.46)"; g.fillRect(x0 + 2, y1 - Math.max(2.2, h * 0.075), w - 4, Math.max(2.2, h * 0.075));
+          g.fillStyle = "rgba(64,56,44,0.28)"; g.fillRect(x1 - 2.8, y0, 2.8, h);
+          g.fillStyle = "rgba(250,244,230,0.16)"; g.fillRect(x0, y0, 1.8, h);
+          // 화강암 결정 반점 — 검은 운모·흰 장석 입자
+          for (let k = 0; k < 26; k++) {
+            const px = x0 + seededRand(seedBase + k * 3.3 + 17) * w, py = y0 + seededRand(seedBase + k * 4.7 + 19) * h;
+            const rr2 = 0.7 + seededRand(seedBase + k * 1.9 + 23) * 1.9, dark = seededRand(seedBase + k * 2.7) > 0.46;
+            g.fillStyle = dark ? `rgba(58,52,44,${(0.14 + seededRand(seedBase + k + 29) * 0.24).toFixed(3)})` : `rgba(255,252,242,${(0.14 + seededRand(seedBase + k + 31) * 0.24).toFixed(3)})`;
+            g.beginPath(); g.ellipse(px, py, rr2 * 1.25, rr2, seededRand(seedBase + k * 1.3) * 3.14, 0, TAU); g.fill();
+          }
+          // 돌결 얼룩 · 구멍
+          for (let k = 0; k < 5; k++) {
+            const px = x0 + seededRand(seedBase + k * 5.3 + 37) * w, py = y0 + seededRand(seedBase + k * 6.1 + 41) * h;
+            g.fillStyle = seededRand(seedBase + k * 3.7) > 0.5 ? "rgba(250,246,236,0.16)" : "rgba(70,62,50,0.20)";
+            g.beginPath(); g.ellipse(px, py, 2 + seededRand(seedBase + k + 47) * Math.min(16, w * 0.22), 1.5 + seededRand(seedBase + k + 51) * Math.min(8, h * 0.26), seededRand(seedBase + k + 53) * 3.14, 0, TAU); g.fill();
+          }
+          if (seededRand(seedBase + 57) > 0.58) {
+            g.strokeStyle = "rgba(58,50,40,0.46)"; g.lineWidth = 0.9 + seededRand(seedBase + 59) * 0.8;
+            const cx0 = x0 + w * (0.2 + seededRand(seedBase + 61) * 0.3), cy0 = y0 + h * 0.16;
+            g.beginPath(); g.moveTo(cx0, cy0);
+            g.lineTo(cx0 + (seededRand(seedBase + 63) - 0.5) * w * 0.4, cy0 + h * 0.34);
+            g.lineTo(cx0 + (seededRand(seedBase + 65) - 0.5) * w * 0.5, y1 - 3); g.stroke();
+          }
+          g.restore();
+        }
+      };
+      // 불규칙 석축 켜 — 8켜(높이 0.70~1.34배 변주) · 켜마다 블록 폭 0.55~1.75배 변주 · 시작 오프셋 엇갈림
+      const nRows = 8, rhv = []; let acc = 0;
+      for (let r = 0; r < nRows; r++) { const v = 0.70 + seededRand(r * 4.7 + 2.1) * 0.64; rhv.push(v); acc += v; }
+      let y = 0;
+      for (let r = 0; r < nRows; r++) {
+        const rh = rhv[r] / acc * S, y0 = y, y1 = y + rh; y = y1;
+        const nb = 5 + Math.floor(seededRand(r * 8.3 + 3.1) * 4);
+        const ws = []; let wsum = 0;
+        for (let c = 0; c < nb; c++) { const wv = 0.55 + seededRand(r * 11.3 + c * 4.7 + 5) * 1.2; ws.push(wv); wsum += wv; }
+        let x = -((r % 2) ? 0.47 : 0.13) * S;
+        for (let c = 0; c < nb + 1; c++) {
+          const bw = ws[c % nb] / wsum * S, bx0 = x, bx1 = x + bw; x = bx1;
+          for (const ox of [-S, 0, S]) {
+            if (bx1 + ox < -4 || bx0 + ox > S + 4) continue;
+            block(r, c, bx0 + ox, bx1 + ox, y0, y1, rh, (r + 1) * 97.3 + (c % nb) * 31.1 + 7.7);
+          }
+        }
+      }
+      if (!bump) {
+        // 상하단 명암 — 윗부분 햇빛에 바랜 밝음, 아래로 갈수록 눅눅·그늘
+        const gr = g.createLinearGradient(0, 0, 0, S);
+        gr.addColorStop(0, "rgba(255,248,232,0.10)"); gr.addColorStop(0.45, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(30,26,18,0.20)");
+        g.fillStyle = gr; g.fillRect(0, 0, S, S);
+        // 하단 미세 이끼 — 성벽 밑동(캔버스 아래 1/3)에만 옅게 자란 회녹색 이끼·지의류
+        for (let i = 0; i < 16; i++) {
+          const x = seededRand(i * 7.7 + 31) * S, y = S * (0.67 + seededRand(i * 4.3 + 37) * 0.32), r = 8 + seededRand(i * 2.9 + 41) * 24;
+          const mc = i % 2 ? [104, 118, 82] : [86, 104, 74];
+          const rg = g.createRadialGradient(x, y, 0, x, y, r);
+          rg.addColorStop(0, `rgba(${mc[0]},${mc[1]},${mc[2]},0.26)`); rg.addColorStop(0.6, `rgba(${mc[0]},${mc[1]},${mc[2]},0.10)`); rg.addColorStop(1, `rgba(${mc[0]},${mc[1]},${mc[2]},0)`);
+          g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+        }
+        // 풍화 얼룩 — 밝은 석회 흘러내림 + 검회색 빗물 자국(옅게)
+        for (let i = 0; i < 12; i++) {
+          const x = seededRand(i * 6.1 + 51) * S, y0 = seededRand(i * 3.7 + 53) * S * 0.45, hh = 70 + seededRand(i * 2.3) * 150;
+          const sg2 = g.createLinearGradient(0, y0, 0, y0 + hh);
+          const dark = i % 3 !== 0;
+          sg2.addColorStop(0, dark ? "rgba(70,64,54,0.26)" : "rgba(250,246,236,0.34)"); sg2.addColorStop(1, dark ? "rgba(70,64,54,0)" : "rgba(250,246,236,0)");
+          g.fillStyle = sg2; g.fillRect(x, y0, 3 + seededRand(i * 1.9) * 7, hh);
+        }
+        // 전면 화강암 미세 결정 반점
+        for (let i = 0; i < 700; i++) {
+          const x = seededRand(i * 2.3 + 7) * S, y = seededRand(i * 5.9 + 13) * S, a2 = 0.05 + seededRand(i * 3.1 + 17) * 0.12;
+          g.fillStyle = seededRand(i * 4.1 + 19) > 0.5 ? `rgba(255,252,244,${a2.toFixed(3)})` : `rgba(52,46,38,${a2.toFixed(3)})`;
+          g.fillRect(x, y, 1 + seededRand(i * 1.1) * 1.8, 1 + seededRand(i * 1.7) * 1.8);
+        }
+      } else {
+        for (let i = 0; i < 260; i++) {
+          const x = seededRand(i * 2.3 + 7) * S, y = seededRand(i * 5.9 + 13) * S, a2 = 0.05 + seededRand(i * 3.1 + 17) * 0.10;
+          g.fillStyle = seededRand(i) > 0.5 ? `rgba(255,255,255,${a2.toFixed(3)})` : `rgba(0,0,0,${a2.toFixed(3)})`;
+          g.fillRect(x, y, 1.4 + seededRand(i * 1.1) * 2.2, 1.4 + seededRand(i * 1.7) * 2.2);
+        }
+      }
+      fineNoise(g, S, bump ? 10 : 7);
     }
     // ★ v1.9.1 목재 텍스처 업그레이드(256) — 물결 나뭇결·옹이·철못·그을음·빗물 자국
     function drawWoodTex(g, S, bump, gateStyle) {
@@ -6913,10 +7047,11 @@
       banners = []; waterMats = []; gateMesh = null; braziers = []; gateFx = null; atmo = null; siegeGeoInfo = null; cloudShadow = null; v171ScatterInfo = null; waterGlintMat = null;
       histFx = { flames: [], emitters: [], mist: [], smoke: [], light: null, emberT: 0, foams: [], glows: [] };   // ★ v1.9 역사 전투 전용 연출 초기화 (+v1.9.1 전선 거품·반사)
       // 절차적 텍스처 (한 번 만들어 재사용)
-      // ★ v1.9.1 고해상도(512) 텍스처 + 스타일별 성벽 석재(안시성 흑석 / 대야성 황토 / 일반 회석) + 미세 반복 타일 완화
+      // ★ v1.9.1 고해상도(512) 텍스처 + 스타일별 성벽 석재(안시성 흑석 / 일반 회석) + ★ v1.9.3 대야성 화강암 석축 전용 텍스처
       const WSTL = (isSiege() && activeBattle && activeBattle.histKey === "ansi") ? "ansi" : ((isSiege() && activeBattle && activeBattle.histKey === "daeya") ? "daeya" : "default");
-      const stoneMap = makeTex("stone_" + WSTL, 512, (g, S) => drawStoneTex(g, S, false, false, WSTL), true, 2, 1);
-      const stoneBump = makeTex("stoneBump_" + WSTL, 512, (g, S) => drawStoneTex(g, S, false, true, WSTL), false, 2, 1);
+      // ★ v1.9.3 대야성은 밝은 화강암 석축 전용 텍스처(drawGraniteTex)로 교체 — 황토 가로 줄눈(나무판자처럼 보임) 폐기
+      const stoneMap = makeTex("stone_" + WSTL, 512, (g, S) => WSTL === "daeya" ? drawGraniteTex(g, S, false) : drawStoneTex(g, S, false, false, WSTL), true, 2, 1);
+      const stoneBump = makeTex("stoneBump_" + WSTL, 512, (g, S) => WSTL === "daeya" ? drawGraniteTex(g, S, true) : drawStoneTex(g, S, false, true, WSTL), false, 2, 1);
       const roofMap = makeTex("roof", 256, (g, S) => drawRoofTex(g, S, false), true, 2, 2);
       const roofBump = makeTex("roofBump", 256, (g, S) => drawRoofTex(g, S, true), false, 2, 2);
       const woodMap = makeTex("wood", 256, (g, S) => drawWoodTex(g, S, false, false), true, 2, 2);
@@ -6947,7 +7082,7 @@
       }
       geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
       geo.computeVertexNormals();
-      const terr = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, map: terrMap, bumpMap: terrBump, bumpScale: 0.26, flatShading: true, roughness: 0.94, metalness: 0.0 }));
+      const terr = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, map: terrMap, bumpMap: terrBump, bumpScale: 0.30, flatShading: true, roughness: 0.90, metalness: 0.0 }));
       terr.receiveShadow = true; worldGroup.add(terr);
 
       // ★ v1.9 역사 공성 전용 지형·소품 (안시성 토산·한기 / 대야성 녹음·전초 목책·화로)
@@ -6991,8 +7126,8 @@
 
       // 4) ★ v1.7.1 다층 수관 나무(소나무·활엽수 군집)·자연석·관목 (InstancedMesh — 드로우콜 최소화)
       v171TreeGeos();
-      const foliageMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1.0 });
-      const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e1c18, flatShading: true, roughness: 1.0 });
+      const foliageMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.90 });   // ★ v1.9.3 잎·바위 약한 반사광으로 입체감
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e1c18, flatShading: true, roughness: 0.94 });
       const rockMat2 = new THREE.MeshStandardMaterial({ color: 0x2a2721, flatShading: true, roughness: 1.0 });
       const shrubMat = new THREE.MeshStandardMaterial({ color: 0x0d110c, flatShading: true, roughness: 1.0 });
       const pinePts = [], leafPts = [], rPts = [], r2Pts = [], sPts = [];
@@ -7065,19 +7200,20 @@
         const wx = wallXPos(), sign = interiorSign();
         const defFk = activeBattle.siegeSide === "defend" ? activeBattle.faction : activeBattle.enemy;
         const atkFk = activeBattle.siegeSide === "defend" ? activeBattle.enemy : activeBattle.faction;
-        // ★ v1.9 역사 공성 성벽 석재 톤 — 안시성 북방 흑석(회흑) / 대야성 남방 황토(적갈) / 기존 석회색 그대로
+        // ★ v1.9 역사 공성 성벽 석재 톤 — 안시성 북방 흑석(회흑) / ★ v1.9.3 대야성 화강암(차분한 따뜻한 회백색) / 일반 성벽(중간 회색)
         const HKW = activeBattle.histKey;
         const wallTone = HKW === "ansi" ? { stone: 0xffffff, mer: 0xf0f4f8, top: 0xb0b6bd }
-          : HKW === "daeya" ? { stone: 0xffffff, mer: 0xfff0e0, top: 0xcbb092 }
+          : HKW === "daeya" ? { stone: 0xffffff, mer: 0xf7f4ed, top: 0xbdb7aa }
           : { stone: 0xffffff, mer: 0xf8f4ec, top: 0xb2ada0 };
-        const stoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.20, color: wallTone.stone, roughness: 0.96, metalness: 0.02 });
-        const merMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.14, color: wallTone.mer, roughness: 0.94, metalness: 0.02 });
+        // ★ v1.9.3 석재 재질 대비 — 화강암 결이 살도록 범프 강화·거칠기↓(은은한 햇빛 광택)·금속성 0(돌은 비금속)
+        const stoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.28, color: wallTone.stone, roughness: 0.88, metalness: 0.0 });
+        const merMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.20, color: wallTone.mer, roughness: 0.86, metalness: 0.0 });
         const woodMat = new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodBump, bumpScale: 0.09, color: 0x3a2f23, roughness: 0.9, metalness: 0.02 });
-        const roofMat = new THREE.MeshStandardMaterial({ map: roofMap, bumpMap: roofBump, bumpScale: 0.20, color: 0x33383c, roughness: 0.76, metalness: 0.08 });
+        const roofMat = new THREE.MeshStandardMaterial({ map: roofMap, bumpMap: roofBump, bumpScale: 0.24, color: 0x33383c, roughness: 0.68, metalness: 0.14 });   // ★ v1.9.3 기와 반사광↑
         const roofDarkMat = new THREE.MeshStandardMaterial({ color: 0x0a0c0e, roughness: 0.68, metalness: 0.14 });
-        const gateMat = new THREE.MeshStandardMaterial({ map: gateMap, bumpMap: gateBump, bumpScale: 0.16, color: 0x40372a, roughness: 0.88, metalness: 0.06 });
-        const ironMat = new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: 0.62, metalness: 0.48 });
-        const topStoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.10, color: wallTone.top, roughness: 0.96 });
+        const gateMat = new THREE.MeshStandardMaterial({ map: gateMap, bumpMap: gateBump, bumpScale: 0.18, color: 0x40372a, roughness: 0.84, metalness: 0.08 });   // ★ v1.9.3
+        const ironMat = new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: 0.48, metalness: 0.64 });   // ★ v1.9.3 철물 금속 대비↑
+        const topStoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.16, color: wallTone.top, roughness: 0.90, metalness: 0.0 });
 
         // ★ v1.4.1: 성벽을 확장 전장 양끝(-BFZ-2 ~ +BFZ+2)까지 빈틈없이 연장 — v1.4의 '투명 벽' 시각-충돌 불일치 해소
         const WALL_END = BFZ + 2, WALL_GATE_HALF = 2.9, WALL_SIDE_LEN = WALL_END - WALL_GATE_HALF, WALL_SIDE_ZC = (WALL_END + WALL_GATE_HALF) / 2;
@@ -7523,6 +7659,18 @@
       rebel:    { accent: 0x453624, trim: 0x6a5634, gold: 0x86703f, lam: 0x18120b, bronze: 0x362b20, lacquer: 0x28170e, plume: 0x622616 }
     };
     const FACTION_ARMOR = Object.assign({}, BASE_FACTION_ARMOR);   // ★ v1.8 동적 세력 armor(전통 색 팔레트) 등록소
+    // ★ v1.9.3 창병 장창 방진 자세 — 전열은 가슴~어깨 높이에서 전방 +14° 상향 겨냥, 중열 52° 거치, 후열 73° 세워 창숲.
+    //   기존 전열(rx=1.12)은 창자루 밑동이 지면(y≈-0.02)에 박혀 '땅에 꽂아놓은 창'처럼 보였다 → by(밑동 높이)로 모든 열을 지면 위에 띄운다.
+    //   el = 수평 기준 상향 각도(rad), rx = X축 회전각(수직 기준) = π/2 − el, d = 밑동(0)에서 창끝(1.40)까지 축 거리
+    function spearPoseCfg(pose) {
+      const d = pose === 1 ? { el: 0.245, by: 0.285, bz: 0.045 }   // 전열: +14.0° 상향, 가슴~어깨 높이
+        : pose === 2 ? { el: 1.275, by: 0.115, bz: 0.045 }           // 후열(3열+): +73.1° 세움
+        : { el: 0.905, by: 0.110, bz: 0.050 };                        // 중열(2열): +51.9° 거치
+      const rx = Math.PI / 2 - d.el, cr = Math.cos(rx), sr = Math.sin(rx);
+      const yAt = (t) => d.by + t * cr, zAt = (t) => d.bz + t * sr;
+      return { el: d.el, rx: rx, by: d.by, bz: d.bz, yAt: yAt, zAt: zAt,
+        buttY: yAt(-0.05), buttZ: zAt(-0.05), tipY: yAt(1.40), tipZ: zAt(1.40) };
+    }
     function soldierBodyGeo(typeKey, colorHex, darkHex, officer, fk, pose) {
       const F = FACTIONS[fk] || FACTIONS.goguryeo;
       pose = pose || 0;
@@ -7746,14 +7894,15 @@
         addHelmet(0.685);
         if (officer) addOfficer(0.44, 0.685);
         if (typeKey === "spear") {
-          // 장창 방진: pose 1 = 전열 수평 돌출(1.12) · 0 = 중열 거치(0.52) · 2 = 후열 상향 거치(0.10)
-          const rx = pose === 1 ? 1.12 : pose === 2 ? 0.10 : 0.52;
-          const sx = pose === 1 ? 0.225 : 0.185, sz0 = pose === 1 ? 0.00 : 0.05;
-          P(gShaft, C.wood, sx, 0.62 * Math.cos(rx), sz0 + 0.62 * Math.sin(rx), rx);
-          P(gSpearH, 0x55524a, sx, 1.31 * Math.cos(rx), sz0 + 1.31 * Math.sin(rx), rx);
-          P(gTassel, C.plume, sx, 1.16 * Math.cos(rx), sz0 + 1.16 * Math.sin(rx), rx);
-          P(gGlint, 0x6b675c, sx, 1.40 * Math.cos(rx), sz0 + 1.40 * Math.sin(rx), rx);
-          P(gHilt, C.steelD, sx, 1.10 * Math.cos(rx), sz0 + 1.10 * Math.sin(rx), rx);
+          // ★ v1.9.3 장창 방진 재정비 — pose 1 전열(+14.0° 상향·가슴~어깨 높이 겨냥) · 0 중열(51.9° 거치) · 2 후열(73.1° 세움)
+          //   모든 열 창밑동 y≥0.06 · 창끝 z 전방 — 지면을 뚫지 않고 전방을 겨눈다
+          const pc = spearPoseCfg(pose), rx = pc.rx;
+          const sx = pose === 1 ? 0.225 : 0.185;
+          P(gShaft, C.wood, sx, pc.yAt(0.62), pc.zAt(0.62), rx);
+          P(gSpearH, 0x55524a, sx, pc.yAt(1.31), pc.zAt(1.31), rx);
+          P(gTassel, C.plume, sx, pc.yAt(1.16), pc.zAt(1.16), rx);
+          P(gGlint, 0x6b675c, sx, pc.yAt(1.40), pc.zAt(1.40), rx);
+          P(gHilt, C.steelD, sx, pc.yAt(1.10), pc.zAt(1.10), rx);
           P(gScab, C.leather, -0.165, 0.40, 0.02, 0.25, 0.35);
         } else if (typeKey === "shield") {
           // ★ v1.6 7세기 상단 아치형 장방패 — 옻칠 테두리 + 철 보강 띠·중앙 철징 + 세력 문장
@@ -7795,7 +7944,7 @@
       return merged;
     }
     function createSoldierMesh(typeKey, colorHex, darkHex, officer, fk, pose) {
-      if (!SMAT_SOLDIER) SMAT_SOLDIER = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.72, metalness: 0.22 });
+      if (!SMAT_SOLDIER) SMAT_SOLDIER = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.66, metalness: 0.30 });   // ★ v1.9.3 금속·천 대비 강화
       const grp = new THREE.Group();
       const body = new THREE.Mesh(soldierBodyGeo(typeKey, colorHex, darkHex, officer, fk, pose || 0), SMAT_SOLDIER);
       body.castShadow = true; grp.add(body); grp.userData.body = body;
@@ -7815,11 +7964,11 @@
       //   정적 파트는 재질별로 합쳐(bucket→flush) 엔진당 20여 메시로 유지한다.
       const grp = new THREE.Group();
       const wMap = TEX.wood || null, wBump = TEX.woodBump || null;
-      const woodMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.09, color: wMap ? 0xc7a27a : 0x6f4a27, flatShading: !wMap, roughness: 0.85 });
+      const woodMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.11, color: wMap ? 0xc7a27a : 0x6f4a27, flatShading: !wMap, roughness: 0.80 });
       const darkWoodMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.08, color: wMap ? 0x7d5c3a : 0x4a3219, flatShading: !wMap, roughness: 0.88 });
       const logMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.10, color: wMap ? 0x8f6c46 : 0x5a3d20, flatShading: !wMap, roughness: 0.90 });
-      const ironMat = new THREE.MeshStandardMaterial({ color: 0x33373f, flatShading: true, roughness: 0.44, metalness: 0.66 });
-      const ironDark = new THREE.MeshStandardMaterial({ color: 0x14161a, flatShading: true, roughness: 0.5, metalness: 0.6 });
+      const ironMat = new THREE.MeshStandardMaterial({ color: 0x33373f, flatShading: true, roughness: 0.38, metalness: 0.72 });
+      const ironDark = new THREE.MeshStandardMaterial({ color: 0x14161a, flatShading: true, roughness: 0.46, metalness: 0.64 });
       const ropeMat = new THREE.MeshStandardMaterial({ color: 0x9a7a48, flatShading: true, roughness: 0.96, metalness: 0.0 });
       const stoneMat = new THREE.MeshStandardMaterial({ color: 0x6e675c, flatShading: true, roughness: 0.96 });
       const cwMat = new THREE.MeshStandardMaterial({ color: 0x33302c, flatShading: true, roughness: 0.9, metalness: 0.08 });
@@ -7996,7 +8145,7 @@
     }
 
     // ★ v1.5 병종별 실전 군대 대형(Formation) — 로컬 좌표(전방 = +z, 좌우 = x) 슬롯 배열 반환
-    //   spear  장창 방진(Phalanx·密陣): 밀집 다열, 전열 수평 돌출·중열 거치·후열 상향 거치 + 미세 지터
+    //   spear  장창 방진(Phalanx·密陣): 밀집 다열, 전열 가슴~어깨 높이 +14° 상향 겨냥·중열 52° 거치·후열 73° 세운 창숲 + 미세 지터
     //   shield 겹방패 방벽(Shield Wall): 반원/곡선 앞줄 밀착 + 방패 겹침 + 측면 소폭 감싸기 + 전열 웅크림
     //   archer 지그재그 산개 사수진(Staggered Skirmish): 앞뒤 열 엇갈림 + 넉넉한 간격 + 시위 겨누기
     //   cavalry 쐐기 돌격진(V-Wedge): 선두 장수기병 1기 + 양날개 역V자
@@ -10540,55 +10689,393 @@
     }
     function histEmberEmitter(x, y, z, spread) { if (histFx) histFx.emitters.push({ x, y, z, spread: spread || 1.2 }); }
 
-    // 금수 전선(목선) — 낮은 선체·뱃머리·판옥·돛대·사각 돛의 로우폴리 실루엣
+    // ★ v1.9.3 백강 전선 전면 리모델링 — 네모 박스 선체 폐기, 7세기 동아시아 전선(백제·왜 평저 전선 / 당 누선) 고증의 곡면 목선
+    //   · 곡면 선체(평저·둥근 용골, 선수·선미가 치켜올라간 곡선 프로파일, 중앙 최대 폭→앞뒤 좁아지는 유선형) — 24스테이션 × 11점 단면 로프트
+    //   · 목판 이음매 외판 텍스처(woodHull) · 현측 곡선 난간(wale) 2단 · 용골·곡두(曲頭) · 선측 방패열 · 갑판 판자
+    //   · 대나무 살(배튼) 돛(활처럼 부푼 곡면 + 살대 튜브) · 돛대·활대(상·하) · 삭구(밧줄) · 양현 노(수면까지)
+    //   · 지휘선·대형선은 2층 누선 망루(처마 곡선 기와지붕) + 세력 깃발(당/백제/왜)
+    //   로컬 좌표: +x = 선수, +y = 위(0 = 수면), ±z = 좌현/우현.
+    function getHullTex(bump) {
+      return makeTex(bump ? "woodHullBump" : "woodHull", 256, (g, S) => drawHullTex(g, S, bump), !bump, 1, 1);
+    }
+    function drawHullTex(g, S, bump) {
+      // 선체 외판 — 길이 방향 횡판(스트레이크) 6단 · 판 이음 · 못머리 · 나뭇결
+      const nS = 6, hsh = []; let acc = 0;
+      for (let i = 0; i < nS; i++) { const v = 0.78 + seededRand(i * 4.1 + 3.7) * 0.44; hsh.push(v); acc += v; }
+      if (bump) { g.fillStyle = "rgb(38,38,38)"; g.fillRect(0, 0, S, S); }
+      else { g.fillStyle = "rgb(26,17,10)"; g.fillRect(0, 0, S, S); }
+      let y = 0;
+      for (let i = 0; i < nS; i++) {
+        const h = hsh[i] / acc * S, y0 = y, y1 = y + h; y = y1;
+        for (let seg = 0; seg < 3; seg++) {
+          const sx0 = seg * S / 3 + (seededRand(i * 7.3 + seg * 2.1 + 5) - 0.5) * 20, sx1 = sx0 + S / 3;
+          const v = 0.80 + seededRand(i * 3.7 + seg * 5.3 + 11) * 0.40;
+          for (const ox of [-S, 0, S]) {
+            const x0 = sx0 + ox + 1.6, x1 = sx1 + ox - 1.6, yy0 = y0 + 1.6, yy1 = y1 - 1.6;
+            if (x1 < -2 || x0 > S + 2) continue;
+            if (bump) {
+              const bv = 146 + Math.floor(v * 62);
+              g.fillStyle = `rgb(${bv},${bv},${bv})`; g.fillRect(x0, yy0, x1 - x0, yy1 - yy0);
+              g.fillStyle = "rgba(255,255,255,0.24)"; g.fillRect(x0, yy0, x1 - x0, 2.6);
+              g.fillStyle = "rgba(0,0,0,0.42)"; g.fillRect(x0, yy1 - 3.2, x1 - x0, 3.2);
+              for (let k = 0; k < 4; k++) {
+                const gy = yy0 + (k + 0.5) / 4 * (yy1 - yy0);
+                g.strokeStyle = "rgba(0,0,0,0.30)"; g.lineWidth = 1 + seededRand(i * 2.3 + seg + k) * 1.2;
+                g.beginPath(); g.moveTo(x0, gy);
+                g.bezierCurveTo(x0 + (x1 - x0) * 0.33, gy + (seededRand(i * 5 + k) - 0.5) * 5, x0 + (x1 - x0) * 0.66, gy + (seededRand(i * 7 + k) - 0.5) * 5, x1, gy); g.stroke();
+              }
+            } else {
+              const r = Math.min(255, Math.round(126 * v)), gg2 = Math.min(255, Math.round(95 * v)), b2 = Math.min(255, Math.round(64 * v));
+              g.fillStyle = `rgb(${r},${gg2},${b2})`; g.fillRect(x0, yy0, x1 - x0, yy1 - yy0);
+              const lg = g.createLinearGradient(0, yy0, 0, yy1);
+              lg.addColorStop(0, "rgba(255,238,206,0.16)"); lg.addColorStop(0.45, "rgba(0,0,0,0)"); lg.addColorStop(1, "rgba(16,8,4,0.30)");
+              g.fillStyle = lg; g.fillRect(x0, yy0, x1 - x0, yy1 - yy0);
+              for (let k = 0; k < 6; k++) {
+                const gy = yy0 + (k + 0.5) / 6 * (yy1 - yy0);
+                const dark = seededRand(i * 2.7 + seg * 1.3 + k) > 0.42;
+                g.strokeStyle = dark ? `rgba(34,20,10,${(0.20 + seededRand(i + k + seg) * 0.22).toFixed(3)})` : `rgba(206,160,110,${(0.10 + seededRand(i * 3 + k + seg) * 0.13).toFixed(3)})`;
+                g.lineWidth = 0.8 + seededRand(i * 5.1 + k + seg) * 1.2;
+                g.beginPath(); g.moveTo(x0, gy);
+                g.bezierCurveTo(x0 + (x1 - x0) * 0.33, gy + (seededRand(i * 5.3 + k + seg * 3) - 0.5) * 4.5, x0 + (x1 - x0) * 0.66, gy + (seededRand(i * 7.1 + k + seg * 5) - 0.5) * 4.5, x1, gy); g.stroke();
+              }
+              for (const nx of [x0 + 7, x1 - 7]) for (const ny of [yy0 + 6, yy1 - 6]) {
+                g.fillStyle = "rgba(14,12,10,0.85)"; g.beginPath(); g.arc(nx, ny, 2.0, 0, Math.PI * 2); g.fill();
+                g.fillStyle = "rgba(206,198,180,0.5)"; g.beginPath(); g.arc(nx - 0.6, ny - 0.6, 0.8, 0, Math.PI * 2); g.fill();
+              }
+              g.fillStyle = "rgba(12,7,4,0.92)"; g.fillRect(x0 - 1.6, yy0 - 1.6, 2.4, yy1 - yy0 + 3.2); g.fillRect(x1 - 0.8, yy0 - 1.6, 2.4, yy1 - yy0 + 3.2);
+            }
+          }
+        }
+      }
+      fineNoise(g, S, bump ? 10 : 7);
+    }
+    function getBambooSailTex(bump) {
+      return makeTex(bump ? "bambooSailBump" : "bambooSail", 256, (g, S) => drawBambooSailTex(g, S, bump), !bump, 1, 1);
+    }
+    function drawBambooSailTex(g, S, bump) {
+      // 대나무 살(배튼) 돛 — 가로 대나무 살대 7줄 + 엮은 대나무 결 + 끈 매듭 + 그을음 얼룩
+      const nB = 7, rh = S / nB;
+      if (bump) { g.fillStyle = "rgb(120,120,120)"; g.fillRect(0, 0, S, S); } else { g.fillStyle = "rgb(196,164,108)"; g.fillRect(0, 0, S, S); }
+      for (let i = 0; i < nB; i++) {
+        const y0 = i * rh;
+        if (bump) { g.fillStyle = "rgb(190,190,190)"; g.fillRect(0, y0 + rh * 0.16, S, rh * 0.68); }
+        else { const v = 0.9 + seededRand(i * 3.7 + 2.3) * 0.16; g.fillStyle = `rgb(${Math.round(198 * v)},${Math.round(166 * v)},${Math.round(108 * v)})`; g.fillRect(0, y0 + rh * 0.16, S, rh * 0.68); }
+        for (let k = 0; k < 3; k++) {
+          const gy = y0 + rh * (0.28 + k * 0.19);
+          g.strokeStyle = bump ? "rgba(0,0,0,0.25)" : (k % 2 ? "rgba(236,214,162,0.30)" : "rgba(110,80,42,0.34)");
+          g.lineWidth = 1 + seededRand(i * 2.1 + k) * 1.1; g.beginPath(); g.moveTo(0, gy); g.lineTo(S, gy + (seededRand(i + k) - 0.5) * 2); g.stroke();
+        }
+        if (!bump) {
+          for (let k = 0; k < 5; k++) {
+            const nx = (k + 0.5) / 5 * S + (seededRand(i * 5.1 + k * 3.3) - 0.5) * 10;
+            g.strokeStyle = "rgba(70,48,26,0.55)"; g.lineWidth = 2.2;
+            g.beginPath(); g.moveTo(nx, y0 + rh * 0.12); g.lineTo(nx, y0 + rh * 0.88); g.stroke();
+          }
+        }
+        g.fillStyle = bump ? "rgba(0,0,0,0.55)" : "rgba(52,34,16,0.72)"; g.fillRect(0, y0, S, rh * 0.16);
+        g.fillStyle = bump ? "rgba(0,0,0,0.25)" : "rgba(52,34,16,0.22)"; g.fillRect(0, y0 + rh * 0.84, S, rh * 0.16);
+      }
+      if (!bump) {
+        for (let i = 0; i < 18; i++) {
+          const x = seededRand(i * 3.3 + 5) * S, y = seededRand(i * 5.7 + 9) * S, r = 8 + seededRand(i * 2.7 + 11) * 26;
+          const rg = g.createRadialGradient(x, y, 0, x, y, r);
+          const dk = seededRand(i * 1.7) > 0.42;
+          rg.addColorStop(0, dk ? "rgba(48,30,14,0.34)" : "rgba(246,228,180,0.26)"); rg.addColorStop(1, dk ? "rgba(48,30,14,0)" : "rgba(246,228,180,0)");
+          g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        }
+        for (let k = 0; k < 4; k++) { const x = (k + 0.5) / 4 * S; g.fillStyle = "rgba(70,46,22,0.26)"; g.fillRect(x - 2, 0, 4, S); g.fillStyle = "rgba(246,226,176,0.16)"; g.fillRect(x + 2, 0, 1.5, S); }
+      }
+      fineNoise(g, S, bump ? 10 : 7);
+    }
+    // ★ v1.9.3 처마가 들린 동양식 곡면 지붕(능선 있는 사각 지붕) — 누선 망루·판옥 지붕용
+    //   rx·rz = 처마 반폭(반길이·반너비), h = 높이, curve > 1 일수록 처마로 갈수록 완만해지는 오목 곡률
+    function buildHipRoofGeo(rx, rz, h, curve) {
+      const rl = Math.max(0.02, rx - rz * 0.96);   // 능선 반길이(앞뒤)
+      const c = curve === undefined ? 1.35 : curve;
+      const NS = 4, pos = [], uv = [], idx = [];
+      const pt = (s2, rX, rZ, eX, eZ) => {
+        const k = Math.pow(s2, 0.88);
+        const lift = s2 > 0.70 ? Math.pow((s2 - 0.70) / 0.30, 2) * h * 0.17 : 0;   // 처마 끝 살짝 들림
+        return [rX + (eX - rX) * k, h * Math.pow(1 - s2, c) + lift, rZ + (eZ - rZ) * k];
+      };
+      const addStrip = (rA, rB, eA, eB, uScale) => {
+        const base = pos.length / 3;
+        for (let s2 = 0; s2 <= NS; s2++) {
+          const f = s2 / NS;
+          const a = pt(f, rA[0], rA[1], eA[0], eA[1]), b = pt(f, rB[0], rB[1], eB[0], eB[1]);
+          pos.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+          uv.push(0, f * 1.2, uScale, f * 1.2);
+        }
+        for (let s2 = 0; s2 < NS; s2++) {
+          const i0 = base + s2 * 2, i1 = i0 + 1, i2 = i0 + 2, i3 = i0 + 3;
+          idx.push(i0, i2, i1, i1, i2, i3);
+        }
+      };
+      addStrip([-rl, 0], [rl, 0], [-rx, rz], [rx, rz], 2);       // 앞면(+z)
+      addStrip([rl, 0], [-rl, 0], [rx, -rz], [-rx, -rz], 2);     // 뒷면(-z)
+      addStrip([rl, 0], [rl, 0], [rx, rz], [rx, -rz], 1);        // 우현 끝(+x) 삼각면
+      addStrip([-rl, 0], [-rl, 0], [-rx, -rz], [-rx, rz], 1);    // 좌현 끝(-x) 삼각면
+      const gg2 = new THREE.BufferGeometry();
+      gg2.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      gg2.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+      gg2.setIndex(idx); gg2.computeVertexNormals();
+      return gg2;
+    }
     function buildHistShip(worldGroup, x, z, opts) {
       const o = opts || {};
       const g = new THREE.Group();
-      const hullMat = new THREE.MeshStandardMaterial({ map: TEX.wood || null, bumpMap: TEX.woodBump || null, bumpScale: 0.09, color: o.hull || 0xa8875f, flatShading: true, roughness: 0.93, metalness: 0.02 });
-      const deckMat = new THREE.MeshStandardMaterial({ map: TEX.wood || null, bumpMap: TEX.woodBump || null, bumpScale: 0.07, color: 0xc8a47a, flatShading: true, roughness: 0.91 });
-      const sailMat = new THREE.MeshStandardMaterial({ color: (typeof o.sail === "number" ? o.sail : 0x20170f), flatShading: true, roughness: 0.97, side: THREE.DoubleSide });
-      const len = o.len || 9.2, wid = o.wid || 2.3;
-      const bottom = new THREE.Mesh(new THREE.BoxGeometry(len * 0.86, 0.55, wid * 0.55), hullMat); bottom.position.y = 0.28; g.add(bottom);
-      const sideL = new THREE.Mesh(new THREE.BoxGeometry(len, 1.15, 0.26), hullMat); sideL.position.set(0, 0.95, wid / 2); g.add(sideL);
-      const sideR = new THREE.Mesh(new THREE.BoxGeometry(len, 1.15, 0.26), hullMat); sideR.position.set(0, 0.95, -wid / 2); g.add(sideR);
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(len * 0.94, 0.16, wid * 0.86), deckMat); deck.position.y = 1.42; g.add(deck);
-      const prow = new THREE.Mesh(new THREE.ConeGeometry(wid * 0.42, 2.4, 4), hullMat); prow.rotation.z = -Math.PI / 2; prow.rotation.y = Math.PI / 4; prow.position.set(len / 2 + 0.62, 1.32, 0); g.add(prow);
-      const stern = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.9, wid * 0.8), hullMat); stern.position.set(-len / 2 + 0.5, 1.95, 0); g.add(stern);
+      const L = o.len || 9.2, W = o.wid || (2.35 * Math.pow(L / 9.2, 0.7));
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const X = (t) => -L / 2 + t * L;
+      // 선체 형상 함수 — t: 0(선미) → 1(선수)
+      const hwAt = (t) => (W / 2) * Math.max(0.04, Math.pow(Math.sin(Math.PI * Math.pow(clamp01(t), 0.86)), 0.58));   // 반폭(중앙 최대→앞뒤 좁아짐)
+      const topAt = (t) => 1.25 + 1.55 * Math.pow(Math.abs(2 * clamp01(t) - 1), 2.35) * (clamp01(t) > 0.5 ? 1.0 : 0.72);   // 현측 곡선(선수·선미 치켜올림)
+      const botAt = (t) => -0.24 + 1.05 * Math.pow(Math.abs(2 * clamp01(t) - 1), 2.8);                                   // 용골선(평저·앞뒤 들림)
+      const deckAt = (t) => topAt(t) - 0.26;
+      // ── 재질 (돌·나무·금속 질감 분리: 외판·판자·철물·밧줄·돛·기와)
+      const hullMap = getHullTex(false), hullBump = getHullTex(true);
+      const hullMat = new THREE.MeshStandardMaterial({ map: hullMap, bumpMap: hullBump, bumpScale: 0.11, color: o.hull || 0xffffff, flatShading: true, roughness: 0.86, metalness: 0.02, side: THREE.DoubleSide });
+      const darkWoodMat = new THREE.MeshStandardMaterial({ map: TEX.wood || null, bumpMap: TEX.woodBump || null, bumpScale: 0.08, color: 0x4e3624, flatShading: true, roughness: 0.88, metalness: 0.02 });
+      const plankMat = new THREE.MeshStandardMaterial({ map: TEX.wood || null, bumpMap: TEX.woodBump || null, bumpScale: 0.07, color: 0xa98a63, flatShading: true, roughness: 0.86, metalness: 0.01 });
+      const deckMat = new THREE.MeshStandardMaterial({ map: TEX.wood || null, bumpMap: TEX.woodBump || null, bumpScale: 0.07, color: 0x8f7050, flatShading: true, roughness: 0.88, side: THREE.DoubleSide });
+      const shieldMat = new THREE.MeshStandardMaterial({ map: TEX.wood || null, bumpMap: TEX.woodBump || null, bumpScale: 0.08, color: 0x6a4326, flatShading: true, roughness: 0.82, metalness: 0.04 });
+      const ironMat = new THREE.MeshStandardMaterial({ color: 0x2a2e35, flatShading: true, roughness: 0.40, metalness: 0.68 });
+      const ropeMat = new THREE.MeshStandardMaterial({ color: 0x9a7a48, flatShading: true, roughness: 0.96, metalness: 0.0 });
+      const sailMap = getBambooSailTex(false), sailBump = getBambooSailTex(true);
+      const sailMat = new THREE.MeshStandardMaterial({ map: sailMap, bumpMap: sailBump, bumpScale: 0.09, color: (typeof o.sail === "number" ? o.sail : 0xffffff), flatShading: true, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide });
+      const roofMatS = new THREE.MeshStandardMaterial({ map: TEX.roof || null, bumpMap: TEX.roofBump || null, bumpScale: 0.14, color: 0x3c4247, roughness: 0.74, metalness: 0.10, flatShading: true, side: THREE.DoubleSide });
+      const fk = o.fk || "wa";
+      const bannerMat = new THREE.MeshStandardMaterial({ map: getBannerTex(fk), side: THREE.DoubleSide, roughness: 0.84, metalness: 0.02 });
+
+      // 정적 파트는 재질별로 병합(bucket → flush)해 배 1척당 메시 수를 억제
+      const tE = new THREE.Euler(), tQ = new THREE.Quaternion(), tV = new THREE.Vector3(), tS = new THREE.Vector3(), tM = new THREE.Matrix4();
+      const bk = new Map();
+      const put = (mat, geo, px, py, pz, rx, ry, rz, sx, sy, sz) => {
+        const gg2 = geo.index ? geo.toNonIndexed() : geo.clone();
+        tE.set(rx || 0, ry || 0, rz || 0); tQ.setFromEuler(tE);
+        tV.set(px || 0, py || 0, pz || 0); tS.set(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz);
+        tM.compose(tV, tQ, tS); gg2.applyMatrix4(tM); if (gg2.attributes.color) gg2.deleteAttribute("color");
+        let arr = bk.get(mat); if (!arr) { arr = []; bk.set(mat, arr); }
+        arr.push(gg2); return gg2;
+      };
+      const flush = (parent) => {
+        for (const [mat, list] of bk) {
+          let total = 0; for (const gg2 of list) total += gg2.attributes.position.count;
+          const pos2 = new Float32Array(total * 3), nor2 = new Float32Array(total * 3), uv2 = new Float32Array(total * 2);
+          let o2 = 0;
+          for (const gg2 of list) {
+            const c = gg2.attributes.position.count;
+            pos2.set(gg2.attributes.position.array, o2 * 3);
+            if (gg2.attributes.normal) nor2.set(gg2.attributes.normal.array, o2 * 3);
+            if (gg2.attributes.uv && gg2.attributes.uv.count === c) uv2.set(gg2.attributes.uv.array, o2 * 2);
+            o2 += c; gg2.dispose();
+          }
+          const og = new THREE.BufferGeometry();
+          og.setAttribute("position", new THREE.BufferAttribute(pos2, 3));
+          og.setAttribute("normal", new THREE.BufferAttribute(nor2, 3));
+          og.setAttribute("uv", new THREE.BufferAttribute(uv2, 2));
+          const mesh = new THREE.Mesh(og, mat); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh);
+        }
+        bk.clear();
+      };
+      const tube = (pts, radius, segs, radial) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.3), segs || 20, radius, radial || 5, false);
+
+      // ── 1) 곡면 선체 — 24스테이션 × 11점 단면(좌현 현측→용골→우현 현측) 로프트
+      {
+        const NX = 24, uS = [0, 0.22, 0.46, 0.70, 0.87, 1.0], J = 11;
+        const pos = [], uv = [], idx = [], sec = [];
+        for (let i = 0; i <= NX; i++) {
+          const t = i / NX, hw = hwAt(t), ty = topAt(t), by = botAt(t), xx = X(t), pts = [];
+          for (let j = 0; j < J; j++) {
+            let u, sd;
+            if (j <= 5) { u = uS[5 - j]; sd = -1; } else { u = uS[j - 5]; sd = 1; }
+            if (j === 5) sd = 0;
+            pts.push([xx, by + (ty - by) * Math.pow(u, 1.55), sd * hw * Math.pow(u, 0.62)]);
+          }
+          sec.push(pts);
+        }
+        for (let i = 0; i <= NX; i++) {
+          let sAcc = 0; const pts = sec[i];
+          for (let j = 0; j < J; j++) {
+            if (j > 0) { const a2 = pts[j], b2 = pts[j - 1]; sAcc += Math.hypot(a2[1] - b2[1], a2[2] - b2[2]); }
+            pos.push(pts[j][0], pts[j][1], pts[j][2]);
+            uv.push((i / NX) * L / 2.3, sAcc);
+          }
+        }
+        for (let i = 0; i < NX; i++) for (let j = 0; j < J - 1; j++) {
+          const a2 = i * J + j, b2 = (i + 1) * J + j, c2 = (i + 1) * J + j + 1, d2 = i * J + j + 1;
+          idx.push(a2, c2, d2, a2, b2, c2);
+        }
+        const hg = new THREE.BufferGeometry();
+        hg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        hg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        hg.setIndex(idx); hg.computeVertexNormals();
+        const hull = new THREE.Mesh(hg, hullMat); hull.castShadow = true; hull.receiveShadow = true; hull.name = "shipHull";
+        g.add(hull); g.userData.hull = true;
+      }
+      // ── 2) 갑판 판자 — 현측 안쪽을 따라가는 곡면 갑판
+      {
+        const NX = 20, pos = [], uv = [], idx = [];
+        for (let i = 0; i <= NX; i++) {
+          const t = i / NX, hw = hwAt(t) * 0.9, dy = deckAt(t), xx = X(t);
+          pos.push(xx, dy, -hw, xx, dy, hw);
+          uv.push(t * L / 2.4, 0, t * L / 2.4, W * 0.9 / 1.5);
+        }
+        for (let i = 0; i < NX; i++) {
+          const a2 = i * 2, b2 = a2 + 1, c2 = a2 + 2, d2 = a2 + 3;
+          idx.push(a2, d2, c2, a2, b2, d2);
+        }
+        const dg = new THREE.BufferGeometry();
+        dg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        dg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        dg.setIndex(idx); dg.computeVertexNormals();
+        const deck = new THREE.Mesh(dg, deckMat); deck.receiveShadow = true; deck.castShadow = true; deck.name = "shipDeck"; g.add(deck);
+      }
+      // ── 3) 현측 곡선 난간(wale) 2단 · 용골 곡선 · 선수·선미 곡두(曲頭)
+      for (const sd of [-1, 1]) {
+        const p1 = [], p2 = [];
+        for (let k = 0; k <= 16; k++) { const t = k / 16; p1.push(new THREE.Vector3(X(t), topAt(t) + 0.02, sd * (hwAt(t) + 0.02))); p2.push(new THREE.Vector3(X(t), topAt(t) - 0.34, sd * (hwAt(t) + 0.01))); }
+        put(darkWoodMat, tube(p1, 0.085, 22, 6), 0, 0, 0);
+        put(darkWoodMat, tube(p2, 0.065, 22, 5), 0, 0, 0);
+      }
+      {
+        const kp = []; for (let k = 0; k <= 14; k++) { const t = 0.16 + k / 14 * 0.68; kp.push(new THREE.Vector3(X(t), botAt(t) - 0.05, 0)); }
+        put(darkWoodMat, tube(kp, 0.10, 18, 5), 0, 0, 0);
+        // 선수 곡두 — 선체가 치켜올라간 끝을 이어 받아 위로 휘어 오르는 곡선 + 철제 마감
+        const bowP = [new THREE.Vector3(X(0.90), topAt(0.90) - 0.02, 0), new THREE.Vector3(X(0.97), topAt(0.97) + 0.05, 0), new THREE.Vector3(X(1) + 0.12, topAt(1) + 0.12, 0), new THREE.Vector3(X(1) + 0.30, topAt(1) + 0.40, 0)];
+        put(darkWoodMat, tube(bowP, 0.095, 12, 6), 0, 0, 0);
+        put(ironMat, new THREE.ConeGeometry(0.105, 0.34, 6), X(1) + 0.36, topAt(1) + 0.54, 0, 0, 0, -0.62);
+        const stP = [new THREE.Vector3(X(0.10), topAt(0.10) - 0.02, 0), new THREE.Vector3(X(0.03), topAt(0.03) + 0.05, 0), new THREE.Vector3(X(0) - 0.12, topAt(0) + 0.16, 0), new THREE.Vector3(X(0) - 0.28, topAt(0) + 0.44, 0)];
+        put(darkWoodMat, tube(stP, 0.09, 12, 6), 0, 0, 0);
+        put(ironMat, new THREE.ConeGeometry(0.10, 0.30, 6), X(0) - 0.34, topAt(0) + 0.58, 0, 0, 0, 0.62);
+      }
+      // ── 4) 선측 방패열 — 현측 위로 올라온 목재 방패(옻칠 목판 + 철징) 양현 배치
+      {
+        const nSh = Math.max(5, Math.round(L / 1.28));
+        for (let k = 0; k < nSh; k++) {
+          const t = 0.14 + (k / (nSh - 1)) * 0.72, xx = X(t), ty = topAt(t), hw = hwAt(t);
+          for (const sd of [-1, 1]) {
+            const zz = sd * (hw + 0.055);
+            put(shieldMat, new THREE.BoxGeometry(0.56, 0.72, 0.06), xx, ty + 0.20, zz, sd * 0.10, 0, 0);
+            put(ironMat, new THREE.CylinderGeometry(0.085, 0.085, 0.05, 6), xx, ty + 0.22, zz + sd * 0.045, Math.PI / 2, 0, 0);
+          }
+        }
+      }
+      // ── 5) 양현 노 — 노대에서 수면까지 기울어 뻗은 노 + 평평한 물갈퀴
+      if (o.rows !== false) {
+        const nO = Math.max(4, Math.round(L / 1.85));
+        const oarGeo = new THREE.CylinderGeometry(0.034, 0.044, 2.8, 5); oarGeo.rotateX(Math.PI / 2); oarGeo.translate(0, 0, 1.4);
+        const bladeGeo = new THREE.BoxGeometry(0.22, 0.05, 0.72); bladeGeo.translate(0, 0, 2.72);
+        for (let k = 0; k < nO; k++) {
+          const t = 0.24 + (k / (nO - 1)) * 0.50, xx = X(t), py = topAt(t) - 0.28, hw = hwAt(t);
+          for (const sd of [-1, 1]) {
+            const tilt = 0.56 + (k % 2 ? 0.05 : -0.03);
+            put(plankMat, oarGeo, xx, py, sd * (hw + 0.10), sd > 0 ? tilt : -tilt, sd > 0 ? 0 : Math.PI, 0);
+            put(plankMat, bladeGeo, xx, py, sd * (hw + 0.10), sd > 0 ? tilt : -tilt, sd > 0 ? 0 : Math.PI, 0);
+          }
+        }
+      }
+      // ── 6) 돛대 · 활대 · 대나무 살(배튼) 돛(활처럼 부푼 곡면) · 삭구(밧줄)
+      const mastH = o.mast || 6.2, mx = o.mastX !== undefined ? o.mastX : (o.castle ? L * 0.30 : L * 0.065), tMast = clamp01(mx / L + 0.5);
+      const tiltM = o.tilt || 0.10;
+      const mastBaseY = deckAt(tMast) - 0.05;
+      const topX = mx - Math.sin(tiltM) * mastH, topY = mastBaseY + Math.cos(tiltM) * mastH;
+      put(darkWoodMat, new THREE.CylinderGeometry(0.075, 0.15, mastH, 6), mx, mastBaseY + mastH / 2, 0, 0, 0, tiltM);
+      put(ironMat, new THREE.TorusGeometry(0.17, 0.03, 4, 8), mx, mastBaseY + 0.40, 0, Math.PI / 2, 0, 0);
+      put(ironMat, new THREE.SphereGeometry(0.10, 6, 4), topX, topY + 0.05, 0);
+      const hasSail = o.sail !== false;
+      const sw = 4.05 * (L / 9.2), sh = 3.05 * (L / 9.2);
+      const sailTopY = mastBaseY + Math.cos(tiltM) * mastH * 0.80, sailTopX = mx - Math.sin(tiltM) * mastH * 0.80;
+      const yaw = o.sailYaw === undefined ? 0.70 : o.sailYaw, cs = Math.cos(yaw), sn = Math.sin(yaw);
+      if (hasSail) {
+        const NU = 10, NV = 8, amp = 0.62 * (L / 9.2), cy = sailTopY - sh / 2;
+        const sPos = (uu, vv) => {
+          const lz = (uu - 0.5) * sw, ly = (vv - 0.5) * sh;
+          const bulge = 0.04 + amp * Math.pow(Math.sin(Math.PI * uu), 0.75) * Math.pow(Math.sin(Math.PI * vv), 0.80);
+          return [sailTopX + (bulge * cs - lz * sn), cy + ly, (bulge * sn + lz * cs)];
+        };
+        const pos = [], uv = [], idx = [];
+        for (let iv = 0; iv <= NV; iv++) for (let iu = 0; iu <= NU; iu++) {
+          const p = sPos(iu / NU, iv / NV); pos.push(p[0], p[1], p[2]); uv.push(iu / NU, iv / NV);
+        }
+        for (let iv = 0; iv < NV; iv++) for (let iu = 0; iu < NU; iu++) {
+          const a2 = iv * (NU + 1) + iu, b2 = a2 + 1, c2 = a2 + NU + 1, d2 = c2 + 1;
+          idx.push(a2, c2, b2, b2, c2, d2);
+        }
+        const sg2 = new THREE.BufferGeometry();
+        sg2.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        sg2.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        sg2.setIndex(idx); sg2.computeVertexNormals();
+        const sail = new THREE.Mesh(sg2, sailMat); sail.castShadow = true; sail.name = "shipSail"; g.add(sail); g.userData.sail = true;
+        // 대나무 살대 6줄 — 돛 곡면을 따라 휘는 둥근 살대(배튼) 튜브
+        for (let b2 = 1; b2 <= 6; b2++) {
+          const vv = b2 / 7, pts = [];
+          for (let k = 0; k <= 6; k++) { const p = sPos(k / 6, vv); pts.push(new THREE.Vector3(p[0] + cs * 0.045, p[1], p[2] + sn * 0.045)); }
+          put(plankMat, tube(pts, 0.032, 8, 4), 0, 0, 0);
+        }
+        // 활대(상·하) — 돛 폭 방향으로 뻗은 둥근 대나무 활대
+        for (const vy of [sailTopY + 0.03, sailTopY - sh - 0.03]) {
+          const pts = []; for (let k = 0; k <= 4; k++) { const lz = (k / 4 - 0.5) * (sw + 0.7); pts.push(new THREE.Vector3(sailTopX + 0.05 - lz * sn, vy, lz * cs)); }
+          put(darkWoodMat, tube(pts, 0.07, 8, 5), 0, 0, 0);
+        }
+      }
+      {
+        // 삭구(밧줄) — 돛대 꼭대기에서 선수·선미 곡두·양현으로 뻗는 지삭과 삭구
+        const mt3 = new THREE.Vector3(topX, topY - 0.14, 0);
+        const stay = (bx2, by2, bz2) => put(ropeMat, new THREE.TubeGeometry(new THREE.LineCurve3(mt3, new THREE.Vector3(bx2, by2, bz2)), 1, 0.028, 4, false), 0, 0, 0);
+        stay(X(0.985) + 0.24, topAt(1) + 0.26, 0);
+        stay(X(0.02) - 0.22, topAt(0) + 0.30, 0);
+        for (const sd of [-1, 1]) for (const dx of [0.75, -0.75]) { const t = clamp01((mx + dx) / L + 0.5); stay(mx + dx, topAt(t) - 0.02, sd * (hwAt(t) + 0.04)); }
+        // 돛대 꼭대기 세력 기(旗)
+        put(bannerMat, new THREE.PlaneGeometry(0.98, 0.60), topX + 0.50, topY - 0.26, 0.02, 0, 0.32, 0);
+      }
+      // ── 7) 지휘선·대형선 2층 누선 망루(처마 곡선 기와지붕) + 선미 세력 깃발
       if (o.castle) {
-        const c1 = new THREE.Mesh(new THREE.BoxGeometry(len * 0.46, 1.5, wid * 0.72), deckMat); c1.position.set(-len * 0.06, 2.25, 0); g.add(c1);
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(wid * 0.62, 1.05, 4), hullMat); roof.rotation.y = Math.PI / 4; roof.scale.x = 2.3; roof.position.set(-len * 0.06, 3.5, 0); g.add(roof);
+        const cx = -L * 0.05, dY = deckAt(clamp01(cx / L + 0.5));
+        const c1L = L * 0.44, c1W = W * 0.74, c1H = 1.05, y1 = dY - 0.04;
+        put(plankMat, new THREE.BoxGeometry(c1L, c1H, c1W), cx, y1 + c1H / 2, 0);
+        for (const sx2 of [-1, 1]) for (const sz2 of [-1, 1]) put(darkWoodMat, new THREE.BoxGeometry(0.15, c1H + 0.12, 0.15), cx + sx2 * c1L / 2, y1 + c1H / 2, sz2 * c1W / 2);
+        for (const sz2 of [-1, 1]) put(darkWoodMat, new THREE.BoxGeometry(c1L + 0.14, 0.13, 0.13), cx, y1 + c1H, sz2 * c1W / 2);
+        put(ironMat, new THREE.BoxGeometry(c1L * 0.55, 0.05, c1W + 0.08), cx, y1 + c1H * 0.55, 0);   // 철띠
+        put(roofMatS, buildHipRoofGeo(c1L / 2 + 0.46, c1W / 2 + 0.40, 0.76, 1.35), cx, y1 + c1H + 0.02, 0);
+        const c2L = L * 0.22, c2W = W * 0.46, c2H = 0.64, y2 = y1 + c1H + 0.36;
+        put(plankMat, new THREE.BoxGeometry(c2L, c2H, c2W), cx, y2 + c2H / 2, 0);
+        for (const sx2 of [-1, 1]) for (const sz2 of [-1, 1]) put(darkWoodMat, new THREE.BoxGeometry(0.12, c2H + 0.1, 0.12), cx + sx2 * c2L / 2, y2 + c2H / 2, sz2 * c2W / 2);
+        put(roofMatS, buildHipRoofGeo(c2L / 2 + 0.36, c2W / 2 + 0.34, 0.66, 1.30), cx, y2 + c2H + 0.02, 0);
+        put(ironMat, new THREE.SphereGeometry(0.075, 6, 4), cx, y2 + c2H + 0.74, 0);
+        put(ironMat, new THREE.ConeGeometry(0.06, 0.40, 5), cx, y2 + c2H + 0.98, 0);
       }
-      const mastH = o.mast || 6.2, mx = o.mastX !== undefined ? o.mastX : 0.6;
-      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.15, mastH, 5), hullMat); mast.position.set(mx, 1.5 + mastH / 2, 0); mast.rotation.z = (o.tilt || 0.1); g.add(mast);
-      const yard = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.4, 4), hullMat); yard.rotation.x = Math.PI / 2; yard.position.set(mx, 1.5 + mastH * 0.78, 0.2); g.add(yard);
-      if (o.sail !== false) {
-        const sail = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 3.2), sailMat);
-        sail.position.set(mx + 0.12, 1.5 + mastH * 0.56, 0.36); sail.rotation.y = 0.85; sail.rotation.z = (o.sailTilt === undefined ? -0.22 : o.sailTilt); g.add(sail);
+      {
+        // 선미 세력 깃발 — 깃대 + 둥근 장식 + 세로 깃발(당/백제/왜 문양)
+        const fx2 = X(0.11), fy = deckAt(0.11) - 0.05;
+        put(darkWoodMat, new THREE.CylinderGeometry(0.035, 0.05, 2.7, 5), fx2, fy + 1.35, 0);
+        put(ironMat, new THREE.ConeGeometry(0.07, 0.16, 4), fx2, fy + 2.78, 0);
+        put(bannerMat, new THREE.PlaneGeometry(0.92, 1.42), fx2 + 0.44, fy + 1.92, 0.02, 0, -Math.PI / 2 + 0.35, 0);
       }
-      if (o.rows !== false) for (let k = -2; k <= 2; k++) {
-        const oar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 2.6), hullMat);
-        oar.position.set(k * 1.35 + 0.2, 0.62, (k % 2 ? 1 : -1) * (wid / 2 + 0.9)); oar.rotation.x = (k % 2 ? 1 : -1) * 0.55; g.add(oar);
-      }
+
+      flush(g);
       g.traverse(ch => { if (ch.isMesh) ch.castShadow = true; });
       g.position.set(x, o.y === undefined ? -0.34 : o.y, z);
       g.rotation.y = o.rotY === undefined ? 0 : o.rotY;
-      if (o.roll) g.rotation.z = o.roll;
+      if (o.roll) g.rotation.x = o.roll;   // ★ v1.9.3 선체 기울기(한쪽으로 갸우뚱) — 좌우 횡요
       g.name = "histShip"; worldGroup.add(g);
+      g.userData.len = L; g.userData.wid = W; g.userData.castle = !!o.castle; g.userData.fk = fk;
       return g;
     }
     // 불타는 전선 — 배체 + 불꽃 스프라이트 + 연기 + 불씨 방출기
     function buildBurningShip(worldGroup, x, z, opts) {
       const o = opts || {};
       const y0 = o.y === undefined ? -0.34 : o.y;
-      buildHistShip(worldGroup, x, z, o);
+      const sg = buildHistShip(worldGroup, x, z, o);
       // ★ v1.9.1 배 밑둥 수면 거품/파문 링 + 불타는 노을 반사 톤 (물 위에 뜬 느낌을 또렷하게)
+      // ★ v1.9.3 곡면 선체의 수선 폭·길이에 맞춰 포말 링·반사 크기 조정
       {
-        const shLen = o.len || 9.2, shWid = o.wid || 2.3, shRot = o.rotY || 0;
+        const shLen = sg.userData.len || o.len || 9.2, shWid = sg.userData.wid || o.wid || 2.3, shRot = o.rotY || 0;
         const fMat = new THREE.MeshBasicMaterial({ map: getShipFoamTex(), transparent: true, opacity: 0.78, depthWrite: false, color: 0xf0e2d0 });
-        const foam = new THREE.Mesh(new THREE.PlaneGeometry(shLen * 1.34 + 1.6, shWid * 3.0 + 2.2), fMat);
+        const foam = new THREE.Mesh(new THREE.PlaneGeometry(shLen * 1.20 + 1.3, shWid * 2.55 + 1.5), fMat);
         foam.rotation.x = -Math.PI / 2; foam.rotation.z = -shRot; foam.position.set(x, y0 + 0.048, z); foam.renderOrder = 2; foam.name = "shipFoam"; worldGroup.add(foam);
         const gMat = new THREE.MeshBasicMaterial({ map: getShipGlowTex(), transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xff7a3c });
-        const glow = new THREE.Mesh(new THREE.PlaneGeometry(shLen * 2.0 + 3.0, shWid * 4.6 + 3.4), gMat);
+        const glow = new THREE.Mesh(new THREE.PlaneGeometry(shLen * 1.70 + 2.4, shWid * 3.90 + 2.6), gMat);
         glow.rotation.x = -Math.PI / 2; glow.rotation.z = -shRot; glow.position.set(x, y0 + 0.03, z); glow.renderOrder = 1; glow.name = "shipGlow"; worldGroup.add(glow);
         if (histFx) { histFx.foams.push({ mat: fMat, mesh: foam, base: 0.78, seed: seededRand(x * 0.7 + z * 1.3) }); histFx.glows.push({ mat: gMat, mesh: glow, base: 0.40, seed: seededRand(x * 0.3 + z * 0.9) }); }
       }
@@ -10753,10 +11240,11 @@
             { x: 12.0, z: 19.0, o: { rotY: -0.04, len: 9.0, sail: true, tilt: -0.18, roll: -0.08 } },
             { x: 23.5, z: 18.5, o: { rotY: 0.07, len: 8.6, sail: false, tilt: 0.28 } }
           ];
-          shipsIn.forEach((sh, i) => buildBurningShip(worldGroup, sh.x * BS, sh.z * BS, Object.assign({ y: wy, flames: i % 2 ? 3 : 4 }, sh.o)));
+          const BK_FK = ["wa", "baekje", "tang"];   // ★ v1.9.3 왜·백제 부흥군·당 수군 세력 깃발
+          shipsIn.forEach((sh, i) => buildBurningShip(worldGroup, sh.x * BS, sh.z * BS, Object.assign({ y: wy, flames: i % 2 ? 3 : 4, fk: BK_FK[i % 3] }, sh.o)));
           // 앞쪽 물길(확장 대지)에도 불타는 전선 3척 — 가까이서 실루엣이 크게 보인다
           [[-17, 24.0, 0.05, 10.2, true], [3, 25.4, -0.05, 9.4, false], [19, 24.2, 0.09, 9.8, true]].forEach((sh, i) =>
-            buildBurningShip(worldGroup, sh[0] * BS, sh[1] * BS, { y: wy, rotY: sh[2], len: sh[3], castle: sh[4], sail: i !== 1, flames: 4, mast: 7.0 }));
+            buildBurningShip(worldGroup, sh[0] * BS, sh[1] * BS, { y: wy, rotY: sh[2], len: sh[3], castle: sh[4], sail: i !== 1, flames: 4, mast: 7.0, fk: BK_FK[(i + 1) % 3] }));
           // 불타는 수군에 비친 주홍 불빛
           const glow = new THREE.PointLight(0xff7a34, 1.3, 42, 1.8); glow.position.set(0, 4.2, 21 * BS); worldGroup.add(glow);
           if (histFx) histFx.light = glow;
@@ -12466,6 +12954,45 @@
         camPos() { return { x: Math.round(camera.position.x * 100) / 100, y: Math.round(camera.position.y * 100) / 100, z: Math.round(camera.position.z * 100) / 100 }; },
         waterExtInfo() { const w = worldGroup.getObjectByName("inkRiverExt"); if (!w) return null; w.geometry.computeBoundingBox(); const b = w.geometry.boundingBox; const n = w.geometry.attributes.normal; let ny = 0; for (let i = 0; i < n.count; i++) ny += n.getY(i); return { bbox: [[b.min.x, b.min.y, b.min.z].map(v => Math.round(v * 10) / 10), [b.max.x, b.max.y, b.max.z].map(v => Math.round(v * 10) / 10)], avgNormalY: Math.round(ny / n.count * 100) / 100, matSide: w.material.side, matOpacity: w.material.opacity, bump: w.material.bumpScale, mesh: TEX.water ? { rep: [TEX.water.repeat.x, TEX.water.repeat.y], rot: TEX.water.rotation } : null }; },
         meshList(filter) { const out = []; worldGroup.children.forEach((o, i) => { if (!filter || (o.name || o.type).indexOf(filter) >= 0) out.push({ i, name: o.name || o.type, pos: [Math.round(o.position.x * 10) / 10, Math.round(o.position.y * 10) / 10, Math.round(o.position.z * 10) / 10] }); }); return out; },
+        // ★ v1.9.3 검증 훅: 창병 장창 자세(각도·밑동/창끝 높이) · 곡면 전선 메시/바운딩 · 대야성 성벽 재질
+        spearInfo() {
+          const out = {};
+          for (const p of [1, 0, 2]) {
+            const c = spearPoseCfg(p);
+            out["pose" + p] = { elevationDeg: Math.round(c.el * 1800 / Math.PI) / 10, rx: Math.round(c.rx * 1000) / 1000, by: c.by, bz: c.bz,
+              buttY: Math.round(c.buttY * 1000) / 1000, buttZ: Math.round(c.buttZ * 1000) / 1000, tipY: Math.round(c.tipY * 1000) / 1000, tipZ: Math.round(c.tipZ * 1000) / 1000, aboveGround: c.buttY > 0 };
+          }
+          let slots = { p0: 0, p1: 0, p2: 0 };
+          const sq = squads.find(q => q.type === "spear" && !q.dead);
+          if (sq) { for (const sl of squadFormation("spear", sq.men)) slots["p" + (sl.pose || 0)]++; }
+          return { poses: out, spearSquadMen: sq ? sq.men : 0, slots };
+        },
+        shipInfo() {
+          const out = [];
+          worldGroup.traverse(o => {
+            if (o.name !== "histShip") return;
+            o.updateMatrixWorld(true);
+            const box = new THREE.Box3().setFromObject(o);
+            let meshes = 0, tris = 0, cast = 0;
+            o.traverse(c => { if (c.isMesh) { meshes++; if (c.castShadow) cast++; const gg = c.geometry; tris += gg.index ? gg.index.count / 3 : (gg.attributes.position ? gg.attributes.position.count / 3 : 0); } });
+            out.push({ x: Math.round(o.position.x * 10) / 10, y: Math.round(o.position.y * 100) / 100, z: Math.round(o.position.z * 10) / 10, rotY: Math.round(o.rotation.y * 1000) / 1000, rotX: Math.round(o.rotation.x * 1000) / 1000,
+              len: Math.round((o.userData.len || 0) * 100) / 100, wid: Math.round((o.userData.wid || 0) * 100) / 100, hull: !!o.userData.hull, sail: !!o.userData.sail, castle: !!o.userData.castle, fk: o.userData.fk || null,
+              meshes, cast, tris: Math.round(tris),
+              bbox: { min: [Math.round(box.min.x * 10) / 10, Math.round(box.min.y * 100) / 100, Math.round(box.min.z * 10) / 10], max: [Math.round(box.max.x * 10) / 10, Math.round(box.max.y * 100) / 100, Math.round(box.max.z * 10) / 10] } });
+          });
+          return out;
+        },
+        wallMatInfo() {
+          const ti = (k) => { const t = TEX[k]; return t && t.image ? { w: t.image.width, h: t.image.height, rep: [t.repeat.x, t.repeat.y] } : null; };
+          const HK = activeBattle ? (activeBattle.histKey || null) : null;
+          const WSTL = (isSiege() && HK === "ansi") ? "ansi" : ((isSiege() && HK === "daeya") ? "daeya" : "default");
+          const map = TEX["stone_" + WSTL] || null;
+          let mat = null;
+          worldGroup.traverse(o => { if (!mat && o.isMesh && o.material && o.material.map === map) mat = o.material; });
+          return { histKey: HK, wstl: WSTL, tex: "stone_" + WSTL, texInfo: ti("stone_" + WSTL), bumpInfo: ti("stoneBump_" + WSTL),
+            bumpScale: mat ? mat.bumpScale : null, roughness: mat ? mat.roughness : null, metalness: mat ? mat.metalness : null, color: mat && mat.color ? hexCss(mat.color.getHex()) : null,
+            allStoneKeys: Object.keys(TEX).filter(k => /^stone/.test(k)) };
+        },
         siegeAnim(typeKey, v) { let n = 0; for (const q of squads) { if (q.type === typeKey && !q.dead) { q.animFire = Math.max(0.01, v === undefined ? 0.24 : v); n++; } } return n; },
         scatterInfo() { return v171ScatterInfo ? JSON.parse(JSON.stringify(v171ScatterInfo)) : null; },
         siegeMeshInfo() { return squads.filter(q => q.type === "ram" || q.type === "catapult").map(q => { const g = q.group.userData.siege; let meshes = 0, cast = 0; if (g) g.traverse(o => { if (o.isMesh) { meshes++; if (o.castShadow) cast++; } }); return { id: q.id, type: q.type, team: q.team, x: Math.round(q.x * 10) / 10, z: Math.round(q.z * 10) / 10, meshes, cast, hasLog: !!(g && g.userData.log), hasArm: !!(g && g.userData.arm), wheels: g && g.userData.wheels ? g.userData.wheels.length : 0, animFire: Math.round((q.animFire || 0) * 100) / 100, armRotX: g && g.userData.arm ? Math.round(g.userData.arm.rotation.x * 100) / 100 : null, logZ: g && g.userData.log ? Math.round(g.userData.log.position.z * 100) / 100 : null, screen: (() => { const p = toScreen(q.x, unitY(q) + 1.2, q.z); return p ? [Math.round(p.x), Math.round(p.y)] : null; })() }; }); },
