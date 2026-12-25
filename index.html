@@ -6112,9 +6112,9 @@
         P(gHBreast, C.steelD, 0, 0.458, 0.408, -0.08);
         P(gDisc, C.trim, 0, 0.590, 0.448, Math.PI / 2);
         P(gDiscS, C.gold, 0, 0.590, 0.464, Math.PI / 2);
-        // 목 갑옷 2단
-        P(gHNeckPlate, C.steel, 0, 0.882, 0.370, -0.42);
-        P(gHNeckPlate, C.lam, 0, 0.795, 0.440, -0.42);
+        // 목 갑옷 2단 (목 앞면을 따라)
+        P(gHNeckPlate, C.steel, 0, 0.930, 0.450, -0.42);
+        P(gHNeckPlate, C.lam, 0, 0.760, 0.530, -0.42);
         // 안장 덮개 + 찰갑 갑상(양옆 큰 덮개 2단 + 철 띠 + 금 테)
         P(gSaddleC, C.body, 0, 0.742, 0);
         P(gSaddle, C.leather, 0, 0.800, 0);
@@ -6127,15 +6127,15 @@
         // 후면 갑옷(엉덩이 덮개) 2단
         P(gHRear, C.steelD, 0, 0.640, -0.452, -0.18);
         P(gHRear, C.lam, 0, 0.532, -0.470, -0.06);
-        // 마면(머리 철면): 이마 판 + 얼굴 판 + 볼 가리개 + 이마 금장·붉은 술
-        P(gMaskTop, C.steel, 0, 1.060, 0.488, 0.38);
-        P(gMaskFace, C.steelD, 0, 0.982, 0.590, 0.30);
-        P(gMaskCheek, C.lam, 0.070, 0.960, 0.565, 0.28);
-        P(gMaskCheek, C.lam, -0.070, 0.960, 0.565, 0.28);
-        P(gMaskNose, C.trim, 0, 0.892, 0.700, 0.36);
-        P(gEmblemS, C.gold, 0, 1.070, 0.508, 0.38, Math.PI / 4);
-        P(gTassel, C.plume, 0, 1.112, 0.452, -0.20);
-        P(gSpike, C.steelL, 0, 1.090, 0.455, 0.30);
+        // 마면(머리 철면): 이마 판 + 얼굴 철판 + 볼 가리개 + 코 가리개 + 이마 금장·붉은 술·꼭지
+        P(gMaskTop, C.steel, 0, 1.086, 0.468, 0.28);
+        P(gMaskFace, C.steel, 0, 1.052, 0.574, 0.28);
+        P(gMaskCheek, C.lam, 0.074, 0.985, 0.565, 0.28);
+        P(gMaskCheek, C.lam, -0.074, 0.985, 0.565, 0.28);
+        P(gMaskNose, C.trim, 0, 0.958, 0.706, 0.28);
+        P(gEmblemS, C.gold, 0, 1.108, 0.476, 0.28, Math.PI / 4);
+        P(gSpike, C.steelL, 0, 1.128, 0.452, 0.10);
+        P(gTassel, C.plume, 0, 1.132, 0.398, -0.55);
         // 기수(개마무사)
         P(gTorso, C.bodyD, 0, 1.02, 0);
         addBody(1.02, true);
