@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.9 (역사 전투 6종 전용 전장 지형 — 살수·백강·황산벌·매소성·안시성·대야성 + 시간대 톤·입자)</title>
+  <title>삼국결전 3D · v1.9.1 (백강 하구 부유·성문 집중 타겟팅·이름표 안정화·텍스처 업그레이드)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -6750,7 +6750,7 @@
           const z0 = sgn * (rivAxisX ? BFX : (BFZ - 0.6)), z1 = sgn * zEnd, base = vi;
           for (let r = 0; r <= RG; r++) {
             const cc = z0 + (z1 - z0) * (r / RG), ctr = BS * rivCtrFn(cc / BS);
-            const lim = rivAxisX ? (apronZAt(cc) - 0.35) : 1e9;
+            const lim = rivAxisX ? (apronZAt(cc) - 0.02) : 1e9;
             for (const sx of [-1, 1]) {
               let d = ctr + sx * halfW;
               if (rivAxisX) { d = sx > 0 ? Math.min(d, lim) : Math.max(d, -lim); if (oneSide && sx < 0) d = Math.max(d, ctr - 2.0); }
@@ -6767,7 +6767,7 @@
           const NX = 30, NZ = 8, base = vi;
           for (let i = 0; i <= NX; i++) {
             const cx = -BFX + (2 * BFX) * (i / NX), ctr = BS * rivCtrFn(cx / BS);
-            const zFar = Math.max(BFZ + 0.4, Math.min(ctr + halfW, apronZAt(cx) - 0.35));
+            const zFar = Math.max(BFZ + 0.4, Math.min(ctr + halfW, apronZAt(cx) - 0.02));
             for (let j = 0; j <= NZ; j++) {
               const zz = BFZ + (zFar - BFZ) * (j / NZ);
               wPos.push(cx, rivWaterY, zz); wUv.push(cx / 64 + 0.5 * BS, -zz / 42 + 0.5 * BS); vi++;
@@ -10437,7 +10437,7 @@
       // ───────────────────────── 2) 백강 전투 (663) ─────────────────────────
       baekgang: {
         id: "hist_baekgang", name: "백강 하구", badge: "🔥 백강 전투 · 금강 하구", desc: "넓은 금강 하구 + 모래톱·갯벌 + 불타는 왜·당 수군 전선 — 붉은 노을",
-        histSpeed: true, showWater: true, waterY: -0.30, extendRiver: true, riverAxis: "x", riverCenterAt: baekShoreLine, riverExtHalfW: 30, riverCarveW: 24, riverDip: 2.6, riverFloorY: 0.06, riverOneSide: true, waterTint: 0xffc2a0,
+        histSpeed: true, showWater: true, waterY: -0.30, extendRiver: true, riverAxis: "x", riverCenterAt: baekShoreLine, riverExtHalfW: 34, riverCarveW: 26, riverDip: 2.6, riverFloorY: 0.06, riverOneSide: true, waterTint: 0xffc2a0,
         archerHighBonus: false,
         height(x, z) {
           const shore = baekShoreLine(x), d = z - shore;
@@ -12152,10 +12152,11 @@
         // ★ v1.9.1 검증 훅: 배치된 배·지점이 실제 물 수면 위인지 레이캐스트로 확인 (물 평면/확장 물길/대지 지형)
         waterProbe(pts) {
           const out = [], rc = new THREE.Raycaster();
+          const meshes = []; worldGroup.traverse(o => { if (o.isMesh) meshes.push(o); });
           for (const p of (pts || [])) {
             const x = p[0], z = p[1];
             rc.set(new THREE.Vector3(x, -0.05, z), new THREE.Vector3(0, -1, 0));
-            const hits = rc.intersectObjects(worldGroup.children, true);
+            const hits = rc.intersectObjects(meshes, false);
             let h0 = null;
             for (const ht of hits) { const nm = ht.object.name || ""; if (nm === "waterGlint" || nm === "inkRiverGlint" || nm === "shipFoam" || nm === "shipGlow") continue; h0 = { name: nm || ht.object.type, y: Math.round(ht.point.y * 100) / 100 }; break; }
             const T = curTerrain();
