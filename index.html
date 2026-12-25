@@ -1484,7 +1484,7 @@
       baekje:   { name: "백제",   color: 0x4c6a58, dark: 0x273a30, hex: "#a7c2b0", dot: "#4c6a58", tint: "rgba(76,106,88,0.24)", emblem: 0xc0a05a, emblem2: 0x7f9a88, cloak: 0x26382e, mark: "百" },
       silla:    { name: "신라",   color: 0x7a3c2a, dark: 0x3f1e18, hex: "#d6a796", dot: "#7a3c2a", tint: "rgba(122,60,42,0.24)", emblem: 0xd2ae68, emblem2: 0xa8754e, cloak: 0x45211b, mark: "新" },
       sui:      { name: "수나라", color: 0x826328, dark: 0x46340f, hex: "#d8bf8a", dot: "#826328", tint: "rgba(130,99,40,0.24)", emblem: 0xd0b070, emblem2: 0x826328, cloak: 0x46340f, mark: "隋" },
-      tang:     { name: "당나라", color: 0x692c40, dark: 0x371522, hex: "#cf97a6", dot: "#692c40", tint: "rgba(105,44,64,0.24)", emblem: 0xbf9c58, emblem2: 0x8f5065, cloak: 0x371522, mark: "唐" },
+      tang:     { name: "당나라", color: 0x57243a, dark: 0x2e1220, hex: "#c48f9e", dot: "#57243a", tint: "rgba(90,38,56,0.24)", emblem: 0xb39254, emblem2: 0x7e4559, cloak: 0x2e1220, mark: "唐" },
       wa:       { name: "왜(倭)", color: 0x8a6638, dark: 0x46301a, hex: "#d3b48c", dot: "#8a6638", tint: "rgba(138,102,56,0.22)", emblem: 0xd6bd92, emblem2: 0x8a6638, cloak: 0x46301a, mark: "倭" },
       rebel:    { name: "반란군", color: 0x6a5038, dark: 0x38291a, hex: "#c2ab8e", dot: "#6a5038", tint: "rgba(106,80,56,0.24)", emblem: 0xb0926e, emblem2: 0x6a5038, cloak: 0x38291a, mark: "反" }
     };
@@ -5365,7 +5365,7 @@
       }
 
       // 3) 원경 로우폴리 산봉우리
-      const mMat = new THREE.MeshStandardMaterial({ color: 0x3c423b, flatShading: true, roughness: 1 });
+      const mMat = new THREE.MeshStandardMaterial({ color: 0x232923, flatShading: true, roughness: 1 });
       for (const [mx0, mz0, r0, mh0] of [[-34,-18,8,12],[-16,-22,10,14],[10,-22,9,13],[33,-16,8,11],[-34,16,7,9],[33,17,8,10]]) {
         const mx = mx0 * BS, mz = mz0 * BS, r = r0 * BS * 0.9, mh = mh0 * BS * 0.72;
         const m = new THREE.Mesh(new THREE.ConeGeometry(r, mh, 6), mMat);
@@ -5373,11 +5373,11 @@
       }
 
       // 4) InstancedMesh 바위·관목·소나무 군락 (드로우콜 최소화)
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3827, flatShading: true, roughness: 0.96 });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x3a4635, flatShading: true, roughness: 0.94 });
-      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x46523c, flatShading: true, roughness: 0.94 });
-      const rockMat = new THREE.MeshStandardMaterial({ color: 0x74716a, flatShading: true, roughness: 0.97 });
-      const shrubMat = new THREE.MeshStandardMaterial({ color: 0x4e5940, flatShading: true, roughness: 0.96 });
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x35281c, flatShading: true, roughness: 1.0 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x222b21, flatShading: true, roughness: 1.0 });
+      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x293326, flatShading: true, roughness: 1.0 });
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x4c4a44, flatShading: true, roughness: 1.0 });
+      const shrubMat = new THREE.MeshStandardMaterial({ color: 0x323a2b, flatShading: true, roughness: 1.0 });
       const tTrunks = [], tL1 = [], tL2 = [], rPts = [], sPts = [];
       for (let cl = 0; cl < 14; cl++) {
         const side = cl % 4; let cx, cz;
@@ -5409,8 +5409,8 @@
 
       // ★ v1.2: 잔디 군락(InstancedMesh) — 들판을 풍성하게 (절약 화질은 수 감소, 중앙 교전 지대·성벽·하천 제외)
       {
-        const tuftMat = new THREE.MeshStandardMaterial({ color: 0x53573a, flatShading: true, roughness: 0.97 });
-        const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x615f3f, flatShading: true, roughness: 0.97 });
+        const tuftMat = new THREE.MeshStandardMaterial({ color: 0x3a3f2b, flatShading: true, roughness: 1.0 });
+        const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x474730, flatShading: true, roughness: 1.0 });
         const tuftN = settings.quality === "low" ? 120 : 360;
         const gPts = [], gPts2 = [];
         let made = 0;
@@ -6223,7 +6223,7 @@
           const tilt = i % 3 === 0 ? 0.9 + R(i, 3) * 0.5 : 0.08 + R(i, 3) * 0.25;
           sh.push([x, terrainHeight(x, z) + 0.10, z, tilt, R(i + 50, 4) * 6.28, (R(i, 5) - 0.5) * 0.4, 0.8 + R(i + 50, 6) * 0.5]);
         }
-        const dryN = settings.quality === "low" ? 36 : 96;
+        const dryN = settings.quality === "low" ? 24 : 58;
         for (let i = 0; i < dryN; i++) {
           const cx = (R(i + 90, 1) - 0.5) * 2 * BFX * 0.9, cz = (R(i + 90, 2) - 0.5) * 2 * BFZ * 0.86;
           for (let k = 0; k < 3; k++) {
@@ -6234,10 +6234,10 @@
         }
         const spearMat = new THREE.MeshStandardMaterial({ color: 0x4a3a27, flatShading: true, roughness: 0.96 });
         const shieldMat = new THREE.MeshStandardMaterial({ color: 0x51432f, flatShading: true, roughness: 0.95 });
-        const dryMat = new THREE.MeshStandardMaterial({ color: 0x6d6446, flatShading: true, roughness: 0.98 });
+        const dryMat = new THREE.MeshStandardMaterial({ color: 0x4c4632, flatShading: true, roughness: 1.0 });
         instanced(worldGroup, sGeo("debrisSpear", () => { const g = new THREE.CylinderGeometry(0.02, 0.032, 1.2, 4); g.translate(0, 0.44, 0); return g; }), spearMat, sp, true);
         instanced(worldGroup, sGeo("debrisShield", () => new THREE.BoxGeometry(0.56, 0.07, 0.40)), shieldMat, sh, true);
-        instanced(worldGroup, sGeo("dryTuft", () => new THREE.ConeGeometry(0.17, 0.44, 4)), dryMat, dg, false);
+        instanced(worldGroup, sGeo("dryTuft", () => new THREE.ConeGeometry(0.16, 0.40, 4)), dryMat, dg, false);
       }
     }
 
@@ -8056,8 +8056,8 @@
         showWater: false, bridges: [],
         speedMul(sq) { return sq.type === "cav" ? 1.14 : 1; },
         decor(worldGroup, gh, DI) {
-          const grassMat = new THREE.MeshStandardMaterial({ color: 0x77744c, flatShading: true, roughness: 0.97 });
-          const rockMat = new THREE.MeshStandardMaterial({ color: 0x77746b, flatShading: true, roughness: 0.97 });
+          const grassMat = new THREE.MeshStandardMaterial({ color: 0x4f4e33, flatShading: true, roughness: 1.0 });
+          const rockMat = new THREE.MeshStandardMaterial({ color: 0x4c4a44, flatShading: true, roughness: 1.0 });
           const gp = [];
           for (let i = 0; i < 46; i++) {
             const x = (seededRand(i * 3.1 + 11) - 0.5) * 56, z = (seededRand(i * 5.7 + 13) - 0.5) * 36;
@@ -8078,7 +8078,7 @@
         isWater(x, z) { return !this.isBridge(x, z) && Math.abs(x - riverCenter(z)) < 1.9; },
         speedMul(sq) { return this.isWater(sq.x, sq.z) ? 0.6 : 1; },
         decor(worldGroup, gh, DI) {
-          const reeds = new THREE.MeshStandardMaterial({ color: 0x5c6444, flatShading: true });
+          const reeds = new THREE.MeshStandardMaterial({ color: 0x3d4230, flatShading: true });
           const rp = [];
           for (let i = 0; i < 26; i++) {
             const z = (seededRand(i * 2.3 + 5) - 0.5) * 36; const x = riverCenter(z) + (i % 2 ? 1 : -1) * (2.4 + seededRand(i + 3) * 0.9);
@@ -8095,12 +8095,12 @@
         showWater: false, bridges: [], archerHighBonus: true,
         speedMul(sq) { return terrainHeight(sq.x, sq.z) > 2.2 && sq.type === "cav" ? 0.72 : 1; },
         decor(worldGroup, gh, DI) {
-          const pineMat = new THREE.MeshStandardMaterial({ color: 0x3a4736, flatShading: true });
-          const trunk = new THREE.MeshStandardMaterial({ color: 0x4b3928, flatShading: true });
+          const pineMat = new THREE.MeshStandardMaterial({ color: 0x222b21, flatShading: true });
+          const trunk = new THREE.MeshStandardMaterial({ color: 0x35281c, flatShading: true });
           const pts = [[-22, -12], [-14, -13], [-4, -13], [6, -12], [15, -13], [22, -11], [-20, 12], [-10, 13], [2, 12], [12, 13], [21, 12]];
           DI(worldGroup, new THREE.CylinderGeometry(0.16, 0.2, 0.9, 5), trunk, pts.map(q => [q[0], gh(q[0], q[1]) + 0.45, q[1], 0, 0, 0, 1]), false);
           DI(worldGroup, new THREE.ConeGeometry(0.9, 1.9, 6), pineMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.6, q[1], 0, 0, 0, 1]), true);
-          const rockMat = new THREE.MeshStandardMaterial({ color: 0x74716a, flatShading: true });
+          const rockMat = new THREE.MeshStandardMaterial({ color: 0x4c4a44, flatShading: true });
           DI(worldGroup, new THREE.DodecahedronGeometry(0.55, 0), rockMat, [[-18, -8], [16, 8], [-6, 10], [10, -11]].map(q => [q[0], gh(q[0], q[1]) + 0.25, q[1], 0, 0, 0, 1]), false);
         }
       },
@@ -8110,8 +8110,8 @@
         colorAt(x, z, h) { return h > 2.7 ? 0x817e70 : h > 1.8 ? 0x616a48 : h > 0.7 ? 0x747854 : 0x8b8a63; },
         showWater: false, bridges: [], archerHighBonus: true,
         decor(worldGroup, gh, DI) {
-          const leafMat = new THREE.MeshStandardMaterial({ color: 0x3a4635, flatShading: true });
-          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3827, flatShading: true });
+          const leafMat = new THREE.MeshStandardMaterial({ color: 0x222b21, flatShading: true });
+          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x35281c, flatShading: true });
           const pts = [[-4, -12], [4, -13], [-2, 12], [5, 12]];
           DI(worldGroup, new THREE.CylinderGeometry(0.18, 0.24, 1.1, 5), trunkMat, pts.map(q => [q[0], gh(q[0], q[1]) + 0.55, q[1], 0, 0, 0, 1]), false);
           DI(worldGroup, new THREE.ConeGeometry(1.0, 1.9, 6), leafMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.7, q[1], 0, 0, 0, 1]), true);
@@ -8127,8 +8127,8 @@
         isWater() { return false; },
         speedMul(sq) { if (sq.type === "ram" || sq.type === "catapult") return 1; const p = this.poolAt(sq.x, sq.z); if (p > 0.25) return sq.type === "archer" ? 0.78 : 0.55; return 1; },
         decor(worldGroup, gh, DI) {
-          const reedMat = new THREE.MeshStandardMaterial({ color: 0x787b50, flatShading: true });
-          const tipMat = new THREE.MeshStandardMaterial({ color: 0xa3946a, flatShading: true });
+          const reedMat = new THREE.MeshStandardMaterial({ color: 0x4c4f35, flatShading: true });
+          const tipMat = new THREE.MeshStandardMaterial({ color: 0x6f6448, flatShading: true });
           const rp = [], tp = [];
           for (let i = 0; i < 70; i++) {
             const x = (seededRand(i * 2.9 + 3) - 0.5) * 58, z = (seededRand(i * 4.3 + 7) - 0.5) * 36;
