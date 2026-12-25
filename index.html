@@ -1479,6 +1479,9 @@
     // ★ v1.4 전장 확장: 전장 반폭·반높이 1.45배 (x ±46.4 · z ±30.45). 야전 지형 프리셋은 기준 좌표(64×42, x/BS)로 평가된다.
     const BS = 1.45, BFX = 32 * BS, BFZ = 21 * BS;
     const CAM_MIN_DIST = 14, CAM_MAX_DIST = 120, CAM_HOME = { tx: 0, tz: 0, yaw: 0.42, pitch: 0.60, dist: 78 };
+    const CAM_HOME_BAEK = { tx: 0, tz: 10, yaw: 0.24, pitch: 0.50, dist: 68 };   // ★ v1.9.2 백강 하구 전용 홈 카메라(넓은 하구·전선 8척·모래 해변)
+    function camHomeNow() { return (activeBattle && activeBattle.histKey === "baekgang") ? CAM_HOME_BAEK : CAM_HOME; }
+    function camMaxDistNow() { return (activeBattle && activeBattle.histKey === "baekgang") ? 100 : CAM_MAX_DIST; }
     const PREP_TIME = 2.5;   // ★ v1.4 개전 전 배치·준비 시간(초) — 이 동안 양군 모두 제자리에서 진형 정비, 이동·공격·AI 명령 없음
     const WALL_ZONE_Z = 15.3;   // ★ v1.4.1 성벽 위 전투·사다리·등반 중앙 구역(±). 연장된 성벽(±(BFZ+2)) 바깥 구간은 통과 불가 장벽
     let prepLeft = 0;
@@ -6406,8 +6409,7 @@
             for (const oy of [-S, 0, S]) { g.save(); g.translate(0, oy); g.beginPath(); for (let x = 0; x <= S; x += 8) { const y = y0 + Math.sin(x / S * TAU * k1 + p1) * amp + Math.sin(x / S * TAU * k2 + p2) * amp * 0.38; if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke(); g.restore(); }
           }
         }
-        fineNoise(g, S, 10, 7);
-        return;
+        return;   // ★ v1.9.2 범프맵에는 미세 픽셀 노이즈를 넣지 않는다(저각 태양 반사 때 반짝이는 노이즈·타일 결의 원인)
       }
       g.fillStyle = "#3a5062"; g.fillRect(0, 0, S, S);
       // 큰 물빛 얼룩 (깊은 먹빛 남색 / 잔잔한 청록) — 회전 타원 + 9중 wrap
@@ -6662,9 +6664,12 @@
 
 
       ];
+      const T0 = curTerrain();
       inkRidgeInfo = { layers: [], skirt: true };
+      const bgHarbor = (T0 && T0.id === "hist_baekgang") ? true : false;   // ★ v1.9.2 백강 하구 — 남쪽 능선을 하구 뒤로 물림
+      const BG_SOUTH = { 25.6: 40.3, 40: 41.6, 64: 38.6, 96: 34.6, 138: 30.6 };
       for (const L of layers) {
-        const a = BFX + L.ex, b = BFZ + L.ez, N = L.seg;
+        const a = BFX + L.ex, b = BFZ + L.ez, N = L.seg, bgS = bgHarbor ? (BG_SOUTH[L.ex] || 30) : 0;
         const pos = new Float32Array((N + 1) * 15), col = new Float32Array((N + 1) * 15);
         const idx = [];
         const cT = new THREE.Color(L.top), cM = new THREE.Color(L.mid), cL = new THREE.Color(L.low), cB = new THREE.Color(L.bot);
@@ -6673,7 +6678,7 @@
           const t = i / N * Math.PI * 2;
           const cs = Math.cos(t), sn = Math.sin(t);
           const px = a * Math.sign(cs) * Math.pow(Math.abs(cs), 0.62);
-          const pz = b * Math.sign(sn) * Math.pow(Math.abs(sn), 0.62);
+          const pz = (b + (bgS && sn > 0 ? bgS : 0)) * Math.sign(sn) * Math.pow(Math.abs(sn), 0.62);   // ★ v1.9.2 백강은 남쪽(하구 앞) 호만 뒤로 물러남
           const hv = inkRidgeNoise(t, L.seed, L.k);
           const h = L.base + L.amp * (0.22 + 0.78 * hv);
           hmin = Math.min(hmin, h); hmax = Math.max(hmax, h);
@@ -6703,7 +6708,7 @@
       }
       // ★ v1.7.1 전장 테두리 자연화 — 사각 전장 밖으로 확장 대지(완만한 구릉 링)를 이어 붙여
       //   전장 가장자리 색·높이 → 구릉 → 먼 대지(스커트)·수묵 산맥 밑동으로 끊김 없이 색조 그라데이션 블렌딩.
-      const T = curTerrain();
+      const T = T0;
       const isRiverT = !!(T && (T.id === "river" || T.extendRiver));   // ★ v1.9 역사 강 지형까지 확장 대지 강줄기 연장
       const rivAxisX = !!(T && T.riverAxis === "x");                   // ★ v1.9 동서로 흐르는 강(금강 하구·한탄강)
       const rivCtrFn = (b) => (T && T.riverCenterAt) ? T.riverCenterAt(b) : riverCenter(b);
@@ -6712,18 +6717,20 @@
       const rivInnerW = (T && T.riverInnerW) ? T.riverInnerW : ((T && T.riverExtHalfW) ? T.riverExtHalfW * 0.9 : 2.7 * BS);
       const rivWaterY = (T && T.waterY !== undefined) ? T.waterY - 0.002 : -0.352;
       const outA = BFX + 25.9, outB = BFZ + 24.8;     // 제1겹 겹능선 밑동(a=72.0·b=54.95) 바로 바깥까지
+      const bgApron = !!(T && T.id === "hist_baekgang");   // ★ v1.9.2 백강 하구: 남쪽 대지(모래 해변)를 능선 뒤까지 넓게
+      const outBS = outB + (bgApron ? 39.55 : 0);
       const inA = BFX - 1.2, inB = BFZ - 1.2;         // 전장 사각형 안쪽 1.2유닛 겹침(틈 없음)
       const ROWS = [0, 0.04, 0.085, 0.13, 0.19, 0.25, 0.32, 0.39, 0.46, 0.54, 0.62, 0.70, 0.78, 0.86, 0.93, 1.0];
       const SEG = 256, RN = ROWS.length;
       const aPos = new Float32Array((SEG + 1) * RN * 3), aCol = new Float32Array((SEG + 1) * RN * 3), aUv = new Float32Array((SEG + 1) * RN * 2), aIdx = [];
       // 지형과 같은 절차적 텍스처를 곱하므로(맵 평균 선형값 ~0.34 × 조명 ~1.1) 그만큼 밝게 잡은 '맵 적용 전' 먼 대지색
-      const cOut = new THREE.Color(0x7e7350);
+      const cOut = new THREE.Color(0x7e7350), tmpWet = new THREE.Color(0x5f543e);
       const terrMap = TEX["terrain"] || null, terrBump = TEX["terrainBump"] || null;
       const smu = (u) => u * u * (3 - 2 * u);
       const edgeCol = new THREE.Color(), tmpC = new THREE.Color();
       const apronAt = (t, u) => {
         const cs = Math.cos(t), sn = Math.sin(t);
-        const ox = outA * Math.sign(cs) * Math.pow(Math.abs(cs), 0.62), oz = outB * Math.sign(sn) * Math.pow(Math.abs(sn), 0.62);
+        const ox = outA * Math.sign(cs) * Math.pow(Math.abs(cs), 0.62), oz = (sn > 0 ? outBS : outB) * Math.sign(sn) * Math.pow(Math.abs(sn), 0.62);
         const sIn = 1 / Math.max(Math.abs(cs) / inA, Math.abs(sn) / inB);
         const ix = sIn * cs, iz = sIn * sn;
         const px = ix + (ox - ix) * u, pz = iz + (oz - iz) * u;
@@ -6735,18 +6742,18 @@
         const prof = Math.pow(Math.max(0, Math.sin(Math.PI * u)), 1.35);
         let hillH = (0.8 + 3.0 * hn) * prof + Math.sin(t * 23 + u * 7.3) * 0.32 * prof;
         let y = hE + (-1.80 - hE) * smu(u) + hillH - 0.08 * (1 - u) * (1 - u);
-        let riv = 0;
+        let riv = 0, rivSigned = 0, dRiv = 0;
         if (isRiverT) {
           // 하천 지형: 강기슭 구릉을 낮춰 물가 평지(0.12)로 끌어올리고, 강줄기 가운데를 파서 강물이 확장 대지로 이어지게
           // ★ v1.9 riverAxis "x": 동서로 흐르는 강은 z 기준으로 판다 / 역사 프리셋은 강 중심·폭을 프리셋 값으로
           // ★ v1.9.1 백강 하구: riverDip(깊이)·riverFloorY(바닥 높이)·riverOneSide(강 남쪽 한쪽만 파서 북쪽은 모래벌로) 지원
-          const rivSigned = rivAxisX ? (pz - BS * rivCtrFn(px / BS)) : (px - BS * rivCtrFn(pz / BS));
-          const dRiv = Math.abs(rivSigned);
+          rivSigned = rivAxisX ? (pz - BS * rivCtrFn(px / BS)) : (px - BS * rivCtrFn(pz / BS));
+          dRiv = Math.abs(rivSigned);
           let corr = Math.max(0, 1 - dRiv / (rivCarveW * BS)); corr = corr * corr * (3 - 2 * corr);
           riv = Math.max(0, 1 - dRiv / rivInnerW); riv = riv * riv * (3 - 2 * riv);
           if (T && T.riverOneSide) {   // ★ v1.9.1 하구: 북쪽은 파냄 없음 + 물가 모래 기슭(6.5유닛)만 완만히 / 남쪽은 대지 끝까지 모래 기슭으로 끌어올림
             if (rivSigned < 0) { riv = 0; const cn = Math.max(0, 1 - dRiv / 6.5); corr = cn * cn * (3 - 2 * cn); }
-            else { corr = Math.min(1, corr * 1.8); corr = corr * corr * (3 - 2 * corr); }
+            else { corr = 1; }   // ★ v1.9.2 남쪽은 대지 끝까지 모래 해변(하구 물길 밖은 마른 모래·갯벌)
           }
           const ur = smu(Math.min(1, u / 0.09));
           const floorBase = (T && T.riverFloorY !== undefined) ? T.riverFloorY : 0.12;
@@ -6755,11 +6762,22 @@
           y = y + (floorY - y) * corr * ur;
           y -= riv * rivDip * ur;
           hillH *= (1 - corr * ur);
+          // ★ v1.9.2 하구 남쪽 모래 해변 — 하구 물길 밖에 잔물결 모래 둔덕(수면 위 유지)을 더해 평평한 판처럼 보이지 않게
+          if (T.riverOneSide && rivSigned > 0) {
+            const dd = Math.min(1, Math.max(0, (dRiv - rivInnerW) / 9));
+            if (dd > 0) { const dn = 0.16 + 0.20 * Math.sin(px * 0.21 + pz * 0.13) * Math.sin(pz * 0.17 - px * 0.05) + 0.07 * Math.sin(px * 0.53 + pz * 0.31 + 1.3); y += dd * dn * ur; }
+          }
         }
         // 전장 정점색과 같은 함수·같은 노이즈(월드 좌표) — 강줄기·기슭 색까지 자연스럽게 이어진다
         if (T && T.colorAt) edgeCol.setHex(T.colorAt(px, pz, y));
         else if (y > 1.8) edgeCol.setHex(0x5b6444); else if (y > 0.7) edgeCol.setHex(0x747753); else edgeCol.setHex(0x8b8a66);
         edgeCol.offsetHSL(Math.sin(px * 0.31 + pz * 0.17) * 0.012, Math.sin(px * 0.53 - pz * 0.41) * 0.028, Math.sin(px * 0.7 + pz * 0.9) * 0.032 + Math.sin(px * 1.9 - pz * 1.3) * 0.012);
+        if (T && T.id === "hist_baekgang" && rivSigned > 0 && dRiv > rivInnerW - 1) {
+          // ★ v1.9.2 하구 모래 해변 색조 — 물가 습한 모래 띠(부드러운 페이드) + 마른 모래 둔덕 얼룩
+          const wet = Math.max(0, 1 - Math.max(0, dRiv - rivInnerW) / 6.0);
+          edgeCol.lerp(tmpWet, wet * wet * 0.62);
+          edgeCol.offsetHSL(0, Math.sin(px * 0.09 + pz * 0.07) * 0.035, Math.sin(px * 0.15 - pz * 0.11) * 0.05 + Math.sin(px * 0.43 + pz * 0.27) * 0.022 + 0.012 * (Math.sin(px * 0.21 + pz * 0.13) * Math.sin(pz * 0.17 - px * 0.05)));
+        }
         return { px, pz, y, hE, hn, hillH, u, t, riv };
       };
       apronSample = (t, u) => { const q = apronAt(t, u); return [q.px, q.y, q.pz]; };
@@ -6770,7 +6788,7 @@
           const o = (i * RN + r) * 3;
           aPos[o] = q.px; aPos[o + 1] = q.y; aPos[o + 2] = q.pz;
           const uo = (i * RN + r) * 2; aUv[uo] = q.px / (64 * BS) + 0.5; aUv[uo + 1] = -q.pz / (42 * BS) + 0.5;   // 지형 텍스처와 같은 밀도로 이어짐
-          tmpC.copy(edgeCol).lerp(cOut, smu(Math.min(1, q.u / 0.86)));
+          tmpC.copy(edgeCol).lerp(cOut, smu(Math.min(1, q.u / 0.86)) * ((bgApron && q.pz > 30) ? 0.32 : 1));
           const sh = isRiverT ? 1 : Math.max(0.84, Math.min(1.2, 1 + (q.hillH - 0.95) * 0.085));   // 구릉 높낮이 명암(하천은 강줄기 색 유지)
           aCol[o] = Math.min(1, tmpC.r * sh); aCol[o + 1] = Math.min(1, tmpC.g * sh); aCol[o + 2] = Math.min(1, tmpC.b * sh);
         }
@@ -6792,7 +6810,7 @@
       inkRidgeInfo.apron = { on: true, seg: SEG, rows: RN, inA: Math.round(inA * 100) / 100, inB: Math.round(inB * 100) / 100, outA: Math.round(outA * 100) / 100, outB: Math.round(outB * 100) / 100, hillMax: 3.8, outerY: -1.8, outer: "#7e7350(pre-map)", tris: SEG * (RN - 1) * 2, riverCarve: isRiverT };
       // 하천 지형: 확장 대지의 강줄기 위로 물길(반투명 물 평면)을 전장 밖까지 연장 — 기존 물 텍스처 공유(같은 물결 애니메이션)
       if (isRiverT && TEX["water"]) {
-        const wMat2 = new THREE.MeshStandardMaterial({ map: TEX["water"], bumpMap: TEX["waterBump"] || null, bumpScale: 0.22, transparent: true, opacity: 0.86, roughness: 0.34, metalness: 0.12, side: THREE.DoubleSide, color: (T && T.waterTint) || 0xffffff });
+        const wMat2 = new THREE.MeshStandardMaterial({ map: TEX["water"], bumpMap: TEX["waterBump"] || null, bumpScale: 0.16, transparent: true, opacity: 0.86, roughness: 0.42, metalness: 0.06, side: THREE.DoubleSide, color: (T && T.waterTint) || 0xffffff });
         const zEnd = (rivAxisX ? outA : outB) - 1.5, halfW = rivHalfW, RG = 16;
         const wPos = [], wUv = [], wIdx = []; let vi = 0;
         // ★ v1.9.1 동서로 흐르는 강: 바깥 대지 초타원 경계 안쪽까지만 물길을 덮어 대지 밖으로 물이 새지 않게 한다
@@ -6942,7 +6960,7 @@
           const wMap = makeTex("water", 512, (g, S) => drawWaterTex(g, S, false), true, 2, 1.5);
           const wBump = makeTex("waterBump", 512, (g, S) => drawWaterTex(g, S, true), false, 2, 1.5);
           for (const wt of [wMap, wBump]) { wt.center.set(0.5, 0.5); wt.rotation = 0.17; }
-          const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.22, color: T.id === "marsh" ? 0x3a3c30 : (T.waterTint || 0xffffff), transparent: true, opacity: T.id === "marsh" ? 0.78 : 0.86, roughness: 0.34, metalness: 0.12 });
+          const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.16, color: T.id === "marsh" ? 0x3a3c30 : (T.waterTint || 0xffffff), transparent: true, opacity: T.id === "marsh" ? 0.78 : 0.86, roughness: 0.42, metalness: 0.06 });
           const wgeo = new THREE.PlaneGeometry(64 * BS, 42 * BS);   // ★ v1.7.1 확장 전장 크기(±BFX·±BFZ) — 강물이 전장 끝까지 이어짐
           { const uva = wgeo.attributes.uv; for (let i = 0; i < uva.count; i++) uva.setXY(i, uva.getX(i) * BS, uva.getY(i) * BS); uva.needsUpdate = true; }
           const water = new THREE.Mesh(wgeo, wMat); water.name = "fieldWater";
@@ -6951,7 +6969,7 @@
           const glintMap = makeTex("waterGlint", 512, (g, S) => drawWaterGlintTex(g, S), true, 1.6, 1.2);
           glintMap.center.set(0.5, 0.5); glintMap.rotation = -0.14;   // ★ v1.9.2 물결 겹층은 다른 각도·다른 타일 크기로 겹쳐 흐름
           const glintCol = (SKY_TONES[skyToneKey] && SKY_TONES[skyToneKey].glint) || 0xcdbf9c;
-          waterGlintMat = new THREE.MeshBasicMaterial({ map: glintMap, transparent: true, opacity: 0.30, depthWrite: false, blending: THREE.AdditiveBlending, color: glintCol });
+          waterGlintMat = new THREE.MeshBasicMaterial({ map: glintMap, transparent: true, opacity: 0.24, depthWrite: false, blending: THREE.AdditiveBlending, color: glintCol });
           const glintMesh = new THREE.Mesh(wgeo, waterGlintMat);
           glintMesh.rotation.x = -Math.PI / 2; glintMesh.position.y = water.position.y + 0.008; glintMesh.renderOrder = 2; glintMesh.name = "waterGlint"; worldGroup.add(glintMesh);
           waterMats.push({ map: wMap, bump: wBump, glint: glintMap, glintMat: waterGlintMat });
@@ -7793,6 +7811,7 @@
     function createSiegeMesh(typeKey, fk) {
       // ★ v1.9.2 7세기 동양 공성 병기 리모델링 — 기존 단순 박스(로컬 +z = 전방)를 완전 교체.
       //   로컬 좌표: +z = 전방(성문·적 방향), +y = 위, x = 좌우. 기존 이동·충돌·파괴·성문 타겟팅 로직은 그대로.
+      //   정적 파트는 재질별로 합쳐(bucket→flush) 엔진당 20여 메시로 유지한다.
       const grp = new THREE.Group();
       const wMap = TEX.wood || null, wBump = TEX.woodBump || null;
       const woodMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.09, color: wMap ? 0xc7a27a : 0x6f4a27, flatShading: !wMap, roughness: 0.85 });
@@ -7804,32 +7823,57 @@
       const stoneMat = new THREE.MeshStandardMaterial({ color: 0x6e675c, flatShading: true, roughness: 0.96 });
       const hideMat = new THREE.MeshStandardMaterial({ map: getSiegeHideTex(), bumpMap: getSiegeHideBump(), bumpScale: 0.07, color: 0xffffff, roughness: 0.74, metalness: 0.06, side: THREE.DoubleSide });
       const bannerMat = new THREE.MeshStandardMaterial({ map: getBannerTex(fk || "goguryeo"), side: THREE.DoubleSide, roughness: 0.86, metalness: 0.02 });
-      const add = (mesh, x, y, z, rx, ry, rz, parent) => { mesh.position.set(x || 0, y || 0, z || 0); if (rx) mesh.rotation.x = rx; if (ry) mesh.rotation.y = ry; if (rz) mesh.rotation.z = rz; mesh.castShadow = true; (parent || grp).add(mesh); return mesh; };
-      const box = (w, h, d, mat) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      const cyl = (rt, rb, h, seg, mat) => new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+      const tE = new THREE.Euler(), tQ = new THREE.Quaternion(), tV = new THREE.Vector3(), tS = new THREE.Vector3(1, 1, 1), tM = new THREE.Matrix4();
+      const put = (buckets, mat, geo, x, y, z, rx, ry, rz) => {
+        const g = geo.index ? geo.toNonIndexed() : geo.clone();
+        tE.set(rx || 0, ry || 0, rz || 0); tQ.setFromEuler(tE); tV.set(x || 0, y || 0, z || 0); tM.compose(tV, tQ, tS);
+        g.applyMatrix4(tM); g.deleteAttribute("color");
+        let arr = buckets.get(mat); if (!arr) { arr = []; buckets.set(mat, arr); }
+        arr.push(g); return g;
+      };
+      const flush = (buckets, parent, cast) => {
+        for (const [mat, list] of buckets) {
+          let total = 0; for (const g of list) total += g.attributes.position.count;
+          const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), uv = new Float32Array(total * 2);
+          let o = 0;
+          for (const g of list) {
+            const c = g.attributes.position.count;
+            pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
+            if (g.attributes.uv && g.attributes.uv.array.length === c * 2) uv.set(g.attributes.uv.array, o * 2);
+            o += c; g.dispose();
+          }
+          const out = new THREE.BufferGeometry();
+          out.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+          out.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+          out.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+          const mesh = new THREE.Mesh(out, mat); mesh.castShadow = cast !== false; parent.add(mesh);
+        }
+      };
+      const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+      const C = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg);
+      const T = (r, t, rs, ts, arc) => new THREE.TorusGeometry(r, t, rs, ts, arc || Math.PI * 2);
       const makeWheel = (r, w) => {
-        // 바퀴: 나무 림(통) + 철테(Torus) + 쇠 허브 + 바퀴살 8개(교차 박스 4) + 철못
-        const g2 = new THREE.Group();
-        const rimM = cyl(r * 0.84, r * 0.84, w * 0.7, 14, darkWoodMat); rimM.rotation.z = Math.PI / 2; rimM.castShadow = true; g2.add(rimM);
-        const tire = new THREE.Mesh(new THREE.TorusGeometry(r * 0.92, w * 0.22, 5, 16), ironMat); tire.rotation.y = Math.PI / 2; tire.castShadow = true; g2.add(tire);
-        const hub = cyl(r * 0.25, r * 0.25, w * 1.6, 8, ironMat); hub.rotation.z = Math.PI / 2; g2.add(hub);
-        for (let k = 0; k < 4; k++) { const sp = box(w * 0.26, r * 1.66, w * 0.3, woodMat); sp.rotation.x = k * Math.PI / 4; sp.castShadow = true; g2.add(sp); }
-        for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.39; const st = cyl(0.03, 0.03, 0.06, 5, ironDark); st.rotation.z = Math.PI / 2; st.position.set(w * 0.45, Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92); g2.add(st); }
+        // 바퀴(병합 3메시): 나무 림·바퀴살(8개) + 철테·쇠 허브·철못
+        const g2 = new THREE.Group(), bk = new Map();
+        put(bk, darkWoodMat, C(r * 0.84, r * 0.84, w * 0.7, 14), 0, 0, 0, 0, 0, Math.PI / 2);
+        put(bk, woodMat, B(w * 0.26, r * 1.66, w * 0.3), 0, 0, 0, 0, 0, 0);
+        for (let k = 1; k < 4; k++) put(bk, woodMat, B(w * 0.26, r * 1.66, w * 0.3), 0, 0, 0, k * Math.PI / 4, 0, 0);
+        put(bk, ironMat, T(r * 0.92, w * 0.22, 5, 16), 0, 0, 0, 0, Math.PI / 2, 0);
+        put(bk, ironMat, C(r * 0.25, r * 0.25, w * 1.6, 8), 0, 0, 0, 0, 0, Math.PI / 2);
+        for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + 0.39; put(bk, ironDark, C(0.03, 0.03, 0.06, 5), w * 0.45, Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92, 0, 0, Math.PI / 2); }
+        flush(bk, g2, true);
         return g2;
       };
-      const addBanner = (px, py, pz, fw, fh, baseY) => {
-        // 세력 깃발: 깃대 + 끝 장식 + 세로면 천(뒤쪽 -z로 펄럭) — 옆에서 보이게 로컬 x 법선
+      const addBanner = (bk, px, py, pz, fw, fh, baseY) => {
+        // 세력 깃발: 깃대 + 끝 장식 + 세로면 천(뒤쪽 -z로 펄럭, 옆에서 보이게 로컬 x 법선)
         const ph = baseY === undefined ? fh + 0.72 : Math.max(0.8, py - baseY);
-        add(cyl(0.03, 0.04, ph, 5, darkWoodMat), px, py - ph / 2, pz);
-        add(new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 5), ironMat), px, py + 0.08, pz);
-        const flag = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), bannerMat);
-        add(flag, px, py - 0.3 - fh * 0.2, pz - fw * 0.5 - 0.03, 0, -Math.PI / 2, 0);
-        flag.castShadow = true;
+        put(bk, darkWoodMat, C(0.03, 0.04, ph, 5), px, py - ph / 2, pz);
+        put(bk, ironMat, new THREE.ConeGeometry(0.06, 0.16, 5), px, py + 0.08, pz);
+        put(bk, bannerMat, new THREE.PlaneGeometry(fw, fh), px, py - 0.3 - fh * 0.2, pz - fw * 0.5 - 0.03, 0, -Math.PI / 2, 0);
       };
-      const addEmblem = (sx, x, y, z, r) => {
+      const addEmblem = (bk, sx, x, y, z, r) => {
         // 옆면 세력 문장 원반
-        const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 18), bannerMat);
-        add(disc, x, y, z, 0, sx > 0 ? Math.PI / 2 : -Math.PI / 2, 0); disc.castShadow = false;
+        put(bk, bannerMat, new THREE.CircleGeometry(r, 18), x, y, z, 0, sx > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
       };
       if (typeKey === "ram") {
         grp.userData.kind = "ram";
@@ -7837,108 +7881,114 @@
         const wheels = [], WR = 0.54, WW = 0.24;
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
           const w = makeWheel(WR, WW); w.position.set(sx * 1.08, WR, sz * 1.32); grp.add(w); wheels.push(w);
-          add(cyl(0.085, 0.085, 0.34, 7, ironMat), sx * 1.0, WR, sz * 1.32, 0, 0, Math.PI / 2);
         }
         grp.userData.wheels = wheels;
-        // ── 두꺼운 가로/세로 들보 차대 + 철띠 보강
+        const S = new Map();
+        // ── 두꺼운 가로/세로 들보 차대 + 철띠 보강 + 바퀴 차축
         for (const sx of [-1, 1]) {
-          add(box(0.24, 0.28, 4.0, woodMat), sx * 0.9, 0.84, 0);
-          add(box(0.28, 0.11, 4.06, ironMat), sx * 0.9, 0.67, 0);
+          put(S, woodMat, B(0.24, 0.28, 4.0), sx * 0.9, 0.84, 0);
+          put(S, ironMat, B(0.28, 0.11, 4.06), sx * 0.9, 0.67, 0);
+          put(S, ironMat, C(0.085, 0.085, 2.3, 7), sx * 1.0, WR, -1.32, 0, 0, Math.PI / 2);
+          put(S, ironMat, C(0.085, 0.085, 2.3, 7), sx * 1.0, WR, 1.32, 0, 0, Math.PI / 2);
         }
-        for (const sz of [-1, 0, 1]) add(box(2.16, 0.24, 0.28, woodMat), 0, 0.84, sz * 1.78);
-        add(cyl(0.09, 0.09, 2.16, 8, ironMat), 0, WR, -1.32, 0, 0, Math.PI / 2);
-        add(cyl(0.09, 0.09, 2.16, 8, ironMat), 0, WR, 1.32, 0, 0, Math.PI / 2);
-        // ── 기둥 4개 + 사선 버팀목(측면 X자 트러스) + 상부 들보 + 못/철띠
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(box(0.2, 1.3, 0.2, darkWoodMat), sx * 0.86, 1.62, sz * 1.58);
+        for (const sz of [-1, 0, 1]) put(S, woodMat, B(2.16, 0.24, 0.28), 0, 0.84, sz * 1.78);
+        // ── 기둥 4개 + 사선 버팀목(측면 X자 트러스) + 상부 들보 + 철띠 마감
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(S, darkWoodMat, B(0.2, 1.3, 0.2), sx * 0.86, 1.62, sz * 1.58);
         for (const sx of [-1, 1]) {
-          for (const a of [1, -1]) { const diag = box(0.13, 3.3, 0.15, darkWoodMat); diag.rotation.x = a * 1.23; add(diag, sx * 0.99, 1.58, 0); }
-          add(box(0.22, 0.22, 3.72, woodMat), sx * 0.86, 2.16, 0);
+          for (const a of [1, -1]) put(S, darkWoodMat, B(0.13, 3.3, 0.15), sx * 0.99, 1.58, 0, a * 1.23, 0, 0);
+          put(S, woodMat, B(0.22, 0.22, 3.72), sx * 0.86, 2.16, 0);
         }
-        add(box(2.0, 0.16, 0.2, darkWoodMat), 0, 2.16, 0);
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(box(0.26, 0.1, 0.26, ironMat), sx * 0.86, 2.25, sz * 1.58);
-        // ── 지붕: 방화 가죽·목판 2면(엇갈린 덧대 목판 + 곳곳 철못) + 용마루 + 철제 마감
+        put(S, darkWoodMat, B(2.0, 0.16, 0.2), 0, 2.16, 0);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(S, ironMat, B(0.26, 0.1, 0.26), sx * 0.86, 2.25, sz * 1.58);
+        // ── 지붕: 방화 가죽·목판 2면(엇갈린 덧대 목판 + 철못) + 용마루 + 철제 마감
         for (const sx of [-1, 1]) {
-          const slab = new THREE.Group(); slab.position.set(sx * 0.66, 2.74, 0); slab.rotation.z = -sx * 0.43; grp.add(slab);
-          const sheet = box(1.58, 0.1, 4.34, hideMat); sheet.castShadow = true; slab.add(sheet);
-          for (let k = 0; k < 5; k++) { const bat = box(1.62, 0.05, 0.12, darkWoodMat); bat.position.set(0, 0.075, -1.72 + k * 0.86); bat.castShadow = false; slab.add(bat); }
-          for (let k = 0; k < 9; k++) { const riv = box(0.08, 0.05, 0.08, ironMat); riv.position.set(sx * -0.58, 0.08, -1.72 + k * 0.43); riv.castShadow = false; slab.add(riv); }
+          const cx = sx * 0.66, cy = 2.74, rz = -sx * 0.43, sn = Math.sin(rz), cs = Math.cos(rz);
+          put(S, hideMat, B(1.58, 0.1, 4.34), cx, cy, 0, 0, 0, rz);
+          for (let k = 0; k < 5; k++) { const lz = -1.72 + k * 0.86; put(S, darkWoodMat, B(1.62, 0.05, 0.12), cx - sn * 0.075, cy + cs * 0.075, lz, 0, 0, rz); }
+          for (let k = 0; k < 9; k++) { const lz = -1.72 + k * 0.43; put(S, ironMat, B(0.08, 0.05, 0.08), cx - sn * 0.08 + cs * sx * -0.58, cy + cs * 0.08 + sn * sx * -0.58, lz, 0, 0, rz); }
         }
-        add(box(0.2, 0.2, 4.5, darkWoodMat), 0, 3.06, 0);
-        add(box(0.3, 0.34, 0.2, ironMat), 0, 3.1, 2.24);
-        add(box(0.3, 0.34, 0.2, ironMat), 0, 3.1, -2.24);
+        put(S, darkWoodMat, B(0.2, 0.2, 4.5), 0, 3.06, 0);
+        put(S, ironMat, B(0.3, 0.34, 0.2), 0, 3.1, 2.24);
+        put(S, ironMat, B(0.3, 0.34, 0.2), 0, 3.1, -2.24);
         // 박공(삼각 판)
         const gShape = new THREE.Shape(); gShape.moveTo(-1.3, 0); gShape.lineTo(1.3, 0); gShape.lineTo(0, 0.62); gShape.closePath();
-        for (const sz of [-1, 1]) { const gb = new THREE.Mesh(new THREE.ShapeGeometry(gShape), hideMat); add(gb, 0, 2.42, sz * 2.18, 0, sz > 0 ? 0 : Math.PI, 0); gb.castShadow = false; }
+        const gGeo = new THREE.ShapeGeometry(gShape);
+        put(S, hideMat, gGeo, 0, 2.42, 2.18, 0, 0, 0);
+        put(S, hideMat, gGeo.clone(), 0, 2.42, -2.18, 0, Math.PI, 0);
         // 앞 방화 가죽 막
-        add(new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.96), hideMat), 0, 1.72, 2.16, 0.08, 0, 0).castShadow = false;
+        put(S, hideMat, new THREE.PlaneGeometry(1.9, 0.96), 0, 1.72, 2.16, 0.08, 0, 0);
+        // ── 세력 깃발(지붕 뒤 우측) + 양옆 문장 원반
+        addBanner(S, 1.14, 3.76, -1.82, 0.86, 0.58);
+        addEmblem(S, 1, 1.07, 1.52, 1.0, 0.34);
+        addEmblem(S, -1, -1.07, 1.52, 1.0, 0.34);
+        flush(S, grp, true);
         // ── 매달린 통나무 충각(피벗 그룹 — 타격 시 앞뒤 스윙): 통나무 + 철띠 + 철제 숫양머리 쇠캡 + 사슬 2줄
         const pivot = new THREE.Group(); pivot.position.set(0, 2.08, 0.24); grp.add(pivot);
-        const logY = -0.62, logLen = 3.7;
-        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.29, logLen, 9), logMat); log.rotation.x = Math.PI / 2; log.position.set(0, logY, 0); log.castShadow = true; pivot.add(log);
-        for (const bz of [-1.25, -0.15, 0.95]) { const band = new THREE.Mesh(new THREE.TorusGeometry(0.295, 0.045, 5, 12), ironMat); band.position.set(0, logY, bz); band.castShadow = true; pivot.add(band); }
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.35, 0.62, 10), ironMat); cap.rotation.x = Math.PI / 2; cap.position.set(0, logY, logLen / 2 + 0.28); cap.castShadow = true; pivot.add(cap);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 6), ironMat); head.scale.set(0.92, 1.0, 1.12); head.position.set(0, logY + 0.02, logLen / 2 + 0.66); head.castShadow = true; pivot.add(head);
-        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.32, 0.34), ironDark); snout.position.set(0, logY - 0.06, logLen / 2 + 0.98); snout.castShadow = true; pivot.add(snout);
-        for (const sx of [-1, 1]) {
-          const horn = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.055, 5, 10, Math.PI * 1.35), ironMat);
-          horn.position.set(sx * 0.3, logY + 0.12, logLen / 2 + 0.56); horn.rotation.set(0.25 * sx, sx > 0 ? Math.PI / 2 : -Math.PI / 2, 0.4 * sx);
-          horn.castShadow = true; pivot.add(horn);
-        }
+        const P = new Map(), logY = -0.62, logLen = 3.7;
+        put(P, logMat, C(0.27, 0.29, logLen, 9), 0, logY, 0, Math.PI / 2, 0, 0);
+        for (const bz of [-1.25, -0.15, 0.95]) put(P, ironMat, T(0.295, 0.045, 5, 12), 0, logY, bz);
+        put(P, ironMat, C(0.31, 0.35, 0.62, 10), 0, logY, logLen / 2 + 0.28, Math.PI / 2, 0, 0);
+        put(P, ironMat, new THREE.SphereGeometry(0.36, 8, 6), 0, logY + 0.02, logLen / 2 + 0.66, 0, 0, 0);   // 숫양머리 이마
+        put(P, ironDark, B(0.3, 0.32, 0.34), 0, logY - 0.06, logLen / 2 + 0.98);                                // 코
+        for (const sx of [-1, 1]) put(P, ironMat, T(0.19, 0.055, 5, 10, Math.PI * 1.35), sx * 0.3, logY + 0.12, logLen / 2 + 0.56, 0.25 * sx, sx > 0 ? Math.PI / 2 : -Math.PI / 2, 0.4 * sx);   // 뿔
         for (const cz of [-0.42, 0.62]) {
-          const l1 = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.032, 5, 8), ironMat); l1.position.set(0, -0.13, cz); pivot.add(l1);
-          const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.46, 5), ironMat); ch.position.set(0, -0.4, cz); ch.castShadow = true; pivot.add(ch);
-          const l2 = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.034, 5, 8), ironMat); l2.position.set(0, -0.69, cz); pivot.add(l2);
+          put(P, ironMat, T(0.075, 0.032, 5, 8), 0, -0.13, cz);
+          put(P, ironMat, C(0.032, 0.032, 0.46, 5), 0, -0.4, cz);
+          put(P, ironMat, T(0.085, 0.034, 5, 8), 0, -0.69, cz);
         }
+        flush(P, pivot, true);
         grp.userData.log = pivot; grp.userData.baseZ = 0.24;
-        // ── 세력 깃발(지붕 뒤 우측) + 양옆 문장 원반
-        addBanner(1.14, 3.76, -1.82, 0.86, 0.58);
-        addEmblem(1, 1.07, 1.52, 1.0, 0.34);
-        addEmblem(-1, -1.07, 1.52, 1.0, 0.34);
       } else {
         grp.userData.kind = "catapult";
         // ── 바퀴 4개(림·바퀴살·철테) + 차축
         const wheels = [], WR = 0.42, WW = 0.2;
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
           const w = makeWheel(WR, WW); w.position.set(sx * 0.98, WR, sz * 1.02); grp.add(w); wheels.push(w);
-          add(cyl(0.07, 0.07, 0.26, 7, ironMat), sx * 0.9, WR, sz * 1.02, 0, 0, Math.PI / 2);
         }
         grp.userData.wheels = wheels;
-        // ── 바닥 받침목(세로 2줄 + 가로 3줄) + 철띠
-        for (const sx of [-1, 1]) { add(box(0.24, 0.24, 3.0, woodMat), sx * 0.64, 0.36, 0); add(box(0.27, 0.1, 3.06, ironMat), sx * 0.64, 0.23, 0); }
-        for (const sz of [-1.16, 0.12, 1.2]) add(box(1.9, 0.22, 0.26, woodMat), 0, 0.36, sz);
-        add(cyl(0.075, 0.075, 2.02, 8, ironMat), 0, WR, -1.02, 0, 0, Math.PI / 2);
-        add(cyl(0.075, 0.075, 2.02, 8, ironMat), 0, WR, 1.02, 0, 0, Math.PI / 2);
-        // ── A자 삼각 트러스 목재 프레임 — 좌우 A프레임(다리 4 + 가로대 + 철제 마감) + 후방 사선 버팀대
+        const S = new Map();
+        // ── 바닥 받침목(세로 2줄 + 가로 3줄) + 철띠 + 차축
         for (const sx of [-1, 1]) {
-          for (const d of [-1, 1]) { const leg = box(0.16, 2.12, 0.16, woodMat); leg.rotation.z = -d * 0.27; add(leg, sx * 0.64 + d * 0.27, 1.32, 0); }
-          add(box(0.72, 0.13, 0.15, darkWoodMat), sx * 0.64, 1.22, 0);
-          add(box(0.3, 0.1, 0.3, ironMat), sx * 0.64, 2.3, 0);
-          const stay = box(0.13, 2.2, 0.14, darkWoodMat); stay.rotation.x = 0.55; add(stay, sx * 0.64, 1.32, -0.58);
-          const fp = box(0.13, 1.12, 0.13, darkWoodMat); fp.rotation.x = -0.2; add(fp, sx * 0.74, 0.92, 0.58);
+          put(S, woodMat, B(0.24, 0.24, 3.0), sx * 0.64, 0.36, 0);
+          put(S, ironMat, B(0.27, 0.1, 3.06), sx * 0.64, 0.23, 0);
+          put(S, ironMat, C(0.07, 0.07, 2.16, 7), sx * 0.9, WR, -1.02, 0, 0, Math.PI / 2);
+          put(S, ironMat, C(0.07, 0.07, 2.16, 7), sx * 0.9, WR, 1.02, 0, 0, Math.PI / 2);
+        }
+        for (const sz of [-1.16, 0.12, 1.2]) put(S, woodMat, B(1.9, 0.22, 0.26), 0, 0.36, sz);
+        // ── A자 삼각 트러스 목재 프레임 — 좌우 A프레임(다리 4 + 가로대 + 철제 마감) + 후방 사선 버팀대 + 전방 지지대
+        for (const sx of [-1, 1]) {
+          for (const d of [-1, 1]) put(S, woodMat, B(0.16, 2.12, 0.16), sx * 0.64 + d * 0.27, 1.32, 0, 0, 0, -d * 0.27);
+          put(S, darkWoodMat, B(0.72, 0.13, 0.15), sx * 0.64, 1.22, 0);
+          put(S, ironMat, B(0.3, 0.1, 0.3), sx * 0.64, 2.3, 0);
+          put(S, darkWoodMat, B(0.13, 2.2, 0.14), sx * 0.64, 1.32, -0.58, 0.55, 0, 0);
+          put(S, darkWoodMat, B(0.13, 1.12, 0.13), sx * 0.74, 0.92, 0.58, -0.2, 0, 0);
         }
         // ── 전방 충격 정지보 + 가죽 완충 패드
-        add(box(1.78, 0.15, 0.18, woodMat), 0, 1.4, 0.62);
-        add(box(0.62, 0.26, 0.26, hideMat), 0, 1.4, 0.62);
+        put(S, woodMat, B(1.78, 0.15, 0.18), 0, 1.4, 0.62);
+        put(S, hideMat, B(0.62, 0.26, 0.26), 0, 1.4, 0.62);
         // ── 상부 굴대(철) + 비틀림 밧줄 뭉치(로프 감김 + 코일)
-        add(cyl(0.1, 0.1, 1.86, 8, ironMat), 0, 2.28, 0, 0, 0, Math.PI / 2);
-        const coil = cyl(0.2, 0.2, 1.12, 10, ropeMat); coil.rotation.z = Math.PI / 2; add(coil, 0, 2.28, 0);
-        for (const cx of [-0.42, -0.14, 0.14, 0.42]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.03, 5, 12), ropeMat); ring.rotation.y = Math.PI / 2; add(ring, cx, 2.28, 0); }
+        put(S, ironMat, C(0.1, 0.1, 1.86, 8), 0, 2.28, 0, 0, 0, Math.PI / 2);
+        put(S, ropeMat, C(0.2, 0.2, 1.12, 10), 0, 2.28, 0, 0, 0, Math.PI / 2);
+        for (const cx of [-0.42, -0.14, 0.14, 0.42]) put(S, ropeMat, T(0.215, 0.03, 5, 12), cx, 2.28, 0, 0, Math.PI / 2, 0);
+        // ── 세력 소형 깃발(좌측 후방) + 양옆 문장 원반
+        addBanner(S, -0.84, 2.72, -1.2, 0.62, 0.44, 0.4);
+        addEmblem(S, 1, 0.82, 1.5, 0, 0.26);
+        addEmblem(S, -1, -0.82, 1.5, 0, 0.26);
+        flush(S, grp, true);
         // ── 투석 암(지렛대) — 피벗은 굴대 중심, 로컬 -z가 긴 팔(발사 시 +z 앞위로 젖혀짐) + 평형추 + 밧줄 슬링 + 장전된 돌
         const arm = new THREE.Group(); arm.position.set(0, 2.28, 0); grp.add(arm);
-        const armBeam = box(0.19, 0.22, 3.1, logMat); armBeam.position.set(0, 0, -1.45); armBeam.castShadow = true; arm.add(armBeam);
-        for (const bz of [-0.7, -1.7, -2.6]) { const band = box(0.25, 0.28, 0.1, ironMat); band.position.set(0, 0, bz); arm.add(band); }
-        const shortEnd = box(0.22, 0.24, 0.9, woodMat); shortEnd.position.set(0, 0, 0.46); shortEnd.castShadow = true; arm.add(shortEnd);
-        const cw = box(0.52, 0.5, 0.56, stoneMat); cw.position.set(0, -0.02, 0.9); cw.castShadow = true; arm.add(cw);
-        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.27, 0.3, 8, 1, true), hideMat); cup.position.set(0, 0.03, -3.16); cup.castShadow = true; arm.add(cup);
-        const cupBase = new THREE.Mesh(new THREE.CircleGeometry(0.27, 8), hideMat); cupBase.rotation.x = Math.PI / 2; cupBase.position.set(0, -0.11, -3.16); arm.add(cupBase);
-        for (const sx of [-1, 1]) { const rp = cyl(0.022, 0.022, 0.66, 4, ropeMat); rp.rotation.x = 1.25; rp.rotation.z = sx * 0.18; rp.position.set(sx * 0.2, 0.1, -2.98); arm.add(rp); }
+        const A = new Map();
+        put(A, logMat, B(0.19, 0.22, 3.1), 0, 0, -1.45);
+        for (const bz of [-0.7, -1.7, -2.6]) put(A, ironMat, B(0.25, 0.28, 0.1), 0, 0, bz);
+        put(A, woodMat, B(0.22, 0.24, 0.9), 0, 0, 0.46);
+        put(A, stoneMat, B(0.52, 0.5, 0.56), 0, -0.02, 0.9);                                 // 평형추(추돌)
+        put(A, hideMat, new THREE.CylinderGeometry(0.38, 0.27, 0.3, 8, 1, true), 0, 0.03, -3.16);
+        put(A, hideMat, new THREE.CircleGeometry(0.27, 8), 0, -0.11, -3.16, Math.PI / 2, 0, 0);
+        for (const sx of [-1, 1]) put(A, ropeMat, C(0.022, 0.022, 0.66, 4), sx * 0.2, 0.1, -2.98, 1.25, 0, sx * 0.18);
+        flush(A, arm, true);
         const stone = new THREE.Mesh(new THREE.IcosahedronGeometry(0.25, 0), stoneMat); stone.position.set(0, 0.2, -3.16); stone.castShadow = true; arm.add(stone);
         grp.userData.arm = arm; grp.userData.stone = stone; grp.userData.cock = -0.62; grp.userData.fire = 1.98;
         arm.rotation.x = grp.userData.cock;
-        // ── 세력 소형 깃발(좌측 후방) + 양옆 문장 원반
-        addBanner(-0.84, 2.72, -1.2, 0.62, 0.44, 0.4);
-        addEmblem(1, 0.82, 1.5, 0, 0.26);
-        addEmblem(-1, -0.82, 1.5, 0, 0.26);
       }
       return grp;
     }
@@ -8341,7 +8391,7 @@
       // ★ v1.2 전투 연출 상태 초기화
       shakeT = 0; shakeAmp = 0; aiCmdT = 0; aiCmdIdx = 0; aiTimer = 0; brazierEmberT = 0.3; calloutLog.length = 0; aiCmdLog.length = 0; for (const k in calloutCd) delete calloutCd[k];
       const cbEl = document.getElementById("calloutBanner"); if (cbEl) { cbEl.className = "callout-banner"; cbEl.textContent = ""; }
-      camTarget = { ...CAM_HOME }; cam.tx = 0; cam.tz = 0; cam.dist = CAM_HOME.dist; cam.yaw = CAM_HOME.yaw; cam.pitch = CAM_HOME.pitch;
+      { const hc = hk19 === "baekgang" ? CAM_HOME_BAEK : CAM_HOME; camTarget = { ...hc }; cam.tx = hc.tx; cam.tz = hc.tz; cam.dist = hc.dist; cam.yaw = hc.yaw; cam.pitch = hc.pitch; }   // ★ v1.9.2 백강 전용 홈 카메라
 
       document.getElementById("allyLabel").style.color = FACTIONS[cfg.faction].hex;
       document.getElementById("enemyLabel").style.color = FACTIONS[cfg.enemy].hex;
@@ -9958,7 +10008,7 @@
     dom.addEventListener("pointermove", e=>{
       if(appMode!=="battle"||!ptrs.has(e.pointerId))return;
       const prev=ptrs.get(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(lastPinch>0)camTarget.dist=Math.max(CAM_MIN_DIST,Math.min(CAM_MAX_DIST,camTarget.dist-(d-lastPinch)*0.08));lastPinch=d;dragMoved=true;return;}
+      if(ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(lastPinch>0)camTarget.dist=Math.max(CAM_MIN_DIST,Math.min(camMaxDistNow(),camTarget.dist-(d-lastPinch)*0.08));lastPinch=d;dragMoved=true;return;}
       const dx=e.clientX-prev.x, dy=e.clientY-prev.y;
       if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>9)dragMoved=true;
       if(dragMoved){const sp=0.045*(cam.dist/32),cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);camTarget.tx=Math.max(-(BFX-6),Math.min(BFX-6,camTarget.tx-(dx*cy+dy*sy)*sp));camTarget.tz=Math.max(-(BFZ-5),Math.min(BFZ-5,camTarget.tz-(-dx*sy+dy*cy)*sp));}
@@ -10040,7 +10090,7 @@
       }
     });
     dom.addEventListener("pointercancel",e=>ptrs.delete(e.pointerId));
-    dom.addEventListener("wheel",e=>{if(appMode!=="battle")return;e.preventDefault();camTarget.dist=Math.max(CAM_MIN_DIST,Math.min(CAM_MAX_DIST,camTarget.dist+e.deltaY*0.03));},{passive:false});
+    dom.addEventListener("wheel",e=>{if(appMode!=="battle")return;e.preventDefault();camTarget.dist=Math.max(CAM_MIN_DIST,Math.min(camMaxDistNow(),camTarget.dist+e.deltaY*0.03));},{passive:false});
 
     document.getElementById("wallDeployBtn").onclick=()=>{
       if(!isSiege())return;
@@ -10080,8 +10130,8 @@
     document.getElementById("rotLBtn").onclick=()=>camTarget.yaw-=0.4;
     document.getElementById("rotRBtn").onclick=()=>camTarget.yaw+=0.4;
     document.getElementById("zoomInBtn").onclick=()=>camTarget.dist=Math.max(CAM_MIN_DIST,camTarget.dist-9);
-    document.getElementById("zoomOutBtn").onclick=()=>camTarget.dist=Math.min(CAM_MAX_DIST,camTarget.dist+9);
-    document.getElementById("resetCamBtn").onclick=()=>{camTarget={...CAM_HOME};};
+    document.getElementById("zoomOutBtn").onclick=()=>camTarget.dist=Math.min(camMaxDistNow(),camTarget.dist+9);
+    document.getElementById("resetCamBtn").onclick=()=>{camTarget={...camHomeNow()};};
 
     // ================= ★ v1.0: 설정 (BGM·SFX·화질 고화질/절약·저장 초기화) =================
     const SETTINGS_KEY = "samguk_settings_v10", OLD_SETTINGS_KEY = "samguk_settings_v09";
