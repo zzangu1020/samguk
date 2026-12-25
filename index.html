@@ -2518,7 +2518,36 @@
         seeds.forEach((s, i) => { const d = Math.hypot(city.x - s.x, city.y - s.y); if (d < bd) { bd = d; bi = i; } });
         ownerOf[city.id] = bi;
       }
-      // 3) 국호 풀에서 중복 없이 추출 · 전통 색 8종 중 k색 무작위 배정
+      // 2b) 균형 보정 — 큰 영토의 국경 거점 하나를 인접한 작은 영토로 넘겨 규모 격차를 줄인다 (넘겨도 큰 영토 연결 유지)
+      const regionConn = (ri, skipId) => {
+        const ids = rest.filter(x => ownerOf[x.id] === ri && x.id !== skipId).map(x => x.id);
+        if (!ids.length) return true;
+        const seen = new Set([ids[0]]), qq = [ids[0]];
+        while (qq.length) {
+          const cur = qq.shift(); const cc = c.cities.find(x => x.id === cur);
+          for (const nb of (cc.links || [])) if (nb !== skipId && ownerOf[nb] === ri && !seen.has(nb)) { seen.add(nb); qq.push(nb); }
+        }
+        return seen.size === ids.length;
+      };
+      for (let iter = 0; iter < 30; iter++) {
+        const sizes = seeds.map((s, i) => rest.filter(x => ownerOf[x.id] === i).length);
+        let maxI = 0; sizes.forEach((n, i) => { if (n > sizes[maxI]) maxI = i; });
+        const minOrder = seeds.map((s, i) => i).sort((a, b) => sizes[a] - sizes[b]);
+        if (sizes[maxI] - sizes[minOrder[0]] <= 1) break;
+        let moved = false;
+        for (const mi of minOrder) {
+          if (mi === maxI) continue;
+          const cands = rest.filter(x => ownerOf[x.id] === maxI && !seeds.includes(x) && (x.links || []).some(id => ownerOf[id] === mi));
+          for (const city of cands) {
+            ownerOf[city.id] = mi;
+            if (regionConn(maxI)) { moved = true; break; }
+            ownerOf[city.id] = maxI;
+          }
+          if (moved) break;
+        }
+        if (!moved) break;
+      }
+      // 3) 국호 풀에서 중복 없이 추출 · 플레이어 색을 뺀 나머지 전통 색 중 k색 무작위 배정
       const pool = shuffleArr(WL_NAME_POOL);
       const colorPool = shuffleArr(WL_COLORS.filter(x => x.id !== sw.id));   // 플레이어 색·서로 중복 없는 전통 색 (8색 중 k≤7 무작위)
       const factions = {};
@@ -10492,10 +10521,12 @@
           const rivals = warFactions().filter(f => f !== camp.faction);
           const allIds = Object.keys(camp.factions || {}).filter(f => f !== "wa");
           const relPairs = [];
+          const connected = (() => { const res = {}; for (const f of allIds) { const ids = camp.cities.filter(x => x.owner === f).map(x => x.id); if (!ids.length) { res[f] = true; continue; } const seen = new Set([ids[0]]), qq = [ids[0]]; while (qq.length) { const cur = qq.shift(); const c0 = camp.cities.find(x => x.id === cur); for (const nb of (c0.links || [])) if (camp.cities.some(x => x.id === nb && x.owner === f) && !seen.has(nb)) { seen.add(nb); qq.push(nb); } } res[f] = seen.size === ids.length; } return res; })();
+          const sizes = allIds.map(f => ({ f, n: camp.cities.filter(x => x.owner === f).length }));
           for (let i = 0; i < allIds.length; i++) for (let j = i + 1; j < allIds.length; j++) relPairs.push({ pair: allIds[i] + "-" + allIds[j], rel: getRelation(allIds[i], allIds[j]), adjacent: areFactionsAdjacent(camp, allIds[i], allIds[j]) });
           const fdefs = Object.keys(camp.factions || {}).map(f => ({ id: f, name: FACTIONS[f].name, mark: FACTIONS[f].mark, colorId: FACTIONS[f].colorId || null, colorName: FACTIONS[f].colorName || null, band: FACTIONS[f].band, dot: FACTIONS[f].dot, hex: FACTIONS[f].hex, colorNum: FACTIONS[f].color, darkNum: FACTIONS[f].dark, rev: FACTIONS[f].rev || null, armor: !!FACTION_ARMOR[f] }));
           return { campMode: camp.mode, start: camp.warlordStart, startName: (CITY_DEF[camp.warlordStart] || {}).name || null, own: own.map(c => ({ id: c.id, name: c.name, wall: c.wall, army: totalTroops(c.army) })), counts: cnt, homeland: camp.cities.filter(c => c.id !== "wa").length,
-            rivals, rivalCount: (camp.warlordRivals || []).length, relations: rivals.map(f => ({ f, name: FACTIONS[f].name, rel: getRelation(camp.faction, f) })), relPairs,
+            rivals, rivalCount: (camp.warlordRivals || []).length, relations: rivals.map(f => ({ f, name: FACTIONS[f].name, rel: getRelation(camp.faction, f) })), relPairs, connected, sizes,
             player: { faction: camp.faction, name: FACTIONS[camp.faction].name, mark: FACTIONS[camp.faction].mark, hex: FACTIONS[camp.faction].hex, band: FACTIONS[camp.faction].band, dot: FACTIONS[camp.faction].dot, colorId: FACTIONS[camp.faction].colorId || null, rev: FACTIONS[camp.faction].rev || null },
             factions: fdefs, year: camp.year, yearBase: camp.yearBase, yearLabel: yearLabel(camp.year), hudYear: document.getElementById("hudYear").textContent, hudFaction: document.getElementById("hudFaction").textContent,
             gold: Math.floor(camp.gold), food: Math.floor(camp.food), ptBtnHidden: document.getElementById("btnPolicyTree").classList.contains("hidden"),
