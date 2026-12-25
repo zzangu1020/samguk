@@ -6401,14 +6401,14 @@
       for (let i = 0; i < 120; i++) {
         const x0 = seededRand(i * 3.3 + 5) * S, y0 = seededRand(i * 7.1 + 7) * S;
         const len = 10 + seededRand(i * 2.9 + 9) * 46, a = (seededRand(i * 4.7 + 11) - 0.5) * 0.5;
-        const al = 0.07 + seededRand(i * 1.7 + 13) * 0.2;
+        const al = 0.05 + seededRand(i * 1.7 + 13) * 0.15;
         g.strokeStyle = `rgba(232,238,234,${al.toFixed(3)})`; g.lineWidth = 1 + seededRand(i * 1.3) * 2.4;
         g.beginPath(); g.moveTo(x0, y0);
         g.quadraticCurveTo(x0 + len * 0.5, y0 + Math.sin(i) * 3 + a * 10, x0 + Math.cos(a) * len, y0 + Math.sin(a) * len + Math.sin(i * 1.7) * 4);
         g.stroke();
       }
-      for (let i = 0; i < 190; i++) {
-        const x = seededRand(i * 5.3 + 41) * S, y = seededRand(i * 3.9 + 43) * S, al = 0.16 + seededRand(i * 2.1 + 45) * 0.5;
+      for (let i = 0; i < 130; i++) {
+        const x = seededRand(i * 5.3 + 41) * S, y = seededRand(i * 3.9 + 43) * S, al = 0.12 + seededRand(i * 2.1 + 45) * 0.34;
         g.fillStyle = `rgba(244,246,240,${al.toFixed(3)})`;
         const sz = 1.1 + seededRand(i * 1.3) * 2.0; g.fillRect(x, y, sz * 2.2, sz * 0.9);
       }
@@ -6891,7 +6891,7 @@
         if (T.showWater) {
           const wMap = makeTex("water", 512, (g, S) => drawWaterTex(g, S, false), true, 4, 3);
           const wBump = makeTex("waterBump", 512, (g, S) => drawWaterTex(g, S, true), false, 4, 3);
-          const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.36, color: T.id === "marsh" ? 0x3a3c30 : (T.waterTint || 0xffffff), transparent: true, opacity: T.id === "marsh" ? 0.78 : 0.86, roughness: 0.24, metalness: 0.22 });
+          const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.30, color: T.id === "marsh" ? 0x3a3c30 : (T.waterTint || 0xffffff), transparent: true, opacity: T.id === "marsh" ? 0.78 : 0.86, roughness: 0.24, metalness: 0.22 });
           const wgeo = new THREE.PlaneGeometry(64 * BS, 42 * BS);   // ★ v1.7.1 확장 전장 크기(±BFX·±BFZ) — 강물이 전장 끝까지 이어짐
           { const uva = wgeo.attributes.uv; for (let i = 0; i < uva.count; i++) uva.setXY(i, uva.getX(i) * BS, uva.getY(i) * BS); uva.needsUpdate = true; }
           const water = new THREE.Mesh(wgeo, wMat); water.name = "fieldWater";
@@ -6899,7 +6899,7 @@
           // ★ v1.9.1 이중 물결 UV 스크롤 — 물결 하이라이트 겹층(가산 합성, 물결 맵과 다른 속도·방향으로 흐른다)
           const glintMap = makeTex("waterGlint", 512, (g, S) => drawWaterGlintTex(g, S), true, 4, 3);
           const glintCol = (SKY_TONES[skyToneKey] && SKY_TONES[skyToneKey].glint) || 0xcdbf9c;
-          waterGlintMat = new THREE.MeshBasicMaterial({ map: glintMap, transparent: true, opacity: 0.46, depthWrite: false, blending: THREE.AdditiveBlending, color: glintCol });
+          waterGlintMat = new THREE.MeshBasicMaterial({ map: glintMap, transparent: true, opacity: 0.36, depthWrite: false, blending: THREE.AdditiveBlending, color: glintCol });
           const glintMesh = new THREE.Mesh(wgeo, waterGlintMat);
           glintMesh.rotation.x = -Math.PI / 2; glintMesh.position.y = water.position.y + 0.008; glintMesh.renderOrder = 2; glintMesh.name = "waterGlint"; worldGroup.add(glintMesh);
           waterMats.push({ map: wMap, bump: wBump, glint: glintMap, glintMat: waterGlintMat });
