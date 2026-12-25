@@ -7276,15 +7276,27 @@
         return arr;
       };
       if (typeKey === "cav") {
-        out.push({ x: 0, z: 0.25, pose: 0, role: "officer", lean: 0, sy: 1.07, yaw: 0 });
-        for (let i = 1; i < n; i++) {
-          if (i === 1) { out.push({ x: 0.58, z: -0.78, pose: 0, role: "std", lean: 0, sy: 1.02, yaw: 0 }); continue; }
-          const k = Math.ceil((i - 1) / 2), side = (i % 2 === 0) ? 1 : -1;
-          out.push({ x: side * (k * 0.58 + 0.10) + (R(i, 1) - 0.5) * 0.12, z: -(k * 0.52) + (R(i, 2) - 0.5) * 0.10, pose: 0, role: null, lean: 0, sy: 1, yaw: (R(i, 3) - 0.5) * 0.12 });
+        // ★ v1.8.1 기병 — 속이 꽉 찬 컴팩트 쐐기(filled wedge): 1열 1명 → 2열 3명 → 3열 5명 … 최대 폭(11명) 제한 다열 삼각.
+        //   기존 1줄 V자(병력이 많을수록 날개가 끝없이 길어져 전장 절반을 가로지르던 대형)를 완전히 대체 — 52명도 단단한 쐐기 덩어리.
+        const SX = 0.60, SZ = 0.74;
+        const cap = Math.min(11, Math.max(5, (Math.round(Math.sqrt(n) * 1.5) | 1)));
+        let placed = 0, row = 0;
+        while (placed < n) {
+          const odd = Math.min(cap, row * 2 + 1);
+          const inRow = Math.min(odd, n - placed);
+          for (let c = 0; c < inRow; c++) {
+            const i = placed + c;
+            const cx = c - (inRow - 1) / 2;
+            out.push({
+              x: cx * SX + (R(i, 1) - 0.5) * 0.08,
+              z: -row * SZ - Math.abs(cx) * 0.10 + (R(i, 2) - 0.5) * 0.08,   // 쐐기 끝이 앞(+z) — 바깥 열은 살짝 뒤로
+              pose: row === 0 ? 1 : 0, role: null, lean: 0, sy: 1, yaw: (R(i, 3) - 0.5) * 0.10
+            });
+          }
+          placed += inRow; row++;
         }
-        return recenter(out);
-      }
-      if (typeKey === "spear") {
+        // 장수(쐐기 끝)·군기수는 아래 공용 배정 로직이 앞줄 중앙에서 고른다
+      } else if (typeKey === "spear") {
         const cols = n <= 6 ? Math.max(2, n) : Math.min(8, Math.max(4, Math.round(Math.sqrt(n * 2.2))));
         const rows = Math.ceil(n / cols);
         for (let i = 0; i < n; i++) {
@@ -7464,7 +7476,7 @@
           if (isStd) attachStandard(s, fk, team);
           group.add(s); soldiers.push(s);
         }
-        group.rotation.y = team === "ally" ? Math.PI / 2 : -Math.PI / 2;
+        group.rotation.y = team === "ally" ? Math.PI / 2 : -Math.PI / 2;   // ★ v1.8.1 초기 대형 정면 — 이후 sq.facing으로 실시간 회전
         fm = { w: fw * 2 + 1.05, d: fd * 2 + 1.15 };
       }
       group.position.set(x, terrainHeight(x, z), z);
@@ -7481,6 +7493,7 @@
 
       squads.push({
         id, team, type: typeKey, faction: fk, x, z, men: cnt, maxMen: cnt, hp, maxHp: hp, morale: 100,
+        facing: group.rotation.y,   // ★ v1.8.1 대형 정면(rad) — 이동 방향·교전 적 방향으로 부드럽게 회전
         targetX: x, targetZ: z, targetEnemyId: null, moveOrder: false,
         stance: "hold", guardAnchor: null, guardChasing: false, guardReturn: false, manualAttack: false,
         moving: false, cd: Math.random()*0.4, routing: false, dead: false, rallyT: 0, rallyPaused: false, rallied: false,
@@ -8119,7 +8132,8 @@
     function resolveSquadLabelOverlaps(jobs) {
       const n = jobs.length;
       if (!n) { lastSquadLabelInfo = { count: 0, overlaps: 0, moved: 0, rects: [] }; return; }
-      const PAD = 3, MAX_DY = 64, MAX_DX = 96;
+      // ★ v1.8.1 대규모 근접전(10개 이상 부대 밀집) 대응 — 오프셋 한도·패딩 확대 + 세로/가로 후보 전수 탐색(겹침 0 우선)
+      const PAD = 5, MAX_DY = 190, MAX_DX = 260, STEP = 7;
       const items = [];
       for (const j of jobs) {
         const sq = j.sq;
@@ -8129,31 +8143,33 @@
       }
       const order = items.slice().sort((a, b) => (a.ay - b.ay) || (a.ax - b.ax));
       const placed = [];
+      const hitAt = (it, dx, dy, p) => (it.baseL + dx < p.baseR + p.dx + PAD && it.baseR + dx > p.baseL + p.dx - PAD && it.baseT + dy < p.baseB + p.dy + PAD && it.baseB + dy > p.baseT + p.dy - PAD);
       for (const it of order) {
-        let dx = 0, dy = 0;
-        for (let iter = 0; iter < 10; iter++) {
-          let hit = null;
-          for (const p of placed) {
-            if (it.baseL + dx < p.baseR + p.dx + PAD && it.baseR + dx > p.baseL + p.dx - PAD &&
-                it.baseT + dy < p.baseB + p.dy + PAD && it.baseB + dy > p.baseT + p.dy - PAD) { hit = p; break; }
+        if (!placed.some(p => hitAt(it, 0, 0, p))) { it.dx = 0; it.dy = 0; placed.push(it); continue; }
+        let best = null, bestCost = Infinity;
+        const tryDy = (dy) => {
+          const border = Math.abs(dy) + (dy > 0 ? 10 : 0);
+          if (border >= bestCost) return;
+          const overlapping = placed.filter(p => it.baseT + dy < p.baseB + p.dy + PAD && it.baseB + dy > p.baseT + p.dy - PAD);
+          if (!overlapping.length) { bestCost = border; best = { dx: 0, dy }; return; }
+          const cands = [0];
+          for (const p of overlapping) {
+            cands.push((p.baseR + p.dx + PAD) - it.baseL);   // 그 이름표 오른쪽으로
+            cands.push((p.baseL + p.dx - PAD) - it.baseR);   // 그 이름표 왼쪽으로
           }
-          if (!hit) break;
-          const below = (hit.baseB + hit.dy + PAD) - it.baseT;
-          const above = (hit.baseT + hit.dy - PAD) - it.baseB;
-          const right = (hit.baseR + hit.dx + PAD) - it.baseL;
-          const left = (hit.baseL + hit.dx - PAD) - it.baseR;
-          const cands = [];
-          if (Math.abs(below) <= MAX_DY) cands.push({ dx: dx, dy: below });
-          if (Math.abs(above) <= MAX_DY) cands.push({ dx: dx, dy: above });
-          if (Math.abs(right) <= MAX_DX) cands.push({ dx: right, dy: dy });
-          if (Math.abs(left) <= MAX_DX) cands.push({ dx: left, dy: dy });
-          if (!cands.length) break;
-          cands.sort((a, b) => (Math.abs(a.dx) + Math.abs(a.dy) * 1.4) - (Math.abs(b.dx) + Math.abs(b.dy) * 1.4));
-          dx = cands[0].dx; dy = cands[0].dy;
-        }
-        it.dx = dx; it.dy = dy; placed.push(it);
+          for (const dx of cands) {
+            if (Math.abs(dx) > MAX_DX) continue;
+            const cost = border + Math.abs(dx) * 0.8;
+            if (cost >= bestCost) continue;
+            if (!placed.some(p => hitAt(it, dx, dy, p))) { bestCost = cost; best = { dx, dy }; }
+          }
+        };
+        tryDy(0);
+        for (let r = STEP; r <= MAX_DY; r += STEP) { if (r + 10 >= bestCost) break; tryDy(-r); tryDy(r); }
+        if (!best) best = { dx: 0, dy: -MAX_DY };   // 최악의 밀집에서도 위로 밀어 최소한 탈출
+        it.dx = best.dx; it.dy = best.dy; placed.push(it);
       }
-      const K = 0.28; let moved = 0;
+      const K = 0.5; let moved = 0;
       for (const it of placed) {
         const st = it.sq._lblOff;
         st.tx = it.dx; st.ty = it.dy;
@@ -8767,6 +8783,29 @@
           continue;
         }
         const y = unitY(sq); sq.group.position.set(sq.x, y, sq.z);
+        // ★ v1.8.1 대형 진행·목표 방향 실시간 회전 — 이동 방향/교전 적 방향으로 sq.facing·group.rotation.y 를 부드럽게 회전.
+        //   병사 슬롯(오프셋)은 group 의 자식이라 대형 전체가 한 몸으로 돌며 쐐기 끝/방패벽 정면을 진행 방향으로 향한다.
+        if (sq.facing === undefined) sq.facing = sq.group.rotation.y;
+        {
+          let want = sq.facing;
+          const tt = sq.targetEnemyId ? squads.find(x => x.id === sq.targetEnemyId && !x.dead) : null;
+          if (sq.moveOrder) {
+            const mdx = sq.targetX - sq.x, mdz = sq.targetZ - sq.z;
+            if (Math.hypot(mdx, mdz) > 0.12) want = Math.atan2(mdx, mdz);
+          }
+          if (tt && !sq.onWall) {
+            const tdx = tt.x - sq.x, tdz = tt.z - sq.z, td = Math.hypot(tdx, tdz);
+            if (td > 0.05 && (!sq.moveOrder || td < 2.4 || sq.atkT > 0 || sq.manualAttack)) want = Math.atan2(tdx, tdz);
+          } else if (!tt && !sq.moveOrder && !sq.onWall && !sq.desc && !sq.routing) {
+            let near = null, nd = 5.5;   // 고수 중 가까운 적이 다가오면 그쪽으로 몸을 돌린다
+            for (const o of squads) { if (o.dead || o.routing || o.team === sq.team || o.onWall) continue; const d = Math.hypot(o.x - sq.x, o.z - sq.z); if (d < nd) { nd = d; near = o; } }
+            if (near) want = Math.atan2(near.x - sq.x, near.z - sq.z);
+          }
+          sq.facing = want;
+          let fdAng = want - sq.group.rotation.y;
+          while (fdAng > Math.PI) fdAng -= Math.PI * 2; while (fdAng < -Math.PI) fdAng += Math.PI * 2;
+          sq.group.rotation.y += fdAng * Math.min(1, rawDt * 8);
+        }
         sq.atkT = Math.max(0, (sq.atkT || 0) - rawDt); sq.hitT = Math.max(0, (sq.hitT || 0) - rawDt); sq.hitFlashT = Math.max(0, (sq.hitFlashT || 0) - rawDt);
         // ★ v1.1 병종별 전투 모션: 창 찌르기 · 방패 치기/검 휘두르기 · 기병 돌격 찌르기 · 궁병 활 당기기/놓기 + 피격 노크백
         const isArch = sq.type === "archer", isCav = sq.type === "cav", isSpear = sq.type === "spear";
@@ -10761,7 +10800,7 @@
               officer: off >= 0 ? { i: off, bx: Math.round(m[off].userData.bx * 100) / 100, bz: Math.round(m[off].userData.bz * 100) / 100, sy: Math.round(m[off].scale.y * 100) / 100 } : null,
               std: std >= 0 ? { i: std, bx: Math.round(m[std].userData.bx * 100) / 100, bz: Math.round(m[std].userData.bz * 100) / 100, kids: m[std].children.length } : null,
               ext: { w: Math.round((maxX - minX) * 100) / 100, d: Math.round((maxZ - minZ) * 100) / 100 }, phases: phases.size, yawVariants: yaws.size,
-              fm: sq.fm || null, groupRotY: Math.round(sq.group.rotation.y * 1000) / 1000 };
+              fm: sq.fm || null, groupRotY: Math.round(sq.group.rotation.y * 1000) / 1000, facing: sq.facing === undefined ? null : Math.round(sq.facing * 1000) / 1000, front: [Math.round(Math.sin(sq.group.rotation.y) * 1000) / 1000, Math.round(Math.cos(sq.group.rotation.y) * 1000) / 1000], x: Math.round(sq.x * 10) / 10, z: Math.round(sq.z * 10) / 10, moving: !!sq.moving };
           }
           return { squads: out, flags: squadFlags.length, flagVerts: squadFlags.length ? squadFlags[0].mesh.geometry.attributes.position.count : 0, worldChildren: worldGroup.children.length };
         },
@@ -10809,6 +10848,20 @@
           return { squads: out, palette: pal, smat: SMAT_SOLDIER ? { rough: SMAT_SOLDIER.roughness, metal: SMAT_SOLDIER.metalness } : null };
         },
         ridgeInfo() { return inkRidgeInfo ? JSON.parse(JSON.stringify(inkRidgeInfo)) : null; },
+        // ★ v1.8.1 검증 훅: 기병 속 찬 쐐기 대형 슬롯 미리보기 (폭·깊이·열별 인원·장수/군기수 위치)
+        cavFormationInfo(cnt) {
+          const f = squadFormation("cav", cnt === undefined ? 52 : cnt);
+          let mnx = 1e9, mxx = -1e9, mnz = 1e9, mxz = -1e9; const rows = {};
+          for (const q of f) { mnx = Math.min(mnx, q.x); mxx = Math.max(mxx, q.x); mnz = Math.min(mnz, q.z); mxz = Math.max(mxz, q.z); const zr = Math.round(q.z * 10) / 10; rows[zr] = (rows[zr] || 0) + 1; }
+          const off = f.find(q => q.role === "officer"), std = f.find(q => q.role === "std");
+          return { n: f.length, width: Math.round((mxx - mnx) * 100) / 100, depth: Math.round((mxz - mnz) * 100) / 100, rows: Object.values(rows).sort((a, b) => b - a),
+            officer: off ? { x: Math.round(off.x * 100) / 100, z: Math.round(off.z * 100) / 100, sy: off.sy } : null,
+            std: std ? { x: Math.round(std.x * 100) / 100, z: Math.round(std.z * 100) / 100 } : null,
+            spread: Math.round((mxx - mnx) * 100) / 100 + "/" + Math.round((mxz - mnz) * 100) / 100 };
+        },
+        squadFacingInfo() {
+          return squads.filter(q => !q.dead).map(q => ({ id: q.id, team: q.team, type: q.type, men: q.men, x: Math.round(q.x * 10) / 10, z: Math.round(q.z * 10) / 10, facing: q.facing === undefined ? null : Math.round(q.facing * 1000) / 1000, rotY: Math.round(q.group.rotation.y * 1000) / 1000, front: [Math.round(Math.sin(q.group.rotation.y) * 1000) / 1000, Math.round(Math.cos(q.group.rotation.y) * 1000) / 1000], moveOrder: !!q.moveOrder, targetX: q.targetX === undefined ? null : Math.round(q.targetX * 10) / 10, targetZ: q.targetZ === undefined ? null : Math.round(q.targetZ * 10) / 10 }));
+        },
         skyInfo() { return skyDomeInfo ? Object.assign({}, skyDomeInfo, { dome: !!(skyDome && skyDome.visible), inScene: !!(skyDome && skyDome.parent === scene), mapW: skyDome && skyDome.material && skyDome.material.map ? skyDome.material.map.image.width : null, mapH: skyDome && skyDome.material && skyDome.material.map ? skyDome.material.map.image.height : null, sideBack: skyDome ? skyDome.material.side === THREE.BackSide : null, fogOff: skyDome ? skyDome.material.fog === false : null, geoVerts: skyDome ? skyDome.geometry.attributes.position.count : null }) : null; },
         skyProbe() {   // 현재 카메라 뷰에서 상단 중앙 픽셀이 하늘(스카이돔)인지 — WebGL 캔버스 직접 샘플
           try {
