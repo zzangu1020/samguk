@@ -1480,13 +1480,13 @@
 
     const FACTIONS = {
       // ★ v1.5 엄숙한 사극 팔레트: 고구려 흑철·심청 / 백제 고동·묵황 / 신라 암적·오커 / 당 심홍·청동
-      goguryeo: { name: "고구려", color: 0x31435a, dark: 0x19253a, hex: "#a8bdd2", dot: "#3f5872", tint: "rgba(63,88,114,0.24)", emblem: 0xc2a05c, emblem2: 0x8299b0, cloak: 0x1a2738, mark: "高" },
-      baekje:   { name: "백제",   color: 0x4c6a58, dark: 0x273a30, hex: "#a7c2b0", dot: "#4c6a58", tint: "rgba(76,106,88,0.24)", emblem: 0xc0a05a, emblem2: 0x7f9a88, cloak: 0x26382e, mark: "百" },
-      silla:    { name: "신라",   color: 0x7a3c2a, dark: 0x3f1e18, hex: "#d6a796", dot: "#7a3c2a", tint: "rgba(122,60,42,0.24)", emblem: 0xd2ae68, emblem2: 0xa8754e, cloak: 0x45211b, mark: "新" },
-      sui:      { name: "수나라", color: 0x826328, dark: 0x46340f, hex: "#d8bf8a", dot: "#826328", tint: "rgba(130,99,40,0.24)", emblem: 0xd0b070, emblem2: 0x826328, cloak: 0x46340f, mark: "隋" },
-      tang:     { name: "당나라", color: 0x57243a, dark: 0x2e1220, hex: "#c48f9e", dot: "#57243a", tint: "rgba(90,38,56,0.24)", emblem: 0xb39254, emblem2: 0x7e4559, cloak: 0x2e1220, mark: "唐" },
-      wa:       { name: "왜(倭)", color: 0x8a6638, dark: 0x46301a, hex: "#d3b48c", dot: "#8a6638", tint: "rgba(138,102,56,0.22)", emblem: 0xd6bd92, emblem2: 0x8a6638, cloak: 0x46301a, mark: "倭" },
-      rebel:    { name: "반란군", color: 0x6a5038, dark: 0x38291a, hex: "#c2ab8e", dot: "#6a5038", tint: "rgba(106,80,56,0.24)", emblem: 0xb0926e, emblem2: 0x6a5038, cloak: 0x38291a, mark: "反" }
+      goguryeo: { name: "고구려", color: 0x1a2533, dark: 0x0c121a, hex: "#a8bdd2", dot: "#3f5872", tint: "rgba(63,88,114,0.24)", emblem: 0xc2a05c, emblem2: 0x8299b0, cloak: 0x0d1622, mark: "高" },
+      baekje:   { name: "백제",   color: 0x223228, dark: 0x0f1a14, hex: "#a7c2b0", dot: "#4c6a58", tint: "rgba(76,106,88,0.24)", emblem: 0xc0a05a, emblem2: 0x7f9a88, cloak: 0x101a14, mark: "百" },
+      silla:    { name: "신라",   color: 0x3d2116, dark: 0x1c0e09, hex: "#d6a796", dot: "#7a3c2a", tint: "rgba(122,60,42,0.24)", emblem: 0xd2ae68, emblem2: 0xa8754e, cloak: 0x20110c, mark: "新" },
+      sui:      { name: "수나라", color: 0x3d2d13, dark: 0x1b1306, hex: "#d8bf8a", dot: "#826328", tint: "rgba(130,99,40,0.24)", emblem: 0xd0b070, emblem2: 0x826328, cloak: 0x1b1306, mark: "隋" },
+      tang:     { name: "당나라", color: 0x32141f, dark: 0x160812, hex: "#c48f9e", dot: "#57243a", tint: "rgba(90,38,56,0.24)", emblem: 0xb39254, emblem2: 0x7e4559, cloak: 0x160812, mark: "唐" },
+      wa:       { name: "왜(倭)", color: 0x3c2c17, dark: 0x1a120a, hex: "#d3b48c", dot: "#8a6638", tint: "rgba(138,102,56,0.22)", emblem: 0xd6bd92, emblem2: 0x8a6638, cloak: 0x1a120a, mark: "倭" },
+      rebel:    { name: "반란군", color: 0x2d2217, dark: 0x140f09, hex: "#c2ab8e", dot: "#6a5038", tint: "rgba(106,80,56,0.24)", emblem: 0xb0926e, emblem2: 0x6a5038, cloak: 0x140f09, mark: "反" }
     };
     const FACTIONS_WAR = ["goguryeo", "baekje", "silla", "tang"];   // 지도 위 실체 세력 (왜는 해상 원군 전용)
     const REL_INFO = {
@@ -5289,7 +5289,7 @@
       }
     }
     function addBanner(fk, x, yBase, z, parent, phase) {
-      const poleMat = TEX.poleMat || (TEX.poleMat = new THREE.MeshStandardMaterial({ color: 0x3c2a18, roughness: 0.85 }));
+      const poleMat = TEX.poleMat || (TEX.poleMat = new THREE.MeshStandardMaterial({ color: 0x150f09, roughness: 0.85 }));
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 2.5, 5), poleMat);
       pole.position.set(x, yBase + 1.25, z); pole.castShadow = true; parent.add(pole);
       const geo = new THREE.PlaneGeometry(1.12, 1.72, 6, 4);
@@ -5347,14 +5347,14 @@
         if (T.showWater) {
           const wMap = makeTex("water", 128, (g, S) => drawWaterTex(g, S, false), true, 4, 3);
           const wBump = makeTex("waterBump", 128, (g, S) => drawWaterTex(g, S, true), false, 4, 3);
-          const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.32, color: T.id === "marsh" ? 0x77795f : 0xffffff, transparent: true, opacity: T.id === "marsh" ? 0.78 : 0.86, roughness: 0.24, metalness: 0.22 });
+          const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.32, color: T.id === "marsh" ? 0x3a3c30 : 0xffffff, transparent: true, opacity: T.id === "marsh" ? 0.78 : 0.86, roughness: 0.24, metalness: 0.22 });
           const water = new THREE.Mesh(new THREE.PlaneGeometry(64, 42), wMat);
           water.rotation.x = -Math.PI / 2; water.position.y = (T.waterY === undefined ? -0.35 : T.waterY); water.receiveShadow = true; worldGroup.add(water);
           waterMats.push({ map: wMap, bump: wBump });
         }
         for (const br of (T.bridges || [])) {
           const bx = br.x === undefined ? riverCenter(br.z) : br.x;
-          const bm = new THREE.Mesh(new THREE.BoxGeometry(br.w || 5.6, 0.35, br.d || 2.7), new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodBump, bumpScale: 0.08, color: 0x967c60, roughness: 0.9 }));
+          const bm = new THREE.Mesh(new THREE.BoxGeometry(br.w || 5.6, 0.35, br.d || 2.7), new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodBump, bumpScale: 0.08, color: 0x3a2f23, roughness: 0.9 }));
           bm.position.set(bx, 0.18, br.z); bm.castShadow = true; bm.receiveShadow = true; worldGroup.add(bm);
         }
         if (T.decor) {
@@ -5365,7 +5365,7 @@
       }
 
       // 3) 원경 로우폴리 산봉우리
-      const mMat = new THREE.MeshStandardMaterial({ color: 0x232923, flatShading: true, roughness: 1 });
+      const mMat = new THREE.MeshStandardMaterial({ color: 0x0a0d0b, flatShading: true, roughness: 1 });
       for (const [mx0, mz0, r0, mh0] of [[-34,-18,8,12],[-16,-22,10,14],[10,-22,9,13],[33,-16,8,11],[-34,16,7,9],[33,17,8,10]]) {
         const mx = mx0 * BS, mz = mz0 * BS, r = r0 * BS * 0.9, mh = mh0 * BS * 0.72;
         const m = new THREE.Mesh(new THREE.ConeGeometry(r, mh, 6), mMat);
@@ -5373,11 +5373,11 @@
       }
 
       // 4) InstancedMesh 바위·관목·소나무 군락 (드로우콜 최소화)
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x35281c, flatShading: true, roughness: 1.0 });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x222b21, flatShading: true, roughness: 1.0 });
-      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x293326, flatShading: true, roughness: 1.0 });
-      const rockMat = new THREE.MeshStandardMaterial({ color: 0x4c4a44, flatShading: true, roughness: 1.0 });
-      const shrubMat = new THREE.MeshStandardMaterial({ color: 0x323a2b, flatShading: true, roughness: 1.0 });
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x120d08, flatShading: true, roughness: 1.0 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x0b110c, flatShading: true, roughness: 1.0 });
+      const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x0e150e, flatShading: true, roughness: 1.0 });
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e1c18, flatShading: true, roughness: 1.0 });
+      const shrubMat = new THREE.MeshStandardMaterial({ color: 0x0d110c, flatShading: true, roughness: 1.0 });
       const tTrunks = [], tL1 = [], tL2 = [], rPts = [], sPts = [];
       for (let cl = 0; cl < 14; cl++) {
         const side = cl % 4; let cx, cz;
@@ -5409,8 +5409,8 @@
 
       // ★ v1.2: 잔디 군락(InstancedMesh) — 들판을 풍성하게 (절약 화질은 수 감소, 중앙 교전 지대·성벽·하천 제외)
       {
-        const tuftMat = new THREE.MeshStandardMaterial({ color: 0x3a3f2b, flatShading: true, roughness: 1.0 });
-        const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x474730, flatShading: true, roughness: 1.0 });
+        const tuftMat = new THREE.MeshStandardMaterial({ color: 0x0d110b, flatShading: true, roughness: 1.0 });
+        const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x11130d, flatShading: true, roughness: 1.0 });
         const tuftN = settings.quality === "low" ? 120 : 360;
         const gPts = [], gPts2 = [];
         let made = 0;
@@ -5432,14 +5432,14 @@
         const wx = wallXPos(), sign = interiorSign();
         const defFk = activeBattle.siegeSide === "defend" ? activeBattle.faction : activeBattle.enemy;
         const atkFk = activeBattle.siegeSide === "defend" ? activeBattle.enemy : activeBattle.faction;
-        const stoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.16, color: 0xb3ac9c, roughness: 0.96, metalness: 0.02 });
-        const merMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.11, color: 0xc2bbaa, roughness: 0.94, metalness: 0.02 });
-        const woodMat = new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodBump, bumpScale: 0.09, color: 0x90765c, roughness: 0.9, metalness: 0.02 });
-        const roofMat = new THREE.MeshStandardMaterial({ map: roofMap, bumpMap: roofBump, bumpScale: 0.20, color: 0x82898f, roughness: 0.76, metalness: 0.08 });
-        const roofDarkMat = new THREE.MeshStandardMaterial({ color: 0x181a1f, roughness: 0.68, metalness: 0.14 });
-        const gateMat = new THREE.MeshStandardMaterial({ map: gateMap, bumpMap: gateBump, bumpScale: 0.16, color: 0xa18c70, roughness: 0.88, metalness: 0.06 });
-        const ironMat = new THREE.MeshStandardMaterial({ color: 0x2f353d, roughness: 0.62, metalness: 0.48 });
-        const topStoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.08, color: 0x807a6e, roughness: 0.96 });
+        const stoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.16, color: 0x6a655a, roughness: 0.96, metalness: 0.02 });
+        const merMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.11, color: 0x746e60, roughness: 0.94, metalness: 0.02 });
+        const woodMat = new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodBump, bumpScale: 0.09, color: 0x3a2f23, roughness: 0.9, metalness: 0.02 });
+        const roofMat = new THREE.MeshStandardMaterial({ map: roofMap, bumpMap: roofBump, bumpScale: 0.20, color: 0x33383c, roughness: 0.76, metalness: 0.08 });
+        const roofDarkMat = new THREE.MeshStandardMaterial({ color: 0x0a0c0e, roughness: 0.68, metalness: 0.14 });
+        const gateMat = new THREE.MeshStandardMaterial({ map: gateMap, bumpMap: gateBump, bumpScale: 0.16, color: 0x40372a, roughness: 0.88, metalness: 0.06 });
+        const ironMat = new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: 0.62, metalness: 0.48 });
+        const topStoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.08, color: 0x4a463d, roughness: 0.96 });
 
         // ★ v1.4.1: 성벽을 확장 전장 양끝(-BFZ-2 ~ +BFZ+2)까지 빈틈없이 연장 — v1.4의 '투명 벽' 시각-충돌 불일치 해소
         const WALL_END = BFZ + 2, WALL_GATE_HALF = 2.9, WALL_SIDE_LEN = WALL_END - WALL_GATE_HALF, WALL_SIDE_ZC = (WALL_END + WALL_GATE_HALF) / 2;
@@ -5616,8 +5616,8 @@
 
         // ★ v1.2: 성문·성벽 위 화로(횃불) — 불꽃 스프라이트 깜빡임 + 성문 앞 점광원
         {
-          const ironMat2 = new THREE.MeshStandardMaterial({ color: 0x2e3238, roughness: 0.6, metalness: 0.55 });
-          const coalMat = new THREE.MeshStandardMaterial({ color: 0x3a1c0c, emissive: 0xff5a1a, emissiveIntensity: 0.85, roughness: 0.8 });
+          const ironMat2 = new THREE.MeshStandardMaterial({ color: 0x14171b, roughness: 0.66, metalness: 0.5 });
+          const coalMat = new THREE.MeshStandardMaterial({ color: 0x24110a, emissive: 0xff5a1a, emissiveIntensity: 0.85, roughness: 0.8 });
           const flameTex = makeTex("flame", 64, (g, S) => drawFlameTex(g, S), true, 1, 1);
           const spots = [
             [wx - sign * 1.78, 0, -2.95, 1.55], [wx - sign * 1.78, 0, 2.95, 1.55],
@@ -5726,7 +5726,7 @@
           const gCrateS = new THREE.BoxGeometry(0.5, 0.4, 0.5);
           const gBarrel = new THREE.CylinderGeometry(0.27, 0.31, 0.72, 8);
           const gHoop = new THREE.TorusGeometry(0.295, 0.022, 4, 10);
-          const W1 = 0x6a4728, W2 = 0x8a6238, W3 = 0x54361c, IRONP = 0x3a3f46;
+          const W1 = 0x2a1c10, W2 = 0x342414, W3 = 0x1e130b, IRONP = 0x14171c;
           for (const bdef of [[-8.6, 10.4], [8.6, 10.4], [-4.2, 16.4], [4.2, 16.4]]) {
             const bz = bdef[0], bx = wx - sign * bdef[1], by = terrainHeight(bx, bz);
             for (const off of [-0.55, 0.55]) {
@@ -5868,7 +5868,7 @@
       pose = pose || 0;
       const key = typeKey + "|" + colorHex + "|" + darkHex + "|" + (officer ? 1 : 0) + "|" + (fk || "") + "|p" + pose;
       if (SMERGE[key]) return SMERGE[key];
-      const C = { body: colorHex, bodyD: darkHex, skin: 0xc9a57f, steel: 0x9aa1a8, steelD: 0x444b54, leather: 0x3f2c1a, wood: 0x523a24, woodL: 0x6c5233, horseC: 0x503c2a, horseD: 0x1d130a, cloth: 0xa59e8b, plume: 0x6e2e27, gold: F.emblem, emblem: F.emblem, emblem2: F.emblem2, cloak: F.cloak };
+      const C = { body: colorHex, bodyD: darkHex, skin: 0x6a5541, steel: 0x3a3f45, steelD: 0x1a1e23, leather: 0x1c130b, wood: 0x24190f, woodL: 0x2d2215, horseC: 0x241a12, horseD: 0x0c0805, cloth: 0x4a463b, plume: 0x30110d, gold: F.emblem, emblem: F.emblem, emblem2: F.emblem2, cloak: F.cloak };
       const gLegs = sGeo("legs", () => new THREE.BoxGeometry(0.21, 0.30, 0.13));
       const gSkirt = sGeo("skirt", () => new THREE.CylinderGeometry(0.165, 0.225, 0.17, 8, 1, true));
       const gTorso = sGeo("torso", () => new THREE.CylinderGeometry(0.118, 0.148, 0.28, 8));
@@ -5962,9 +5962,9 @@
         if (officer) { P(gPlume, C.plume, 0, 1.48, 0, 0.18); P(gPlume, C.gold, 0, 1.455, 0.07, 0.34); P(gEmblem, C.gold, 0, 1.12, 0.17); P(gEmblemS, C.gold, 0.155, 1.07, 0.15, 0.25); P(gEmblemS, C.gold, -0.155, 1.07, 0.15, -0.25); } else P(gCrest, C.plume, 0, 1.40, -0.01, 0.15);
         const lr = 0.62;
         P(gShaft, C.wood, 0.19, 0.95 + 0.72 * Math.cos(lr), 0.02 + 0.72 * Math.sin(lr), lr);
-        P(gSpearH, 0xd4cebf, 0.19, 0.95 + 1.46 * Math.cos(lr), 0.02 + 1.46 * Math.sin(lr), lr);
+        P(gSpearH, 0x55524a, 0.19, 0.95 + 1.46 * Math.cos(lr), 0.02 + 1.46 * Math.sin(lr), lr);
         P(gTassel, C.plume, 0.19, 0.95 + 1.32 * Math.cos(lr), 0.02 + 1.32 * Math.sin(lr), lr);
-        P(gGlint, 0xe4dccb, 0.19, 0.95 + 1.55 * Math.cos(lr), 0.02 + 1.55 * Math.sin(lr), lr);
+        P(gGlint, 0x6b675c, 0.19, 0.95 + 1.55 * Math.cos(lr), 0.02 + 1.55 * Math.sin(lr), lr);
       } else {
         P(gLegs, C.bodyD, 0, 0.15, 0);
         P(gSkirt, C.bodyD, 0, 0.285, 0);
@@ -5984,9 +5984,9 @@
           const rx = pose === 1 ? 1.12 : pose === 2 ? 0.10 : 0.52;
           const sx = pose === 1 ? 0.225 : 0.185, sz0 = pose === 1 ? 0.00 : 0.05;
           P(gShaft, C.wood, sx, 0.62 * Math.cos(rx), sz0 + 0.62 * Math.sin(rx), rx);
-          P(gSpearH, 0xd4cebf, sx, 1.31 * Math.cos(rx), sz0 + 1.31 * Math.sin(rx), rx);
+          P(gSpearH, 0x55524a, sx, 1.31 * Math.cos(rx), sz0 + 1.31 * Math.sin(rx), rx);
           P(gTassel, C.plume, sx, 1.16 * Math.cos(rx), sz0 + 1.16 * Math.sin(rx), rx);
-          P(gGlint, 0xe4dccb, sx, 1.40 * Math.cos(rx), sz0 + 1.40 * Math.sin(rx), rx);
+          P(gGlint, 0x6b675c, sx, 1.40 * Math.cos(rx), sz0 + 1.40 * Math.sin(rx), rx);
           P(gHilt, C.steelD, sx, 1.10 * Math.cos(rx), sz0 + 1.10 * Math.sin(rx), rx);
           P(gScab, C.leather, -0.165, 0.40, 0.02, 0.25, 0.35);
         } else if (typeKey === "shield") {
@@ -6002,7 +6002,7 @@
           else { P(gEmblemS, C.emblem2, 0.03, 0.44, 0.268, -0.06); P(gBoss, C.gold, 0.03, 0.44, 0.285); }
           // ★ v1.2: 방패 모서리 금장 못 4개 + 번쩍이는 검날
           for (const ox of [-0.095, 0.095]) for (const oy of [-0.2, 0.2]) P(gBoss, C.gold, 0.03 + ox, 0.43 + oy, 0.252, -0.06);
-          P(gSword, 0xd4cebf, 0.215, 0.57, 0.16, 0.55);
+          P(gSword, 0x55524a, 0.215, 0.57, 0.16, 0.55);
           P(gHilt, C.leather, 0.205, 0.43, 0.11, 0.55);
           if (pose === 1) {
             // ★ v1.5 겹방패 방벽: 전열 웅크린 수비 자세 — 얼굴 높이로 치켜든 큰 방패판(위로 겹침)
@@ -6034,7 +6034,7 @@
       const body = new THREE.Mesh(soldierBodyGeo(typeKey, colorHex, darkHex, officer, fk, pose || 0), SMAT_SOLDIER);
       body.castShadow = true; grp.add(body); grp.userData.body = body;
       if (typeKey === "cav") {
-        if (!SMAT_HORSE_LEG) SMAT_HORSE_LEG = new THREE.MeshStandardMaterial({ color: 0x22160b, flatShading: true, roughness: 0.95, metalness: 0.02 });
+        if (!SMAT_HORSE_LEG) SMAT_HORSE_LEG = new THREE.MeshStandardMaterial({ color: 0x0c0805, flatShading: true, roughness: 0.95, metalness: 0.02 });
         const gHLeg = sGeo("hleg", () => { const g = new THREE.CylinderGeometry(0.042, 0.028, 0.46, 5); g.translate(0, -0.23, 0); return g; });
         const legs = [];
         for (const q of [[0.095, 0.27], [-0.095, 0.27], [0.095, -0.26], [-0.095, -0.26]]) { const lg = new THREE.Mesh(gHLeg, SMAT_HORSE_LEG); lg.position.set(q[0], 0.46, q[1]); grp.add(lg); legs.push(lg); }
@@ -6140,10 +6140,10 @@
     }
     function attachStandard(holder, fk, team) {
       // ★ v1.5 군기수: 긴 깃대 + 세력 문장 깃발(프레임에서 천이 펄럭임)
-      const poleMat = TEX.stdPoleMat || (TEX.stdPoleMat = new THREE.MeshStandardMaterial({ color: 0x2c2118, roughness: 0.88, metalness: 0.06 }));
+      const poleMat = TEX.stdPoleMat || (TEX.stdPoleMat = new THREE.MeshStandardMaterial({ color: 0x120d08, roughness: 0.88, metalness: 0.06 }));
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.046, 2.78, 5), poleMat);
       pole.position.set(0, 1.39, 0); pole.castShadow = true; holder.add(pole);
-      const finMat = TEX.stdFinMat || (TEX.stdFinMat = new THREE.MeshStandardMaterial({ color: 0xb9964e, roughness: 0.48, metalness: 0.55, flatShading: true }));
+      const finMat = TEX.stdFinMat || (TEX.stdFinMat = new THREE.MeshStandardMaterial({ color: 0x554320, roughness: 0.48, metalness: 0.55, flatShading: true }));
       const finial = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.24, 4), finMat);
       finial.position.set(0, 2.9, 0); holder.add(finial);
       const geo = new THREE.PlaneGeometry(1.02, 1.24, 6, 4);
@@ -6232,9 +6232,9 @@
             dg.push([x, terrainHeight(x, z) + 0.20, z, (R(i + k, 5) - 0.5) * 0.3, R(i + k, 6) * 6.28, (R(i + k, 7) - 0.5) * 0.3, 0.8 + R(i * 3 + k, 8) * 0.7]);
           }
         }
-        const spearMat = new THREE.MeshStandardMaterial({ color: 0x4a3a27, flatShading: true, roughness: 0.96 });
-        const shieldMat = new THREE.MeshStandardMaterial({ color: 0x51432f, flatShading: true, roughness: 0.95 });
-        const dryMat = new THREE.MeshStandardMaterial({ color: 0x4c4632, flatShading: true, roughness: 1.0 });
+        const spearMat = new THREE.MeshStandardMaterial({ color: 0x1a130c, flatShading: true, roughness: 0.96 });
+        const shieldMat = new THREE.MeshStandardMaterial({ color: 0x1d170f, flatShading: true, roughness: 0.95 });
+        const dryMat = new THREE.MeshStandardMaterial({ color: 0x14120c, flatShading: true, roughness: 1.0 });
         instanced(worldGroup, sGeo("debrisSpear", () => { const g = new THREE.CylinderGeometry(0.02, 0.032, 1.2, 4); g.translate(0, 0.44, 0); return g; }), spearMat, sp, true);
         instanced(worldGroup, sGeo("debrisShield", () => new THREE.BoxGeometry(0.56, 0.07, 0.40)), shieldMat, sh, true);
         instanced(worldGroup, sGeo("dryTuft", () => new THREE.ConeGeometry(0.16, 0.40, 4)), dryMat, dg, false);
@@ -8056,8 +8056,8 @@
         showWater: false, bridges: [],
         speedMul(sq) { return sq.type === "cav" ? 1.14 : 1; },
         decor(worldGroup, gh, DI) {
-          const grassMat = new THREE.MeshStandardMaterial({ color: 0x4f4e33, flatShading: true, roughness: 1.0 });
-          const rockMat = new THREE.MeshStandardMaterial({ color: 0x4c4a44, flatShading: true, roughness: 1.0 });
+          const grassMat = new THREE.MeshStandardMaterial({ color: 0x14130c, flatShading: true, roughness: 1.0 });
+          const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e1c18, flatShading: true, roughness: 1.0 });
           const gp = [];
           for (let i = 0; i < 46; i++) {
             const x = (seededRand(i * 3.1 + 11) - 0.5) * 56, z = (seededRand(i * 5.7 + 13) - 0.5) * 36;
@@ -8078,7 +8078,7 @@
         isWater(x, z) { return !this.isBridge(x, z) && Math.abs(x - riverCenter(z)) < 1.9; },
         speedMul(sq) { return this.isWater(sq.x, sq.z) ? 0.6 : 1; },
         decor(worldGroup, gh, DI) {
-          const reeds = new THREE.MeshStandardMaterial({ color: 0x3d4230, flatShading: true });
+          const reeds = new THREE.MeshStandardMaterial({ color: 0x0e100b, flatShading: true });
           const rp = [];
           for (let i = 0; i < 26; i++) {
             const z = (seededRand(i * 2.3 + 5) - 0.5) * 36; const x = riverCenter(z) + (i % 2 ? 1 : -1) * (2.4 + seededRand(i + 3) * 0.9);
@@ -8095,12 +8095,12 @@
         showWater: false, bridges: [], archerHighBonus: true,
         speedMul(sq) { return terrainHeight(sq.x, sq.z) > 2.2 && sq.type === "cav" ? 0.72 : 1; },
         decor(worldGroup, gh, DI) {
-          const pineMat = new THREE.MeshStandardMaterial({ color: 0x222b21, flatShading: true });
-          const trunk = new THREE.MeshStandardMaterial({ color: 0x35281c, flatShading: true });
+          const pineMat = new THREE.MeshStandardMaterial({ color: 0x0b110c, flatShading: true });
+          const trunk = new THREE.MeshStandardMaterial({ color: 0x120d08, flatShading: true });
           const pts = [[-22, -12], [-14, -13], [-4, -13], [6, -12], [15, -13], [22, -11], [-20, 12], [-10, 13], [2, 12], [12, 13], [21, 12]];
           DI(worldGroup, new THREE.CylinderGeometry(0.16, 0.2, 0.9, 5), trunk, pts.map(q => [q[0], gh(q[0], q[1]) + 0.45, q[1], 0, 0, 0, 1]), false);
           DI(worldGroup, new THREE.ConeGeometry(0.9, 1.9, 6), pineMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.6, q[1], 0, 0, 0, 1]), true);
-          const rockMat = new THREE.MeshStandardMaterial({ color: 0x4c4a44, flatShading: true });
+          const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e1c18, flatShading: true });
           DI(worldGroup, new THREE.DodecahedronGeometry(0.55, 0), rockMat, [[-18, -8], [16, 8], [-6, 10], [10, -11]].map(q => [q[0], gh(q[0], q[1]) + 0.25, q[1], 0, 0, 0, 1]), false);
         }
       },
@@ -8110,8 +8110,8 @@
         colorAt(x, z, h) { return h > 2.7 ? 0x817e70 : h > 1.8 ? 0x616a48 : h > 0.7 ? 0x747854 : 0x8b8a63; },
         showWater: false, bridges: [], archerHighBonus: true,
         decor(worldGroup, gh, DI) {
-          const leafMat = new THREE.MeshStandardMaterial({ color: 0x222b21, flatShading: true });
-          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x35281c, flatShading: true });
+          const leafMat = new THREE.MeshStandardMaterial({ color: 0x0b110c, flatShading: true });
+          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x120d08, flatShading: true });
           const pts = [[-4, -12], [4, -13], [-2, 12], [5, 12]];
           DI(worldGroup, new THREE.CylinderGeometry(0.18, 0.24, 1.1, 5), trunkMat, pts.map(q => [q[0], gh(q[0], q[1]) + 0.55, q[1], 0, 0, 0, 1]), false);
           DI(worldGroup, new THREE.ConeGeometry(1.0, 1.9, 6), leafMat, pts.map(q => [q[0], gh(q[0], q[1]) + 1.7, q[1], 0, 0, 0, 1]), true);
@@ -8127,8 +8127,8 @@
         isWater() { return false; },
         speedMul(sq) { if (sq.type === "ram" || sq.type === "catapult") return 1; const p = this.poolAt(sq.x, sq.z); if (p > 0.25) return sq.type === "archer" ? 0.78 : 0.55; return 1; },
         decor(worldGroup, gh, DI) {
-          const reedMat = new THREE.MeshStandardMaterial({ color: 0x4c4f35, flatShading: true });
-          const tipMat = new THREE.MeshStandardMaterial({ color: 0x6f6448, flatShading: true });
+          const reedMat = new THREE.MeshStandardMaterial({ color: 0x15160f, flatShading: true });
+          const tipMat = new THREE.MeshStandardMaterial({ color: 0x1d1a12, flatShading: true });
           const rp = [], tp = [];
           for (let i = 0; i < 70; i++) {
             const x = (seededRand(i * 2.9 + 3) - 0.5) * 58, z = (seededRand(i * 4.3 + 7) - 0.5) * 36;
