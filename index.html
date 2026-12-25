@@ -5409,8 +5409,8 @@
 
       // ★ v1.2: 잔디 군락(InstancedMesh) — 들판을 풍성하게 (절약 화질은 수 감소, 중앙 교전 지대·성벽·하천 제외)
       {
-        const tuftMat = new THREE.MeshStandardMaterial({ color: 0x0d110b, flatShading: true, roughness: 1.0 });
-        const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x11130d, flatShading: true, roughness: 1.0 });
+        const tuftMat = new THREE.MeshStandardMaterial({ color: 0x161b12, flatShading: true, roughness: 1.0 });
+        const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x1b1e13, flatShading: true, roughness: 1.0 });
         const tuftN = settings.quality === "low" ? 120 : 360;
         const gPts = [], gPts2 = [];
         let made = 0;
@@ -5432,14 +5432,14 @@
         const wx = wallXPos(), sign = interiorSign();
         const defFk = activeBattle.siegeSide === "defend" ? activeBattle.faction : activeBattle.enemy;
         const atkFk = activeBattle.siegeSide === "defend" ? activeBattle.enemy : activeBattle.faction;
-        const stoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.16, color: 0x6a655a, roughness: 0.96, metalness: 0.02 });
-        const merMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.11, color: 0x746e60, roughness: 0.94, metalness: 0.02 });
+        const stoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.16, color: 0x817a6c, roughness: 0.96, metalness: 0.02 });
+        const merMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.11, color: 0x8f8878, roughness: 0.94, metalness: 0.02 });
         const woodMat = new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodBump, bumpScale: 0.09, color: 0x3a2f23, roughness: 0.9, metalness: 0.02 });
         const roofMat = new THREE.MeshStandardMaterial({ map: roofMap, bumpMap: roofBump, bumpScale: 0.20, color: 0x33383c, roughness: 0.76, metalness: 0.08 });
         const roofDarkMat = new THREE.MeshStandardMaterial({ color: 0x0a0c0e, roughness: 0.68, metalness: 0.14 });
         const gateMat = new THREE.MeshStandardMaterial({ map: gateMap, bumpMap: gateBump, bumpScale: 0.16, color: 0x40372a, roughness: 0.88, metalness: 0.06 });
         const ironMat = new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: 0.62, metalness: 0.48 });
-        const topStoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.08, color: 0x4a463d, roughness: 0.96 });
+        const topStoneMat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneBump, bumpScale: 0.08, color: 0x59544a, roughness: 0.96 });
 
         // ★ v1.4.1: 성벽을 확장 전장 양끝(-BFZ-2 ~ +BFZ+2)까지 빈틈없이 연장 — v1.4의 '투명 벽' 시각-충돌 불일치 해소
         const WALL_END = BFZ + 2, WALL_GATE_HALF = 2.9, WALL_SIDE_LEN = WALL_END - WALL_GATE_HALF, WALL_SIDE_ZC = (WALL_END + WALL_GATE_HALF) / 2;
@@ -5552,9 +5552,9 @@
         {
           // ★ v1.4.1 바위 색조 3단(중간·어두움·밝음) — 레거시 색상 모드(hex=선형) 기준으로 맞춘 바위 회색·갈회색
           const cliffMats = [
-            new THREE.MeshStandardMaterial({ color: 0x26221d, flatShading: true, roughness: 0.97, metalness: 0.0 }),
-            new THREE.MeshStandardMaterial({ color: 0x17150f, flatShading: true, roughness: 0.98, metalness: 0.0 }),
-            new THREE.MeshStandardMaterial({ color: 0x322d25, flatShading: true, roughness: 0.95, metalness: 0.0 })
+            new THREE.MeshStandardMaterial({ color: 0x13110d, flatShading: true, roughness: 0.97, metalness: 0.0 }),
+            new THREE.MeshStandardMaterial({ color: 0x0b0a07, flatShading: true, roughness: 0.98, metalness: 0.0 }),
+            new THREE.MeshStandardMaterial({ color: 0x1b1814, flatShading: true, roughness: 0.95, metalness: 0.0 })
           ];
           const gDode = new THREE.DodecahedronGeometry(1, 0), gIco = new THREE.IcosahedronGeometry(1, 0), gSpire = new THREE.ConeGeometry(1, 1, 6);
           const rA = [[], [], []], rB = [[], [], []], rC = [[], [], []];
@@ -6234,7 +6234,7 @@
         }
         const spearMat = new THREE.MeshStandardMaterial({ color: 0x1a130c, flatShading: true, roughness: 0.96 });
         const shieldMat = new THREE.MeshStandardMaterial({ color: 0x1d170f, flatShading: true, roughness: 0.95 });
-        const dryMat = new THREE.MeshStandardMaterial({ color: 0x14120c, flatShading: true, roughness: 1.0 });
+        const dryMat = new THREE.MeshStandardMaterial({ color: 0x1c1a12, flatShading: true, roughness: 1.0 });
         instanced(worldGroup, sGeo("debrisSpear", () => { const g = new THREE.CylinderGeometry(0.02, 0.032, 1.2, 4); g.translate(0, 0.44, 0); return g; }), spearMat, sp, true);
         instanced(worldGroup, sGeo("debrisShield", () => new THREE.BoxGeometry(0.56, 0.07, 0.40)), shieldMat, sh, true);
         instanced(worldGroup, sGeo("dryTuft", () => new THREE.ConeGeometry(0.16, 0.40, 4)), dryMat, dg, false);
