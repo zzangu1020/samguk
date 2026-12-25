@@ -9606,6 +9606,17 @@
           return { squads: out, palette: pal, smat: SMAT_SOLDIER ? { rough: SMAT_SOLDIER.roughness, metal: SMAT_SOLDIER.metalness } : null };
         },
         ridgeInfo() { return inkRidgeInfo ? JSON.parse(JSON.stringify(inkRidgeInfo)) : null; },
+        dbgCmd(cmd, val) {
+          if (cmd === "hideRidge") { let n = 0; worldGroup.traverse(o => { if ((o.name === "inkRidge" || o.name === "inkGroundSkirt") && o.visible) { o.visible = false; n++; } }); return n; }
+          if (cmd === "showRidge") { let n = 0; worldGroup.traverse(o => { if (o.name === "inkRidge" || o.name === "inkGroundSkirt") { o.visible = true; n++; } }); return n; }
+          if (cmd === "noCloud") { if (cloudShadow) cloudShadow.visible = false; return !!cloudShadow; }
+          if (cmd === "sunOff") { sun.intensity = 0; return sun.intensity; }
+          if (cmd === "sunOn") { sun.intensity = 1.55; return sun.intensity; }
+          if (cmd === "shadowOff") { renderer.shadowMap.enabled = false; return true; }
+          if (cmd === "shadowOn") { renderer.shadowMap.enabled = true; return true; }
+          if (cmd === "terrInfo") { const c = worldGroup.children[0]; return { n: worldGroup.children.length, names: worldGroup.children.map(o => o.name || (o.geometry ? o.geometry.type : o.type)), mat: c && c.material ? { color: hexCss(c.material.color.getHex()), vc: c.material.vertexColors, hasMap: !!c.material.map, rough: c.material.roughness } : null, sunCast: sun.castShadow, sunInt: sun.intensity }; }
+          return null;
+        },
         labelOverlapInfo() { return JSON.parse(JSON.stringify(lastSquadLabelInfo)); },
         labelDomRects() {
           return squads.filter(sq => !sq.dead && sq.lblEl && sq.lblEl.style.display !== "none").map(sq => { const b = sq.lblEl.getBoundingClientRect(); return { id: sq.id, team: sq.team, type: sq.type, x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) }; });
