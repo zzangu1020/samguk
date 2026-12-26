@@ -11687,7 +11687,7 @@
             const k = Math.min(1, (d + 4.2) / 4.2), sk = k * k * (3 - 2 * k);
             h -= sk * 0.56;
             h += Math.sin(x * 0.43 + z * 0.29 + 1.1) * 0.035 * sk + Math.sin(x * 0.87 - z * 0.5) * 0.018 * sk;
-            if (d > 0) { const k2 = Math.min(1, d / 7.0), s2 = k2 * k2 * (3 - 2 * k2); h -= s2 * 1.45 * (0.86 + 0.14 * Math.sin(x * 0.23 + 0.6)); }
+            if (d > 0) { const k2 = Math.min(1, d / 3.5), s2 = k2 * k2 * (3 - 2 * k2); h -= s2 * 1.45 * (0.86 + 0.14 * Math.sin(x * 0.23 + 0.6)); }   // 물가 얕은 모래턱 바로 밖(d>0)부터 3.5유닛 안에 하구 깊은 물길로(선체 용골 여유 확보)
           }
           const sb = baekSandbar(x, z);
           if (sb > 0) { const wob = 1 + 0.10 * Math.sin(x * 0.71 + z * 0.53); h = Math.max(h, -0.50 + sb * 0.72 * wob); }   // 모래톱 가장자리 완만하게(얕은 모래 여울)
