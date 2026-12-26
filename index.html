@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.9 (역사 전투 6종 전용 전장 지형·시간대 톤 — 살수·백강·황산벌·매소성·안시성·대야성 + 이동 먼지·도하 물보라 입자)" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.9.4 (사극풍 오케스트라 BGM 4트랙 · 행군 발걸음·말발굽 효과음 · 보병 팔다리 관절 모션 · 백강 하구 수변·초원 풀잎 그래픽)" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.9.3 (창병 장창 각도 · 대야성 화강암 석성 · 백강 곡면 전선 리모델링 · 그래픽 업그레이드)</title>
+  <title>삼국결전 3D · v1.9.4 (웅장한 사극풍 BGM 4트랙 · 행군 발걸음·말발굽 효과음 · 보병 팔다리 관절 모션 · 백강 수변·초원 그래픽)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -1182,7 +1182,7 @@
         <div class="title-brand">
           <div class="intro-seal">三國<br/>決戰</div>
           <div>
-            <h1>삼국결전 3D <span class="ver">v1.9.3</span></h1>
+            <h1>삼국결전 3D <span class="ver">v1.9.4</span></h1>
           </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -1194,7 +1194,7 @@
         <!-- 0단계: 타이틀 (배경 일러스트 + 타이틀 + 게임 시작 버튼 하나만) -->
         <div class="menu-view menu-title v17" id="menuTitle">
           <div class="t17-block">
-            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.9.3</span></div>
+            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.9.4</span></div>
             <h1 class="t17-h1">삼국결전</h1>
             <div class="t17-sub">한 성의 깃발이 천하를 가른다 — 7세기 삼국쟁패 3D 전략</div>
           </div>
@@ -6957,7 +6957,7 @@
             const lim = rivAxisX ? (apronZAt(cc) - 0.02) : 1e9;
             for (const sx of [-1, 1]) {
               let d = ctr + sx * halfW;
-              if (rivAxisX) { d = sx > 0 ? Math.min(d, lim) : Math.max(d, -lim); if (oneSide && sx < 0) d = Math.max(d, ctr - 2.0); }
+              if (rivAxisX) { d = sx > 0 ? Math.min(d, lim) : Math.max(d, -lim); if (oneSide && sx < 0) d = Math.max(d, ctr - 4.4); }   // ★ v1.9.4 굽이치는 물가까지 물길이 덮게
               if (rivAxisX) { wPos.push(cc, rivWaterY, d); wUv.push(cc / 64 + 0.5 * BS, -d / 42 + 0.5 * BS); }
               else { wPos.push(d, rivWaterY, cc); wUv.push(d / 64 + 0.5 * BS, -cc / 42 + 0.5 * BS); }
               vi++;
@@ -7042,6 +7042,41 @@
         g2.computeVertexNormals(); SGEO.v171RockSmall = g2;
       }
     }
+    // ★ v1.9.4 초원 풀 더미 업그레이드 — 납작한 삼각뿔(ConeGeometry 4면) 폐기, 여러 잎이 사방으로 퍼진 풀잎 클럼프
+    //  kind: "green"(녹색 초원 풀) | "dry"(마른 풀·억새잎) | "plume"(가을 억새 이삭)
+    //  잎마다 밑동(어두운 풀빛)→잎끝(바랜 밝은 풀빛) 정점색 그라데이션 · DoubleSide + flatShading으로 잎 면마다 다른 결
+    function grassClumpGeo(kind) {
+      const K = {
+        green: { n: 9, h: 0.48, r: 0.19, w: 0.052, c0: [0x1b2314, 0x232c18, 0x2c351c], c1: [0x5d6c3a, 0x506034, 0x44532d] },
+        dry:   { n: 8, h: 0.43, r: 0.18, w: 0.047, c0: [0x2a2213, 0x332a18, 0x3c311c], c1: [0x8c7c4e, 0x7c6c42, 0x6c5e3a] },
+        plume: { n: 6, h: 0.46, r: 0.14, w: 0.042, c0: [0x6a5c30, 0x776835, 0x8a7a44], c1: [0xcdbb82, 0xbfae74, 0xd8c68e] }
+      }[kind];
+      if (!K) return null;
+      const pos = [], col = [];
+      const c0 = K.c0.map(h => new THREE.Color(h)), c1 = K.c1.map(h => new THREE.Color(h));
+      const put = (a, b, c, ca, cb, cc) => { pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); col.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cc.r, cc.g, cc.b); };
+      for (let i = 0; i < K.n; i++) {
+        const a = (i / K.n) * Math.PI * 2 + seededRand(i * 3.7 + 11.3) * 0.95;
+        const r0 = K.r * (0.10 + seededRand(i * 2.3 + 5.1) * 0.26), r1 = K.r * (0.55 + seededRand(i * 4.1 + 7.7) * 0.85);
+        const hh = K.h * (0.70 + seededRand(i * 5.3 + 2.9) * 0.44), w = K.w * (0.75 + seededRand(i * 6.1 + 3.3) * 0.55);
+        const dx = Math.cos(a), dz = Math.sin(a), px = -dz, pz = dx;
+        const b0 = [dx * r0 - px * w / 2, 0, dz * r0 - pz * w / 2], b1 = [dx * r0 + px * w / 2, 0, dz * r0 + pz * w / 2];
+        const mr = r0 + (r1 - r0) * 0.45, my = hh * 0.58, mw = w * 0.7;
+        const m0 = [dx * mr - px * mw / 2, my, dz * mr - pz * mw / 2], m1 = [dx * mr + px * mw / 2, my, dz * mr + pz * mw / 2];
+        const tip = [dx * r1, hh, dz * r1];
+        const k = i % 3;
+        put(b0, b1, m1, c0[k], c0[k], c0[k]); put(b0, m1, m0, c0[k], c0[k], c0[k]);
+        put(m0, m1, tip, c0[k], c1[k], c1[k]);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      g.computeVertexNormals();
+      return g;
+    }
+    function grassClumpMat(rough) {
+      return new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: rough === undefined ? 0.94 : rough, metalness: 0.0, side: THREE.DoubleSide });
+    }
     function buildLowPolyWorld() {
       clearGroup(worldGroup); clearGroup(fxGroup);
       banners = []; waterMats = []; gateMesh = null; braziers = []; gateFx = null; atmo = null; siegeGeoInfo = null; cloudShadow = null; v171ScatterInfo = null; waterGlintMat = null;
@@ -7062,7 +7097,7 @@
       const terrBump = makeTex("terrainBump", 512, (g, S) => drawTerrainTex(g, S, true), false, 12, 8);
 
       // 1) Low-poly terrain mesh with vertex colors + blended grass/dirt/stone texture & bump
-      const geo = new THREE.PlaneGeometry(64 * BS, 42 * BS, 58, 40);   // ★ v1.4 확장 전장
+      const geo = new THREE.PlaneGeometry(64 * BS, 42 * BS, 80, 54);   // ★ v1.4 확장 전장 · ★ v1.9.4 물가·모래톱 굽이를 위한 세분화(58×40 → 80×54)
       geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, colors = [];
       const T = curTerrain();
@@ -7180,8 +7215,9 @@
 
       // ★ v1.2: 잔디 군락(InstancedMesh) — 들판을 풍성하게 (절약 화질은 수 감소, 중앙 교전 지대·성벽·하천 제외)
       {
-        const tuftMat = new THREE.MeshStandardMaterial({ color: 0x161b12, flatShading: true, roughness: 1.0 });
-        const tuftMat2 = new THREE.MeshStandardMaterial({ color: 0x1b1e13, flatShading: true, roughness: 1.0 });
+        // ★ v1.9.4 납작한 삼각뿔 풀 더미 → 풀잎이 사방으로 퍼진 클럼프(녹색 2/3 · 마른 풀 1/3)로 교체
+        const tuftMat = grassClumpMat(0.95);
+        const tuftMat2 = grassClumpMat(0.96);
         const tuftN = settings.quality === "low" ? 120 : 360;
         const gPts = [], gPts2 = [];
         let made = 0;
@@ -7190,12 +7226,13 @@
           if (isRiver(x, z)) continue;
           if (isSiege() && Math.abs(x - wallXPos()) < 4.4) continue;
           if (Math.abs(x) < 11 * BS && Math.abs(z) < 7 * BS) continue;
-          const y = terrainHeight(x, z) + 0.15;
-          (i % 2 ? gPts : gPts2).push([x, y, z, 0, seededRand(i * 1.7) * 6, 0, (0.7 + seededRand(i * 2.1 + 5) * 0.65) * 1.12]);
+          if (isSiege() && activeBattle && activeBattle.histKey === "daeya" && terrainHeight(x, z) > 0.55 && seededRand(i * 7.9 + 3) < 0.42) continue;
+          const y = terrainHeight(x, z) - 0.025;
+          (i % 3 ? gPts : gPts2).push([x, y, z, 0, seededRand(i * 1.7) * 6, 0, (0.72 + seededRand(i * 2.1 + 5) * 0.62) * 1.12]);
           made++;
         }
-        instanced(worldGroup, sGeo("grassTuft", () => new THREE.ConeGeometry(0.15, 0.46, 4)), tuftMat, gPts, false);
-        instanced(worldGroup, sGeo("grassTuft2", () => new THREE.ConeGeometry(0.2, 0.38, 4)), tuftMat2, gPts2, false);
+        instanced(worldGroup, sGeo("v194GrassGreen", () => grassClumpGeo("green")), tuftMat, gPts, false);
+        instanced(worldGroup, sGeo("v194GrassDry", () => grassClumpGeo("dry")), tuftMat2, gPts2, false);
       }
 
       // 5) v1.0 3D 산성 (석재 텍스처·여장·기와지붕·철못 박힌 2짝 성문·깃발)
@@ -7674,6 +7711,182 @@
       return { el: d.el, rx: rx, by: d.by, bz: d.bz, yAt: yAt, zAt: zAt,
         buttY: yAt(-0.05), buttZ: zAt(-0.05), tipY: yAt(1.40), tipZ: zAt(1.40) };
     }
+    // ================= ★ v1.9.4: 보병 팔다리 관절(피벗) 지오메트리 + 부대 단위 InstancedMesh 애니메이션 =================
+    //  · 몸통·찰갑·투구·견갑·망토는 기존 병합 지오메트리 그대로 두고, 팔(어깨 피벗)·다리(고관절 피벗)·무기만 분리해 피벗 로컬로 베이크한다.
+    //  · 부대별로 (자세 pose × 부위 3종: armL·armR·leg) InstancedMesh를 만들어 프레임마다 인스턴스 행렬만 갱신 → 추가 드로우콜은 부대당 5~9개뿐.
+    //  · 행군: 좌우 다리·팔 교차 스윙 / 교전: 창 찌르기 · 방패 올림+검 휘두르기 · 활 당기기 / 대기: 미세한 호흡·무게중심.
+    const SLIMBS = {};
+    const LIMB_PIV = { hipL: [-0.066, 0.32, 0.0], hipR: [0.066, 0.32, 0.0], shL: [-0.165, 0.585, 0.015], shR: [0.165, 0.585, 0.015] };
+    const _lE = new THREE.Euler(), _lQ = new THREE.Quaternion(), _lP = new THREE.Vector3(), _lS = new THREE.Vector3();
+    const _mBody = new THREE.Matrix4(), _mT = new THREE.Matrix4(), _mR = new THREE.Matrix4(), _mOut = new THREE.Matrix4();
+    const _upY = new THREE.Vector3(0, 1, 0), _dirV = new THREE.Vector3();
+    function sSeg(parts, color, a, b, w, d) {   // a→b 구간을 잇는 사각 막대(팔·다리 마디)를 정점색으로 베이크
+      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], len = Math.hypot(dx, dy, dz) || 0.001;
+      const g = new THREE.BoxGeometry(w, len, d).toNonIndexed(); g.translate(0, len / 2, 0);
+      _dirV.set(dx / len, dy / len, dz / len).normalize();
+      const q = new THREE.Quaternion().setFromUnitVectors(_upY, _dirV);
+      g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(a[0], a[1], a[2]), q, new THREE.Vector3(1, 1, 1)));
+      const n = g.attributes.position.count, col = new THREE.Color(color), arr = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { arr[i * 3] = col.r; arr[i * 3 + 1] = col.g; arr[i * 3 + 2] = col.b; }
+      g.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+      parts.push(g);
+    }
+    function sArmChain(parts, C, sh, hand, eOff) {   // 어깨→팔꿈치→손 (상박 찰갑 소매 · 전완 천 소매 · 가죽 팔토시 · 손)
+      const mid = [(sh[0] + hand[0]) / 2 + (eOff ? eOff[0] : 0), (sh[1] + hand[1]) / 2 + (eOff ? eOff[1] : 0), (sh[2] + hand[2]) / 2 + (eOff ? eOff[2] : 0)];
+      const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+      sSeg(parts, C.steel, sh, lerp(sh, mid, 0.55), 0.070, 0.078);
+      sSeg(parts, C.lam, lerp(sh, mid, 0.55), mid, 0.064, 0.070);
+      sSeg(parts, C.bodyD, mid, lerp(mid, hand, 0.62), 0.058, 0.062);
+      sSeg(parts, C.leather, lerp(mid, hand, 0.62), hand, 0.052, 0.058);
+      parts.push(sBake(sGeo("v194hand", () => new THREE.BoxGeometry(0.056, 0.060, 0.066)), C.skin, hand[0], hand[1], hand[2], 0, 0));
+    }
+    function buildLegGeo(C) {   // 다리 1개(고관절 피벗 로컬: 0 → -0.322) — 허벅지·무릎 철갑·정강이·철제 각갑·가죽 장화
+      const p = [];
+      const P2 = (geo, c, x, y, z, rx, rz) => p.push(sBake(geo, c, x, y, z, rx, rz));
+      P2(sGeo("v194thigh", () => new THREE.BoxGeometry(0.086, 0.155, 0.102)), C.bodyD, 0, -0.078, 0.004);
+      P2(sGeo("v194knee", () => new THREE.BoxGeometry(0.090, 0.052, 0.110)), C.steelD, 0, -0.158, 0.012);
+      P2(sGeo("v194shin", () => new THREE.BoxGeometry(0.074, 0.118, 0.086)), C.bodyD, 0, -0.222, 0.0);
+      P2(sGeo("v194greave", () => new THREE.BoxGeometry(0.060, 0.104, 0.024)), C.steel, 0, -0.220, 0.046);
+      P2(sGeo("v194boot", () => new THREE.BoxGeometry(0.090, 0.058, 0.182)), C.leather, 0, -0.290, 0.042);
+      P2(sGeo("v194sole", () => new THREE.BoxGeometry(0.094, 0.022, 0.196)), C.leather, 0, -0.311, 0.042);
+      return sMerge(p);
+    }
+    function buildInfLimbs(key, typeKey, C, pose) {
+      if (SLIMBS[key]) return SLIMBS[key];
+      const piv = LIMB_PIV, pL = [], pR = [];
+      // 무기·부품 지오메트리(소캐시 공유 — soldierBodyGeo 와 같은 키)
+      const gShaft = sGeo("v16shaft", () => new THREE.CylinderGeometry(0.015, 0.015, 1.34, 5));
+      const gSpearH = sGeo("v16spearh", () => new THREE.ConeGeometry(0.038, 0.17, 4));
+      const gTassel = sGeo("v16tassel", () => new THREE.ConeGeometry(0.050, 0.13, 4));
+      const gGlint = sGeo("v16glint", () => new THREE.SphereGeometry(0.026, 4, 3));
+      const gHilt = sGeo("v16hilt", () => new THREE.BoxGeometry(0.075, 0.042, 0.032));
+      const gSword = sGeo("v16sword", () => new THREE.BoxGeometry(0.034, 0.30, 0.014));
+      const gBow = sGeo("v16bow", () => { const g = new THREE.TorusGeometry(0.185, 0.016, 4, 10, Math.PI * 0.86); g.rotateZ(-Math.PI / 2); g.rotateY(-Math.PI / 2); return g; });
+      const gString = sGeo("v16string", () => new THREE.CylinderGeometry(0.006, 0.006, 0.36, 3));
+      const gShMain = sGeo("v16shmain", () => new THREE.BoxGeometry(0.30, 0.62, 0.028));
+      const gShBack = sGeo("v16shback", () => new THREE.BoxGeometry(0.336, 0.66, 0.014));
+      const gShArch = sGeo("v16sharch", () => { const g = new THREE.CylinderGeometry(0.150, 0.150, 0.028, 8, 1, false, Math.PI / 2, Math.PI); g.rotateX(Math.PI / 2); return g; });
+      const gShArchBack = sGeo("v16sharchback", () => { const g = new THREE.CylinderGeometry(0.164, 0.164, 0.014, 8, 1, false, Math.PI / 2, Math.PI); g.rotateX(Math.PI / 2); return g; });
+      const gShEdge = sGeo("v16shedge", () => new THREE.BoxGeometry(0.040, 0.66, 0.042));
+      const gShSpline = sGeo("v16shspline", () => new THREE.BoxGeometry(0.036, 0.70, 0.022));
+      const gShBand = sGeo("v16shband", () => new THREE.BoxGeometry(0.306, 0.030, 0.018));
+      const gShBoss = sGeo("v16shboss", () => new THREE.CylinderGeometry(0.060, 0.060, 0.030, 6));
+      const gDiscS = sGeo("v16discs", () => new THREE.CylinderGeometry(0.028, 0.028, 0.02, 6));
+      const gEmblem = sGeo("v16emblem", () => new THREE.BoxGeometry(0.095, 0.095, 0.022));
+      const gBoss = sGeo("v16boss", () => new THREE.BoxGeometry(0.034, 0.034, 0.022));
+      if (typeKey === "spear") {
+        const pc = spearPoseCfg(pose), rx = pc.rx, sx = pose === 1 ? 0.225 : 0.185;
+        // 오른팔이 장창(v1.9.3 자세 그대로)을 잡는다 — 손은 자루 t=0.24 지점을 쥔다
+        sArmChain(pR, C, piv.shR, [sx, pc.yAt(0.24), pc.zAt(0.24)], [0.030, -0.055, -0.030]);
+        pR.push(sBake(gShaft, C.wood, sx, pc.yAt(0.62), pc.zAt(0.62), rx));
+        pR.push(sBake(gSpearH, 0x55524a, sx, pc.yAt(1.31), pc.zAt(1.31), rx));
+        pR.push(sBake(gTassel, C.plume, sx, pc.yAt(1.16), pc.zAt(1.16), rx));
+        pR.push(sBake(gGlint, 0x6b675c, sx, pc.yAt(1.40), pc.zAt(1.40), rx));
+        pR.push(sBake(gHilt, C.steelD, sx, pc.yAt(1.10), pc.zAt(1.10), rx));
+        // 왼팔: 행군 때 교차로 흔들리는 보조 팔
+        sArmChain(pL, C, piv.shL, [-0.205, 0.405, 0.085], [-0.045, -0.055, 0.015]);
+      } else if (typeKey === "shield") {
+        const wall = pose === 1;
+        const cy = wall ? 0.545 : 0.405, cz = wall ? 0.345 : 0.236, tilt = wall ? 0.13 : -0.05;
+        const ct = Math.cos(tilt), st = Math.sin(tilt);
+        const SP = (geo, c, lx, ly, lz, rx, rz) => { const yy = ly * ct - lz * st, zz = ly * st + lz * ct; pL.push(sBake(geo, c, lx, cy + yy, cz + zz, (rx || 0) + tilt, rz || 0)); };
+        SP(gShBack, C.lacquer, 0, -0.02, -0.020);
+        SP(gShArchBack, C.lacquer, 0, 0.325, -0.020);
+        SP(gShMain, C.lam, 0, 0.0, 0);
+        SP(gShArch, C.lam, 0, 0.310, 0);
+        SP(gShEdge, C.lacquer, 0.150, 0.0, 0.004); SP(gShEdge, C.lacquer, -0.150, 0.0, 0.004);
+        SP(gShSpline, C.steelD, 0, 0.02, 0.022);
+        SP(gShBand, C.steel, 0, 0.185, 0.022); SP(gShBand, C.steel, 0, -0.185, 0.022);
+        SP(gShBoss, C.steel, 0, 0.055, 0.030, Math.PI / 2);
+        SP(gDiscS, C.gold, 0, 0.055, 0.046, Math.PI / 2);
+        SP(gEmblem, C.gold, 0, -0.095, 0.030);
+        SP(gBoss, C.gold, 0.122, 0.28, 0.024); SP(gBoss, C.gold, -0.122, 0.28, 0.024);
+        SP(gBoss, C.gold, 0.122, -0.28, 0.024); SP(gBoss, C.gold, -0.122, -0.28, 0.024);
+        // 왼팔: 방패 뒤에서 받치는 팔 (교전 때 방패를 올린다)
+        sArmChain(pL, C, piv.shL, [-0.040, cy + 0.02, cz - 0.040], [0.020, -0.070, -0.040]);
+        // 오른팔: 검(교전 때 내려베기)
+        pR.push(sBake(gSword, 0x55524a, 0.235, 0.57, 0.16, 0.55));
+        pR.push(sBake(gHilt, C.leather, 0.225, 0.43, 0.11, 0.55));
+        sArmChain(pR, C, piv.shR, [0.225, 0.435, 0.100], [0.020, -0.060, -0.040]);
+      } else {   // archer
+        const ay = pose === 1 ? 0.535 : 0.47, az = pose === 1 ? 0.25 : 0.13;
+        pL.push(sBake(gBow, C.wood, -0.185, ay, az));
+        pL.push(sBake(gString, C.cloth, -0.185 + (pose === 1 ? 0.095 : 0.02), ay + 0.02, az - (pose === 1 ? 0.125 : 0)));
+        sArmChain(pL, C, piv.shL, [-0.185, ay + 0.01, az + 0.005], [0.010, -0.060, -0.070]);   // 활 든 왼팔
+        sArmChain(pR, C, piv.shR, [0.075, 0.500, 0.160], [0.035, -0.045, -0.025]);            // 시위 당기는 오른팔
+      }
+      const armL = sMerge(pL); armL.translate(-piv.shL[0], -piv.shL[1], -piv.shL[2]);
+      const armR = sMerge(pR); armR.translate(-piv.shR[0], -piv.shR[1], -piv.shR[2]);
+      SLIMBS[key] = { leg: buildLegGeo(C), armL, armR, piv };
+      return SLIMBS[key];
+    }
+    function initSquadLimbs(sq) {
+      const m = sq.soldiers || []; if (!m.length || sq.limbs) return;
+      const byPose = {};
+      for (let i = 0; i < m.length; i++) { const pk = m[i].userData.pose || 0; (byPose[pk] = byPose[pk] || []).push(i); }
+      sq.limbs = [];
+      for (const pk of Object.keys(byPose)) {
+        const idxs = byPose[pk], n = idxs.length, lb = SLIMBS[m[idxs[0]].userData.limbKey]; if (!lb) continue;
+        const mk = (geo, cap) => { const im = new THREE.InstancedMesh(geo, SMAT_SOLDIER, cap); im.castShadow = true; im.frustumCulled = false; im.count = 0; im.userData.limb = true; sq.group.add(im); return im; };
+        const set = { pose: Number(pk), cap: n, armL: mk(lb.armL, n), armR: mk(lb.armR, n), leg: mk(lb.leg, n * 2), _na: 0, _nb: 0, _nl: 0 };
+        sq.limbs.push(set);
+        for (const i of idxs) m[i].userData.limbSet = set;
+      }
+    }
+    function updateSoldierLimbs(sq, m, i, ph, vary, A) {
+      const set = m.userData.limbSet, lb = SLIMBS[m.userData.limbKey]; if (!set || !lb) return;
+      _lE.set(m.rotation.x, m.rotation.y, m.rotation.z, "XYZ"); _lQ.setFromEuler(_lE);
+      _lP.copy(m.position); _lS.set(1, m.scale.y, 1);
+      _mBody.compose(_lP, _lQ, _lS);
+      const type = sq.type, freeze = paused ? 0 : 1;
+      const mf = animT * 10 + (m.userData.phase || 0) * 0.22, sw = Math.sin(mf);
+      let legL = 0, legR = 0, armL = 0, armR = 0, armLf = 0, armRf = 0;
+      if (A.moving && freeze) {
+        const amp = (A.run ? 0.84 : 0.58) * (type === "shield" ? 0.86 : type === "archer" ? 0.78 : 1.0);
+        legL = sw * amp; legR = -sw * amp;
+        armL = -sw * amp * (type === "spear" ? 0.55 : 0.72);
+        armR = sw * amp * (type === "spear" ? 0.16 : 0.55);
+      } else {
+        const br = Math.sin(animT * 1.65 + ph) * 0.034 * freeze;   // 대기: 미세한 호흡·무게중심
+        legL = br; legR = -br * 0.7; armL = br * 0.8; armR = -br * 0.5;
+      }
+      if (A.atkP >= 0) {
+        const p = A.atkP;
+        if (type === "spear") {
+          const w = p < 0.28 ? -(p / 0.28) * 0.22 : 0.95 * Math.sin(((p - 0.28) / 0.72) * Math.PI);
+          armR -= 0.40 * w; armRf = 0.20 * w;      // 장창 전방 찌르기
+          armL -= 0.26 * w; armLf = 0.08 * w;
+          legL -= 0.16 * w; legR += 0.20 * w;      // 앞발 내딛기
+        } else if (type === "shield") {
+          let aR2, aL2;
+          if (p < 0.32) { const k = p / 0.32; aR2 = -1.10 * k; aL2 = -0.32 * k; }
+          else if (p < 0.72) { const k = (p - 0.32) / 0.40; aR2 = -1.10 + 1.72 * k; aL2 = -0.32; }
+          else { const k = (p - 0.72) / 0.28; aR2 = 0.62 * (1 - k); aL2 = -0.32 * (1 - k); }
+          armR += aR2; armL += aL2;
+          legL -= 0.12 * Math.sin(p * Math.PI); legR += 0.14 * Math.sin(p * Math.PI);
+        } else {
+          const dr = p < 0.55 ? p / 0.55 : 1, rel = p < 0.55 ? 0 : (p - 0.55) / 0.45;
+          armL -= 0.30 * dr * (1 - rel * 0.75);                 // 활 들어 조준
+          armR += 0.52 * dr - 0.86 * Math.sin(rel * Math.PI);   // 시위 당겼다 놓기
+        }
+      }
+      if (A.hitK > 0) { armL += Math.sin(animT * 42 + i * 1.7) * 0.20 * A.hitK; armR -= 0.16 * A.hitK; }
+      set._dLegL = legL; set._dLegR = legR; set._dArmL = armL; set._dArmR = armR; set._dAtkP = A.atkP; set._dMoving = A.moving ? 1 : 0;   // ★ v1.9.4 검증용(할당 없음)
+      const piv = lb.piv;
+      // 다리는 인스턴스 2개(왼·오른), 팔은 각 1개
+      let k = set._nl++;
+      _mT.makeTranslation(piv.hipL[0], piv.hipL[1], piv.hipL[2]); _mR.makeRotationX(legL);
+      _mOut.multiplyMatrices(_mBody, _mT).multiply(_mR); set.leg.setMatrixAt(k, _mOut);
+      k = set._nl++;
+      _mT.makeTranslation(piv.hipR[0], piv.hipR[1], piv.hipR[2]); _mR.makeRotationX(legR);
+      _mOut.multiplyMatrices(_mBody, _mT).multiply(_mR); set.leg.setMatrixAt(k, _mOut);
+      k = set._na++;
+      _mT.makeTranslation(piv.shL[0], piv.shL[1], piv.shL[2] + armLf); _mR.makeRotationX(armL);
+      _mOut.multiplyMatrices(_mBody, _mT).multiply(_mR); set.armL.setMatrixAt(k, _mOut);
+      k = set._nb++;
+      _mT.makeTranslation(piv.shR[0], piv.shR[1], piv.shR[2] + armRf); _mR.makeRotationX(armR);
+      _mOut.multiplyMatrices(_mBody, _mT).multiply(_mR); set.armR.setMatrixAt(k, _mOut);
+    }
     function soldierBodyGeo(typeKey, colorHex, darkHex, officer, fk, pose) {
       const F = FACTIONS[fk] || FACTIONS.goguryeo;
       pose = pose || 0;
@@ -7890,57 +8103,21 @@
         P(gTassel, C.plume, 0.19, 0.95 + 1.32 * Math.cos(lr), 0.02 + 1.32 * Math.sin(lr), lr);
         P(gGlint, 0x6b675c, 0.19, 0.95 + 1.55 * Math.cos(lr), 0.02 + 1.55 * Math.sin(lr), lr);
       } else {
-        P(gLegs, C.bodyD, 0, 0.155, 0);
-        P(gBoot, C.leather, 0, 0.040, 0.018);
+        // ★ v1.9.4 보병 팔다리 관절 — 몸통(찰갑·투구·견갑·전포·망토·칼집·화살통)만 병합하고
+        //   팔(어깨 피벗)·다리(고관절 피벗)·무기는 피벗 로컬 지오메트리(SLIMBS[key])로 분리한다.
         P(gTorso, C.bodyD, 0, 0.44, 0);
         addBody(0.44, false);
         addHelmet(0.685);
         if (officer) addOfficer(0.44, 0.685);
         if (typeKey === "spear") {
-          // ★ v1.9.3 장창 방진 재정비 — pose 1 전열(+14.0° 상향·가슴~어깨 높이 겨냥) · 0 중열(51.9° 거치) · 2 후열(73.1° 세움)
-          //   모든 열 창밑동 y≥0.06 · 창끝 z 전방 — 지면을 뚫지 않고 전방을 겨눈다
-          const pc = spearPoseCfg(pose), rx = pc.rx;
-          const sx = pose === 1 ? 0.225 : 0.185;
-          P(gShaft, C.wood, sx, pc.yAt(0.62), pc.zAt(0.62), rx);
-          P(gSpearH, 0x55524a, sx, pc.yAt(1.31), pc.zAt(1.31), rx);
-          P(gTassel, C.plume, sx, pc.yAt(1.16), pc.zAt(1.16), rx);
-          P(gGlint, 0x6b675c, sx, pc.yAt(1.40), pc.zAt(1.40), rx);
-          P(gHilt, C.steelD, sx, pc.yAt(1.10), pc.zAt(1.10), rx);
           P(gScab, C.leather, -0.165, 0.40, 0.02, 0.25, 0.35);
-        } else if (typeKey === "shield") {
-          // ★ v1.6 7세기 상단 아치형 장방패 — 옻칠 테두리 + 철 보강 띠·중앙 철징 + 세력 문장
-          const wall = pose === 1;
-          const cy = wall ? 0.545 : 0.405, cz = wall ? 0.345 : 0.236, tilt = wall ? 0.13 : -0.05;
-          const ct = Math.cos(tilt), st = Math.sin(tilt);
-          const SP = (geo, c, lx, ly, lz, rx, rz) => {
-            const yy = ly * ct - lz * st, zz = ly * st + lz * ct;
-            P(geo, c, lx, cy + yy, cz + zz, (rx || 0) + tilt, rz || 0);
-          };
-          SP(gShBack, C.lacquer, 0, -0.02, -0.020);
-          SP(gShArchBack, C.lacquer, 0, 0.325, -0.020);
-          SP(gShMain, C.lam, 0, 0.0, 0);
-          SP(gShArch, C.lam, 0, 0.310, 0);
-          SP(gShEdge, C.lacquer, 0.150, 0.0, 0.004);
-          SP(gShEdge, C.lacquer, -0.150, 0.0, 0.004);
-          SP(gShSpline, C.steelD, 0, 0.02, 0.022);
-          SP(gShBand, C.steel, 0, 0.185, 0.022);
-          SP(gShBand, C.steel, 0, -0.185, 0.022);
-          SP(gShBoss, C.steel, 0, 0.055, 0.030, Math.PI / 2);
-          SP(gDiscS, C.gold, 0, 0.055, 0.046, Math.PI / 2);
-          SP(gEmblem, C.gold, 0, -0.095, 0.030);
-          SP(gBoss, C.gold, 0.122, 0.28, 0.024); SP(gBoss, C.gold, -0.122, 0.28, 0.024);
-          SP(gBoss, C.gold, 0.122, -0.28, 0.024); SP(gBoss, C.gold, -0.122, -0.28, 0.024);
-          P(gSword, 0x55524a, 0.235, 0.57, 0.16, 0.55);
-          P(gHilt, C.leather, 0.225, 0.43, 0.11, 0.55);
         } else if (typeKey === "archer") {
-          const ay = pose === 1 ? 0.535 : 0.47, az = pose === 1 ? 0.25 : 0.13;
-          P(gBow, C.wood, -0.185, ay, az);
-          P(gString, C.cloth, -0.185 + (pose === 1 ? 0.095 : 0.02), ay + 0.02, az - (pose === 1 ? 0.125 : 0));
           P(gQuiver, C.leather, 0.07, 0.50, -0.15, 0.2, -0.25);
           P(gArrow, C.cloth, 0.03, 0.70, -0.10);
           P(gArrow, C.cloth, 0.06, 0.71, -0.11);
           P(gArrow, C.cloth, 0.09, 0.70, -0.12);
         }
+        buildInfLimbs(key, typeKey, C, pose);
       }
       const merged = sMerge(parts);
       SMERGE[key] = merged;
@@ -8442,15 +8619,15 @@
           for (let k = 0; k < 3; k++) {
             const x = cx + (R(i * 3 + k + 120, 3) - 0.5) * 1.1, z = cz + (R(i * 3 + k + 120, 4) - 0.5) * 1.1;
             if (!ok(x, z)) continue;
-            dg.push([x, terrainHeight(x, z) + 0.20, z, (R(i + k, 5) - 0.5) * 0.3, R(i + k, 6) * 6.28, (R(i + k, 7) - 0.5) * 0.3, 0.8 + R(i * 3 + k, 8) * 0.7]);
+            dg.push([x, terrainHeight(x, z) - 0.025, z, 0, R(i + k, 6) * 6.28, 0, 0.75 + R(i * 3 + k, 8) * 0.62]);
           }
         }
         const spearMat = new THREE.MeshStandardMaterial({ color: 0x1a130c, flatShading: true, roughness: 0.96 });
         const shieldMat = new THREE.MeshStandardMaterial({ color: 0x1d170f, flatShading: true, roughness: 0.95 });
-        const dryMat = new THREE.MeshStandardMaterial({ color: 0x1c1a12, flatShading: true, roughness: 1.0 });
+        const dryMat = grassClumpMat(0.96);   // ★ v1.9.4 풀잎 클럼프(정점색)
         instanced(worldGroup, sGeo("debrisSpear", () => { const g = new THREE.CylinderGeometry(0.02, 0.032, 1.2, 4); g.translate(0, 0.44, 0); return g; }), spearMat, sp, true);
         instanced(worldGroup, sGeo("debrisShield", () => new THREE.BoxGeometry(0.56, 0.07, 0.40)), shieldMat, sh, true);
-        instanced(worldGroup, sGeo("dryTuft", () => new THREE.ConeGeometry(0.16, 0.40, 4)), dryMat, dg, false);
+        instanced(worldGroup, sGeo("v194DryTuft", () => grassClumpGeo("dry")), dryMat, dg, false);
       }
     }
 
@@ -8479,6 +8656,8 @@
           s.userData.bx = s.position.x; s.userData.bz = s.position.z;
           s.userData.phase = i * 1.618 + cnt * 0.37 + (typeKey === "spear" ? 0.9 : typeKey === "archer" ? 2.3 : 0);
           s.userData.jy = sl.yaw || 0; s.userData.leanBase = sl.lean || 0;
+          s.userData.pose = sl.pose || 0;   // ★ v1.9.4 팔다리 인스턴스 버킷(창병 열 자세·방패벽·궁병 자세)
+          s.userData.limbKey = typeKey + "|" + f.color + "|" + f.dark + "|" + (isOff ? 1 : 0) + "|" + fk + "|p" + (sl.pose || 0);
           if (isStd) attachStandard(s, fk, team);
           group.add(s); soldiers.push(s);
         }
@@ -8505,8 +8684,9 @@
         moving: false, cd: Math.random()*0.4, routing: false, dead: false, rallyT: 0, rallyPaused: false, rallied: false,
         onWall: false, climbP: 0, desc: null, animFire: 0, group, soldiers, lblEl, shadow: sh, gateWay: null,
         atkT: 0, hitT: 0, hitFlashT: 0, deathT: 0, deathDir: 1, atkSeed: Math.random() * 6.28, noHitT: 0, lossStage: 0,
-        fm: fm
+        fm: fm, limbs: null
       });
+      if (typeKey !== "cav") initSquadLimbs(squads[squads.length - 1]);   // ★ v1.9.4 보병 팔다리 InstancedMesh 생성
     }
 
     function startBattle(cfg) {
@@ -8519,7 +8699,7 @@
         let urlT = null; try { urlT = new URLSearchParams(location.search).get("terrain"); } catch (e) {}
         activeBattle.terrain = (hk19 && HIST_FIELD_PRESETS[hk19]) || (cfg.terrain && FIELD_PRESETS[cfg.terrain]) || (urlT && FIELD_PRESETS[urlT]) || pickRandomTerrain();
       } else activeBattle.terrain = null;
-      if (typeof BGM !== "undefined") BGM.setMode("battle");
+      if (typeof BGM !== "undefined") BGM.setMode(isSiege() ? "siege" : "field");   // ★ v1.9.4 야전(bgm_field)·공성(bgm_siege) 분기
       mapCanvas.style.display = "none"; renderer.domElement.style.display = "block"; labelLayer.style.display = "block";
       document.getElementById("startOverlay").classList.remove("open");
       document.getElementById("mapHud").classList.add("hidden");
@@ -9995,6 +10175,12 @@
         // ★ v1.2 패주 부대: 하얗게 번쩍이는 깨진 사기 연출
         if (sq.routing && !SMAT_SOLDIER_ROUT) SMAT_SOLDIER_ROUT = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.78, metalness: 0.08, emissive: 0xffffff, emissiveIntensity: 0.6 });
         if (SMAT_SOLDIER_ROUT) SMAT_SOLDIER_ROUT.emissiveIntensity = 0.28 + 0.5 * (0.5 + 0.5 * Math.sin(animT * 22));
+        // ★ v1.9.4 보병 팔다리 인스턴스 갱신 준비 (부대 공통)
+        const limbOn = !isCav && !!(sq.limbs && sq.limbs.length);
+        const limbA = limbOn ? { moving: !!sq.moving && !paused, run: !!sq.routing, atkP: sq.atkT > 0 ? Math.max(0, Math.min(1, 1 - sq.atkT / ATK)) : -1, hitK: sq.hitT > 0 ? sq.hitT / 0.26 : 0 } : null;
+        const limbVis = limbOn ? Math.min(sq.men, sq.soldiers.length) : 0;
+        const limbMat = flash ? SMAT_SOLDIER_HIT : (sq.routing ? SMAT_SOLDIER_ROUT : SMAT_SOLDIER);
+        if (limbOn) for (const ls of sq.limbs) { ls._na = 0; ls._nb = 0; ls._nl = 0; }
         if (sq.soldiers.length) sq.soldiers.forEach((m, i) => {
           const bx = m.userData.bx || 0, bz = m.userData.bz || 0;
           const vary = 0.72 + 0.28 * Math.sin(i * 2.17 + (sq.atkSeed || 0));
@@ -10014,8 +10200,14 @@
           } else {
             m.position.set(bx + recoil * vary + jt, (sq.moving ? Math.abs(Math.sin(animT * 10 + i)) * 0.12 : 0) + idleBr + Math.max(0, lunge) * 0.07 * vary + hop * vary, bz + lunge * vary);
             m.rotation.x = lb + lean * vary; m.rotation.y = jy + yaw * (0.7 + 0.3 * Math.cos(i * 1.9 + (sq.atkSeed || 0))); m.rotation.z = idleSw;
+            if (limbOn && i < limbVis) updateSoldierLimbs(sq, m, i, ph, vary, limbA);   // ★ v1.9.4 보병 팔다리 관절
           }
         });
+        if (limbOn) for (const ls of sq.limbs) {
+          ls.armL.count = ls._na; ls.armR.count = ls._nb; ls.leg.count = ls._nl;
+          ls.armL.instanceMatrix.needsUpdate = true; ls.armR.instanceMatrix.needsUpdate = true; ls.leg.instanceMatrix.needsUpdate = true;
+          if (ls.armL.material !== limbMat) { ls.armL.material = limbMat; ls.armR.material = limbMat; ls.leg.material = limbMat; }
+        }
         if (sq.group.userData.siege) {
           // ★ v1.9.2 공성 병기 애니메이션 — 바퀴 굴림 · 충차 매달린 충각 앞뒤 반동 스윙 · 투석기 팔 젖힘/반동 + 돌 재장전
           const s = sq.group.userData.siege, ud = s.userData;
@@ -10346,10 +10538,8 @@
     document.addEventListener("webkitfullscreenchange", () => { updateFullscreenUi(); scheduleResize(); });
     for (const id of ["btnFullscreen", "btnFullscreenB", "btnTitleFullscreen", "btnTitleFs", "setFullscreen"]) { const b = document.getElementById(id); if (b) b.onclick = () => toggleFullscreen(); }
 
-    // ================= ★ v0.9: 절차적 배경음악 (Web Audio 전용 · 외부 파일 0) =================
-    //  · 지도/평화: 평조(D-E-G-A-B) 가야금 아르페지오 + 대금/패드 드론
-    //  · 전투: 장단 북 펄스 + 저음 현악 오스티나토 + 금관/대금 모티프
-    const BGM = (() => {
+    // ---------- v0.9~v1.9 절차적 Web Audio BGM — ★ v1.9.4부터 MP3 로드 실패 시에만 쓰이는 안전 폴백 ----------
+    const SYNTH = (() => {
       // v1.0 웅장한 오케스트라: 깊은 베이스 드론·브라우즈 현악 화음·금관 스웰·전고/팀파니 + 절차적 홀 리버브
       const PENTA = [293.66, 329.63, 392.0, 440.0, 493.88, 587.33, 659.25, 783.99, 880.0, 987.77];
       const MAP_BEAT = 60 / 66, WAR_BEAT = 60 / 108;
@@ -10529,7 +10719,271 @@
         if (h) { stopTimer(); active = false; bus.gain.cancelScheduledValues(audioCtx.currentTime); bus.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04); }
         else if (settings.bgmOn && mode) { nextT = audioCtx.currentTime + 0.1; active = true; startTimer(); applyGain(audioCtx.currentTime); }
       }
-      return { setMode, refresh, onHidden, get mode() { return mode; } };
+      function stop() { stopTimer(); active = false; if (bus && audioCtx) applyGain(audioCtx.currentTime); }
+      return { setMode, refresh, onHidden, stop, get mode() { return mode; }, get active() { return active; }, get timer() { return !!timer; } };
+    })();
+
+    // ================= ★ v1.9.4: 웅장한 사극풍 오케스트라 BGM — MP3 4트랙(인트로·캠페인·야전·공성) + 크로스페이드 + 절차적 폴백 =================
+    //  · intro → assets/bgm_intro.mp3    타이틀·모드 선택 인트로 화면 (잔잔한 도입 → 웅장한 클라이맥스)
+    //  · map   → assets/bgm_campaign.mp3 캠페인 전략 지도
+    //  · field → assets/bgm_intro.mp3    야전 전투 (인트로 메인 테마 공유 — 역사 야전 살수·백강·황산벌·매소성 포함)
+    //  · siege → assets/bgm_siege.mp3    공성전 (역사 공성 — 안시성·대야성 포함)
+    //  HTMLAudioElement 4개를 지연 생성해 전환 시 0.9초 크로스페이드. 음원 로드 실패(에러·재생 불가)일 때만
+    //  아래 SYNTH(v0.9~v1.9 절차적 Web Audio BGM)로 안전 폴백한다.
+    //  모바일 자동재생 정책: 첫 사용자 제스처(BGM.unlock())에서 재생 시작 · 설정(bgmOn/bgmVol)·탭 숨김(onHidden)과 연동.
+    function bgmModeNow() { return appMode === "battle" ? (isSiege() ? "siege" : "field") : (appMode === "map" ? "map" : "intro"); }
+    const BGM = (() => {
+      // ★ v1.9.4 최종 확정: 인트로·야전 = bgm_intro.mp3(메인 테마 공유) · 전략 지도 = bgm_campaign.mp3 · 공성·결전 = bgm_siege.mp3
+      const TRACKS = { intro: "assets/bgm_intro.mp3", map: "assets/bgm_campaign.mp3", field: "assets/bgm_intro.mp3", siege: "assets/bgm_siege.mp3" };
+      const ALIAS = { intro: "intro", title: "intro", map: "map", campaign: "map", field: "field", battle: "field", siege: "siege" };
+      const FADE_MS = 900, STEP_MS = 50;
+      const els = {}, failed = {};
+      let curMode = null, unlocked = false, hidden = false, fadeTimer = null, wantPlay = false;
+      let switches = 0, assetPlayStarts = 0, synthStarts = 0, lastError = null, lastSwitchMode = null, lastSwitchAt = 0;
+
+      // ---------- A) MP3 에셋 플레이어 (HTMLAudioElement + 크로스페이드) ----------
+      function targetVol() { return settings.bgmOn ? Math.max(0, Math.min(1, settings.bgmVol)) : 0; }
+      function nowMs() { return (typeof performance !== "undefined" ? performance.now() : Date.now()); }
+      function onAssetError(k, why) {
+        if (failed[k]) return;
+        failed[k] = true; lastError = k + ":" + why;
+        const el = els[k]; if (el) { el._f = null; try { el.pause(); } catch (e) {} }
+        if (curMode === k && settings.bgmOn && !hidden && unlocked) startSynth();
+      }
+      function ensureEl(k) {
+        if (els[k]) return els[k];
+        if (failed[k]) return null;
+        if (typeof Audio === "undefined") { failed[k] = true; lastError = k + ":no-Audio"; return null; }
+        try {
+          const a = new Audio(); a.preload = "auto"; a.loop = true; a.volume = 0;
+          a.addEventListener("error", () => onAssetError(k, "error-event"));
+          a.src = TRACKS[k]; els[k] = a; return a;
+        } catch (e) { onAssetError(k, String(e)); return null; }
+      }
+      function ensureFadeTimer() { if (!fadeTimer) fadeTimer = setInterval(fadeTick, STEP_MS); }
+      function fadeTick() {
+        const now = nowMs(); let busy = false;
+        for (const k in els) {
+          const el = els[k], f = el._f; if (!f) continue;
+          const t = Math.min(1, Math.max(0, (now - f.t0) / f.dur)), s = t * t * (3 - 2 * t);
+          el.volume = Math.max(0, Math.min(1, f.v0 + (f.v1 - f.v0) * s));
+          if (t >= 1) { el._f = null; if (f.pause && el !== els[curMode]) { try { el.pause(); } catch (e) {} } }
+          else busy = true;
+        }
+        if (!busy && fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+      }
+      function fadeTo(el, to, dur, pauseAtEnd) {
+        if (!el) return;
+        el._f = { v0: el.volume, v1: Math.max(0, Math.min(1, to)), t0: nowMs(), dur: Math.max(1, dur), pause: !!pauseAtEnd };
+        ensureFadeTimer();
+      }
+      function pauseAll() { for (const k in els) { const el = els[k]; if (!el) continue; el._f = null; try { el.pause(); } catch (e) {} } }
+      function playKey(k) {
+        const el = ensureEl(k); if (!el) { startSynth(); return false; }
+        let p = null;
+        try { p = el.play(); } catch (e) { onAssetError(k, String(e)); return false; }
+        if (p && p.catch) p.catch((err) => {
+          const nm = (err && err.name) || String(err);
+          if (nm === "NotAllowedError" || nm === "AbortError") wantPlay = true;   // 자동재생 차단 — 다음 사용자 제스처(unlock)에서 재시도
+          else onAssetError(k, nm);
+        });
+        return true;
+      }
+      function stopAsset(dur) {
+        for (const k in els) { const el = els[k]; if (el && !el.paused) fadeTo(el, 0, dur === undefined ? 400 : dur, true); }
+      }
+      function switchAsset(want) {
+        if (failed[want]) { startSynth(); return; }
+        const el = ensureEl(want); if (!el) { startSynth(); return; }
+        stopSynth();
+        for (const k in els) { const e2 = els[k]; if (e2 && k !== want && !e2.paused) fadeTo(e2, 0, FADE_MS, true); }
+        wantPlay = false;
+        if (el.paused) { try { el.currentTime = 0; } catch (e) {} el.volume = 0; }
+        playKey(want);
+        fadeTo(el, targetVol(), FADE_MS, false);
+        switches++; lastSwitchMode = want; lastSwitchAt = nowMs(); assetPlayStarts++;
+      }
+
+      // ---------- B) 절차적 폴백 신스(SYNTH) 제어 ----------
+      function startSynth() {
+        if (!settings.bgmOn || hidden) return;
+        for (const k in els) { const el = els[k]; if (el && !el.paused) { el._f = null; try { el.pause(); } catch (e) {} } }
+        if (!curMode) return;
+        if (!ensureAudio()) return;
+        const m = (curMode === "field" || curMode === "siege") ? "battle" : "map";
+        if (SYNTH.mode !== m || !SYNTH.timer) { SYNTH.setMode(m); synthStarts++; }
+        else SYNTH.refresh();
+      }
+      function stopSynth() { if (SYNTH.timer || SYNTH.active) SYNTH.stop(); }
+
+      // ---------- C) 공개 API ----------
+      function setMode(m) {
+        const want = ALIAS[m] || "map";
+        if (curMode === want) {
+          if (unlocked && settings.bgmOn && !hidden && !failed[want]) {
+            const el = ensureEl(want);
+            if (el && el.paused) { playKey(want); fadeTo(el, targetVol(), 350, false); }
+          }
+          return;
+        }
+        curMode = want;
+        if (!settings.bgmOn || hidden) { stopAsset(200); stopSynth(); return; }
+        if (!unlocked) return;                       // 첫 사용자 제스처(unlock)에서 재생 시작
+        if (failed[want]) { stopAsset(250); startSynth(); return; }
+        switchAsset(want);
+      }
+      function unlock() {
+        unlocked = true;
+        if (!settings.bgmOn || hidden || !curMode) return;
+        if (failed[curMode]) { startSynth(); return; }
+        const el = els[curMode];
+        if (!el || el.paused) switchAsset(curMode);
+        else { fadeTo(el, targetVol(), 240, false); }
+      }
+      function refresh() {
+        if (!curMode) return;
+        if (!settings.bgmOn || hidden) { stopAsset(260); stopSynth(); return; }
+        if (!unlocked) return;
+        if (failed[curMode]) { startSynth(); SYNTH.refresh(); return; }
+        const el = ensureEl(curMode); if (!el) { startSynth(); return; }
+        if (el.paused) { if (el.volume > 0.01) el.volume = 0; playKey(curMode); }
+        fadeTo(el, targetVol(), 260, false);
+      }
+      function onHidden(h) {
+        hidden = !!h;
+        if (hidden) { pauseAll(); SYNTH.onHidden(true); SYNTH.stop(); }
+        else if (settings.bgmOn && curMode && unlocked) {
+          if (failed[curMode]) { SYNTH.onHidden(false); if (SYNTH.mode !== ((curMode === "field" || curMode === "siege") ? "battle" : "map")) startSynth(); }
+          else { const el = ensureEl(curMode); if (el) { el.volume = 0; playKey(curMode); fadeTo(el, targetVol(), 380, false); } }
+        }
+      }
+      function info() {
+        const tracks = {};
+        for (const k of Object.keys(TRACKS)) {
+          const el = els[k];
+          tracks[k] = el
+            ? { src: TRACKS[k], created: true, readyState: el.readyState, networkState: el.networkState, duration: isFinite(el.duration) ? Math.round(el.duration * 10) / 10 : null, currentTime: Math.round(el.currentTime * 100) / 100, paused: el.paused, loop: el.loop, volume: Math.round(el.volume * 1000) / 1000, failed: !!failed[k], errorCode: el.error ? el.error.code : null }
+            : { src: TRACKS[k], created: false, failed: !!failed[k] };
+        }
+        return { mode: curMode, track: curMode ? TRACKS[curMode] : null, engine: (curMode && failed[curMode]) ? "synth" : "asset", unlocked, hidden, bgmOn: settings.bgmOn, bgmVol: settings.bgmVol, targetVol: Math.round(targetVol() * 1000) / 1000, switches, assetPlayStarts, synthStarts, lastError, lastSwitchMode, wantPlay, synth: { mode: SYNTH.mode, active: SYNTH.active, timer: SYNTH.timer }, tracks };
+      }
+      return { setMode, unlock, refresh, onHidden, info, TRACKS, get mode() { return curMode; }, get engine() { return (curMode && failed[curMode]) ? "synth" : "asset"; }, get unlocked() { return unlocked; } };
+    })();
+    // ================= ★ v1.9.4: 전장 행군 발걸음·말발굽·공성 병기 소리 (절차적 Web Audio) =================
+    //  · 이동 중인 부대만 대상(대기·정지 제외) · 카메라 거리/줌아웃 감쇠 · 최대 2채널(주+보조) 동시 재생
+    //  · 보병(spear·shield·archer): 묵직한 다수 발소리 + 흙바닥 마찰(0.35~0.55초 박자, 이동 속도 비례)
+    //  · 기병(cav): 4박자 말발굽(타닥-타닥) · 공성 병기(ram·catapult): 나무 삐걱 + 바퀴 굴림 저음
+    //  · 설정 sfxOn/음소거·효과음 볼륨 연동 · 일시정지·전열 정비·전투 종료 시 정지
+    const MARCH = (() => {
+      const TICK_MS = 90;
+      let timer = null;
+      let nextInf = 0, nextCav = 0, nextSiege = 0;
+      let lastBeatAt = { inf: -1, cav: -1, siege: -1 };
+      let counts = { inf: 0, cav: 0, siege: 0 };
+      let lastInfo = { active: false, weight: { inf: 0, cav: 0, siege: 0 }, atten: 0, infInterval: 0, channels: 0, skippedSecondary: 0, blocked: null };
+      let secondarySkips = 0;
+      const r2 = (v) => Math.round(v * 100) / 100;
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+      // 이동 중 부대 가중치 합산 + 카메라 감쇠(줌아웃 감쇠 × 시선 중심 거리 감쇠)
+      function collect() {
+        let inf = 0, cav = 0, siege = 0, infSpeedW = 0, infW = 0;
+        const zoomAtt = clamp(1.28 - cam.dist / 62, 0.12, 1);
+        for (const sq of squads) {
+          if (sq.dead || !sq.moving) continue;
+          if (sq.desc && sq.desc.phase !== "toTarget") continue;
+          const d = Math.hypot(sq.x - cam.tx, sq.z - cam.tz);
+          const distAtt = clamp(1 - d / 46, 0, 1);
+          const att = zoomAtt * (0.16 + 0.84 * distAtt * distAtt);
+          if (att < 0.02) continue;
+          const t = UNIT_TYPES[sq.type] || {};
+          if (sq.type === "cav") { cav += att * clamp((sq.men || 10) / 20, 0.35, 1.4); }
+          else if (sq.type === "ram" || sq.type === "catapult") { siege += att; }
+          else { const w = att * clamp((sq.men || 10) / 30, 0.4, 1.3); inf += w; infSpeedW += (t.speed || 1.8) * w; infW += w; }
+        }
+        return { inf, cav, siege, infSpeed: infW > 0 ? infSpeedW / infW : 1.8, zoomAtt };
+      }
+
+      // ── 보병 발소리: 묵직한 저음 쿵 + 흙바닥 마찰 + 자갈 틱 (다수 인원의 약간 어긋난 발) ──
+      function infStep(t, vol) {
+        for (let k = 0; k < 3; k++) {
+          const tt = t + k * 0.046 + Math.random() * 0.02, kv = k === 0 ? 1 : 0.7;
+          const f = 58 + Math.random() * 16;
+          sfxTone(tt, "sine", f * 1.7, f * 0.62, 0.13, 0.40 * vol * kv, 0.006, null, 0.05);
+          noiseLayer(tt, 0.085, "bandpass", 360 + Math.random() * 220, 150, 0.9, 0.20 * vol * kv, 0.005, 0.075, 0.03);
+          noiseLayer(tt, 0.045, "highpass", 1700 + Math.random() * 500, 1400, 0.7, 0.045 * vol * kv, 0.003, 0.04);
+        }
+        noiseLayer(t, 0.22, "bandpass", 900, 520, 0.6, 0.045 * vol, 0.06, 0.16, 0.05);   // 갑옷·가죽 바스락
+      }
+      // ── 기병 말발굽: 4박자(타닥-타닥) + 낮은 울림 ──
+      function cavBurst(t, vol) {
+        for (let i = 0; i < 4; i++) {
+          const tt = t + i * 0.105 + Math.random() * 0.012, strong = (i === 0 || i === 2);
+          noiseLayer(tt, 0.05, "bandpass", 620 + Math.random() * 520, 280, 1.9, (strong ? 0.30 : 0.20) * vol, 0.002, 0.045, 0.04);
+          sfxTone(tt, "sine", 128 + Math.random() * 20, 70, 0.05, (strong ? 0.16 : 0.10) * vol, 0.002);
+        }
+        noiseLayer(t, 0.30, "lowpass", 150, 95, 0.8, 0.16 * vol, 0.03, 0.26, 0.06);
+      }
+      // ── 공성 병기: 나무 삐걱(휘어진 톱니파 → 밴드패스) + 바퀴 굴림 저음 + 목재 '덜컥' ──
+      function siegeBurst(t, vol) {
+        try {
+          const o = audioCtx.createOscillator(), og = audioCtx.createGain(), bp = audioCtx.createBiquadFilter();
+          o.type = "sawtooth"; o.frequency.setValueAtTime(64 + Math.random() * 16, t);
+          o.frequency.linearRampToValueAtTime(92 + Math.random() * 20, t + 0.30); o.frequency.linearRampToValueAtTime(58, t + 0.52);
+          bp.type = "bandpass"; bp.frequency.value = 420; bp.Q.value = 2.4;
+          og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.11 * vol, t + 0.06); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+          o.connect(bp); bp.connect(og); og.connect(sfxMaster); o.start(t); o.stop(t + 0.56);
+        } catch (e) {}
+        noiseLayer(t, 0.5, "lowpass", 180, 110, 0.8, 0.26 * vol, 0.05, 0.42, 0.06);
+        noiseLayer(t, 0.22, "bandpass", 520, 300, 0.9, 0.07 * vol, 0.04, 0.18, 0.04);
+        noiseLayer(t + 0.02, 0.06, "bandpass", 340, 180, 1.6, 0.12 * vol, 0.002, 0.055, 0.05);
+      }
+
+      function tick() {
+        if (!audioCtx || audioCtx.state !== "running" || !settings.sfxOn || appMode !== "battle" || !battleRunning || paused || prepLeft > 0) {
+          lastInfo.active = false; lastInfo.channels = 0;
+          lastInfo.blocked = (!audioCtx || audioCtx.state !== "running") ? "ctx" : !settings.sfxOn ? "sfxOff" : appMode !== "battle" ? "mode" : !battleRunning ? "stopped" : paused ? "paused" : prepLeft > 0 ? "prep" : null;
+          nextInf = nextCav = nextSiege = 0;
+          return;
+        }
+        const now = audioCtx.currentTime, c = collect();
+        const total = c.inf * 0.75 + c.cav + c.siege * 0.85;
+        lastInfo.weight = { inf: r2(c.inf), cav: r2(c.cav), siege: r2(c.siege) }; lastInfo.atten = r2(c.zoomAtt);
+        if (total < 0.06) { lastInfo.active = false; lastInfo.channels = 0; lastInfo.blocked = "silent"; nextInf = nextCav = nextSiege = 0; return; }
+        lastInfo.active = true; lastInfo.blocked = null;
+        const sv = settings.sfxVol;
+        // 통합 최대 2채널 — 가중치가 큰 병종부터, 보조 채널은 주 채널의 45% 이상일 때만
+        const chans = [["inf", c.inf * 0.8], ["cav", c.cav], ["siege", c.siege * 0.85]].filter(x => x[1] >= 0.06).sort((a, b) => b[1] - a[1]);
+        const use = [chans[0]]; if (chans[1] && chans[1][1] >= chans[0][1] * 0.45) use.push(chans[1]); else if (chans[1]) secondarySkips++;
+        lastInfo.channels = use.length; lastInfo.skippedSecondary = secondarySkips;
+        for (let ci = 0; ci < use.length; ci++) {
+          const kind = use[ci][0], w = use[ci][1], vol = clamp(w, 0, 1) * (ci === 0 ? 1 : 0.55) * sv;
+          if (kind === "inf") {
+            const interval = clamp(0.92 / Math.max(0.8, c.infSpeed), 0.36, 0.56);
+            lastInfo.infInterval = r2(interval);
+            if (nextInf === 0 || nextInf < now - 0.35) nextInf = now + 0.02;
+            if (nextInf <= now + 0.12) {
+              infStep(nextInf, vol); nextInf += interval; lastBeatAt.inf = Math.round(now * 100) / 100; counts.inf++;
+            }
+          } else if (kind === "cav") {
+            const interval = 0.50;
+            if (nextCav === 0 || nextCav < now - 0.35) nextCav = now + 0.02;
+            if (nextCav <= now + 0.12) { cavBurst(nextCav, vol); nextCav += interval; lastBeatAt.cav = Math.round(now * 100) / 100; counts.cav++; }
+          } else {
+            const interval = 0.62;
+            if (nextSiege === 0 || nextSiege < now - 0.35) nextSiege = now + 0.02;
+            if (nextSiege <= now + 0.12) { siegeBurst(nextSiege, vol); nextSiege += interval; lastBeatAt.siege = Math.round(now * 100) / 100; counts.siege++; }
+          }
+        }
+        if (!use.some(u => u[0] === "inf")) nextInf = 0;
+        if (!use.some(u => u[0] === "cav")) nextCav = 0;
+        if (!use.some(u => u[0] === "siege")) nextSiege = 0;
+      }
+      function start() { if (!timer) timer = setInterval(tick, TICK_MS); }
+      function stop() { if (timer) { clearInterval(timer); timer = null; } nextInf = nextCav = nextSiege = 0; lastInfo.active = false; }
+      function info() { return Object.assign({ running: !!timer, counts: Object.assign({}, counts), lastBeatAt: Object.assign({}, lastBeatAt) }, JSON.parse(JSON.stringify(lastInfo))); }
+      function reset() { counts = { inf: 0, cav: 0, siege: 0 }; lastBeatAt = { inf: -1, cav: -1, siege: -1 }; secondarySkips = 0; return true; }
+      return { start, stop, info, reset, tick };
     })();
 
     function instanced(worldGroup, geo, mat, positions, cast) {
@@ -10556,15 +11010,15 @@
         showWater: false, bridges: [],
         speedMul(sq) { return sq.type === "cav" ? 1.14 : 1; },
         decor(worldGroup, gh, DI) {
-          const grassMat = new THREE.MeshStandardMaterial({ color: 0x14130c, flatShading: true, roughness: 1.0 });
+          const grassMat = grassClumpMat(0.95);   // ★ v1.9.4 풀잎 클럼프
           const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e1c18, flatShading: true, roughness: 1.0 });
           const gp = [];
           for (let i = 0; i < 46; i++) {
             const x = (seededRand(i * 3.1 + 11) - 0.5) * 56, z = (seededRand(i * 5.7 + 13) - 0.5) * 36;
             if (Math.abs(x) < 17 || Math.abs(z) < 8) continue;
-            gp.push([x, gh(x, z) + 0.22, z, 0, seededRand(i) * 6, 0, 0.8 + seededRand(i + 2) * 0.6]);
+            gp.push([x, gh(x, z) - 0.025, z, 0, seededRand(i) * 6, 0, 0.8 + seededRand(i + 2) * 0.6]);
           }
-          DI(worldGroup, new THREE.ConeGeometry(0.16, 0.5, 4), grassMat, gp, false);
+          DI(worldGroup, grassClumpGeo("green"), grassMat, gp, false);
           v171TreeGeos();
           const rp = [[-6, -11, 0.5], [8, 12, 0.6], [-12, 13, 0.4], [15, -12, 0.45]].map((q, i) => [q[0], gh(q[0], q[1]) + q[2] * 0.42, q[1], 0, seededRand(i * 2.7 + 5) * 6.283, 0, q[2] * 1.7]);
           DI(worldGroup, SGEO.v171Rock, rockMat, rp, true);
@@ -11192,17 +11646,33 @@
         height(x, z) {
           const shore = baekShoreLine(x), d = z - shore;
           let h = Math.sin(x * 0.11 + 0.4) * Math.cos(z * 0.13) * 0.18 + s19(-14, -30, x) * 0.7;
-          if (d > -3.0) { const k = Math.min(1, (d + 3.0) / 3.0); h -= k * k * 1.45; }
+          // ★ v1.9.4 하구 기슭: 3유닛 만에 -1.45로 떨어지던 직선 급사면(늘어난 UV·직선 띠) 폐기
+          //   → 4.2유닛에 걸친 완만한 얕은 모래턱(-0.56) + 물가 굽이(잔물결 모래 울퉁불퉁) + 하구 물길은 7유닛에 걸쳐 깊어짐
+          if (d > -4.2) {
+            const k = Math.min(1, (d + 4.2) / 4.2), sk = k * k * (3 - 2 * k);
+            h -= sk * 0.56;
+            h += Math.sin(x * 0.43 + z * 0.29 + 1.1) * 0.035 * sk + Math.sin(x * 0.87 - z * 0.5) * 0.018 * sk;
+            if (d > 0) { const k2 = Math.min(1, d / 7.0), s2 = k2 * k2 * (3 - 2 * k2); h -= s2 * 1.45 * (0.86 + 0.14 * Math.sin(x * 0.23 + 0.6)); }
+          }
           const sb = baekSandbar(x, z);
-          if (sb > 0) h = Math.max(h, -0.42 + sb * 0.62);
+          if (sb > 0) { const wob = 1 + 0.10 * Math.sin(x * 0.71 + z * 0.53); h = Math.max(h, -0.50 + sb * 0.72 * wob); }   // 모래톱 가장자리 완만하게(얕은 모래 여울)
           return h;
         },
         colorAt(x, z, h) {
-          const shore = baekShoreLine(x), d = z - shore;
-          if (d > 0.4) { if (h > -0.42) return 0x9a8a62; return h < -1.0 ? 0x465a60 : 0x5c6a62; }
-          if (d > -2.4) return 0x8f8462;
-          if (d > -5.5) return 0x8a8162;
-          if (h > 0.4) return 0x837b5a;
+          // ★ v1.9.4 colorAt의 x·z는 월드 좌표(지형 메시·확장 대지 공통) → 기준 좌표로 환산해 실제 수면(waterY=-0.30) 기준 색조
+          const bx = x / BS, bz = z / BS, shore = baekShoreLine(bx), d = bz - shore, wy = -0.30;
+          if (h <= wy + 0.02) {                               // 수면 아래: 얕은 모래턱(밝은 모래빛) → 점점 짙은 하구 물빛
+            const dep = wy - h;
+            if (dep < 0.16) return 0xa89870;
+            if (dep < 0.44) return 0x94896b;
+            if (dep < 0.82) return 0x797861;
+            if (dep < 1.32) return 0x616c61;
+            return 0x4e5c5a;
+          }
+          if (h <= wy + 0.10) return 0x8a7f60;                // 젖은 물가 띠
+          if (h < 0.32) return 0x9c8e68;
+          if (d > -1.2) return 0x9a8a62;
+          if (h > 0.55) return 0x8a8160;
           return 0x93875f;
         },
         isWater(x, z) { return z > baekShoreLine(x) && baekSandbar(x, z) <= 0.02; },
@@ -11329,14 +11799,14 @@
           // ── 황토 흙먼지·바위·마른 풀
           const rockMat = new THREE.MeshStandardMaterial({ color: 0x4a4133, flatShading: true });
           DI(worldGroup, SGEO.v171Rock, rockMat, [[-8, -12, 0.6], [10, 14, 0.55], [-14, 4, 0.5], [6, -16, 0.45], [17, 10, 0.5]].map((q, i) => [q[0], gh(q[0], q[1]) + 0.16, q[1], 0, seededRand(i * 2.1 + 5) * 6.283, 0, q[2]]), false);
-          const dryMat = new THREE.MeshStandardMaterial({ color: 0x4a3c20, flatShading: true, roughness: 1.0 });
+          const dryMat = grassClumpMat(0.96);   // ★ v1.9.4 마른 풀잎 클럼프
           const dry = [];
           for (let i = 0; i < 120; i++) {
             const x = (seededRand(i * 3.1 + 3) - 0.5) * 58, z = (seededRand(i * 4.3 + 7) - 0.5) * 36;
             if (Math.abs(x * bs) < 3) continue;
-            dry.push([x, gh(x, z) + 0.2, z, (seededRand(i) - 0.5) * 0.3, seededRand(i * 1.7) * 6, (seededRand(i * 2.1) - 0.5) * 0.3, 0.8 + seededRand(i * 1.9) * 0.7]);
+            dry.push([x, gh(x, z) - 0.025, z, 0, seededRand(i * 1.7) * 6, 0, 0.8 + seededRand(i * 1.9) * 0.66]);
           }
-          DI(worldGroup, new THREE.ConeGeometry(0.15, 0.46, 4), dryMat, dry, false);
+          DI(worldGroup, grassClumpGeo("dry"), dryMat, dry, false);
           // 황토 흙먼지 띠 (바람에 낮게 깔린 먼지)
           for (let i = 0; i < 5; i++) histMistSprite(worldGroup, (-16 + i * 8) * BS, 1.3, (i % 2 ? 6 : -6) * BS, 15, 3.4, 0.09, 2.8, i * 1.9, 0xc59a5c);
           if (histFx) { histFx.palisadeRows = rows.length; histFx.palisadeLogs = logs; }
@@ -11389,7 +11859,7 @@
           stack(cols);
           // ── 억새(가을빛 황금 풀) — 중앙 들판은 트여 있게 비워 둔다
           const stemMat = new THREE.MeshStandardMaterial({ color: 0x6a5c30, flatShading: true });
-          const plumeMat = new THREE.MeshStandardMaterial({ color: 0xc2b078, flatShading: true, roughness: 0.9 });
+          const plumeMat = grassClumpMat(0.9);   // ★ v1.9.4 억새 이삭 클럼프(정점색)
           const stems = [], plumes = [];
           for (let i = 0; i < 260; i++) {
             const x = (seededRand(i * 2.9 + 3) - 0.5) * 59, z = (seededRand(i * 4.3 + 7) - 0.5) * 37;
@@ -11397,10 +11867,10 @@
             if (this.isWater(x, z)) continue;
             const y = gh(x, z), sc = 0.95 + seededRand(i * 1.9 + 11) * 0.7;
             stems.push([x, y + 0.62 * sc, z, (seededRand(i) - 0.5) * 0.22, seededRand(i * 1.7) * 6, (seededRand(i * 2.3) - 0.5) * 0.22, sc]);
-            plumes.push([x, y + 1.32 * sc, z, (seededRand(i) - 0.5) * 0.22, 0, (seededRand(i * 2.3) - 0.5) * 0.22, sc]);
+            plumes.push([x, y + 1.06 * sc, z, 0, seededRand(i * 1.3) * 6, 0, sc * 1.05]);
           }
           DI(worldGroup, new THREE.ConeGeometry(0.05, 1.24, 3), stemMat, stems, false);
-          DI(worldGroup, new THREE.ConeGeometry(0.15, 0.56, 4), plumeMat, plumes, false);
+          DI(worldGroup, grassClumpGeo("plume"), plumeMat, plumes, false);
           // ── 가을빛 활엽수(황금 수관) + 소나무
           const fm = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1.0 });
           const gold = [], pines = [];
@@ -12334,7 +12804,7 @@
       document.getElementById("startOverlay").classList.add("open");
       const sb = document.getElementById("sfxBtn"); if (sb) sb.textContent = settings.sfxOn ? "🔊" : "🔇";
       renderIntroMotes(); renderEventList(); showMenuView("title"); updateFullscreenUi();
-      BGM.setMode("map");
+      BGM.setMode("intro");   // ★ v1.9.4 타이틀·모드 선택 인트로 전용 테마(bgm_intro.mp3)
     }
     // ★ v1.4 인트로 배경 패럴랙스 (먹빛 산 그림자가 시선을 따라 미세하게 흐른다)
     {
@@ -12411,7 +12881,7 @@
     document.getElementById("startSkirmishBtn").onclick = () => { unlockAudio(); openSquadPrepModal({ title: `${FACTIONS[skAlly].name} vs ${FACTIONS[skEnemy].name} 3D 야전`, year: "연습전", faction: skAlly, enemy: skEnemy, mode: "field", defaultPrep: { shield: [2, 30], spear: [1, 20], archer: [1, 20], cav: [1, 20] }, enemySpec: [{ t: "shield", m: 30 }, { t: "spear", m: 20 }, { t: "archer", m: 20 }, { t: "cav", m: 20 }] }); };
 
     // 설정 패널 바인딩
-    document.getElementById("setBgmOn").onclick = () => { settings.bgmOn = !settings.bgmOn; saveSettings(); BGM.refresh(); if (settings.bgmOn) { ensureAudio(); BGM.setMode(appMode === "battle" ? "battle" : "map"); } renderSettingsPanel(); };
+    document.getElementById("setBgmOn").onclick = () => { settings.bgmOn = !settings.bgmOn; saveSettings(); BGM.refresh(); if (settings.bgmOn) { ensureAudio(); BGM.unlock(); BGM.setMode(bgmModeNow()); } renderSettingsPanel(); };   // ★ v1.9.4 인트로·캠페인·야전·공성 4트랙
     document.getElementById("setSfxOn").onclick = () => { settings.sfxOn = !settings.sfxOn; saveSettings(); const sb = document.getElementById("sfxBtn"); if (sb) sb.textContent = settings.sfxOn ? "🔊" : "🔇"; if (settings.sfxOn) { ensureAudio(); playSfx("drum", 0.6); } renderSettingsPanel(); };
     document.getElementById("setBgmVol").oninput = (e) => { settings.bgmVol = Math.max(0, Math.min(1, Number(e.target.value) / 100)); saveSettings(); BGM.refresh(); };
     document.getElementById("setSfxVol").oninput = (e) => { settings.sfxVol = Math.max(0, Math.min(1, Number(e.target.value) / 100)); saveSettings(); };
@@ -12435,9 +12905,11 @@
     // ★ v0.9: 첫 사용자 제스처에서 오디오(BGM·SFX) 잠금 해제 · 탭 숨김 시 BGM/오디오 정지
     let audioUnlocked = false;
     function unlockAudio() {
-      if (audioUnlocked) return; audioUnlocked = true;
       ensureAudio();
-      BGM.setMode(appMode === "battle" ? "battle" : "map");
+      if (!audioUnlocked) audioUnlocked = true;
+      // ★ v1.9.4 매 사용자 제스처마다 BGM(unlock) 재시도 — 모바일 자동재생 차단(NotAllowedError) 후 첫 터치에서 재생 시작
+      if (!BGM.mode) BGM.setMode(bgmModeNow());
+      BGM.unlock();
     }
     document.addEventListener("pointerdown", unlockAudio, { passive: true });
     document.addEventListener("keydown", unlockAudio);
@@ -12999,11 +13471,45 @@
         siegeAnim(typeKey, v) { let n = 0; for (const q of squads) { if (q.type === typeKey && !q.dead) { q.animFire = Math.max(0.01, v === undefined ? 0.24 : v); n++; } } return n; },
         scatterInfo() { return v171ScatterInfo ? JSON.parse(JSON.stringify(v171ScatterInfo)) : null; },
         siegeMeshInfo() { return squads.filter(q => q.type === "ram" || q.type === "catapult").map(q => { const g = q.group.userData.siege; let meshes = 0, cast = 0; if (g) g.traverse(o => { if (o.isMesh) { meshes++; if (o.castShadow) cast++; } }); return { id: q.id, type: q.type, team: q.team, x: Math.round(q.x * 10) / 10, z: Math.round(q.z * 10) / 10, meshes, cast, hasLog: !!(g && g.userData.log), hasArm: !!(g && g.userData.arm), wheels: g && g.userData.wheels ? g.userData.wheels.length : 0, animFire: Math.round((q.animFire || 0) * 100) / 100, armRotX: g && g.userData.arm ? Math.round(g.userData.arm.rotation.x * 100) / 100 : null, logZ: g && g.userData.log ? Math.round(g.userData.log.position.z * 100) / 100 : null, screen: (() => { const p = toScreen(q.x, unitY(q) + 1.2, q.z); return p ? [Math.round(p.x), Math.round(p.y)] : null; })() }; }); },
+        // ★ v1.9.4 검증 훅: 웅장한 BGM 4트랙(인트로·캠페인·야전·공성) 상태 · 행군 발걸음 오디오 · 보병 팔다리 관절 인스턴스
+        bgmInfo() { return BGM.info(); },
+        bgmSetMode(m) { BGM.setMode(m); return BGM.info(); },
+        bgmUnlock() { BGM.unlock(); return BGM.info(); },
+        bgmSettings(patch) { if (patch && patch.bgmOn !== undefined) settings.bgmOn = !!patch.bgmOn; if (patch && patch.bgmVol !== undefined) settings.bgmVol = Math.max(0, Math.min(1, Number(patch.bgmVol))); if (patch && patch.sfxOn !== undefined) { settings.sfxOn = !!patch.sfxOn; const sb = document.getElementById("sfxBtn"); if (sb) sb.textContent = settings.sfxOn ? "🔊" : "🔇"; } if (patch && patch.sfxVol !== undefined) settings.sfxVol = Math.max(0, Math.min(1, Number(patch.sfxVol))); saveSettings(); BGM.refresh(); if (settings.bgmOn) BGM.setMode(bgmModeNow()); return { bgm: BGM.info(), sfxOn: settings.sfxOn, sfxVol: settings.sfxVol }; },
+        bgmAudioState() { return { ctx: audioCtx ? audioCtx.state : null, sfxOn: settings.sfxOn, sfxVol: settings.sfxVol, bgmOn: settings.bgmOn, bgmVol: settings.bgmVol, appMode, bgmMode: BGM.mode, engine: BGM.engine }; },
+        marchInfo() { return MARCH.info(); },
+        marchReset() { return MARCH.reset(); },
+        limbInfo() {
+          const out = [];
+          for (const sq of squads) {
+            if (sq.dead || sq.type === "cav" || sq.type === "ram" || sq.type === "catapult") continue;
+            const sets = (sq.limbs || []).map(ls => {
+              let legTris = 0, armLTris = 0, armRTris = 0;
+              const cnt = (g) => g && g.attributes && g.attributes.position ? Math.round(g.attributes.position.count / 3) : 0;
+              legTris = cnt(ls.leg.geometry); armLTris = cnt(ls.armL.geometry); armRTris = cnt(ls.armR.geometry);
+              const mm = new THREE.Matrix4(); let m0 = null;
+              try { if (ls.leg.count > 0) { ls.leg.getMatrixAt(0, mm); m0 = Array.prototype.slice.call(mm.elements, 0, 16).map(v => Math.round(v * 1000) / 1000); } } catch (e) {}
+              return { pose: ls.pose, cap: ls.cap, armLCount: ls.armL.count, armRCount: ls.armR.count, legCount: ls.leg.count, armLTris, armRTris, legTris, cast: ls.armL.castShadow, mat: ls.armL.material === SMAT_SOLDIER ? "soldier" : (ls.armR.material === SMAT_SOLDIER_HIT ? "hit" : (ls.armR.material === SMAT_SOLDIER_ROUT ? "rout" : "other")), dbg: { legL: Math.round((ls._dLegL || 0) * 1000) / 1000, legR: Math.round((ls._dLegR || 0) * 1000) / 1000, armL: Math.round((ls._dArmL || 0) * 1000) / 1000, armR: Math.round((ls._dArmR || 0) * 1000) / 1000, atkP: ls._dAtkP === undefined ? null : Math.round(ls._dAtkP * 100) / 100, moving: ls._dMoving || 0 }, legM0: m0 };
+            });
+            let bodyTris = 0, limbKeys = 0;
+            const b0 = sq.soldiers[0] && sq.soldiers[0].userData.body;
+            if (b0 && b0.geometry) bodyTris = Math.round(b0.geometry.attributes.position.count / 3);
+            limbKeys = Object.keys(SLIMBS).length;
+            out.push({ id: sq.id, team: sq.team, type: sq.type, men: sq.men, soldiers: sq.soldiers.length, sets, bodyTris, limbKeys, moving: !!sq.moving, atkT: Math.round((sq.atkT || 0) * 100) / 100, routing: !!sq.routing, groupChildren: sq.group.children.length });
+          }
+          return { squads: out, totalSlimbs: Object.keys(SLIMBS).length, limbGeo: Object.keys(SLIMBS).slice(0, 8).map(k => ({ key: k, legTris: Math.round(SLIMBS[k].leg.attributes.position.count / 3), armLTris: Math.round(SLIMBS[k].armL.attributes.position.count / 3), armRTris: Math.round(SLIMBS[k].armR.attributes.position.count / 3) })) };
+        },
+        setSoldierAtkT(id, v) { const q = squads.find(x => x.id === id); if (!q) return false; q.atkT = v === undefined ? 0.30 : v; return true; },
+        grassInfo() {
+          const out = [];
+          worldGroup.traverse(o => { if (o.isInstancedMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.color && o.material && o.material.side === THREE.DoubleSide) out.push({ count: o.count, tris: Math.round(o.geometry.attributes.position.count / 3), verts: o.geometry.attributes.position.count, doubleSide: true }); });
+          return { clumps: out, total: out.reduce((a, b) => a + b.count, 0), oldConeTufts: worldGroup.children.filter(c => c.geometry && c.geometry.type === "ConeGeometry" && c.type === "InstancedMesh").map(c => c.count) };
+        },
       };
     }
 
     initWarlordSetupUI();   // ★ v1.8 군웅할거 준비 화면 UI 구성
-    applyQuality(); resize(); goTitle(); requestAnimationFrame(frame);
+    applyQuality(); resize(); goTitle(); MARCH.start(); requestAnimationFrame(frame);   // ★ v1.9.4 행군 발걸음 오디오 스케줄러 시작
   })();
   </script>
 </body>
