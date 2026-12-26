@@ -13815,6 +13815,19 @@
             pose1: { hand: H1, nock: N1, bellyZ: H1[2], stringTipZ: Math.round((H1[2] + TIPZ * Math.cos(YAW)) * 1000) / 1000, drawDz: Math.round((N1[2] - (H1[2] + TIPZ * Math.cos(YAW))) * 1000) / 1000 } };
         },
         squadTypes() { return squads.filter(q => !q.dead).map(q => ({ id: q.id, team: q.team, type: q.type, men: q.men, maxMen: q.maxMen, cap: unitCap(q.type), limbs: q.limbs ? q.limbs.length : 0, hasLegs: !!(q.soldiers[0] && q.soldiers[0].userData && q.soldiers[0].userData.legs) })); },
+        // ★ v1.9.5 검증 훅: v1.9.4 이하 구버전 세이브(4병종) 정규화 — 누락 병종 키 0 보강 · 알 수 없는 생산 주문 제거 · passes 누락 보강
+        legacyNormalizeTest() {
+          const keep = camp;
+          newCampaign("goguryeo");
+          const raw = JSON.parse(JSON.stringify(camp));
+          for (const c of raw.cities) { c.army = { spear: 10, shield: 10, archer: 10, cav: 10 }; c.prodQueue = [{ type: "spear", men: 20, turnsLeft: 1, turns: 1, owner: c.owner, cost: 30 }, { type: "ghost", men: 5, turnsLeft: 1, turns: 1, owner: c.owner, cost: 0 }]; }
+          delete raw.passes;
+          raw.marching = [{ id: "m99", fromId: "pyeongyang", toId: "hansan", owner: "goguryeo", army: { spear: 10, shield: 10, archer: 5, cav: 5 }, turnsLeft: 1, totalTurns: 2, friendly: true, kind: "reinforce" }];
+          const n = normalizeCamp(raw);
+          const bad = (a) => Object.keys(a).filter(k => typeof a[k] !== "number" || !isFinite(a[k]));
+          const out = { cityArmy: Object.assign({}, n.cities[0].army), cityTotal: totalTroops(n.cities[0].army), passArmy: Object.assign({}, n.passes[0].army), marchArmy: Object.assign({}, n.marching[0].army), marchTotal: totalTroops(n.marching[0].army), queue: n.cities[0].prodQueue.map(it => it.type), badCity: bad(n.cities[0].army), badPass: bad(n.passes[0].army), badMarch: bad(n.marching[0].army) };
+          camp = keep; saveCampaign(); return out;
+        },
         limbInfo() {
           const out = [];
           for (const sq of squads) {
