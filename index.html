@@ -3747,7 +3747,7 @@
       const terrainKey = fieldTerrainKeyForCity(dst);
       activeBattleMeta = { fromMap: true, intercept: true, marchId: m.id, srcId: city.id, dstId: dst.id, enemyOwner: m.owner, atkArmy: Object.assign({}, m.army), sortieArmy: Object.assign({}, army) };
       saveCampaign(); updateMapHud(); drawMap(); closeModal();
-      startBattle({ title: `${dst.name} 야전 요격`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: m.owner, mode: "field", terrain: terrainKey, allySpec: splitArmyToSpec(army, 16), enemySpec: splitArmyToSpec(m.army, 16) });
+      startBattle({ title: `${dst.name} 야전 요격`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: m.owner, mode: "field", terrain: terrainKey, allySpec: splitArmyToSpec(army, 24), enemySpec: splitArmyToSpec(m.army, 24) });
       showToast(`⚔ ${dst.name} 야전 요격 개전!`);
       return { ok: true, terrain: activeBattle.terrain ? activeBattle.terrain.id : null, isSiege: isSiege(), mode: activeBattle.mode };
     }
@@ -4431,7 +4431,7 @@
       const cost = free ? 0 : (mine ? prodCost(type) : PROD_COST[type]);   // ★ v1.7 초기 야철·군제 개편
       if (!free && camp.gold < cost) return { ok: false, msg: "금화 부족" };
       if (!free) camp.gold -= cost;
-      const batch = mine ? prodBatch() : PROD_BATCH, tt = mine ? prodTurns(type) : PROD_TURNS[type];   // ★ v1.7 민호 편제
+      const batch = mine ? prodBatch(type) : Math.min(PROD_BATCH, unitCap(type)), tt = mine ? prodTurns(type) : PROD_TURNS[type];   // ★ v1.7 민호 편제 · v1.9.5 병종 정원 상한
       const item = { type, men: batch, turnsLeft: tt, turns: tt, owner: c.owner, cost };
       c.prodQueue.push(item);
       camp.warFatigue = Math.min(100, (camp.warFatigue || 0) + 0.4);   // 대규모 징집은 피로도를 조금 높인다
@@ -4741,7 +4741,7 @@
     function armyPowerFull(specs){let p=0;for(const sp of (specs||[])){const t=UNIT_TYPES[sp.t];if(!t)continue;if(sp.t==="ram")p+=sp.m*260;else if(sp.t==="catapult")p+=sp.m*180;else p+=sp.m*(t.atk*0.9+t.def*0.5+t.hpPerMan*1.2);}return p;}
 
     // ★ v1.9.5 병종별 비대칭 정원(cap) 분할 — 창·방 40 · 중장보 30 · 궁 30 · 쇠뇌 24 · 기병 20 · 중장기병 16명. 부대 상한 초과 시 전 병종을 같은 비율로 나눠 정원 안에서 수를 맞춘다(병력 누락 0)
-    function splitArmyToSpec(army, maxSquads=16){
+    function splitArmyToSpec(army, maxSquads=24){
       const kinds=ARMY_KINDS;
       const total=kinds.reduce((s,k)=>s+(army[k]||0),0);
       if(total<=0)return [];
@@ -4868,8 +4868,8 @@
           saveCampaign(); closeModal(); drawMap();
           activeBattleMeta = { fromMap: true, srcId: src.id, dstId: dst.id, atkArmy: army, siegeGear: gear, kind: bKind };
           camp.foughtThisSeason = true;
-          const allySpec = splitArmyToSpec(army, 16); if (bKind === "siege" && gear === "ram") allySpec.push({ t: "ram", m: 1 }, { t: "catapult", m: 1 });
-          startBattle({ title: `${dst.name} ${bKind === "siege" ? "공성전" : "야전"}`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: dst.owner, mode: bKind, siegeSide: "attack", siegeGear: gear, wallLv: dst.wall, allySpec, enemySpec: splitArmyToSpec(dst.army, 8) });
+          const allySpec = splitArmyToSpec(army, 24); if (bKind === "siege" && gear === "ram") allySpec.push({ t: "ram", m: 1 }, { t: "catapult", m: 1 });
+          startBattle({ title: `${dst.name} ${bKind === "siege" ? "공성전" : "야전"}`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: dst.owner, mode: bKind, siegeSide: "attack", siegeGear: gear, wallLv: dst.wall, allySpec, enemySpec: splitArmyToSpec(dst.army, 24) });
         };
       }; draw();
     }
@@ -5014,11 +5014,11 @@
           if (nowTgt.kind === "city") {
             const dst = camp.cities.find(c => c.id === nowTgt.id);
             activeBattleMeta = { fromMap: true, passSortie: true, passId: pass.id, dstId: dst.id, atkArmy: army, kind: "siege" };
-            startBattle({ title: `${pass.name} 출격 · ${dst.name} 공성전`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: dst.owner, mode: "siege", siegeSide: "attack", siegeGear: "ladder", wallLv: dst.wall, allySpec: splitArmyToSpec(army, 16), enemySpec: splitArmyToSpec(dst.army, 16) });
+            startBattle({ title: `${pass.name} 출격 · ${dst.name} 공성전`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: dst.owner, mode: "siege", siegeSide: "attack", siegeGear: "ladder", wallLv: dst.wall, allySpec: splitArmyToSpec(army, 24), enemySpec: splitArmyToSpec(dst.army, 24) });
           } else {
             const dst = camp.passes.find(p => p.id === nowTgt.id);
             activeBattleMeta = { fromMap: true, passSortie: true, passId: pass.id, dstId: dst.id, atkArmy: army, kind: "field" };
-            startBattle({ title: `${pass.name} 출격 · ${dst.name} 공방`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: dst.owner, mode: "field", allySpec: splitArmyToSpec(army, 16), enemySpec: splitArmyToSpec(dst.army, 16) });
+            startBattle({ title: `${pass.name} 출격 · ${dst.name} 공방`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: dst.owner, mode: "field", allySpec: splitArmyToSpec(army, 24), enemySpec: splitArmyToSpec(dst.army, 24) });
           }
         };
       };
@@ -5443,8 +5443,8 @@
       if(getRelation(camp.faction, m.owner)!=="war") setRelation(camp.faction, m.owner, "war");
       camp.marching=camp.marching.filter(x=>x.id!==m.id);
       activeBattleMeta={fromMap:true,defense:true,dstId:dst.id,enemyOwner:m.owner,atkArmy:{...m.army},wallLv:dst.wall};
-      const allySpec=splitArmyToSpec(dst.army,16);
-      const enemySpec=splitArmyToSpec(m.army,16);
+      const allySpec=splitArmyToSpec(dst.army,24);
+      const enemySpec=splitArmyToSpec(m.army,24);
       if(m.siegeGear==="ram"&&enemySpec.length<11)enemySpec.push({t:"ram",m:1},{t:"catapult",m:1});
       saveCampaign(); updateMapHud(); drawMap(); closeModal();
       startBattle({title:`${dst.name} 방어전`,year:`${yearLabel(camp.year)}`,faction:camp.faction,enemy:m.owner,mode:"siege",siegeSide:"defend",siegeGear:m.siegeGear||"ladder",wallLv:dst.wall,allySpec,enemySpec});
@@ -5455,8 +5455,8 @@
       if(getRelation(camp.faction, m.owner)!=="war") setRelation(camp.faction, m.owner, "war");
       camp.marching=camp.marching.filter(x=>x.id!==m.id);
       activeBattleMeta={fromMap:true,passDefense:true,passId:pass.id,enemyOwner:m.owner,atkArmy:{...m.army}};
-      const allySpec=splitArmyToSpec(pass.army,16);
-      const enemySpec=splitArmyToSpec(m.army,16);
+      const allySpec=splitArmyToSpec(pass.army,24);
+      const enemySpec=splitArmyToSpec(m.army,24);
       saveCampaign(); updateMapHud(); drawMap(); closeModal();
       startBattle({title:`${pass.name} 길목 방어전`,year:`${yearLabel(camp.year)}`,faction:camp.faction,enemy:m.owner,mode:"field",allySpec,enemySpec});
       showToast(`🏔 ${pass.name} 길목 방어전 개전!`);
@@ -5494,8 +5494,8 @@
       if(getRelation(camp.faction,dst.owner)!=="war"){const ch=declareWar(camp.faction,dst.owner);camp.warFatigue=Math.min(100,(camp.warFatigue||0)+4);if(ch.length)showToast(`⚔ 선전포고! ${ch[0]}`);}
       saveCampaign(); updateMapHud(); drawMap();
       activeBattleMeta={fromMap:true,srcId:src.id,dstId:dst.id,atkArmy:{...m.army},siegeGear:"ram",kind:"siege"};
-      const allySpec=splitArmyToSpec(m.army,16); allySpec.push({t:"ram",m:1},{t:"catapult",m:2});
-      startBattle({title:`${dst.name} 공성전`,year:`${yearLabel(camp.year)}`,faction:camp.faction,enemy:dst.owner,mode:"siege",siegeSide:"attack",siegeGear:"ram",wallLv:dst.wall,allySpec,enemySpec:splitArmyToSpec(dst.army,16)});
+      const allySpec=splitArmyToSpec(m.army,24); allySpec.push({t:"ram",m:1},{t:"catapult",m:2});
+      startBattle({title:`${dst.name} 공성전`,year:`${yearLabel(camp.year)}`,faction:camp.faction,enemy:dst.owner,mode:"siege",siegeSide:"attack",siegeGear:"ram",wallLv:dst.wall,allySpec,enemySpec:splitArmyToSpec(dst.army,24)});
     }
 
     function processPendingDefenses(){
@@ -8950,8 +8950,10 @@
       document.getElementById("enemyLabel").style.color = FACTIONS[cfg.enemy].hex;
 
       // ★ v1.4 확장 전장(±46.4 × ±30.45): 진형 간격을 넓혀(±30~38) 우회·예비대·기동 공간을 확보
-      const aSlots = [[-30,-10],[-30,0],[-30,10],[-34,-16],[-34,-5.5],[-34,5.5],[-34,16],[-38,0],[-37,-21],[-37,21],[-32,21],[-32,-21]];
-      const eSlots = [[30,10],[30,0],[30,-10],[34,16],[34,5.5],[34,-5.5],[34,-16],[38,0],[37,21],[37,-21],[32,-21],[32,21]];
+      const aSlots = [[-30,-10],[-30,0],[-30,10],[-34,-16],[-34,-5.5],[-34,5.5],[-34,16],[-38,0],[-37,-21],[-37,21],[-32,21],[-32,-21],
+        [-42,-12],[-42,-4],[-42,4],[-42,12],[-35,-25],[-35,25],[-29,-25],[-29,25],[-41,21],[-41,-21],[-38,-8],[-38,8]];   // ★ v1.9.5 7병종 최대 24부대 진형
+      const eSlots = [[30,10],[30,0],[30,-10],[34,16],[34,5.5],[34,-5.5],[34,-16],[38,0],[37,21],[37,-21],[32,-21],[32,21],
+        [42,12],[42,4],[42,-4],[42,-12],[35,25],[35,-25],[29,25],[29,-25],[41,-21],[41,21],[38,8],[38,-8]];
       activeBattle.allyStartMen = (cfg.allySpec||[]).reduce((a,x)=>a+((x.t==="ram"||x.t==="catapult")?0:x.m),0);
       (cfg.allySpec||[]).forEach((sp,i)=>spawnSquad("a"+(i+1),"ally",sp.t,cfg.faction,aSlots[i%aSlots.length][0],aSlots[i%aSlots.length][1],sp.m));
       (cfg.enemySpec||[]).forEach((sp,i)=>spawnSquad("e"+(i+1),"enemy",sp.t,cfg.enemy,eSlots[i%eSlots.length][0],eSlots[i%eSlots.length][1],sp.m));
@@ -8975,7 +8977,8 @@
           s.stance = "hold"; s.guardAnchor = null; s.targetEnemyId = null; s.moveOrder = false;
         });
         // ★ v1.4: 공격측은 성벽에서 27~37거리(성벽 궁병 사거리 16 밖) — 1.45배 확장된 진영에서 전열을 갖추고 시작
-        const atkSlots = [[27,-10],[27,0],[27,10],[31,15],[31,5],[31,-5],[31,-15],[35,0],[35,-20],[35,20],[32,-22],[32,22]];
+        const atkSlots = [[27,-10],[27,0],[27,10],[31,15],[31,5],[31,-5],[31,-15],[35,0],[35,-20],[35,20],[32,-22],[32,22],
+          [38,-12],[38,-4],[38,4],[38,12],[33,-26],[33,26],[28,-20],[28,20],[39,20],[39,-20],[36,-9],[36,9]];   // ★ v1.9.5 최대 24부대
         squads.filter(s => !isDefenderSide(s.team)).forEach((s, i) => {
           const sl = atkSlots[i % atkSlots.length];
           s.x = wx - sign * sl[0]; s.z = sl[1];
@@ -12212,8 +12215,8 @@
     function scTake(id, r) { const c = scCity(id); const out = emptyArmy(); if (!c) return out; for (const k of ARMY_KINDS) { out[k] = Math.floor((c.army[k] || 0) * r); c.army[k] -= out[k]; } return out; }
     function scCapture(id, owner, army) { const c = scCity(id); if (!c) return; c.owner = owner; c.army = normArmy(Object.assign(emptyArmy(), army || {})); }
     function scLog(t) { diploLog(`${yearLabel(camp.year)} ${SEASONS[camp.seasonIdx]} · ${t}`); }
-    function scEnemySpec(army, n) { const sp = splitArmyToSpec(army || {}, n || 16); if (!sp.length) return [{ t: "spear", m: 20 }, { t: "shield", m: 20 }, { t: "archer", m: 15 }]; return sp; }
-    function scAllySpec(army, fallback) { const sp = splitArmyToSpec(army || {}, 16); if (!sp.length) return fallback || [{ t: "shield", m: 25 }, { t: "spear", m: 25 }, { t: "archer", m: 20 }]; return sp; }
+    function scEnemySpec(army, n) { const sp = splitArmyToSpec(army || {}, n || 24); if (!sp.length) return [{ t: "spear", m: 20 }, { t: "shield", m: 20 }, { t: "archer", m: 15 }]; return sp; }
+    function scAllySpec(army, fallback) { const sp = splitArmyToSpec(army || {}, 24); if (!sp.length) return fallback || [{ t: "shield", m: 25 }, { t: "spear", m: 25 }, { t: "archer", m: 20 }]; return sp; }
 
     const SCENARIOS = {
       goguryeo: {
@@ -12342,7 +12345,7 @@
               { label: "① ⚔ 대야성 공성전 직접 지휘 (3D)", res: "충차·사다리로 대야성 성벽을 넘으세요!", log: "대야성 공략",
                 launch() { const src = scCity("sabi"), dst = scCity("daeya"); const army = scTake("sabi", 0.6); if (!totalTroops(army)) { army.spear = 40; army.shield = 30; }
                   return { meta: { fromMap: true, srcId: "sabi", dstId: "daeya", atkArmy: army, siegeGear: "ram", kind: "siege" },
-                    battle: { id: "sc_daeya", title: "642년 대야성 공략전", year: "642년", faction: "baekje", enemy: dst.owner, mode: "siege", siegeSide: "attack", siegeGear: "ram", wallLv: dst.wall, allySpec: splitArmyToSpec(army, 14).concat([{ t: "ram", m: 1 }, { t: "catapult", m: 1 }]), enemySpec: scEnemySpec(dst.army) } }; } },
+                    battle: { id: "sc_daeya", title: "642년 대야성 공략전", year: "642년", faction: "baekje", enemy: dst.owner, mode: "siege", siegeSide: "attack", siegeGear: "ram", wallLv: dst.wall, allySpec: splitArmyToSpec(army, 20).concat([{ t: "ram", m: 1 }, { t: "catapult", m: 1 }]), enemySpec: scEnemySpec(dst.army) } }; } },
               { label: "⚡ 빠른 전투로 즉시 결산", res: "대야성 공방을 즉시 결산합니다.", log: "대야성 빠른 결산",
                 apply() { const src = scCity("sabi"), dst = scCity("daeya"); const army = scTake("sabi", 0.6); camp.foughtThisSeason = true; const res = autoResolve(army, dst.army, 1 + 0.22 * dst.wall); if (res.atkWins) { dst.owner = "baekje"; dst.army = res.atkRem; scLog("백제, 대야성 함락!"); camp.order = Math.min(100, camp.order + 6); return "💥 대야성 함락! 민심 +6"; } dst.army = res.defRem; scLog("대야성 공략 실패"); return "후퇴… 대야성 방어군이 버텼습니다."; } },
               { label: "② 공세를 늦추고 탄현에 병력 주둔", res: "탄현에 군사를 주둔시켜 신라의 길목을 틀어막았습니다.",
@@ -13340,7 +13343,7 @@
         ptUnlock(id) { return ptUnlock(id); },
         ptInfo() { if (!camp) return null; const own = camp.cities.find(c => c.owner === camp.faction);
           return { mode: camp.mode, unlocked: Object.keys(ptUnlocked()), count: ptCount(), mods: ptMods(), costs: PT_NODES.reduce((o, n) => { o[n.id] = ptCostOf(n); return o; }, {}), states: PT_NODES.reduce((o, n) => { o[n.id] = ptNodeState(n); return o; }, {}),
-            prod: { max: prodQueueMax(), batch: prodBatch(), turns: { spear: prodTurns("spear"), shield: prodTurns("shield"), archer: prodTurns("archer"), cav: prodTurns("cav") }, cost: { spear: prodCost("spear"), shield: prodCost("shield"), archer: prodCost("archer"), cav: prodCost("cav") } },
+            prod: { max: prodQueueMax(), batch: prodBatch(), turns: ARMY_KINDS.reduce((o, k) => { o[k] = prodTurns(k); return o; }, {}), cost: ARMY_KINDS.reduce((o, k) => { o[k] = prodCost(k); return o; }, {}) },
             gateMul: ptOn() ? ptOn().gate : 0, wallCost: own ? wallUpgradeCost(own) : null, quickAtk: ptQuick(true), quickDef: ptQuick(false) }; },
         marchTurns(fromId, toId, gear) { const a = camp.cities.find(c => c.id === fromId), b = camp.cities.find(c => c.id === toId); return a && b ? { turns: marchTurnsFor(a, b, gear ? { gear } : null), sea: isSeaEdge(a.id, b.id) } : null; },
         hudPolicyButton() { const b = document.getElementById("btnPolicyTree"); return { exists: !!b, hidden: b ? b.classList.contains("hidden") : null, text: b ? b.textContent : null }; },
