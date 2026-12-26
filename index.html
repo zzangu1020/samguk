@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.9.4 (사극풍 오케스트라 BGM 3트랙 · 행군 발걸음·말발굽 효과음 · 보병 팔다리 관절 모션 · 백강 하구 수변·초원 풀잎 그래픽)" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.9.4.1 (사극풍 오케스트라 BGM 3트랙 · 행군 발걸음·말발굽 효과음 · 보병 팔다리 관절 모션 · 백강 하구 수변·초원 풀잎 그래픽)" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.9.4 (웅장한 사극풍 BGM 3트랙 · 행군 발걸음·말발굽 효과음 · 보병 팔다리 관절 모션 · 백강 수변·초원 그래픽)</title>
+  <title>삼국결전 3D · v1.9.4.1 (웅장한 사극풍 BGM 3트랙 · 행군 발걸음·말발굽 효과음 · 보병 팔다리 관절 모션 · 백강 수변·초원 그래픽)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -1182,7 +1182,7 @@
         <div class="title-brand">
           <div class="intro-seal">三國<br/>決戰</div>
           <div>
-            <h1>삼국결전 3D <span class="ver">v1.9.4</span></h1>
+            <h1>삼국결전 3D <span class="ver">v1.9.4.1</span></h1>
           </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -1194,7 +1194,7 @@
         <!-- 0단계: 타이틀 (배경 일러스트 + 타이틀 + 게임 시작 버튼 하나만) -->
         <div class="menu-view menu-title v17" id="menuTitle">
           <div class="t17-block">
-            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.9.4</span></div>
+            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.9.4.1</span></div>
             <h1 class="t17-h1">삼국결전</h1>
             <div class="t17-sub">한 성의 깃발이 천하를 가른다 — 7세기 삼국쟁패 3D 전략</div>
           </div>
@@ -10750,7 +10750,7 @@
     // ================= ★ v1.9.4: 웅장한 사극풍 오케스트라 BGM — MP3 3트랙(캠페인·야전·공성) + 크로스페이드 + 절차적 폴백 =================
     //  최종 확정 매핑(2026-12-26):
     //   · intro(타이틀·모드 선택) + map(전략 지도·캠페인) → assets/bgm_campaign.mp3 (90초, 같은 트랙을 끊김 없이 이어 재생)
-    //   · field(야전 전투 — 역사 야전 살수·백강·황산벌·매소성 포함) → assets/bgm_field.mp3 (77초, 서정적 도입→웅장한 클라이맥스)
+    //   · field(야전 전투 — 역사 야전 살수·백강·황산벌·매소성 포함) → assets/bgm_field.mp3 (v2 88.7초, 묵직·장엄한 대군 진군 톤)
     //   · siege(공성·결전 — 역사 공성 안시성·대야성 포함) → assets/bgm_siege.mp3 (88초)
     //  HTMLAudioElement 4개를 지연 생성해 전환 시 0.9초 크로스페이드. 음원 로드 실패(에러·재생 불가)일 때만
     //  아래 SYNTH(v0.9~v1.9 절차적 Web Audio BGM)로 안전 폴백한다.
@@ -10758,7 +10758,7 @@
     function bgmModeNow() { return appMode === "battle" ? (isSiege() ? "siege" : "field") : (appMode === "map" ? "map" : "intro"); }
     const BGM = (() => {
       // ★ 최종 확정: 인트로+전략 지도 = bgm_campaign.mp3(공유) · 야전 = bgm_field.mp3 · 공성·결전 = bgm_siege.mp3
-      const TRACKS = { intro: "assets/bgm_campaign.mp3", map: "assets/bgm_campaign.mp3", field: "assets/bgm_field.mp3", siege: "assets/bgm_siege.mp3" };
+      const TRACKS = { intro: "assets/bgm_campaign.mp3?v=1941", map: "assets/bgm_campaign.mp3?v=1941", field: "assets/bgm_field.mp3?v=1941", siege: "assets/bgm_siege.mp3?v=1941" };
       const ALIAS = { intro: "intro", title: "intro", map: "map", campaign: "map", field: "field", battle: "field", siege: "siege" };
       const FADE_MS = 900, STEP_MS = 50;
       const els = {}, failed = {}, elBySrc = {};
