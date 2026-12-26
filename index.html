@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.9.4 (사극풍 오케스트라 BGM 4트랙 · 행군 발걸음·말발굽 효과음 · 보병 팔다리 관절 모션 · 백강 하구 수변·초원 풀잎 그래픽)" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.9.4 (사극풍 오케스트라 BGM 3트랙 · 행군 발걸음·말발굽 효과음 · 보병 팔다리 관절 모션 · 백강 하구 수변·초원 풀잎 그래픽)" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.9.4 (웅장한 사극풍 BGM 4트랙 · 행군 발걸음·말발굽 효과음 · 보병 팔다리 관절 모션 · 백강 수변·초원 그래픽)</title>
+  <title>삼국결전 3D · v1.9.4 (웅장한 사극풍 BGM 3트랙 · 행군 발걸음·말발굽 효과음 · 보병 팔다리 관절 모션 · 백강 수변·초원 그래픽)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -6613,6 +6613,27 @@
       } catch (e) {}
     }
     // ★ v1.9.1 불타는 전선 밑둥 수면 거품·파문 링 텍스처 (타원형 포말 띠 + 바깥 잔 파문)
+    // ★ v1.9.4 물가 포말 띠 텍스처 — 모래에 닿는 안쪽(v=0)에 끊어진 거품 줄, 물쪽(v=1)으로 옅게 사라진다 (u 방향 주기 타일)
+    function drawShoreFoamTex(g, S) {
+      g.clearRect(0, 0, S, S);
+      const wrapU = (fn) => { for (const ox of [-S, 0, S]) { g.save(); g.translate(ox, 0); fn(); g.restore(); } };
+      const gr = g.createLinearGradient(0, 0, 0, S);
+      gr.addColorStop(0, "rgba(220,205,188,0)"); gr.addColorStop(0.45, "rgba(240,224,204,0.16)"); gr.addColorStop(0.82, "rgba(255,236,212,0.42)"); gr.addColorStop(1, "rgba(255,242,222,0.62)");
+      g.fillStyle = gr; g.fillRect(0, 0, S, S);
+      for (let pass = 0; pass < 3; pass++) {
+        for (let i = 0; i < 9; i++) {
+          const y0 = S * (0.90 - pass * 0.17 - seededRand(i * 3.1 + pass * 7) * 0.07), amp = S * (0.025 + seededRand(i * 2.3 + pass) * 0.035);
+          const x0 = seededRand(i * 5.3 + pass * 3) * S, len = S * (0.18 + seededRand(i * 1.7 + pass * 5) * 0.35), al = 0.32 + seededRand(i * 4.1 + pass) * 0.34;
+          wrapU(() => {
+            g.strokeStyle = `rgba(255,244,228,${al.toFixed(3)})`; g.lineWidth = 1.4 + seededRand(i + pass) * 2.2; g.lineCap = "round";
+            g.beginPath();
+            for (let k = 0; k <= 10; k++) { const x = x0 + len * (k / 10), y = y0 + Math.sin(k * 1.3 + i * 2.1 + pass) * amp; if (k === 0) g.moveTo(x, y); else g.lineTo(x, y); }
+            g.stroke();
+          });
+        }
+      }
+      for (let i = 0; i < 90; i++) { const x = seededRand(i * 4.7 + 1) * S, y = S * (1 - 0.04 - seededRand(i * 2.9 + 3) * 0.55), r = 0.6 + seededRand(i * 5.1) * 1.5; wrapU(() => { g.fillStyle = `rgba(255,246,232,${(0.22 + seededRand(i * 3.3) * 0.38).toFixed(3)})`; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }); }
+    }
     function getShipFoamTex() { return makeTex("shipFoam", 256, (g, S) => drawShipFoamTex(g, S), true, 1, 1); }
     function drawShipFoamTex(g, S) {
       g.clearRect(0, 0, S, S);
@@ -6945,6 +6966,7 @@
       // 하천 지형: 확장 대지의 강줄기 위로 물길(반투명 물 평면)을 전장 밖까지 연장 — 기존 물 텍스처 공유(같은 물결 애니메이션)
       if (isRiverT && TEX["water"]) {
         const wMat2 = new THREE.MeshStandardMaterial({ map: TEX["water"], bumpMap: TEX["waterBump"] || null, bumpScale: 0.16, transparent: true, opacity: 0.86, roughness: 0.42, metalness: 0.06, side: THREE.DoubleSide, color: (T && T.waterTint) || 0xffffff });
+        if (T && T.id === "hist_baekgang") { wMat2.emissive = new THREE.Color(0x3a281a); wMat2.emissiveIntensity = 0.9; }   // ★ v1.9.4 확장 물길도 같은 노을 물빛
         const zEnd = (rivAxisX ? outA : outB) - 1.5, halfW = rivHalfW, RG = 16;
         const wPos = [], wUv = [], wIdx = []; let vi = 0;
         // ★ v1.9.1 동서로 흐르는 강: 바깥 대지 초타원 경계 안쪽까지만 물길을 덮어 대지 밖으로 물이 새지 않게 한다
@@ -6957,7 +6979,7 @@
             const lim = rivAxisX ? (apronZAt(cc) - 0.02) : 1e9;
             for (const sx of [-1, 1]) {
               let d = ctr + sx * halfW;
-              if (rivAxisX) { d = sx > 0 ? Math.min(d, lim) : Math.max(d, -lim); if (oneSide && sx < 0) d = Math.max(d, ctr - 4.4); }   // ★ v1.9.4 굽이치는 물가까지 물길이 덮게
+              if (rivAxisX) { d = sx > 0 ? Math.min(d, lim) : Math.max(d, -lim); if (oneSide && sx < 0) d = Math.max(d, ctr - 5.0); }   // ★ v1.9.4 굽이치는 물가까지 물길이 덮게
               if (rivAxisX) { wPos.push(cc, rivWaterY, d); wUv.push(cc / 64 + 0.5 * BS, -d / 42 + 0.5 * BS); }
               else { wPos.push(d, rivWaterY, cc); wUv.push(d / 64 + 0.5 * BS, -cc / 42 + 0.5 * BS); }
               vi++;
@@ -7131,6 +7153,7 @@
           const wBump = makeTex("waterBump", 512, (g, S) => drawWaterTex(g, S, true), false, 2, 1.5);
           for (const wt of [wMap, wBump]) { wt.center.set(0.5, 0.5); wt.rotation = 0.17; }
           const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.16, color: T.id === "marsh" ? 0x3a3c30 : (T.waterTint || 0xffffff), transparent: true, opacity: T.id === "marsh" ? 0.78 : 0.86, roughness: 0.42, metalness: 0.06 });
+          if (T.id === "hist_baekgang") { wMat.emissive = new THREE.Color(0x3a281a); wMat.emissiveIntensity = 0.9; }   // ★ v1.9.4 노을 물빛 자체발광(물길이 검은 띠로 죽지 않게)
           const wgeo = new THREE.PlaneGeometry(64 * BS, 42 * BS);   // ★ v1.7.1 확장 전장 크기(±BFX·±BFZ) — 강물이 전장 끝까지 이어짐
           { const uva = wgeo.attributes.uv; for (let i = 0; i < uva.count; i++) uva.setXY(i, uva.getX(i) * BS, uva.getY(i) * BS); uva.needsUpdate = true; }
           const water = new THREE.Mesh(wgeo, wMat); water.name = "fieldWater";
@@ -10875,7 +10898,8 @@
         }
         return { mode: curMode, track: curMode ? TRACKS[curMode] : null, engine: (curMode && failed[curMode]) ? "synth" : "asset", unlocked, hidden, bgmOn: settings.bgmOn, bgmVol: settings.bgmVol, targetVol: Math.round(targetVol() * 1000) / 1000, switches, assetPlayStarts, synthStarts, lastError, lastSwitchMode, wantPlay, synth: { mode: SYNTH.mode, active: SYNTH.active, timer: SYNTH.timer }, tracks };
       }
-      return { setMode, unlock, refresh, onHidden, info, TRACKS, get mode() { return curMode; }, get engine() { return (curMode && failed[curMode]) ? "synth" : "asset"; }, get unlocked() { return unlocked; } };
+      function simulateFail(k, why) { onAssetError(k, why || "simulated"); return info(); }
+      return { setMode, unlock, refresh, onHidden, info, simulateFail, TRACKS, get mode() { return curMode; }, get engine() { return (curMode && failed[curMode]) ? "synth" : "asset"; }, get unlocked() { return unlocked; } };
     })();
     // ================= ★ v1.9.4: 전장 행군 발걸음·말발굽·공성 병기 소리 (절차적 Web Audio) =================
     //  · 이동 중인 부대만 대상(대기·정지 제외) · 카메라 거리/줌아웃 감쇠 · 최대 2채널(주+보조) 동시 재생
@@ -11117,6 +11141,8 @@
 
     // ── 백강 전투(663) — 금강 하구(남쪽 가로 강줄기) + 모래톱·갯벌·갈대밭 + 불타는 왜/당 수군 목선
     function baekShoreLine(x) { return 16.3 + Math.sin(x * 0.16 + 0.7) * 0.9; }
+    // ★ v1.9.4 물가 굽이 — 사인 한 줄(매끈한 직선 띠) 대신 두 주파수를 섞어 자연스럽게 굽이치는 물가
+    function shoreWobble(x) { return Math.sin(x * 0.37 + 1.9) * 0.66 + Math.sin(x * 0.83 + 0.3) * 0.34 + Math.sin(x * 1.61 + 2.7) * 0.16; }
     function baekSandbar(x, z) {
       const s1 = 1 - (((x - 7) / 3.4) ** 2 + ((z - 18.6) / 1.9) ** 2);
       const s2 = 1 - (((x + 13) / 2.6) ** 2 + ((z - 18.2) / 1.5) ** 2);
@@ -11652,7 +11678,7 @@
         histSpeed: true, showWater: true, waterY: -0.30, extendRiver: true, riverAxis: "x", riverCenterAt: baekShoreLine, riverExtHalfW: 30, riverCarveW: 45, riverDip: 2.6, riverFloorY: 0.06, riverOneSide: true, waterTint: 0xffc2a0,
         archerHighBonus: false,
         height(x, z) {
-          const shore = baekShoreLine(x), d = z - shore;
+          const shore = baekShoreLine(x) + shoreWobble(x), d = z - shore;
           let h = Math.sin(x * 0.11 + 0.4) * Math.cos(z * 0.13) * 0.18 + s19(-14, -30, x) * 0.7;
           // ★ v1.9.4 하구 기슭: 3유닛 만에 -1.45로 떨어지던 직선 급사면(늘어난 UV·직선 띠) 폐기
           //   → 4.2유닛에 걸친 완만한 얕은 모래턱(-0.56) + 물가 굽이(잔물결 모래 울퉁불퉁) + 하구 물길은 7유닛에 걸쳐 깊어짐
@@ -11668,14 +11694,14 @@
         },
         colorAt(x, z, h) {
           // ★ v1.9.4 colorAt의 x·z는 월드 좌표(지형 메시·확장 대지 공통) → 기준 좌표로 환산해 실제 수면(waterY=-0.30) 기준 색조
-          const bx = x / BS, bz = z / BS, shore = baekShoreLine(bx), d = bz - shore, wy = -0.30;
+          const bx = x / BS, bz = z / BS, shore = baekShoreLine(bx) + shoreWobble(bx), d = bz - shore, wy = -0.30;
           if (h <= wy + 0.02) {                               // 수면 아래: 얕은 모래턱(밝은 모래빛) → 점점 짙은 하구 물빛
             const dep = wy - h;
-            if (dep < 0.16) return 0xa89870;
-            if (dep < 0.44) return 0x94896b;
-            if (dep < 0.82) return 0x797861;
-            if (dep < 1.32) return 0x616c61;
-            return 0x4e5c5a;
+            if (dep < 0.16) return 0xaa9a72;
+            if (dep < 0.44) return 0x98906f;
+            if (dep < 0.82) return 0x808066;
+            if (dep < 1.32) return 0x677268;
+            return 0x56635f;
           }
           if (h <= wy + 0.10) return 0x8a7f60;                // 젖은 물가 띠
           if (h < 0.32) return 0x9c8e68;
@@ -11683,7 +11709,7 @@
           if (h > 0.55) return 0x8a8160;
           return 0x93875f;
         },
-        isWater(x, z) { return z > baekShoreLine(x) && baekSandbar(x, z) <= 0.02; },
+        isWater(x, z) { return z > baekShoreLine(x) + shoreWobble(x) && baekSandbar(x, z) <= 0.02; },
         isBridge() { return false; },
         speedMul(sq, bx, bz) { return this.isWater(bx, bz) ? 0.50 : 1; },
         decor(worldGroup, gh, DI) {
@@ -11726,6 +11752,30 @@
           // 앞쪽 물길(확장 대지)에도 불타는 전선 3척 — 가까이서 실루엣이 크게 보인다
           [[-17, 24.0, 0.05, 10.2, true], [3, 25.4, -0.05, 9.4, false], [19, 24.2, 0.09, 9.8, true]].forEach((sh, i) =>
             buildBurningShip(worldGroup, sh[0] * BS, sh[1] * BS, { y: wy, rotY: sh[2], len: sh[3], castle: sh[4], sail: i !== 1, flames: 4, mast: 7.0, fk: BK_FK[(i + 1) % 3] }));
+          // ★ v1.9.4 물가 포말 리본 — 수면(-0.30)과 지형이 만나는 실제 물가선을 따라 잔물결 거품 띠 (histFx.foams 맥동에 얹어 천천히 밀려온다)
+          {
+            if (!TEX.shoreFoam) makeTex("shoreFoam", 64, (g, S) => drawShoreFoamTex(g, S), true, 14, 1);
+            const N = 120, x0 = -BFX + 0.5, x1 = BFX - 0.5, wPos = [], wUv = [], wIdx = [];
+            for (let i = 0; i <= N; i++) {
+              const wx = x0 + (x1 - x0) * (i / N), bx = wx / BS;
+              // 안쪽(육지)에서 남쪽(+z)으로 훑어 처음 만나는 육지→물 경계(수면 -0.30)를 이분법으로 refine
+              const zA = baekShoreLine(bx) + shoreWobble(bx) - 4.4, zB = zA + 9.5, dz = (zB - zA) / 40;
+              let ze = zA, prev = gh(bx, zA);
+              for (let k = 1; k <= 40; k++) {
+                const zz = zA + dz * k, hv = gh(bx, zz);
+                if (prev >= -0.30 && hv < -0.30) { let a = zz - dz, b = zz; for (let q = 0; q < 10; q++) { const m = (a + b) / 2; if (gh(bx, m) < -0.30) b = m; else a = m; } ze = (a + b) / 2; break; }
+                prev = hv;
+              }
+              ze *= BS;
+              wPos.push(wx, -0.292, ze - 0.05, wx, -0.292, ze + 0.66);
+              wUv.push(i / N, 0, i / N, 1);
+              if (i < N) { const a = i * 2; wIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+            }
+            const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.Float32BufferAttribute(wPos, 3)); fg.setAttribute("uv", new THREE.Float32BufferAttribute(wUv, 2)); fg.setIndex(wIdx); fg.computeVertexNormals();
+            const fMat = new THREE.MeshBasicMaterial({ map: TEX.shoreFoam, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide, color: 0xffe2c2 });
+            const fr = new THREE.Mesh(fg, fMat); fr.name = "shoreFoam"; fr.renderOrder = 2; fr.frustumCulled = false; worldGroup.add(fr);
+            if (histFx) histFx.foams.push({ mat: fMat, mesh: fr, base: 0.42, seed: 0.37 });
+          }
           // 불타는 수군에 비친 주홍 불빛
           const glow = new THREE.PointLight(0xff7a34, 1.3, 42, 1.8); glow.position.set(0, 4.2, 21 * BS); worldGroup.add(glow);
           if (histFx) histFx.light = glow;
@@ -13481,6 +13531,8 @@
         siegeMeshInfo() { return squads.filter(q => q.type === "ram" || q.type === "catapult").map(q => { const g = q.group.userData.siege; let meshes = 0, cast = 0; if (g) g.traverse(o => { if (o.isMesh) { meshes++; if (o.castShadow) cast++; } }); return { id: q.id, type: q.type, team: q.team, x: Math.round(q.x * 10) / 10, z: Math.round(q.z * 10) / 10, meshes, cast, hasLog: !!(g && g.userData.log), hasArm: !!(g && g.userData.arm), wheels: g && g.userData.wheels ? g.userData.wheels.length : 0, animFire: Math.round((q.animFire || 0) * 100) / 100, armRotX: g && g.userData.arm ? Math.round(g.userData.arm.rotation.x * 100) / 100 : null, logZ: g && g.userData.log ? Math.round(g.userData.log.position.z * 100) / 100 : null, screen: (() => { const p = toScreen(q.x, unitY(q) + 1.2, q.z); return p ? [Math.round(p.x), Math.round(p.y)] : null; })() }; }); },
         // ★ v1.9.4 검증 훅: 웅장한 BGM 4트랙(인트로·캠페인·야전·공성) 상태 · 행군 발걸음 오디오 · 보병 팔다리 관절 인스턴스
         bgmInfo() { return BGM.info(); },
+        bgmSimulateFail(k) { return BGM.simulateFail(k, "simulated"); },
+        skipPrep() { prepLeft = 0; return true; },
         bgmSetMode(m) { BGM.setMode(m); return BGM.info(); },
         bgmUnlock() { BGM.unlock(); return BGM.info(); },
         bgmSettings(patch) { if (patch && patch.bgmOn !== undefined) settings.bgmOn = !!patch.bgmOn; if (patch && patch.bgmVol !== undefined) settings.bgmVol = Math.max(0, Math.min(1, Number(patch.bgmVol))); if (patch && patch.sfxOn !== undefined) { settings.sfxOn = !!patch.sfxOn; const sb = document.getElementById("sfxBtn"); if (sb) sb.textContent = settings.sfxOn ? "🔊" : "🔇"; } if (patch && patch.sfxVol !== undefined) settings.sfxVol = Math.max(0, Math.min(1, Number(patch.sfxVol))); saveSettings(); BGM.refresh(); if (settings.bgmOn) BGM.setMode(bgmModeNow()); return { bgm: BGM.info(), sfxOn: settings.sfxOn, sfxVol: settings.sfxVol }; },
