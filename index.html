@@ -9,11 +9,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="삼국결전" />
   <meta name="application-name" content="삼국결전 3D" />
-  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.9.4.2 (사극풍 오케스트라 BGM 3트랙 · 행군 발걸음·말발굽 효과음 · 보병 팔다리 관절 모션 · 백강 하구 수변·초원 풀잎 그래픽)" />
+  <meta name="description" content="7세기 삼국쟁패 3D 전략·공성전 — 삼국결전 3D v1.9.5 (궁병 활 그립 교정 · 7세기 고증 정예 3병종 — 중장보병·쇠뇌병·개마무사 · 병종별 비대칭 정원 · 날렵한 화살·쇠뇌 볼트 그래픽)" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>삼국결전 3D · v1.9.4.2 (웅장한 사극풍 BGM 3트랙 · 행군 발걸음·말발굽 효과음 · 보병 팔다리 관절 모션 · 백강 수변·초원 그래픽)</title>
+  <title>삼국결전 3D · v1.9.5 (궁병 활 교정 · 정예 3병종 — 중장보병·쇠뇌병·개마무사 · 병종별 정원 · 화살·볼트 그래픽)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -180,7 +180,7 @@
     .cp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
     .cp-title { font-size: 13.5px; font-weight: 900; color: #ffd982; }
     .cp-sub { font-size: 9.5px; color: #c9bfae; margin-top: 1px; }
-    .garrison-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .garrison-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }   /* ★ v1.9.5 7병종 — 4+3 두 줄 */
     .g-box { background: rgba(255,255,255,0.06); border: 1px solid rgba(201,162,94,0.3); border-radius: 7px; padding: 3px; text-align: center; font-size: 9.5px; }
     .g-box b { display: block; font-size: 11.5px; color: #fff; }
     .cp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
@@ -1182,7 +1182,7 @@
         <div class="title-brand">
           <div class="intro-seal">三國<br/>決戰</div>
           <div>
-            <h1>삼국결전 3D <span class="ver">v1.9.4.2</span></h1>
+            <h1>삼국결전 3D <span class="ver">v1.9.5</span></h1>
           </div>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
@@ -1194,7 +1194,7 @@
         <!-- 0단계: 타이틀 (배경 일러스트 + 타이틀 + 게임 시작 버튼 하나만) -->
         <div class="menu-view menu-title v17" id="menuTitle">
           <div class="t17-block">
-            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.9.4.2</span></div>
+            <div class="t17-kicker">7세기 동아시아 대전 · 3D 전략 <span class="ver">v1.9.5</span></div>
             <h1 class="t17-h1">삼국결전</h1>
             <div class="t17-sub">한 성의 깃발이 천하를 가른다 — 7세기 삼국쟁패 3D 전략</div>
           </div>
@@ -1360,7 +1360,7 @@
         <span>⚔ 피로 <b id="hudFatigue">8</b></span>
       </div>
       <div class="map-actions">
-        <button class="hud-btn" id="btnBulkProd" title="병력 일괄 생산 패널 (단축키 B · 1~4 즉시 등록)">⚒ 병력 일괄 생산</button>
+        <button class="hud-btn" id="btnBulkProd" title="병력 일괄 생산 패널 (단축키 B · 1~7 즉시 등록)">⚒ 병력 일괄 생산</button>
         <button class="hud-btn hidden" id="btnPolicyTree" title="3시대 정책 트리 (군웅할거 전용)">📜 정책 트리</button>
         <button class="hud-btn" id="btnDomestic">🏛 내치</button>
         <button class="hud-btn" id="btnDiplomacy">🤝 외교</button>
@@ -1383,7 +1383,7 @@
       <div>🏔 길목 주둔 · 🚩/⚔ 행군(탭=상세) · ⚓ 해로 · ⚔ 붉은 링 = 야전 요격 가능 · 서쪽으로 끌면 하북·산둥·장안</div>
       <div id="legendGoal">🎯 본토 31거점을 모두 점령하면 천하통일 (왜항은 해외 원정지로 제외)</div>
     </div>
-    <!-- ★ v1.4.3 ⚒ 병력 일괄 생산 패널 (HUD · 단축키 B 토글 · 1~4 즉시 등록) -->
+    <!-- ★ v1.4.3 ⚒ 병력 일괄 생산 패널 (HUD · 단축키 B 토글 · 1~7 즉시 등록 — v1.9.5 7병종) -->
     <div class="bulk-panel hidden" id="bulkPanel">
       <div class="bulk-head">
         <div class="bulk-title">⚒ 병력 일괄 생산 <kbd>B</kbd></div>
@@ -1395,7 +1395,7 @@
         <button class="bulk-tab" data-bf="empty">빈 대기열만</button>
         <button class="bulk-tab" data-bf="front">최전선</button>
       </div>
-      <div class="bulk-sub">거점을 누르면 <b>포커스</b> · <kbd>1</kbd>창 <kbd>2</kbd>방 <kbd>3</kbd>궁 <kbd>4</kbd>기 즉시 등록 · 대기열 칩을 누르면 취소(100% 환불) · 🏯 수도 상단 고정</div>
+      <div class="bulk-sub">거점을 누르면 <b>포커스</b> · <kbd>1</kbd>창 <kbd>2</kbd>방 <kbd>3</kbd>궁 <kbd>4</kbd>기 <kbd>5</kbd>중보 <kbd>6</kbd>쇠뇌 <kbd>7</kbd>중기 즉시 등록 · 대기열 칩을 누르면 취소(100% 환불) · 🏯 수도 상단 고정</div>
       <div class="bulk-list" id="bulkList"></div>
     </div>
     <div class="city-panel hidden" id="cityPanel"></div>
@@ -2061,13 +2061,29 @@
       shield:   { name: "방패병", ico: "🛡️", hpPerMan: 5.0, atk: 9.6,  def: 8, range: 2.4, speed: 1.56, cooldown: 1.80, defSize: 30, cost: 2.75 },
       archer:   { name: "궁병",   ico: "🏹", hpPerMan: 2.9, atk: 11.4, def: 2, range: 14.0, speed: 1.74, cooldown: 2.20, defSize: 20, cost: 4.25 },
       cav:      { name: "기병",   ico: "🐎", hpPerMan: 5.2, atk: 18.5, def: 4, range: 3.0, speed: 3.42, cooldown: 1.55, defSize: 20, cost: 6.5 },
+      // ★ v1.9.5 7세기 고증 신규 정예 3병종 — 중장보병(찰갑·명광갑) · 쇠뇌병(노병) · 중장기병(개마무사)
+      heavy_inf: { name: "중장보병", ico: "🪖", hpPerMan: 7.0, atk: 15.5, def: 11, range: 2.8, speed: 1.32, cooldown: 1.75, defSize: 30, cost: 9.5, heavy: true },
+      crossbow:  { name: "쇠뇌병",  ico: "🎯", hpPerMan: 3.3, atk: 17.0, def: 3,  range: 16.5, speed: 1.42, cooldown: 3.60, defSize: 24, cost: 7.2, pierce: true },
+      heavy_cav: { name: "중장기병", ico: "🐴", hpPerMan: 7.6, atk: 21.5, def: 8,  range: 3.1, speed: 2.75, cooldown: 1.70, defSize: 16, cost: 13.5, heavy: true, barding: true },
       ram:      { name: "충차",   ico: "🪵", hpPerMan: 280, atk: 8,  def: 10, range: 2.9, speed: 1.08, cooldown: 3.2, defSize: 1, cost: 0 },
       catapult: { name: "투석기", ico: "🪨", hpPerMan: 180, atk: 28, def: 3, range: 20.5, speed: 0.80, cooldown: 5.5, defSize: 1, cost: 0 }
     };
+    // ★ v1.9.5 병종별 비대칭 부대 정원(cap) — 부대당 최대 인원(전장 합치기·생산·출병에 일관 적용)
+    const UNIT_CAP = { spear: 40, shield: 40, archer: 30, cav: 20, heavy_inf: 30, crossbow: 24, heavy_cav: 16, ram: 4, catapult: 4 };
+    const UNIT_SHORT = { spear: "창", shield: "방", archer: "궁", cav: "기", heavy_inf: "중보", crossbow: "쇠뇌", heavy_cav: "중기", ram: "충", catapult: "투" };
+    function unitCap(k) { return UNIT_CAP[k] || 30; }
+    function isCavType(t) { return t === "cav" || t === "heavy_cav"; }
+    function isRangedType(t) { return t === "archer" || t === "crossbow"; }
+    function emptyArmy() { const a = {}; for (const k of ARMY_KINDS) a[k] = 0; return a; }   // ★ v1.9.5 7병종 빈 군대 객체
+    function normArmy(a) {   // ★ v1.9.5 구버전 세이브·시나리오 군대 호환 — 빠진 병종 키를 0으로 채운다
+      if (!a || typeof a !== "object") return emptyArmy();
+      for (const k of ARMY_KINDS) { const v = Number(a[k]); a[k] = (isFinite(v) && v > 0) ? Math.floor(v) : 0; }
+      return a;
+    }
 
     // ★ v1.4 병력 생산 대기열 — 병종별 생산 시간(턴/계절) · 20명 1주문 단가 · 거점별 최대 대기 수
-    const PROD_TURNS = { spear: 1, shield: 1, archer: 2, cav: 3 };   // 창병·방패병 1턴 · 궁병 2턴 · 기병 3턴
-    const PROD_COST = { spear: 30, shield: 45, archer: 65, cav: 100 };   // ★ v1.4.2 단가 인하(생산 턴 유지): 창 30 · 방 45 · 궁 65 · 기 100 (20명 단위)
+    const PROD_TURNS = { spear: 1, shield: 1, archer: 2, cav: 3, heavy_inf: 2, crossbow: 2, heavy_cav: 3 };   // 창병·방패병 1턴 · 궁병·중장보병·쇠뇌병 2턴 · 기병·중장기병 3턴
+    const PROD_COST = { spear: 30, shield: 45, archer: 65, cav: 100, heavy_inf: 75, crossbow: 80, heavy_cav: 145 };   // ★ v1.4.2 + v1.9.5 신규 정예 3병종(중장보 75 · 쇠뇌 80 · 중장기병 145)
     const PROD_BATCH = 20, PROD_QUEUE_MAX = 3;
 
     // ================= 주요 사건 =================
@@ -2221,19 +2237,19 @@
 
     const CLEAR_KEY = "samguk_clears_v10", SAVE_KEY = "samguk_campaign_v10", OLD_SAVE_KEYS = ["samguk_campaign_v08", "samguk_campaign_v09"];
     const SEASONS = ["봄", "여름", "가을", "겨울"];
-    const ARMY_KINDS = ["spear", "shield", "archer", "cav"];
+    const ARMY_KINDS = ["spear", "shield", "archer", "cav", "heavy_inf", "crossbow", "heavy_cav"];   // ★ v1.9.5 7병종
 
     // ★ v0.8: 길목·관문 (역사적 고갯길·도하) — 실좌표 기반, 인접 두 거점 사이에 위치
     const INITIAL_PASSES = [
-      { id: "jukryeong", name: "죽령", ll: [128.45, 36.89], lblPref: "r", a: "hansan", b: "sangju", owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0 }, note: "한강–낙동강 사이 험한 고갯길 (단양)" },
-      { id: "tanhyeon", name: "탄현", ll: [127.50, 36.14], lblPref: "b", a: "sabi", b: "daeya", owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0 }, note: "사비–대야성 사이 관문 (황산벌 가는 길)" },
-      { id: "cheongcheon", name: "청천강 나루", ll: [125.66, 39.62], lblPref: "l", a: "geonan", b: "pyeongyang", owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0 }, note: "살수 · 요동–평양 사이 도하 (안주)" }
+      { id: "jukryeong", name: "죽령", ll: [128.45, 36.89], lblPref: "r", a: "hansan", b: "sangju", owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0, heavy_inf: 0, crossbow: 0, heavy_cav: 0 }, note: "한강–낙동강 사이 험한 고갯길 (단양)" },
+      { id: "tanhyeon", name: "탄현", ll: [127.50, 36.14], lblPref: "b", a: "sabi", b: "daeya", owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0, heavy_inf: 0, crossbow: 0, heavy_cav: 0 }, note: "사비–대야성 사이 관문 (황산벌 가는 길)" },
+      { id: "cheongcheon", name: "청천강 나루", ll: [125.66, 39.62], lblPref: "l", a: "geonan", b: "pyeongyang", owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0, heavy_inf: 0, crossbow: 0, heavy_cav: 0 }, note: "살수 · 요동–평양 사이 도하 (안주)" }
     ];
     function loadClears() { try { return JSON.parse(localStorage.getItem(CLEAR_KEY) || "{}"); } catch { return {}; } }
     function saveClear(id) { const c = loadClears(); c[id] = true; try { localStorage.setItem(CLEAR_KEY, JSON.stringify(c)); } catch {} }
     function saveCampaign() { try { if (camp) localStorage.setItem(SAVE_KEY, JSON.stringify(camp)); } catch {} }
     function loadCampaign() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { return null; } }
-    function totalTroops(a) { return (a.spear||0)+(a.shield||0)+(a.archer||0)+(a.cav||0); }
+    function totalTroops(a) { if (!a) return 0; let t = 0; for (const k of ARMY_KINDS) t += Number(a[k]) || 0; return t; }   // ★ v1.9.5 7병종 합산
     // ★ v0.9 외교: 동맹/우호/중립/적대/전쟁 5단계 관계 + 교역 협정
     function relKey(a, b) { return [a, b].sort().join("-"); }
     function getRelRaw(st, a, b) { return (st && st.relations && st.relations[relKey(a, b)]) || "neutral"; }
@@ -2326,9 +2342,9 @@
       };
     }
     function ptOn() { return isWarlord() ? ptMods() : null; }   // ★ 정책 효과는 군웅할거 모드 전용 (기존 모드는 null)
-    function prodCost(k) { const m = ptOn(); let c = PROD_COST[k]; if (!m) return c; if (k === "spear" || k === "shield") c *= (1 - m.infCost); c *= (1 - m.allCost); return Math.max(1, Math.round(c)); }
-    function prodTurns(k) { const m = ptOn(); let t = PROD_TURNS[k]; if (!m) return t; if (k === "archer" || k === "cav") t -= m.fastTurn; return Math.max(1, t); }
-    function prodBatch() { const m = ptOn(); return PROD_BATCH + (m ? m.batch : 0); }
+    function prodCost(k) { const m = ptOn(); let c = PROD_COST[k]; if (!m) return c; if (k === "spear" || k === "shield" || k === "heavy_inf") c *= (1 - m.infCost); c *= (1 - m.allCost); return Math.max(1, Math.round(c)); }
+    function prodTurns(k) { const m = ptOn(); let t = PROD_TURNS[k]; if (!m) return t; if (k === "archer" || k === "cav" || k === "crossbow" || k === "heavy_cav") t -= m.fastTurn; return Math.max(1, t); }
+    function prodBatch(k) { const m = ptOn(); const b = PROD_BATCH + (m ? m.batch : 0); return k ? Math.min(unitCap(k), b) : b; }   // ★ v1.9.5 병종 정원(cap)을 넘지 않게 주문 규모 제한
     function prodQueueMax() { const m = ptOn(); return PROD_QUEUE_MAX + (m ? m.queueMax : 0); }
     function ptQuick(atkIsAlly) { const m = ptOn(); if (!m) return null; const a = Math.min(0.45, m.quickAtk), d = Math.min(0.45, m.quickDef); return atkIsAlly ? { atk: 1 + a, def: 1 } : { atk: 1, def: 1 + d }; }
     let ptMsg = "";
@@ -2541,8 +2557,9 @@
     }
     function newCampaign(faction, extraAlly = null, scenarioId = null, era = null, mode = null, wCfg = null) {
       const cities = JSON.parse(JSON.stringify(INITIAL_CITIES));
-      for (const c of cities) c.prodQueue = [];
+      for (const c of cities) { c.prodQueue = []; normArmy(c.army); }   // ★ v1.9.5 신규 병종 키 보강
       const passes = JSON.parse(JSON.stringify(INITIAL_PASSES));
+      for (const p of passes) normArmy(p.army);
       const isWlMode = mode === "warlord" && !scenarioId;
       camp = {
         faction: isWlMode ? "player" : faction, scenario: scenarioId || null, year: isWlMode ? 1 : 642, seasonIdx: 0, gold: 450, food: 380, taxRate: "normal", order: 74,
@@ -2678,7 +2695,8 @@
       }
       // 5) 시작 성 — 성벽 Lv.3 · 수비대 2배+보정 (한 성으로 버텨야 한다)
       start.owner = playerId; start.wall = 3;
-      start.army = { spear: (start.army.spear || 0) * 2 + 10, shield: (start.army.shield || 0) * 2 + 10, archer: (start.army.archer || 0) * 2 + 5, cav: (start.army.cav || 0) * 2 + 5 };
+      start.army = { spear: (start.army.spear || 0) * 2 + 10, shield: (start.army.shield || 0) * 2 + 10, archer: (start.army.archer || 0) * 2 + 5, cav: (start.army.cav || 0) * 2 + 5,
+        heavy_inf: 20, crossbow: 18, heavy_cav: 8 };   // ★ v1.9.5 시작 성에 정예 3병종 소수 배치
       factions.wa = Object.assign({}, BASE_FACTIONS.wa, { id: "wa" });
       c.factions = factions;
       // 6) 초기 외교 — 인접 군웅은 적대/전쟁, 원거리는 중립 (매 판 다른 판세)
@@ -2706,13 +2724,13 @@
       for (const c of s.cities) {
         const def = CITY_DEF[c.id];
         if (def) { c.x = def.x; c.y = def.y; c.name = def.name; c.short = def.short; c.pin = def.pin ? def.pin.slice() : null; c.lblPref = def.lblPref; c.links = def.links.slice(); c.note = def.note || c.note; }
-        if (!c.army) c.army = { spear: 0, shield: 0, archer: 0, cav: 0 };
-        if (!Array.isArray(c.prodQueue)) c.prodQueue = [];
+        if (!c.army) c.army = emptyArmy(); else normArmy(c.army);   // ★ v1.9.5 구세이브에 신규 3병종 키 보강
+        if (!Array.isArray(c.prodQueue)) c.prodQueue = []; else c.prodQueue = c.prodQueue.filter(it => it && UNIT_TYPES[it.type]);
         if (c.actedStamp === undefined) c.actedStamp = null;   // ★ v1.4.3 계절 출진·이동 완료 스탬프
       }
-      for (const p of (s.passes || [])) { const def = INITIAL_PASSES.find(d => d.id === p.id); if (def) { p.x = def.x; p.y = def.y; } if (!p.army) p.army = { spear: 0, shield: 0, archer: 0, cav: 0 }; }
+      for (const p of (s.passes || [])) { const def = INITIAL_PASSES.find(d => d.id === p.id); if (def) { p.x = def.x; p.y = def.y; } if (!p.army) p.army = emptyArmy(); else normArmy(p.army); }   // ★ v1.9.5
       s.marching = s.marching || [];
-      for (const m of s.marching) { if (!(Number(m.totalTurns) >= 1)) m.totalTurns = Math.max(1, Number(m.turnsLeft) > 0 ? Number(m.turnsLeft) : 1); }   // ★ v1.4.4 구버전 저장 호환
+      for (const m of s.marching) { if (!(Number(m.totalTurns) >= 1)) m.totalTurns = Math.max(1, Number(m.turnsLeft) > 0 ? Number(m.turnsLeft) : 1); if (m.army) normArmy(m.army); }   // ★ v1.4.4 구버전 저장 호환 · v1.9.5 병종 키 보강
       s.deadLogged = s.deadLogged || {};   // ★ v1.4.3 멸망 세력 정리 기록(중복 로그 방지)
       s.passes = s.passes || JSON.parse(JSON.stringify(INITIAL_PASSES));
       s.marchSeq = s.marchSeq || 0;
@@ -3705,7 +3723,7 @@
       } else {
         // 패배: 적 행군은 승리측 잔존 비율로 감축되어 행군 계속(0명이면 제거) · 아군은 잔병 20% 귀환
         // 패배: 적 행군은 결산의 수비측 잔존(bd.defRem = 원 병력 × 승자 생존율)으로 감축되어 행군 계속 · 0명이면 제거 · 아군은 잔병 20% 귀환
-        let rem = { spear: (bd.defRem && bd.defRem.spear) || 0, shield: (bd.defRem && bd.defRem.shield) || 0, archer: (bd.defRem && bd.defRem.archer) || 0, cav: (bd.defRem && bd.defRem.cav) || 0 };
+        let rem = emptyArmy(); for (const k of ARMY_KINDS) rem[k] = (bd.defRem && bd.defRem[k]) || 0;
         if (totalTroops(rem) <= 0 && enemyStart > 0) rem = _qbScale(m.army, 0.5);
         const left = totalTroops(rem);
         if (left <= 0) camp.marching = camp.marching.filter(x => x.id !== m.id); else m.army = rem;   // 행군 계속
@@ -3729,7 +3747,7 @@
       const terrainKey = fieldTerrainKeyForCity(dst);
       activeBattleMeta = { fromMap: true, intercept: true, marchId: m.id, srcId: city.id, dstId: dst.id, enemyOwner: m.owner, atkArmy: Object.assign({}, m.army), sortieArmy: Object.assign({}, army) };
       saveCampaign(); updateMapHud(); drawMap(); closeModal();
-      startBattle({ title: `${dst.name} 야전 요격`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: m.owner, mode: "field", terrain: terrainKey, allySpec: splitArmyToSpec(army, 8), enemySpec: splitArmyToSpec(m.army, 8) });
+      startBattle({ title: `${dst.name} 야전 요격`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: m.owner, mode: "field", terrain: terrainKey, allySpec: splitArmyToSpec(army, 16), enemySpec: splitArmyToSpec(m.army, 16) });
       showToast(`⚔ ${dst.name} 야전 요격 개전!`);
       return { ok: true, terrain: activeBattle.terrain ? activeBattle.terrain.id : null, isSiege: isSiege(), mode: activeBattle.mode };
     }
@@ -3740,7 +3758,7 @@
       const dst = camp.cities.find(c => c.id === m0.toId), from = camp.cities.find(c => c.id === m0.fromId);
       const stations = interceptStagingCities(m0);
       let sel = (() => { const d = stations.find(c => c.id === dst.id); if (d && interceptEligibility(d).ok) return d.id; const f = stations.find(c => interceptEligibility(c).ok); return f ? f.id : (stations[0] ? stations[0].id : null); })();
-      let send = { spear: 0, shield: 0, archer: 0, cav: 0 };
+      let send = emptyArmy();
       const resetSend = () => { const c = camp.cities.find(x => x.id === sel); ARMY_KINDS.forEach(k => send[k] = c ? (c.army[k] || 0) : 0); };
       resetSend();
       const terrainKey = fieldTerrainKeyForCity(dst);
@@ -4449,7 +4467,7 @@
         const qN = c.prodQueue.length;
         const rows=ARMY_KINDS.map(k=>{
           const t=UNIT_TYPES[k], cost=prodCost(k), qMx=prodQueueMax(), can=camp.gold>=cost && qN<qMx;
-          return `<div class="rec-row"><span class="rec-ico">${t.ico}</span><div class="rec-info"><b>${t.name} +${prodBatch()}명</b><small><span class="rec-turns">${prodTurns(k)}턴</span> 소요 · ${cost}금 · 보유 ${c.army[k]}명</small></div><button class="sm-btn gold rec-btn" data-add="${k}" ${can?"":"disabled"}>${qN>=qMx?"대기열 가득":"주문"}</button></div>`;
+          return `<div class="rec-row"><span class="rec-ico">${t.ico}</span><div class="rec-info"><b>${t.name} +${prodBatch(k)}명 <span style="font-size:8.5px;color:#9fb0c4;font-weight:700">정원 ${unitCap(k)}</span></b><small><span class="rec-turns">${prodTurns(k)}턴</span> 소요 · ${cost}금 · 보유 ${(c.army[k] || 0)}명</small></div><button class="sm-btn gold rec-btn" data-add="${k}" ${can?"":"disabled"}>${qN>=qMx?"대기열 가득":"주문"}</button></div>`;
         }).join("");
         const qHtml = c.prodQueue.length
           ? c.prodQueue.map((it,i)=>`<div class="pq-row"><span class="pq-ico">${UNIT_TYPES[it.type].ico}</span><span class="pq-name">${UNIT_TYPES[it.type].name} ${it.men}명</span><span class="pq-turns">${it.turnsLeft}턴 남음</span><button class="pq-x" data-qcancel="${i}" title="취소 · ${it.cost||0}금 100% 환불">✕</button><div class="pq-bar"><i style="width:${Math.round((1 - it.turnsLeft/Math.max(1,it.turns))*100)}%"></i></div></div>`).join("")
@@ -4459,7 +4477,7 @@
           <div class="stat-line"><span>총병력</span><b>${totalTroops(c.army)}명</b><span style="font-size:9.5px;color:#9df0c8;font-weight:800">대기열 ${qN}/${prodQueueMax()}</span></div>
           <div class="rec-queue-box"><div class="prod-q-title"><span>⚒ 생산 대기열</span><span>매 계절 1턴 진행 · 완성 시 합류</span></div>${qHtml}</div>
           <div style="display:flex;flex-direction:column;gap:4px">${rows}</div>
-          <p style="font-size:9.5px;color:#bfb6a2;line-height:1.45">주문하면 금화가 먼저 차감되고 <b>병종별 생산 시간</b>(창병·방패병 ${prodTurns("spear")}턴 · 궁병 ${prodTurns("archer")}턴 · 기병 ${prodTurns("cav")}턴) 뒤 거점에 합류합니다. 대기 중 취소하면 금 100% 환불.</p>
+          <p style="font-size:9.5px;color:#bfb6a2;line-height:1.45">주문하면 금화가 먼저 차감되고 <b>병종별 생산 시간</b>(창병·방패병 ${prodTurns("spear")}턴 · 궁병 ${prodTurns("archer")}턴 · 중장보병 ${prodTurns("heavy_inf")}턴 · 쇠뇌병 ${prodTurns("crossbow")}턴 · 기병 ${prodTurns("cav")}턴 · 중장기병 ${prodTurns("heavy_cav")}턴) 뒤 거점에 합류합니다. 부대 정원은 창병·방패병 ${unitCap("spear")} · 중장보병 ${unitCap("heavy_inf")} · 궁병 ${unitCap("archer")} · 쇠뇌병 ${unitCap("crossbow")} · 기병 ${unitCap("cav")} · 중장기병 ${unitCap("heavy_cav")}명이며 주문 규모도 정원을 넘지 않습니다. 대기 중 취소하면 금 100% 환불.</p>
           <div style="min-height:15px;font-size:10.5px;font-weight:800;color:#7ef0bd">${msg||""}</div>
           <button class="cta sec" id="mC">닫기</button>`);
         document.getElementById("mC").onclick=closeModal;
@@ -4481,7 +4499,7 @@
       draw("");
     }
 
-    // ================= ★ v1.4.3 ⚒ 병력 일괄 생산 관리 패널 · PC 단축키(1~4 즉시 등록 · B 토글) =================
+    // ================= ★ v1.4.3 ⚒ 병력 일괄 생산 관리 패널 · PC 단축키(1~7 즉시 등록 · B 토글 · v1.9.5 7병종) =================
     let bulkProdOpen = false, bulkProdFilter = "all", bulkProdFocusId = null;
     function isFrontlineCity(c) {
       if (!camp || !c) return false;
@@ -4560,14 +4578,14 @@
           ? q.map((it, i) => `<button class="bq-chip" data-bulk-cancel="${i}" data-bcity="${c.id}" title="취소 · ${it.cost || 0}금 100% 환불">${UNIT_TYPES[it.type].ico}${UNIT_TYPES[it.type].name} ${it.turnsLeft}턴 ✕</button>`).join("")
           : `<span class="bq-none">대기열 비어 있음</span>`;
         const btns = ARMY_KINDS.map((k, ki) => {
-          const t = UNIT_TYPES[k], cost = prodCost(k), short = k === "spear" ? "창" : k === "shield" ? "방" : k === "archer" ? "궁" : "기";
+          const t = UNIT_TYPES[k], cost = prodCost(k), short = UNIT_SHORT[k] || t.name;
           const qMx = prodQueueMax(), full = q.length >= qMx, poor = camp.gold < cost, can = !full && !poor;
-          return `<button class="bq-btn" data-bulk-order="${k}" data-bcity="${c.id}" ${can ? "" : "disabled"} title="${t.name} +${prodBatch()}명 · ${cost}금 · ${prodTurns(k)}턴${full ? " · 대기열 가득" : poor ? " · 금화 부족" : ""}"><i class="k">${ki + 1}</i>+${short}</button>`;
+          return `<button class="bq-btn" data-bulk-order="${k}" data-bcity="${c.id}" ${can ? "" : "disabled"} title="${t.name} +${prodBatch(k)}명 · ${cost}금 · ${prodTurns(k)}턴 · 정원 ${unitCap(k)}${full ? " · 대기열 가득" : poor ? " · 금화 부족" : ""}"><i class="k">${ki + 1}</i>+${short}</button>`;
         }).join("");
         return `<div class="bulk-row${foc ? " focus" : ""}" data-bulk-row="${c.id}">
           <div class="bulk-row-head">
             <span class="bulk-name">${isCap ? "🏯 " : ""}${c.name}</span>
-            <span class="bulk-badges">${front ? `<i class="b-tag front">최전선</i>` : ""}${foc ? `<i class="b-tag foc">1~4 대상</i>` : ""}<b class="bulk-count">👥 ${totalTroops(c.army)}</b><b class="bulk-qc${q.length >= prodQueueMax() ? " full" : ""}">⚒ ${q.length}/${prodQueueMax()}</b></span>
+            <span class="bulk-badges">${front ? `<i class="b-tag front">최전선</i>` : ""}${foc ? `<i class="b-tag foc">1~7 대상</i>` : ""}<b class="bulk-count">👥 ${totalTroops(c.army)}</b><b class="bulk-qc${q.length >= prodQueueMax() ? " full" : ""}">⚒ ${q.length}/${prodQueueMax()}</b></span>
           </div>
           <div class="bulk-chips">${chips}</div>
           <div class="bulk-btns">${btns}</div>
@@ -4582,14 +4600,14 @@
       });
       listEl.scrollTop = prevScroll;
     }
-    // PC 단축키: B = 일괄 생산 패널 토글 · 1/2/3/4 = 포커스(선택) 거점에 창/방/궁/기 즉시 등록 (입력 포커스·모달 중 무시)
+    // PC 단축키: B = 일괄 생산 패널 토글 · 1~7 = 포커스(선택) 거점에 창/방/궁/기/중장보/쇠뇌/중장기 즉시 등록 (입력 포커스·모달 중 무시)
     document.addEventListener("keydown", (e) => {
       if (appMode !== "map" || !camp || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const tgt = e.target;
       if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.tagName === "SELECT" || tgt.isContentEditable)) return;
       if (document.getElementById("modalOverlay").classList.contains("open")) return;
       if (e.key === "b" || e.key === "B" || e.key === "ㅂ") { e.preventDefault(); toggleBulkProdPanel(); return; }
-      const keyType = { "1": "spear", "2": "shield", "3": "archer", "4": "cav" }[e.key];
+      const keyType = { "1": "spear", "2": "shield", "3": "archer", "4": "cav", "5": "heavy_inf", "6": "crossbow", "7": "heavy_cav" }[e.key];   // ★ v1.9.5 7병종 단축키
       if (keyType) {
         e.preventDefault();
         const f = bulkFocusCity(); if (!f) return showToast("보유한 거점이 없습니다.");
@@ -4623,7 +4641,7 @@
         }
         p.innerHTML=`
           <div class="cp-head"><div><div class="cp-title">🏔 ${ps.name} <span style="font-size:10.5px;color:${f?f.hex:"#c9bfae"}">(${f?f.name:"무주공산"})</span></div><div class="cp-sub">${ps.note} · ${adj.map(c=>c.name).join(" ↔ ")}${pacted?` · <span style="color:#ffb37a;font-weight:900">✅ 이번 계절 행동 완료</span>`:""}</div></div><button class="mini-btn" id="cpClose" style="width:24px;height:24px">×</button></div>
-          <div class="garrison-grid"><div class="g-box">🔱 창<b>${ps.army.spear}</b></div><div class="g-box">🛡️ 방<b>${ps.army.shield}</b></div><div class="g-box">🏹 궁<b>${ps.army.archer}</b></div><div class="g-box">🐎 기<b>${ps.army.cav}</b></div></div>
+          <div class="garrison-grid">${ARMY_KINDS.map(k => `<div class="g-box">${UNIT_TYPES[k].ico} ${UNIT_SHORT[k]}<b>${ps.army[k] || 0}</b></div>`).join("")}</div>
           <div class="cp-sub">길목 주둔군은 적 행군을 막고, <b>⚔ 출격</b>으로 인접 적 도시·길목을 직접 칠 수 있습니다.</div>
           ${ctrl}`;
         layoutMapHud(); // 패널 내용·높이가 확정된 뒤 실측 (이름표가 패널 밑에 깔리지 않게)
@@ -4660,7 +4678,7 @@
       const passBtns=(isMine&&adjPasses.length)?`<div class="cp-row">${adjPasses.map(ps=>{const t=totalTroops(ps.army), enemy=ps.owner&&ps.owner!==camp.faction&&t>0, ours=ps.owner===camp.faction&&t>0; return `<button class="sm-btn ${enemy?"red":(ours?"":"gold")}" data-city-pass="${ps.id}">${enemy?"⚔":(ours?"🏔":"🙋")} ${ps.name}${t>0?" "+(ours?"주둔 ":"")+t+"명":""}</button>`;}).join("")}</div>`:"";
       p.innerHTML=`
         <div class="cp-head"><div><div class="cp-title">${c.name} <span style="font-size:10.5px;color:${f.hex}">(${f.name})</span></div><div class="cp-sub">${c.note} · 성벽 Lv.${c.wall}${acted?` · <span style="color:#ffb37a;font-weight:900">✅ 이번 계절 출진 완료</span>`:""}</div></div><button class="mini-btn" id="cpClose" style="width:24px;height:24px">×</button></div>
-        <div class="garrison-grid"><div class="g-box">🔱 창<b>${c.army.spear}</b></div><div class="g-box">🛡️ 방<b>${c.army.shield}</b></div><div class="g-box">🏹 궁<b>${c.army.archer}</b></div><div class="g-box">🐎 기<b>${c.army.cav}</b></div></div>
+        <div class="garrison-grid">${ARMY_KINDS.map(k => `<div class="g-box">${UNIT_TYPES[k].ico} ${UNIT_SHORT[k]}<b>${c.army[k] || 0}</b></div>`).join("")}</div>
         ${incomingHtml}
         ${pqHtml}
         ${isMine?`<div class="cp-row"><button class="sm-btn gold" id="cpRecruit">병력 생산${pq.length?` (${pq.length}/${prodQueueMax()})`:""}</button><button class="sm-btn" id="cpWallUp">성벽 증축 (${c.wall>=3?"최대":wallUpgradeCost(c)+"금"})</button></div><button class="sm-btn red" id="cpMarch" ${acted?"disabled":""}>${acted?"✅ 이번 계절 출진 완료 (다음 계절 가능)":"인접 거점 출진"}</button>`:`<div style="font-size:10px;color:#ffdca0">인접 아군 거점에서 [출진]하세요.</div>`}
@@ -4680,15 +4698,17 @@
 
     function openSquadPrepModal(cfg) {
       const def = cfg.defaultPrep || { shield:[2,30], spear:[1,20], archer:[1,20], cav:[1,20] };
-      const plan = { shield:[...def.shield], spear:[...def.spear], archer:[...def.archer], cav:[...def.cav] };
+      const PREP_KINDS = ["shield","spear","archer","cav","heavy_inf","crossbow","heavy_cav"];   // ★ v1.9.5 신규 3병종 포함
+      const plan = {};
+      for (const k of PREP_KINDS) { const d = def[k]; plan[k] = Array.isArray(d) ? [d[0], Math.min(unitCap(k), d[1])] : [0, Math.min(20, unitCap(k))]; }
       const draw = () => {
         let totM=0, totS=0;
-        const rows=["shield","spear","archer","cav"].map(k=>{const[cnt,sz]=plan[k];totM+=cnt*sz;totS+=cnt;return`<div class="prep-row"><span><b>${UNIT_TYPES[k].ico} ${UNIT_TYPES[k].name}</b></span><div class="stepper"><button class="step-btn" data-k="${k}" data-t="c" data-d="-1">−</button><span class="step-val">${cnt}부대</span><button class="step-btn" data-k="${k}" data-t="c" data-d="1">+</button></div><div class="stepper"><button class="step-btn" data-k="${k}" data-t="s" data-d="-10">−</button><span class="step-val">${sz}명</span><button class="step-btn" data-k="${k}" data-t="s" data-d="10">+</button></div></div>`;}).join("");
+        const rows=PREP_KINDS.map(k=>{const[cnt,sz]=plan[k];totM+=cnt*sz;totS+=cnt;const step=k==="heavy_cav"?4:10;return`<div class="prep-row"><span><b>${UNIT_TYPES[k].ico} ${UNIT_TYPES[k].name}</b></span><div class="stepper"><button class="step-btn" data-k="${k}" data-t="c" data-d="-1">−</button><span class="step-val">${cnt}부대</span><button class="step-btn" data-k="${k}" data-t="c" data-d="1">+</button></div><div class="stepper"><button class="step-btn" data-k="${k}" data-t="s" data-d="-${step}">−</button><span class="step-val">${sz}명</span><button class="step-btn" data-k="${k}" data-t="s" data-d="${step}">+</button></div></div>`;}).join("");
         openModal(`<h2>3D 부대 편성 · ${cfg.title}</h2><p>실제 Three.js <b>입체 로우폴리 병사</b>(철투구·장방패·각궁·기마 창기병)가 정한 인원 수대로 전장에 섭니다. 야전은 5가지 지형 중 무작위로 펼쳐집니다.</p><div style="display:flex;flex-direction:column;gap:4px">${rows}</div><div class="stat-line"><span>총 출전 규모</span><b>${totS}부대 · ${totM}명${cfg.addSiege?" (+충차·투석기)":""}</b></div><div class="cp-row"><button class="cta sec" id="mCancel">취소</button><button class="cta quick" id="mQuick">⚡ 빠른 전투</button></div><button class="cta" id="mGo">⚔ 3D 전투 개시</button>`);
         document.getElementById("mCancel").onclick=closeModal;
-        document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=b.dataset.t,d=Number(b.dataset.d);if(t==="c")plan[k][0]=Math.max(0,Math.min(3,plan[k][0]+d));else plan[k][1]=Math.max(10,Math.min(50,plan[k][1]+d));draw();});
+        document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=b.dataset.t,d=Number(b.dataset.d);if(t==="c")plan[k][0]=Math.max(0,Math.min(3,plan[k][0]+d));else plan[k][1]=Math.max(Math.min(10,unitCap(k)),Math.min(unitCap(k),plan[k][1]+d));draw();});
         const buildSpecs = () => {
-          const allySpec=[];["shield","spear","archer","cav"].forEach(k=>{for(let i=0;i<plan[k][0];i++)allySpec.push({t:k,m:plan[k][1]});});
+          const allySpec=[];PREP_KINDS.forEach(k=>{for(let i=0;i<plan[k][0];i++)allySpec.push({t:k,m:plan[k][1]});});
           if(cfg.addSiege)allySpec.push({t:"ram",m:1},{t:"catapult",m:1});
           return { allySpec, enemySpec: cfg.enemySpec || [{t:"shield",m:30},{t:"spear",m:20},{t:"archer",m:20},{t:"cav",m:20}] };
         };
@@ -4696,7 +4716,7 @@
           if(totS===0)return showToast("최소 1부대");
           const sp=buildSpecs();
           const siege=cfg.mode==="siege", defSide=siege&&cfg.siegeSide==="defend";
-          const toArmy=(specs)=>{const a={spear:0,shield:0,archer:0,cav:0};for(const x of (specs||[]))if(a[x.t]!==undefined)a[x.t]+=x.m;return a;};
+          const toArmy=(specs)=>{const a=emptyArmy();for(const x of (specs||[]))if(a[x.t]!==undefined)a[x.t]+=x.m;return a;};
           const atkIsAlly=!defSide;
           const atkArmy=toArmy(atkIsAlly?sp.allySpec:sp.enemySpec), defArmy=toArmy(atkIsAlly?sp.enemySpec:sp.allySpec);
           const gear=siege?(cfg.siegeGear==="ram"?null:(cfg.addSiege?"ram":null)):"ram";
@@ -4717,21 +4737,18 @@
       };
       draw();
     }
-    function specToArmy(specs){const a={spear:0,shield:0,archer:0,cav:0};for(const sp of (specs||[]))if(a[sp.t]!==undefined)a[sp.t]+=sp.m;return a;}
+    function specToArmy(specs){const a=emptyArmy();for(const sp of (specs||[]))if(a[sp.t]!==undefined)a[sp.t]+=sp.m;return a;}
     function armyPowerFull(specs){let p=0;for(const sp of (specs||[])){const t=UNIT_TYPES[sp.t];if(!t)continue;if(sp.t==="ram")p+=sp.m*260;else if(sp.t==="catapult")p+=sp.m*180;else p+=sp.m*(t.atk*0.9+t.def*0.5+t.hpPerMan*1.2);}return p;}
 
-    function splitArmyToSpec(army, maxSquads=8){
-      const kinds=["shield","spear","archer","cav"];
+    // ★ v1.9.5 병종별 비대칭 정원(cap) 분할 — 창·방 40 · 중장보 30 · 궁 30 · 쇠뇌 24 · 기병 20 · 중장기병 16명. 부대 상한 초과 시 전 병종을 같은 비율로 나눠 정원 안에서 수를 맞춘다(병력 누락 0)
+    function splitArmyToSpec(army, maxSquads=16){
+      const kinds=ARMY_KINDS;
       const total=kinds.reduce((s,k)=>s+(army[k]||0),0);
       if(total<=0)return [];
-      let uMax=30;
-      for(;uMax<=240;uMax+=10){
-        let n=0; for(const k of kinds)n+=Math.ceil((army[k]||0)/uMax);
-        if(n<=maxSquads)break;
-      }
-      const spec=[];
-      for(const k of kinds){let r=army[k]||0;while(r>0){const t=Math.min(uMax,r);spec.push({t:k,m:t});r-=t;}}
-      return spec.slice(0,maxSquads);
+      const mk=(sc)=>{const sp=[];for(const k of kinds){let r=Math.floor((army[k]||0)*sc),cap=unitCap(k);while(r>0&&sp.length<400){const m=Math.min(cap,r);sp.push({t:k,m});r-=m;}}return sp;};
+      let sc=1, spec=mk(1), guard=0;
+      while(spec.length>maxSquads&&guard++<80){sc*=0.94;spec=mk(sc);}
+      return spec;
     }
 
     // ★ v0.9: 출진 병종 선택 + 공성무기(1턴 지연) + ⚡ 빠른 전투 즉시 결산 + 자동 선전포고
@@ -4851,7 +4868,7 @@
           saveCampaign(); closeModal(); drawMap();
           activeBattleMeta = { fromMap: true, srcId: src.id, dstId: dst.id, atkArmy: army, siegeGear: gear, kind: bKind };
           camp.foughtThisSeason = true;
-          const allySpec = splitArmyToSpec(army, 8); if (bKind === "siege" && gear === "ram") allySpec.push({ t: "ram", m: 1 }, { t: "catapult", m: 1 });
+          const allySpec = splitArmyToSpec(army, 16); if (bKind === "siege" && gear === "ram") allySpec.push({ t: "ram", m: 1 }, { t: "catapult", m: 1 });
           startBattle({ title: `${dst.name} ${bKind === "siege" ? "공성전" : "야전"}`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: dst.owner, mode: bKind, siegeSide: "attack", siegeGear: gear, wallLv: dst.wall, allySpec, enemySpec: splitArmyToSpec(dst.army, 8) });
         };
       }; draw();
@@ -4956,7 +4973,7 @@
         const takeFromPass = () => {
           const army = {}; ARMY_KINDS.forEach(k => army[k] = send[k]);
           ARMY_KINDS.forEach(k => pass.army[k] = Math.max(0, (pass.army[k] || 0) - army[k]));
-          if (totalTroops(pass.army) <= 0) { pass.army = { spear: 0, shield: 0, archer: 0, cav: 0 }; pass.owner = null; }
+          if (totalTroops(pass.army) <= 0) { pass.army = emptyArmy(); pass.owner = null; }
           markPassActed(pass);   // ★ v1.4.3 출격한 길목은 이번 계절 행동 완료
           return army;
         };
@@ -4997,11 +5014,11 @@
           if (nowTgt.kind === "city") {
             const dst = camp.cities.find(c => c.id === nowTgt.id);
             activeBattleMeta = { fromMap: true, passSortie: true, passId: pass.id, dstId: dst.id, atkArmy: army, kind: "siege" };
-            startBattle({ title: `${pass.name} 출격 · ${dst.name} 공성전`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: dst.owner, mode: "siege", siegeSide: "attack", siegeGear: "ladder", wallLv: dst.wall, allySpec: splitArmyToSpec(army, 8), enemySpec: splitArmyToSpec(dst.army, 8) });
+            startBattle({ title: `${pass.name} 출격 · ${dst.name} 공성전`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: dst.owner, mode: "siege", siegeSide: "attack", siegeGear: "ladder", wallLv: dst.wall, allySpec: splitArmyToSpec(army, 16), enemySpec: splitArmyToSpec(dst.army, 16) });
           } else {
             const dst = camp.passes.find(p => p.id === nowTgt.id);
             activeBattleMeta = { fromMap: true, passSortie: true, passId: pass.id, dstId: dst.id, atkArmy: army, kind: "field" };
-            startBattle({ title: `${pass.name} 출격 · ${dst.name} 공방`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: dst.owner, mode: "field", allySpec: splitArmyToSpec(army, 8), enemySpec: splitArmyToSpec(dst.army, 8) });
+            startBattle({ title: `${pass.name} 출격 · ${dst.name} 공방`, year: `${yearLabel(camp.year)}`, faction: camp.faction, enemy: dst.owner, mode: "field", allySpec: splitArmyToSpec(army, 16), enemySpec: splitArmyToSpec(dst.army, 16) });
           }
         };
       };
@@ -5016,27 +5033,30 @@
     document.getElementById("btnDiplomacy").onclick = () => { if (!camp) return; openDiplomacyModal(); };
 
     // ================= ★ v0.8 전략 턴 · AI 자동 출병 · 행군/길목 전투 =================
-    function scaleArmy(army, r){const out={spear:0,shield:0,archer:0,cav:0};for(const k of ARMY_KINDS)out[k]=Math.round((army[k]||0)*r);return out;}
+    function scaleArmy(army, r){const out=emptyArmy();for(const k of ARMY_KINDS)out[k]=Math.round((army[k]||0)*r);return out;}
     function armyPower(army){let p=0;for(const k of ARMY_KINDS){const c=army[k]||0;if(c)p+=c*(UNIT_TYPES[k].atk*0.9+UNIT_TYPES[k].def*0.5+UNIT_TYPES[k].hpPerMan*1.2);}return p;}
     // ================= ★ v1.1 빠른 전투 / 자동 결산 — 병종 상성 · 성벽 · 공성무기 · 지형 · 편차 · 현실적 손실 =================
-    const QUICK_VAL = { spear: 21.2, shield: 19.9, archer: 16.2, cav: 27.1 };
-    // 공격 병종(행) → 수비 병종(열) 상성 배수: 창>기, 방>궁, 기>궁, 궁>창 …
+    const QUICK_VAL = { spear: 21.2, shield: 19.9, archer: 16.2, cav: 27.1, heavy_inf: 30.5, crossbow: 22.5, heavy_cav: 36.5 };   // ★ v1.9.5 신규 정예 3병종
+    // 공격 병종(행) → 수비 병종(열) 상성 배수: 창>기, 방>궁, 기>궁, 궁>창 · 쇠뇌>중장보병·개마무사(관통), 중장보병>일반 보병, 개마무사>궁·기병
     const COUNTER = {
-      spear:  { spear: 1.00, shield: 0.85, archer: 1.10, cav: 1.45 },
-      shield: { spear: 1.05, shield: 1.00, archer: 1.35, cav: 0.80 },
-      archer: { spear: 1.10, shield: 0.55, archer: 1.00, cav: 0.95 },
-      cav:    { spear: 0.60, shield: 0.78, archer: 1.50, cav: 1.00 }
+      spear:     { spear: 1.00, shield: 0.85, archer: 1.10, cav: 1.45, heavy_inf: 0.90, crossbow: 1.15, heavy_cav: 1.25 },
+      shield:    { spear: 1.05, shield: 1.00, archer: 1.35, cav: 0.80, heavy_inf: 0.92, crossbow: 1.25, heavy_cav: 0.82 },
+      archer:    { spear: 1.10, shield: 0.55, archer: 1.00, cav: 0.95, heavy_inf: 0.75, crossbow: 1.05, heavy_cav: 0.70 },
+      cav:       { spear: 0.60, shield: 0.78, archer: 1.50, cav: 1.00, heavy_inf: 0.75, crossbow: 1.45, heavy_cav: 0.85 },
+      heavy_inf: { spear: 1.15, shield: 1.10, archer: 1.25, cav: 1.25, heavy_inf: 1.00, crossbow: 0.85, heavy_cav: 1.05 },
+      crossbow:  { spear: 1.10, shield: 0.62, archer: 1.05, cav: 0.95, heavy_inf: 1.45, crossbow: 1.00, heavy_cav: 1.40 },
+      heavy_cav: { spear: 0.70, shield: 0.95, archer: 1.60, cav: 1.15, heavy_inf: 0.95, crossbow: 0.70, heavy_cav: 1.00 }
     };
     const QUICK_TERRAIN = {
-      plains: { name: "대평원", defMul: 1.00, mod: { cav: 1.14 }, note: "기병 돌파력 ↑" },
-      river:  { name: "하천 도하", defMul: 1.08, mod: { cav: 0.92 }, note: "수비측 도하 방어 이점" },
-      valley: { name: "산악 협곡", defMul: 1.06, mod: { archer: 1.18, cav: 0.88 }, note: "궁병 사거리 이점 · 기병 둔화" },
-      hills:  { name: "구릉 초원", defMul: 1.05, mod: { spear: 1.08 }, note: "고지 방어 이점" },
-      marsh:  { name: "갈대 습지", defMul: 1.00, mod: { cav: 0.72, spear: 0.95 }, note: "기병·보병 둔화" }
+      plains: { name: "대평원", defMul: 1.00, mod: { cav: 1.14, heavy_cav: 1.10 }, note: "기병 돌파력 ↑" },
+      river:  { name: "하천 도하", defMul: 1.08, mod: { cav: 0.92, heavy_cav: 0.94 }, note: "수비측 도하 방어 이점" },
+      valley: { name: "산악 협곡", defMul: 1.06, mod: { archer: 1.18, crossbow: 1.12, cav: 0.88, heavy_cav: 0.82 }, note: "궁병·쇠뇌 사거리 이점 · 기병 둔화" },
+      hills:  { name: "구릉 초원", defMul: 1.05, mod: { spear: 1.08, crossbow: 1.08 }, note: "고지 방어 이점" },
+      marsh:  { name: "갈대 습지", defMul: 1.00, mod: { cav: 0.72, heavy_cav: 0.78, spear: 0.95, heavy_inf: 0.86 }, note: "기병·중장보병 둔화" }
     };
     let lastQuickBd = null;
     function _qbScale(army, keep) {
-      const out = { spear: 0, shield: 0, archer: 0, cav: 0 };
+      const out = emptyArmy();
       if (keep <= 0) return out;
       for (const k of ARMY_KINDS) out[k] = Math.round(((army && army[k]) || 0) * keep);
       return out;
@@ -5156,7 +5176,7 @@
         if (pass.owner === camp.faction) { pendingDefenses.push({ type: "pass", marchId: m.id, passId: pass.id }); return; }
         const res = autoResolve(m.army, pass.army, 1.25);
         if (res.atkWins) {
-          pass.owner = null; pass.army = { spear: 0, shield: 0, archer: 0, cav: 0 };
+          pass.owner = null; pass.army = emptyArmy();
           m.army = res.atkRem; m.turnsLeft = 1; m.ready = false; m.viaPassId = null;
           notes.push(`${FACTIONS[m.owner].name}, ${pass.name} 길목 돌파!`);
         } else {
@@ -5220,7 +5240,7 @@
       const AI = warFactions().filter(f => f !== camp.faction && factionCastleCount(f) > 0);   // ★ v1.8 동적 세력 전부 + v1.4.3 멸망 세력 제외
       const isBorderCity = (c, f) => c.links.some(id => { const d = camp.cities.find(x => x.id === id); return d && d.owner !== f && getRelation(f, d.owner) !== "alliance" && getRelation(f, d.owner) !== "friendly"; });
       // 1) ★ v1.4 징집: 플레이어와 같은 생산 대기열 규칙 — 주문한 병력은 병종별 턴(1/2/3) 뒤 거점에 합류
-      const AI_MIX = [["spear", 0.32], ["shield", 0.30], ["archer", 0.22], ["cav", 0.16]];
+      const AI_MIX = [["spear", 0.24], ["shield", 0.22], ["archer", 0.15], ["cav", 0.13], ["heavy_inf", 0.10], ["crossbow", 0.09], ["heavy_cav", 0.07]];   // ★ v1.9.5 신규 정예 3병종 혼성
       const aiPickUnit = () => { let r = Math.random(); for (const [k, w] of AI_MIX) { if (r < w) return k; r -= w; } return "spear"; };
       for (const f of AI) {
         const atWar = warFactions().some(o => o !== f && getRelation(f, o) === "war");
@@ -5238,7 +5258,7 @@
           const orders = Math.min(prof.aiOrders || 1, Math.max(1, Math.ceil(want / PROD_BATCH)));
           for (let oi = 0; oi < orders && c.prodQueue.length < PROD_QUEUE_MAX; oi++) {
             const k = aiPickUnit();
-            c.prodQueue.push({ type: k, men: PROD_BATCH, turnsLeft: PROD_TURNS[k], turns: PROD_TURNS[k], owner: f, cost: 0, ai: true });
+            c.prodQueue.push({ type: k, men: Math.min(PROD_BATCH, unitCap(k)), turnsLeft: PROD_TURNS[k], turns: PROD_TURNS[k], owner: f, cost: 0, ai: true });   // ★ v1.9.5 병종 정원 상한
           }
         }
       }
@@ -5423,8 +5443,8 @@
       if(getRelation(camp.faction, m.owner)!=="war") setRelation(camp.faction, m.owner, "war");
       camp.marching=camp.marching.filter(x=>x.id!==m.id);
       activeBattleMeta={fromMap:true,defense:true,dstId:dst.id,enemyOwner:m.owner,atkArmy:{...m.army},wallLv:dst.wall};
-      const allySpec=splitArmyToSpec(dst.army,8);
-      const enemySpec=splitArmyToSpec(m.army,8);
+      const allySpec=splitArmyToSpec(dst.army,16);
+      const enemySpec=splitArmyToSpec(m.army,16);
       if(m.siegeGear==="ram"&&enemySpec.length<11)enemySpec.push({t:"ram",m:1},{t:"catapult",m:1});
       saveCampaign(); updateMapHud(); drawMap(); closeModal();
       startBattle({title:`${dst.name} 방어전`,year:`${yearLabel(camp.year)}`,faction:camp.faction,enemy:m.owner,mode:"siege",siegeSide:"defend",siegeGear:m.siegeGear||"ladder",wallLv:dst.wall,allySpec,enemySpec});
@@ -5435,8 +5455,8 @@
       if(getRelation(camp.faction, m.owner)!=="war") setRelation(camp.faction, m.owner, "war");
       camp.marching=camp.marching.filter(x=>x.id!==m.id);
       activeBattleMeta={fromMap:true,passDefense:true,passId:pass.id,enemyOwner:m.owner,atkArmy:{...m.army}};
-      const allySpec=splitArmyToSpec(pass.army,8);
-      const enemySpec=splitArmyToSpec(m.army,8);
+      const allySpec=splitArmyToSpec(pass.army,16);
+      const enemySpec=splitArmyToSpec(m.army,16);
       saveCampaign(); updateMapHud(); drawMap(); closeModal();
       startBattle({title:`${pass.name} 길목 방어전`,year:`${yearLabel(camp.year)}`,faction:camp.faction,enemy:m.owner,mode:"field",allySpec,enemySpec});
       showToast(`🏔 ${pass.name} 길목 방어전 개전!`);
@@ -5474,8 +5494,8 @@
       if(getRelation(camp.faction,dst.owner)!=="war"){const ch=declareWar(camp.faction,dst.owner);camp.warFatigue=Math.min(100,(camp.warFatigue||0)+4);if(ch.length)showToast(`⚔ 선전포고! ${ch[0]}`);}
       saveCampaign(); updateMapHud(); drawMap();
       activeBattleMeta={fromMap:true,srcId:src.id,dstId:dst.id,atkArmy:{...m.army},siegeGear:"ram",kind:"siege"};
-      const allySpec=splitArmyToSpec(m.army,8); allySpec.push({t:"ram",m:1},{t:"catapult",m:1});
-      startBattle({title:`${dst.name} 공성전`,year:`${yearLabel(camp.year)}`,faction:camp.faction,enemy:dst.owner,mode:"siege",siegeSide:"attack",siegeGear:"ram",wallLv:dst.wall,allySpec,enemySpec:splitArmyToSpec(dst.army,8)});
+      const allySpec=splitArmyToSpec(m.army,16); allySpec.push({t:"ram",m:1},{t:"catapult",m:2});
+      startBattle({title:`${dst.name} 공성전`,year:`${yearLabel(camp.year)}`,faction:camp.faction,enemy:dst.owner,mode:"siege",siegeSide:"attack",siegeGear:"ram",wallLv:dst.wall,allySpec,enemySpec:splitArmyToSpec(dst.army,16)});
     }
 
     function processPendingDefenses(){
@@ -5785,16 +5805,16 @@
       const bx = sq.x / BS, bz = sq.z / BS;
       if (T.histSpeed && T.speedMul) return T.speedMul(sq, bx, bz);   // ★ v1.9 역사 전투 전용 지형 이동 보정 (여울·강물·황토 능선·현무암 언덕)
       if (T.id === "river") return T.isWater(bx, bz) ? 0.6 : 1;
-      if (T.id === "marsh") { if (sq.type === "ram" || sq.type === "catapult") return 1; const p = T.poolAt(bx, bz); return p > 0.25 ? (sq.type === "archer" ? 0.78 : 0.55) : 1; }
-      if (T.id === "valley") return terrainHeight(sq.x, sq.z) > 2.2 && sq.type === "cav" ? 0.72 : 1;
-      if (T.id === "plains") return sq.type === "cav" ? 1.14 : 1;
+      if (T.id === "marsh") { if (sq.type === "ram" || sq.type === "catapult") return 1; const p = T.poolAt(bx, bz); return p > 0.25 ? (isRangedType(sq.type) ? 0.78 : (sq.type === "heavy_inf" ? 0.72 : (sq.type === "heavy_cav" ? 0.62 : 0.55))) : 1; }
+      if (T.id === "valley") return terrainHeight(sq.x, sq.z) > 2.2 && isCavType(sq.type) ? (sq.type === "heavy_cav" ? 0.78 : 0.72) : 1;
+      if (T.id === "plains") return isCavType(sq.type) ? (sq.type === "heavy_cav" ? 1.09 : 1.14) : 1;
       return 1;
     }
     function interiorSign() { return activeBattle && activeBattle.siegeSide === "defend" ? -1 : 1; }
     function isInteriorPoint(x) { if (!isSiege()) return false; const wx = wallXPos(); return interiorSign() > 0 ? x > wx + 2.5 : x < wx - 2.5; }
     function gateOpenNow() { return !!(gate && (gate.open || gate.broken || gate.hp <= 0)); }
     function nearestWallZ(z) { const a = Math.abs(z); if (a < 3.4) return (z >= 0 ? 1 : -1) * 3.8; return Math.max(-WALL_ZONE_Z, Math.min(WALL_ZONE_Z, z)); }
-    function isInfantryType(t) { return t === "spear" || t === "shield" || t === "archer"; }
+    function isInfantryType(t) { return t === "spear" || t === "shield" || t === "archer" || t === "heavy_inf" || t === "crossbow"; }   // ★ v1.9.5 중장보병·쇠뇌병 포함
     function isDefenderAI(sq) { return sq && sq.team === "enemy" && isDefenderSide(sq.team); }
 
     // ★ v1.3 3단계 전술 태세(스탠스): 고수(hold, 기본) → 경계(guard) → 자유(free)
@@ -5807,7 +5827,7 @@
     function guardRadiusOf(sq) {
       if (!sq) return 9;
       const t = UNIT_TYPES[sq.type] || { range: 3 };
-      if (sq.type === "archer" || sq.type === "catapult") return t.range + 2;   // 원거리: 사거리 + 2유닛
+      if (sq.type === "archer" || sq.type === "crossbow" || sq.type === "catapult") return t.range + 2;   // 원거리: 사거리 + 2유닛
       return 9;                                                                  // 근접: 8~10유닛 중 9
     }
     function stanceOfSq(sq) { return (sq && sq.stance) || "hold"; }
@@ -7784,10 +7804,25 @@
       const gGlint = sGeo("v16glint", () => new THREE.SphereGeometry(0.026, 4, 3));
       const gHilt = sGeo("v16hilt", () => new THREE.BoxGeometry(0.075, 0.042, 0.032));
       const gSword = sGeo("v16sword", () => new THREE.BoxGeometry(0.034, 0.30, 0.014));
-      const gBow = sGeo("v16bow", () => { const g = new THREE.TorusGeometry(0.185, 0.016, 4, 10, Math.PI * 0.86); g.rotateZ(-Math.PI / 2); g.rotateY(-Math.PI / 2); return g; });
-      const gString = sGeo("v16string", () => new THREE.CylinderGeometry(0.006, 0.006, 0.36, 3));
+      // ★ v1.9.5 궁병 활 교정 — 활대 한가운데(그립)를 원점에 두고, 활등(곡면)은 +z(전방), 시위는 뒤(−z, 몸쪽)
+      const BOW_R = 0.155, BOW_ARC = 2.75, BOW_YAW = -0.24;
+      const BOW_H = BOW_R * Math.sin(BOW_ARC / 2), BOW_TIPZ = BOW_R * Math.cos(BOW_ARC / 2) - BOW_R;   // 팔 끝 반높이 0.152 · 끝 z −0.125
+      const gBow = sGeo("v195bow", () => { const g = new THREE.TorusGeometry(BOW_R, 0.015, 5, 12, BOW_ARC); g.rotateZ(-BOW_ARC / 2); g.rotateY(-Math.PI / 2); g.translate(0, 0, -BOW_R); g.rotateY(BOW_YAW); return g; });
+      const gBowGrip = sGeo("v195bowgrip", () => { const g = new THREE.BoxGeometry(0.044, 0.135, 0.044); g.rotateY(BOW_YAW); return g; });
+      const gBowCap = sGeo("v195bowcap", () => new THREE.CylinderGeometry(0.020, 0.020, 0.045, 5));
+      // ★ v1.9.5 쇠뇌(노) — 가로 철제 활대(prod) + 목재 몸통(개머리판) + 당긴 시위 + 장전된 볼트
+      const CB_YAW = -0.45, cbC = Math.cos(CB_YAW), cbS = Math.sin(CB_YAW);
+      const gCbStock = sGeo("v195cbstock", () => { const g = new THREE.BoxGeometry(0.048, 0.060, 0.46); g.rotateY(CB_YAW); return g; });
+      const gCbButt = sGeo("v195cbbutt", () => { const g = new THREE.BoxGeometry(0.064, 0.090, 0.030); g.rotateY(CB_YAW); return g; });
+      const gCbBand = sGeo("v195cbband", () => { const g = new THREE.BoxGeometry(0.056, 0.068, 0.028); g.rotateY(CB_YAW); return g; });
+      const gCbProd = sGeo("v195cbprod", () => { const a = 2.3; const g = new THREE.TorusGeometry(0.19, 0.012, 4, 12, a); g.rotateZ(Math.PI / 2 - a / 2); g.rotateX(Math.PI / 2); g.rotateY(CB_YAW); return g; });
+      const gCbTrigger = sGeo("v195cbtrigger", () => { const g = new THREE.BoxGeometry(0.022, 0.030, 0.075); g.rotateY(CB_YAW); return g; });
+      const gCbBolt = sGeo("v195cbolt", () => { const g = new THREE.CylinderGeometry(0.010, 0.010, 0.30, 4); g.rotateX(Math.PI / 2); g.rotateY(CB_YAW); return g; });
+      const gCbHead = sGeo("v195cbhead", () => { const g = new THREE.ConeGeometry(0.028, 0.075, 4); g.rotateX(Math.PI / 2); g.rotateY(CB_YAW); return g; });
+      const gHeavyBlade = sGeo("v195heavyblade", () => new THREE.BoxGeometry(0.030, 0.20, 0.085));
       const gShMain = sGeo("v16shmain", () => new THREE.BoxGeometry(0.30, 0.62, 0.028));
       const gShBack = sGeo("v16shback", () => new THREE.BoxGeometry(0.336, 0.66, 0.014));
+
       const gShArch = sGeo("v16sharch", () => { const g = new THREE.CylinderGeometry(0.150, 0.150, 0.028, 8, 1, false, Math.PI / 2, Math.PI); g.rotateX(Math.PI / 2); return g; });
       const gShArchBack = sGeo("v16sharchback", () => { const g = new THREE.CylinderGeometry(0.164, 0.164, 0.014, 8, 1, false, Math.PI / 2, Math.PI); g.rotateX(Math.PI / 2); return g; });
       const gShEdge = sGeo("v16shedge", () => new THREE.BoxGeometry(0.040, 0.66, 0.042));
@@ -7831,12 +7866,71 @@
         pR.push(sBake(gSword, 0x55524a, 0.235, 0.57, 0.16, 0.55));
         pR.push(sBake(gHilt, C.leather, 0.225, 0.43, 0.11, 0.55));
         sArmChain(pR, C, piv.shR, [0.225, 0.435, 0.100], [0.020, -0.060, -0.040]);
-      } else {   // archer
-        const ay = pose === 1 ? 0.535 : 0.47, az = pose === 1 ? 0.25 : 0.13;
-        pL.push(sBake(gBow, C.wood, -0.185, ay, az));
-        pL.push(sBake(gString, C.cloth, -0.185 + (pose === 1 ? 0.095 : 0.02), ay + 0.02, az - (pose === 1 ? 0.125 : 0)));
-        sArmChain(pL, C, piv.shL, [-0.185, ay + 0.01, az + 0.005], [0.010, -0.060, -0.070]);   // 활 든 왼팔
-        sArmChain(pR, C, piv.shR, [0.075, 0.500, 0.160], [0.035, -0.045, -0.025]);            // 시위 당기는 오른팔
+      } else if (typeKey === "heavy_inf") {
+        // ★ v1.9.5 중장보병 — 오른팔에 넓은 날의 장창, 왼팔에 등신대 장방패(견고한 대형 방패)
+        const pc = spearPoseCfg(pose), rx = pc.rx, sx = 0.215;
+        sArmChain(pR, C, piv.shR, [sx, pc.yAt(0.25), pc.zAt(0.25)], [0.032, -0.058, -0.030]);
+        pR.push(sBake(gShaft, C.wood, sx, pc.yAt(0.70), pc.zAt(0.70), rx, 0, 1, 1.12, 1));
+        pR.push(sBake(gHeavyBlade, 0x8a9098, sx, pc.yAt(1.38), pc.zAt(1.38), rx));
+        pR.push(sBake(gSpearH, 0x7d838b, sx, pc.yAt(1.52), pc.zAt(1.52), rx));
+        pR.push(sBake(gTassel, C.plume, sx, pc.yAt(1.29), pc.zAt(1.29), rx));
+        const cy = 0.445, cz = 0.250, tilt = 0.10, ct = Math.cos(tilt), st = Math.sin(tilt);
+        const SH = (geo, c, lx, ly, lz, rx2, rz2, gx, gy) => { const yy = ly * ct - lz * st, zz = ly * st + lz * ct; pL.push(sBake(geo, c, lx, cy + yy, cz + zz, (rx2 || 0) + tilt, rz2 || 0, gx === undefined ? 1 : gx, gy === undefined ? 1 : gy, 1)); };
+        SH(gShBack, C.lacquer, 0, -0.02, -0.022, 0, 0, 1.16, 1.06);
+        SH(gShArchBack, C.lacquer, 0, 0.340, -0.022, 0, 0, 1.16, 1.06);
+        SH(gShMain, C.lam, 0, 0, 0, 0, 0, 1.16, 1.06);
+        SH(gShArch, C.lam, 0, 0.318, 0, 0, 0, 1.16, 1.06);
+        SH(gShEdge, C.lacquer, 0.174, 0, 0.004, 0, 0, 1, 1.06); SH(gShEdge, C.lacquer, -0.174, 0, 0.004, 0, 0, 1, 1.06);
+        SH(gShSpline, C.steelD, 0, 0.02, 0.024, 0, 0, 1.15, 1.06);
+        SH(gShBand, C.steelL, 0, 0.190, 0.024, 0, 0, 1.16, 1); SH(gShBand, C.steelL, 0, -0.190, 0.024, 0, 0, 1.16, 1);
+        SH(gShBoss, C.steel, 0, 0.055, 0.032, Math.PI / 2);
+        SH(gDiscS, C.gold, 0, 0.055, 0.054, Math.PI / 2, 0, 1.2, 1.2);
+        SH(gEmblem, C.gold, 0, -0.095, 0.032, 0, 0, 1.1, 1.1);
+        SH(gBoss, C.gold, 0.142, 0.285, 0.024); SH(gBoss, C.gold, -0.142, 0.285, 0.024);
+        SH(gBoss, C.gold, 0.142, -0.285, 0.024); SH(gBoss, C.gold, -0.142, -0.285, 0.024);
+        sArmChain(pL, C, piv.shL, [-0.035, cy + 0.02, cz - 0.045], [0.020, -0.070, -0.040]);
+      } else if (typeKey === "crossbow") {
+        // ★ v1.9.5 쇠뇌병 — 왼손이 몸통 앞부분을 받치고, 몸통·활대·시위·볼트는 왼팔에 베이크(시위는 뒤로 당겨 장전)
+        const H = pose === 1 ? [-0.030, 0.530, 0.270] : [-0.080, 0.470, 0.200];
+        const cbP = (lx, ly, lz) => [H[0] + lx * cbC + lz * cbS, H[1] + ly, H[2] - lx * cbS + lz * cbC];
+        const q0 = cbP(0, 0.02, 0.07); pL.push(sBake(gCbStock, C.woodL, q0[0], q0[1], q0[2]));
+        const q1 = cbP(0, 0.005, -0.165); pL.push(sBake(gCbButt, C.wood, q1[0], q1[1], q1[2]));
+        const q2 = cbP(0, 0.02, 0.20); pL.push(sBake(gCbProd, 0x9aa3ad, q2[0], q2[1], q2[2]));
+        const q3 = cbP(0, 0.02, 0.175); pL.push(sBake(gCbBand, C.steel, q3[0], q3[1], q3[2]));
+        const q4 = cbP(0, 0.02, -0.04); pL.push(sBake(gCbBand, C.gold, q4[0], q4[1], q4[2]));
+        sSeg(pL, 0xc9b98f, cbP(-0.173, 0.02, 0.278), cbP(0, 0.02, 0.125), 0.007, 0.007);   // 당긴 시위 V자(왼쪽 활대 끝 → 너트)
+        sSeg(pL, 0xc9b98f, cbP(0.173, 0.02, 0.278), cbP(0, 0.02, 0.125), 0.007, 0.007);
+        const q5 = cbP(0, 0.056, 0.28); pL.push(sBake(gCbBolt, 0x8b6a3e, q5[0], q5[1], q5[2]));
+        const q6 = cbP(0, 0.056, 0.455); pL.push(sBake(gCbHead, 0xb8c0c8, q6[0], q6[1], q6[2]));
+        sArmChain(pL, C, piv.shL, H, [0.020, -0.070, -0.035]);
+        const R = cbP(0.012, -0.032, -0.055);   // 오른손: 몸통 뒤 방아쇠 자리
+        pR.push(sBake(gCbTrigger, C.steelD, R[0], R[1], R[2]));
+        sArmChain(pR, C, piv.shR, [R[0], R[1] + 0.01, R[2] + 0.005], [0.035, -0.050, -0.020]);
+      } else {   // archer — ★ v1.9.5 활 교정: 왼손이 활대 그립 중앙, 활등은 전방(+z), 시위는 몸쪽(−z)
+        const H = pose === 1 ? [-0.115, 0.565, 0.275] : [-0.195, 0.430, 0.105];
+        const tipX = H[0] + (BOW_TIPZ * Math.sin(BOW_YAW)), tipZ = H[2] + (BOW_TIPZ * Math.cos(BOW_YAW));   // 팔 끝(상·하) 위치
+        pL.push(sBake(gBow, 0x6b4a2a, H[0], H[1], H[2]));
+        pL.push(sBake(gBowGrip, C.leather, H[0], H[1], H[2]));
+        pL.push(sBake(gBowCap, C.gold, tipX, H[1] + BOW_H, tipZ));
+        pL.push(sBake(gBowCap, C.gold, tipX, H[1] - BOW_H, tipZ));
+        if (pose === 1) {
+          // 조준 자세: 시위를 오른손(오른뺨·턱 아래)까지 당겨 V자로
+          const N = [0.055, 0.585, 0.105];
+          sSeg(pL, 0xc9b98f, [tipX, H[1] + BOW_H, tipZ], N, 0.007, 0.007);
+          sSeg(pL, 0xc9b98f, [tipX, H[1] - BOW_H, tipZ], N, 0.007, 0.007);
+          // 꽂힌 화살 — 시위 걸쇠(N)에서 활 그립(H)을 지나 앞으로
+          const ax = H[0] - N[0], ay = H[1] - N[1], az = H[2] - N[2], al = Math.hypot(ax, ay, az) || 1;
+          const tip2 = [N[0] + ax / al * 0.43, N[1] + ay / al * 0.43, N[2] + az / al * 0.43];
+          sSeg(pR, 0xb08a52, N, tip2, 0.013, 0.013);
+          const hd = [tip2[0] + ax / al * 0.055, tip2[1] + ay / al * 0.055, tip2[2] + az / al * 0.055];
+          pR.push(sBake(gGlint, 0xb8c0c8, hd[0], hd[1], hd[2], 0, 0, 1.5, 1.5, 1.5));
+          sArmChain(pR, C, piv.shR, N, [0.045, -0.050, -0.030]);
+        } else {
+          // 대기·행군: 시위는 팔 끝을 곧게 잇는다(활대는 왼손 그립에 세워 든다)
+          sSeg(pL, 0xc9b98f, [tipX, H[1] + BOW_H, tipZ], [tipX, H[1] - BOW_H, tipZ], 0.007, 0.007);
+          sArmChain(pR, C, piv.shR, [0.200, 0.420, 0.085], [0.035, -0.045, -0.025]);
+        }
+        sArmChain(pL, C, piv.shL, [H[0], H[1] + 0.005, H[2] - 0.01], [0.010, -0.060, -0.070]);   // 활 그립을 쥔 왼팔
       }
       const armL = sMerge(pL); armL.translate(-piv.shL[0], -piv.shL[1], -piv.shL[2]);
       const armR = sMerge(pR); armR.translate(-piv.shR[0], -piv.shR[1], -piv.shR[2]);
@@ -7865,19 +7959,19 @@
       const mf = animT * 10 + (m.userData.phase || 0) * 0.22, sw = Math.sin(mf);
       let legL = 0, legR = 0, armL = 0, armR = 0, armLf = 0, armRf = 0;
       if (A.moving && freeze) {
-        const amp = (A.run ? 0.84 : 0.58) * (type === "shield" ? 0.86 : type === "archer" ? 0.78 : 1.0);
+        const amp = (A.run ? 0.84 : 0.58) * (type === "shield" ? 0.86 : type === "archer" ? 0.78 : type === "heavy_inf" ? 0.82 : type === "crossbow" ? 0.68 : 1.0);
         legL = sw * amp; legR = -sw * amp;
-        armL = -sw * amp * (type === "spear" ? 0.55 : 0.72);
-        armR = sw * amp * (type === "spear" ? 0.16 : 0.55);
+        armL = -sw * amp * (type === "spear" ? 0.55 : type === "heavy_inf" ? 0.28 : type === "crossbow" ? 0.24 : 0.72);
+        armR = sw * amp * (type === "spear" ? 0.16 : type === "heavy_inf" ? 0.14 : type === "crossbow" ? 0.22 : 0.55);
       } else {
         const br = Math.sin(animT * 1.65 + ph) * 0.034 * freeze;   // 대기: 미세한 호흡·무게중심
         legL = br; legR = -br * 0.7; armL = br * 0.8; armR = -br * 0.5;
       }
       if (A.atkP >= 0) {
         const p = A.atkP;
-        if (type === "spear") {
+        if (type === "spear" || type === "heavy_inf") {
           const w = p < 0.28 ? -(p / 0.28) * 0.22 : 0.95 * Math.sin(((p - 0.28) / 0.72) * Math.PI);
-          armR -= 0.40 * w; armRf = 0.20 * w;      // 장창 전방 찌르기
+          armR -= 0.40 * w; armRf = 0.20 * w;      // 장창·중장창 전방 찌르기
           armL -= 0.26 * w; armLf = 0.08 * w;
           legL -= 0.16 * w; legR += 0.20 * w;      // 앞발 내딛기
         } else if (type === "shield") {
@@ -7887,10 +7981,16 @@
           else { const k = (p - 0.72) / 0.28; aR2 = 0.62 * (1 - k); aL2 = -0.32 * (1 - k); }
           armR += aR2; armL += aL2;
           legL -= 0.12 * Math.sin(p * Math.PI); legR += 0.14 * Math.sin(p * Math.PI);
+        } else if (type === "crossbow") {
+          // ★ v1.9.5 쇠뇌: 견착 조준 → 방아쇠 반동(뒤로 살짝 튕김)
+          const aim = p < 0.45 ? p / 0.45 : 1, rec = p < 0.45 ? 0 : Math.sin(((p - 0.45) / 0.55) * Math.PI);
+          armL -= 0.09 * aim - 0.05 * rec; armR += 0.05 * aim + 0.16 * rec; armRf = 0.035 * rec;
+          legL -= 0.07 * rec; legR += 0.08 * rec;
         } else {
           const dr = p < 0.55 ? p / 0.55 : 1, rel = p < 0.55 ? 0 : (p - 0.55) / 0.45;
-          armL -= 0.30 * dr * (1 - rel * 0.75);                 // 활 들어 조준
-          armR += 0.52 * dr - 0.86 * Math.sin(rel * Math.PI);   // 시위 당겼다 놓기
+          const rear = set.pose === 0 ? 1 : 0.45;               // ★ v1.9.5 후열(활 내림 자세)은 크게 들어올려 조준, 전열은 이미 겨눈 자세
+          armL -= 0.30 * dr * (1 - rel * 0.75) * rear;          // 활 들어 조준
+          armR += (0.52 * dr - 0.86 * Math.sin(rel * Math.PI)) * rear;   // 시위 당겼다 놓기
         }
       }
       if (A.hitK > 0) { armL += Math.sin(animT * 42 + i * 1.7) * 0.20 * A.hitK; armR -= 0.16 * A.hitK; }
@@ -8075,7 +8175,59 @@
         P(gEdge, C.trim, 0, baseY - 0.340, -0.205, 0.12);
       };
 
-      if (typeKey === "cav") {
+      if (typeKey === "heavy_cav") {
+        // ★ v1.9.5 개마무사(중장기병) — 흑철·금박 마갑: 흑철 가슴판 3단 + 금동 원반 + 목 갑옷 3단 + 양옆 갑상 2단(금띠·금테) + 후면 2단 + 마면(이마 금장·긴 붉은 술) + 철갑 기수
+        const HK = 0x14171c, HK2 = 0x0b0d10, GD = 0xd9a441, GD2 = 0xffd070;
+        P(gHorse, 0x15110d, 0, 0.56, 0.12);
+        P(gHorseChest, 0x15110d, 0, 0.58, 0.27);
+        P(gHorse, 0x15110d, 0, 0.56, -0.20);
+        P(gHNeck, 0x15110d, 0, 0.80, 0.40, -0.42);
+        P(gHHead, 0x15110d, 0, 0.97, 0.55, 0.28);
+        P(gEar, 0x0c0805, 0.045, 1.07, 0.48); P(gEar, 0x0c0805, -0.045, 1.07, 0.48);
+        P(gMane, 0x0c0805, 0, 0.90, 0.35, -0.42);
+        P(gTail, 0x0c0805, 0, 0.62, -0.44, 0.7);
+        P(gHBreast, HK, 0, 0.648, 0.412, 0.30, 0, 1.08, 1, 1);
+        P(gHBreast, HK2, 0, 0.552, 0.430, 0.10, 0, 1.08, 1, 1);
+        P(gHBreast, HK, 0, 0.452, 0.412, -0.08, 0, 1.08, 1, 1);
+        P(gDisc, GD, 0, 0.590, 0.452, Math.PI / 2, 0, 1.16, 1, 1.16);
+        P(gDiscS, GD2, 0, 0.590, 0.470, Math.PI / 2, 0, 1.1, 1, 1.1);
+        P(gHNeckPlate, HK, 0, 0.955, 0.445, -0.42);
+        P(gHNeckPlate, HK2, 0, 0.845, 0.490, -0.42);
+        P(gHNeckPlate, HK, 0, 0.735, 0.535, -0.42);
+        P(gSaddleC, C.body, 0, 0.742, 0);
+        P(gSaddle, C.leather, 0, 0.800, 0);
+        for (const sd of [-1, 1]) {
+          P(gHFlank, HK, sd * 0.152, 0.598, 0.02, 0, sd * 0.10);
+          P(gHFlank, HK2, sd * 0.158, 0.500, 0.02, 0, sd * 0.16);
+          P(gHFlankBand, GD, sd * 0.162, 0.672, 0.02, 0, sd * 0.13, 1, 0.8, 1);
+          P(gHFlankBand, HK, sd * 0.168, 0.560, 0.02, 0, sd * 0.17);
+          P(gHFlankGold, GD2, sd * 0.180, 0.472, 0.02, 0, sd * 0.20, 1.3, 1.4, 1);
+          P(gDisc, GD, sd * 0.196, 0.590, 0.02, 0, sd * Math.PI / 2, 0.9, 1, 0.9);
+        }
+        P(gHRear, HK2, 0, 0.640, -0.452, -0.18, 0, 1.08, 1, 1);
+        P(gHRear, HK, 0, 0.532, -0.470, -0.06, 0, 1.08, 1, 1);
+        P(gMaskTop, HK, 0, 1.090, 0.466, 0.28, 0, 1.12, 1, 1.1);
+        P(gMaskFace, HK, 0, 1.054, 0.574, 0.28, 0, 1.08, 1, 1);
+        P(gMaskCheek, HK2, 0.078, 0.985, 0.565, 0.28);
+        P(gMaskCheek, HK2, -0.078, 0.985, 0.565, 0.28);
+        P(gMaskNose, GD, 0, 0.958, 0.706, 0.28);
+        P(gEmblemS, GD2, 0, 1.112, 0.474, 0.28, Math.PI / 4, 1.3, 1.3, 1.2);
+        P(gSpike, GD, 0, 1.132, 0.452, 0.10);
+        P(gTassel, C.plume, 0, 1.136, 0.398, -0.55);
+        P(gPlumeL, C.plume, 0, 1.20, 0.42, -0.62);
+        P(gTorso, C.bodyD, 0, 1.02, 0);
+        addBody(1.02, true);
+        for (let i = 0; i < 2; i++) P(gRing, i ? HK : HK2, 0, 1.132 + i * 0.052, 0, 0, 0, 1.0, 1.05, 1.0);
+        for (const sd of [-1, 1]) { P(gPaul1, HK, sd * 0.175, 1.170, 0, 0, -sd * 0.24, 1.15, 1, 1.15); P(gPaulEdge, GD, sd * 0.240, 1.152, 0, 0, -sd * 0.24); P(gPaul2, HK2, sd * 0.226, 1.104, 0, 0, -sd * 0.62, 1.12, 1, 1.1); }
+        addHelmet(1.265);
+        P(gPlumeL, C.plume, 0, 1.545, -0.02, 0.15);
+        if (officer) addOfficer(1.02, 1.265);
+        const lr = 0.62;
+        P(gShaft, C.wood, 0.19, 0.95 + 0.72 * Math.cos(lr), 0.02 + 0.72 * Math.sin(lr), lr);
+        P(gSpearH, 0x7d838b, 0.19, 0.95 + 1.46 * Math.cos(lr), 0.02 + 1.46 * Math.sin(lr), lr);
+        P(gTassel, C.plume, 0.19, 0.95 + 1.32 * Math.cos(lr), 0.02 + 1.32 * Math.sin(lr), lr);
+        P(gGlint, 0xb8c0c8, 0.19, 0.95 + 1.55 * Math.cos(lr), 0.02 + 1.55 * Math.sin(lr), lr);
+      } else if (typeKey === "cav") {
         // ── 말 + ★ v1.6 마갑(개마무사): 앞가슴 갑옷·목 갑옷·안장 갑상(옆 2단 덮개)·후면 갑옷·마면(머리 철면) ──
         P(gHorse, C.horseC, 0, 0.56, 0.12);
         P(gHorseChest, C.horseC, 0, 0.58, 0.27);
@@ -8139,6 +8291,26 @@
           P(gArrow, C.cloth, 0.03, 0.70, -0.10);
           P(gArrow, C.cloth, 0.06, 0.71, -0.11);
           P(gArrow, C.cloth, 0.09, 0.70, -0.12);
+        } else if (typeKey === "heavy_inf") {
+          // ★ v1.9.5 중장보병 — 강화 찰갑 상단 2단·큰 겹견갑·명광갑 흉원판·높은 붉은 술
+          for (let i = 0; i < 2; i++) P(gRing, i ? C.steelL : C.lam, 0, 0.545 + i * 0.050, 0, 0, 0, 1.06, 1.05, 1.06);
+          for (const sd of [-1, 1]) {
+            P(gPaul1, C.steelL, sd * 0.160, 0.618, 0, 0, -sd * 0.22, 1.16, 1, 1.16);
+            P(gPaulEdge, C.gold, sd * 0.232, 0.604, 0, 0, -sd * 0.22);
+            P(gPaul2, C.lam, sd * 0.228, 0.578, 0, 0, -sd * 0.66, 1.14, 1, 1.14);
+            P(gPaul3, C.steel, sd * 0.262, 0.520, 0, 0, -sd * 1.02, 1.14, 1, 1.14);
+            P(gBoss, C.gold, sd * 0.160, 0.642, 0.076); P(gBoss, C.gold, sd * 0.160, 0.642, -0.076);
+          }
+          P(gDisc, C.steelL, 0, 0.512, 0.150, Math.PI / 2, 0, 1.55, 1.35, 1.55);
+          P(gDiscS, C.gold, 0, 0.512, 0.170, Math.PI / 2, 0, 1.3, 1.3, 1.3);
+          P(gPlumeL, C.plume, 0, 0.955, -0.02, 0.12);
+          P(gPlume, C.plume, 0.050, 0.930, -0.035, 0.30, -0.24); P(gPlume, C.plume, -0.050, 0.930, -0.035, 0.30, 0.24);
+        } else if (typeKey === "crossbow") {
+          // ★ v1.9.5 쇠뇌병 — 허리 뒤 볼트 통(쇠뇌전)
+          P(gQuiver, C.woodL, -0.150, 0.395, -0.055, 0.38, 0.34);
+          P(gArrow, 0xb8c0c8, -0.186, 0.535, -0.115, 0.30, 0.30);
+          P(gArrow, 0xb8c0c8, -0.170, 0.540, -0.100, 0.30, 0.30);
+          P(gArrow, 0xb8c0c8, -0.155, 0.535, -0.085, 0.30, 0.30);
         }
         buildInfLimbs(key, typeKey, C, pose);
       }
@@ -8151,7 +8323,7 @@
       const grp = new THREE.Group();
       const body = new THREE.Mesh(soldierBodyGeo(typeKey, colorHex, darkHex, officer, fk, pose || 0), SMAT_SOLDIER);
       body.castShadow = true; grp.add(body); grp.userData.body = body;
-      if (typeKey === "cav") {
+      if (typeKey === "cav" || typeKey === "heavy_cav") {
         if (!SMAT_HORSE_LEG) SMAT_HORSE_LEG = new THREE.MeshStandardMaterial({ color: 0x0c0805, flatShading: true, roughness: 0.95, metalness: 0.02 });
         const gHLeg = sGeo("hleg", () => { const g = new THREE.CylinderGeometry(0.042, 0.028, 0.46, 5); g.translate(0, -0.23, 0); return g; });
         const legs = [];
@@ -8354,7 +8526,7 @@
     //   cavalry 쐐기 돌격진(V-Wedge): 선두 장수기병 1기 + 양날개 역V자
     function squadFormation(typeKey, cnt) {
       const n = Math.max(1, cnt), out = [];
-      const R = (i, k) => seededRand(i * 7.13 + k * 3.71 + n * 1.37 + (typeKey === "cav" ? 101 : typeKey === "spear" ? 211 : typeKey === "shield" ? 307 : 409));
+      const R = (i, k) => seededRand(i * 7.13 + k * 3.71 + n * 1.37 + (typeKey === "cav" ? 101 : typeKey === "heavy_cav" ? 131 : typeKey === "heavy_inf" ? 151 : typeKey === "crossbow" ? 173 : typeKey === "spear" ? 211 : typeKey === "shield" ? 307 : 409));
       const recenter = (arr) => {
         let mnx = 1e9, mxx = -1e9, mnz = 1e9, mxz = -1e9;
         for (const q of arr) { mnx = Math.min(mnx, q.x); mxx = Math.max(mxx, q.x); mnz = Math.min(mnz, q.z); mxz = Math.max(mxz, q.z); }
@@ -8362,11 +8534,12 @@
         for (const q of arr) { q.x -= ccx; q.z -= ccz; }
         return arr;
       };
-      if (typeKey === "cav") {
+      if (typeKey === "cav" || typeKey === "heavy_cav") {
         // ★ v1.8.1 기병 — 속이 꽉 찬 컴팩트 쐐기(filled wedge): 1열 1명 → 2열 3명 → 3열 5명 … 최대 폭(11명) 제한 다열 삼각.
-        //   기존 1줄 V자(병력이 많을수록 날개가 끝없이 길어져 전장 절반을 가로지르던 대형)를 완전히 대체 — 52명도 단단한 쐐기 덩어리.
-        const SX = 0.60, SZ = 0.74;
-        const cap = Math.min(11, Math.max(5, (Math.round(Math.sqrt(n) * 1.5) | 1)));
+        //   ★ v1.9.5 개마무사(중장기병)는 정원 16명의 더 묵직하고 좁은 쐐기 — 말 간격을 넓혀 마갑이 겹치지 않는다.
+        const heavyW = typeKey === "heavy_cav";
+        const SX = heavyW ? 0.74 : 0.60, SZ = heavyW ? 0.88 : 0.74;
+        const cap = Math.min(heavyW ? 9 : 11, Math.max(5, (Math.round(Math.sqrt(n) * 1.5) | 1)));
         let placed = 0, row = 0;
         while (placed < n) {
           const odd = Math.min(cap, row * 2 + 1);
@@ -8417,6 +8590,28 @@
           const dx = cx * 0.72 + (R(i, 1) - 0.5) * 0.14;
           const dz = (rows - 1) / 2 * 0.56 - row * 0.56 + (R(i, 2) - 0.5) * 0.14 - dx * dx * 0.03;
           out.push({ x: dx, z: dz, pose: row <= 1 ? 1 : 0, role: null, lean: row <= 1 ? -0.05 : 0, sy: 1, yaw: -dx * 0.07 + (R(i, 3) - 0.5) * 0.16 });
+        }
+      } else if (typeKey === "heavy_inf") {
+        // ★ v1.9.5 중장보병 — 큰 장방패를 맞댄 밀집 방진: 4~7열 종대, 전열은 장창 겨냥 자세
+        const cols = n <= 6 ? Math.max(2, n) : Math.min(7, Math.max(4, Math.round(Math.sqrt(n * 2.0))));
+        const rows = Math.ceil(n / cols);
+        for (let i = 0; i < n; i++) {
+          const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols);
+          const cx = (i % cols) - (inRow - 1) / 2;
+          const dx = cx * 0.50 + (R(i, 1) - 0.5) * 0.05;
+          const dz = (rows - 1) / 2 * 0.46 - row * 0.46 + (R(i, 2) - 0.5) * 0.05 - dx * dx * 0.04;
+          out.push({ x: dx, z: dz, pose: row === 0 ? 1 : 0, role: null, lean: 0, sy: 1, yaw: (R(i, 3) - 0.5) * 0.06 });
+        }
+      } else if (typeKey === "crossbow") {
+        // ★ v1.9.5 쇠뇌병 — 견착 사격을 위한 엇갈린 산개 종대(앞 2열은 견착 자세)
+        const cols = Math.max(2, Math.min(6, Math.round(Math.sqrt(n * 1.6))));
+        const rows = Math.ceil(n / cols);
+        for (let i = 0; i < n; i++) {
+          const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols);
+          const cx = (i % cols) - (inRow - 1) / 2 + (row % 2 ? 0.35 : 0);
+          const dx = cx * 0.62 + (R(i, 1) - 0.5) * 0.10;
+          const dz = (rows - 1) / 2 * 0.52 - row * 0.52 + (R(i, 2) - 0.5) * 0.10 - dx * dx * 0.03;
+          out.push({ x: dx, z: dz, pose: row <= 1 ? 1 : 0, role: null, lean: row <= 1 ? -0.04 : 0, sy: 1, yaw: -dx * 0.05 + (R(i, 3) - 0.5) * 0.10 });
         }
       } else {
         const cols = Math.ceil(Math.sqrt(n));
@@ -8677,7 +8872,7 @@
           s.position.set(sl.x + jx, 0, sl.z + jz);
           if (sl.sy && sl.sy !== 1) s.scale.y = sl.sy;
           s.userData.bx = s.position.x; s.userData.bz = s.position.z;
-          s.userData.phase = i * 1.618 + cnt * 0.37 + (typeKey === "spear" ? 0.9 : typeKey === "archer" ? 2.3 : 0);
+          s.userData.phase = i * 1.618 + cnt * 0.37 + (typeKey === "spear" ? 0.9 : typeKey === "archer" ? 2.3 : typeKey === "heavy_inf" ? 1.7 : typeKey === "crossbow" ? 2.9 : typeKey === "heavy_cav" ? 0.5 : 0);
           s.userData.jy = sl.yaw || 0; s.userData.leanBase = sl.lean || 0;
           s.userData.pose = sl.pose || 0;   // ★ v1.9.4 팔다리 인스턴스 버킷(창병 열 자세·방패벽·궁병 자세)
           s.userData.limbKey = typeKey + "|" + f.color + "|" + f.dark + "|" + (isOff ? 1 : 0) + "|" + fk + "|p" + (sl.pose || 0);
@@ -8709,7 +8904,7 @@
         atkT: 0, hitT: 0, hitFlashT: 0, deathT: 0, deathDir: 1, atkSeed: Math.random() * 6.28, noHitT: 0, lossStage: 0,
         fm: fm, limbs: null
       });
-      if (typeKey !== "cav") initSquadLimbs(squads[squads.length - 1]);   // ★ v1.9.4 보병 팔다리 InstancedMesh 생성
+      if (!isCavType(typeKey)) initSquadLimbs(squads[squads.length - 1]);   // ★ v1.9.4 보병 팔다리 InstancedMesh 생성 · v1.9.5 개마무사(cav 계열) 제외
     }
 
     function startBattle(cfg) {
@@ -8930,7 +9125,7 @@
       const spd = Math.hypot(pdx, pdz) / dt;
       if (spd < 0.85) return;
       const T = curTerrain();
-      const big = sq.type === "cav", fx0 = Math.cos(sq.facing || 0) * 0.55, fz0 = Math.sin(sq.facing || 0) * 0.55;
+      const big = isCavType(sq.type), fx0 = Math.cos(sq.facing || 0) * 0.55, fz0 = Math.sin(sq.facing || 0) * 0.55;
       const inWater = !!(T && T.isWater && T.isWater(sq.x / BS, sq.z / BS));
       if (inWater) {
         sq.fxAcc = (sq.fxAcc || 0) + dt * (big ? 30 : 13);
@@ -9021,25 +9216,48 @@
       }
     }
     // 화살 메쉬(촉 + 자루 + 깃) — 정점색 병합 지오메트리, 풀링 재사용
-    let ARROW_GEO = null, ARROW_MAT = null;
-    const arrowPool = [];
+    let ARROW_GEO = null, ARROW_MAT = null, BOLT_GEO = null;
+    const arrowPool = [], boltPool = [];
+    // ★ v1.9.5 날렵한 화살 — 5.5cm 사각 대·거대한 십자 깃을 버리고 가는 나무 대(지름 3.8cm)·작은 쇠촉·얇은 흰 깃 + 붉은 띠
     function getArrowGeo() {
       if (ARROW_GEO) return ARROW_GEO;
       const parts = [];
-      parts.push(sBake(new THREE.BoxGeometry(0.055, 0.055, 1.05), 0xffe07a, 0, 0, 0));
-      const head = new THREE.ConeGeometry(0.10, 0.26, 4); head.rotateX(Math.PI / 2);
-      parts.push(sBake(head, 0xffffff, 0, 0, 0.63));
-      parts.push(sBake(new THREE.BoxGeometry(0.24, 0.02, 0.22), 0xf25c4a, 0, 0.04, -0.48));
-      parts.push(sBake(new THREE.BoxGeometry(0.02, 0.24, 0.22), 0xf25c4a, 0.04, 0, -0.48));
+      const sh = new THREE.CylinderGeometry(0.019, 0.019, 0.52, 4); sh.rotateX(Math.PI / 2);
+      parts.push(sBake(sh, 0xc79a5c, 0, 0, 0));
+      const head = new THREE.ConeGeometry(0.046, 0.105, 4); head.rotateX(Math.PI / 2);
+      parts.push(sBake(head, 0xd7dde2, 0, 0, 0.312));
+      parts.push(sBake(new THREE.BoxGeometry(0.004, 0.056, 0.130), 0xe8e4d8, 0, 0.033, -0.185));
+      parts.push(sBake(new THREE.BoxGeometry(0.056, 0.004, 0.130), 0xe8e4d8, 0, 0.0, -0.185));
+      parts.push(sBake(new THREE.BoxGeometry(0.060, 0.060, 0.026), 0xb23a2c, 0, 0, -0.238));
       ARROW_GEO = sMerge(parts);
       return ARROW_GEO;
     }
-    function resetArrowPool() { arrowPool.length = 0; }
+    // ★ v1.9.5 쇠뇌 볼트 — 짧고 굵은 목재 볼트대 + 두꺼운 철촉 + 흑색 깃
+    function getBoltGeo() {
+      if (BOLT_GEO) return BOLT_GEO;
+      const parts = [];
+      const sh = new THREE.CylinderGeometry(0.024, 0.024, 0.40, 4); sh.rotateX(Math.PI / 2);
+      parts.push(sBake(sh, 0x7a5a34, 0, 0, 0));
+      const head = new THREE.ConeGeometry(0.058, 0.135, 4); head.rotateX(Math.PI / 2);
+      parts.push(sBake(head, 0xaeb6c0, 0, 0, 0.26));
+      parts.push(sBake(new THREE.BoxGeometry(0.004, 0.062, 0.095), 0x2c2f35, 0, 0.036, -0.155));
+      parts.push(sBake(new THREE.BoxGeometry(0.062, 0.004, 0.095), 0x2c2f35, 0, 0, -0.155));
+      BOLT_GEO = sMerge(parts);
+      return BOLT_GEO;
+    }
+    function resetArrowPool() { arrowPool.length = 0; boltPool.length = 0; }
     function getArrowMesh() {
       if (!ARROW_MAT) ARROW_MAT = new THREE.MeshBasicMaterial({ vertexColors: true });
       let m = null;
       for (const q of arrowPool) if (!q.visible) { m = q; break; }
       if (!m) { if (arrowPool.length >= 140) return null; m = new THREE.Mesh(getArrowGeo(), ARROW_MAT); m.frustumCulled = false; fxGroup.add(m); arrowPool.push(m); }
+      m.visible = true; return m;
+    }
+    function getBoltMesh() {
+      if (!ARROW_MAT) ARROW_MAT = new THREE.MeshBasicMaterial({ vertexColors: true });
+      let m = null;
+      for (const q of boltPool) if (!q.visible) { m = q; break; }
+      if (!m) { if (boltPool.length >= 70) return null; m = new THREE.Mesh(getBoltGeo(), ARROW_MAT); m.frustumCulled = false; fxGroup.add(m); boltPool.push(m); }
       m.visible = true; return m;
     }
     function releaseArrowMesh(m) { if (m) m.visible = false; }
@@ -9062,6 +9280,25 @@
         });
       }
     }
+    // ★ v1.9.5 쇠뇌 볼트 일제사 — 궁병보다 적은 수(최대 10발)·직선에 가까운 낮은 탄도·긴 사거리·묵직한 관통 피해
+    function launchBoltVolley(sq, tgt) {
+      const alive = Math.max(1, sq.men || 1);
+      const cap = settings.quality === "low" ? 5 : 10;
+      const n = Math.min(cap, Math.max(2, Math.round(alive * 0.32)));
+      const spread = (tgt.type === "ram" || tgt.type === "catapult") ? 0.7 : Math.min(1.5, 0.55 + tgt.men * 0.02);
+      const ty0 = unitY(tgt);
+      const sy0 = unitY(sq) + 1.15;
+      for (let i = 0; i < n; i++) {
+        const m = getBoltMesh(); if (!m) break;
+        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * spread;
+        arrows.push({
+          sx: sq.x + (Math.random() - 0.5) * 1.5, sy: sy0, sz: sq.z + (Math.random() - 0.5) * 2.0,
+          tx: tgt.x + Math.cos(a) * r, ty: ty0 + 0.08, tz: tgt.z + Math.sin(a) * r,
+          t: 0, dur: 0.30 + Math.random() * 0.06, delay: Math.random() * 0.12, arc: 1.3 + Math.random() * 0.7,
+          fromSq: sq, toSq: tgt, mesh: m, volley: true, bolt: true, dmgMul: 1 / n
+        });
+      }
+    }
 
     function applyDamage(atkSq, defSq, isRanged=false, isBoulder=false, dmgMul=1, quiet=false) {
       if (defSq.dead || atkSq.dead || defSq.routing) return;
@@ -9073,6 +9310,16 @@
       else if(atkSq.type==="spear"&&defSq.type==="cav"){atkMul=1.35;dtMul=0.65;}
       else if(atkSq.type==="archer"&&defSq.type==="shield")atkMul=0.42;
       else if(atkSq.type==="cav"&&defSq.type==="archer")atkMul=1.35;
+      // ★ v1.9.5 신규 3병종 상성 — 쇠뇌는 중장보병·개마무사를 뚫고(관통), 방패에는 약함 · 중장보병은 일반 보병·기병을 압도 · 개마무사는 궁·기병에 강하고 창에는 약함
+      else if(atkSq.type==="crossbow"&&(defSq.type==="heavy_inf"||defSq.type==="heavy_cav")){atkMul=1.55;dtMul=0.7;}
+      else if(atkSq.type==="crossbow"&&defSq.type==="shield")atkMul=0.55;
+      else if(atkSq.type==="crossbow"&&(defSq.type==="archer"||defSq.type==="crossbow")){atkMul=1.15;dtMul=0.75;}
+      else if(atkSq.type==="heavy_inf"&&(defSq.type==="spear"||defSq.type==="shield"||defSq.type==="archer"||defSq.type==="crossbow"))atkMul=1.22;
+      else if(atkSq.type==="heavy_inf"&&isCavType(defSq.type)){atkMul=1.25;dtMul=0.7;}
+      else if(atkSq.type==="heavy_cav"&&(defSq.type==="archer"||defSq.type==="crossbow"))atkMul=1.5;
+      else if(atkSq.type==="heavy_cav"&&defSq.type==="cav")atkMul=1.25;
+      else if(atkSq.type==="heavy_cav"&&defSq.type==="spear"){atkMul=0.8;dtMul=0.8;}
+      if((defSq.type==="heavy_inf"||defSq.type==="heavy_cav")&&atkSq.type==="archer")atkMul*=0.62;   // 중장갑(찰갑·마갑)은 일반 궁병 화살을 대부분 막는다
       if(defSq.onWall&&!isBoulder)atkMul*=0.6;
       if(atkSq.onWall&&isRanged)atkMul*=0.50;
       if(defSq.climbP>0&&defSq.climbP<1)atkMul*=0.85;
@@ -9083,10 +9330,10 @@
         const fa = facingDot(atkSq, defSq);
         if (fa < -0.25) flank = 2; else if (fa < 0.4) flank = 1;
         if (flank > 0) { atkMul *= flank === 2 ? 1.32 : 1.18; dtMul = Math.min(dtMul, 0.72); }
-        if (atkSq.type === "cav" && (atkSq.chargeRun || 0) >= 0.45 && (atkSq.chargeCd || 0) <= 0) {
+        if (isCavType(atkSq.type) && (atkSq.chargeRun || 0) >= 0.45 && (atkSq.chargeCd || 0) <= 0) {
           chargeBurst = true; atkSq.chargeCd = 2.2; atkSq.chargeRun = 0;
-          atkMul *= 1.5;
-          const label = (atkSq.team === "enemy" ? "적 기병 " : "") + (flank === 2 ? "후방 돌격!" : flank === 1 ? "측면 돌격!" : "돌격!");
+          atkMul *= atkSq.type === "heavy_cav" ? 1.8 : 1.5;   // ★ v1.9.5 개마무사 돌격은 더 묵직
+          const label = (atkSq.team === "enemy" ? "적 기병 " : "") + (atkSq.type === "heavy_cav" ? "개마무사 " : "") + (flank === 2 ? "후방 돌격!" : flank === 1 ? "측면 돌격!" : "돌격!");
           callout(label, "charge", 1.5);
           addShake(0.22, 0.28);
           playSfx("cav", 0.78);
@@ -9098,7 +9345,7 @@
       // ★ v1.7 군웅할거 정책 트리: 초기 야철(창·방 공격 +10%) · 찰갑·기병 개량(기병 공격 +18% · 전 병종 피해 −12%)
       const _ptm = ptOn();
       if (_ptm) {
-        if (atkSq.team === "ally") { if (atkSq.type === "spear" || atkSq.type === "shield") atkMul *= (1 + _ptm.infAtk); else if (atkSq.type === "cav") atkMul *= (1 + _ptm.cavAtk); }
+        if (atkSq.team === "ally") { if (atkSq.type === "spear" || atkSq.type === "shield" || atkSq.type === "heavy_inf") atkMul *= (1 + _ptm.infAtk); else if (isCavType(atkSq.type)) atkMul *= (1 + _ptm.cavAtk); }
       }
       let raw = Math.max(3, tA.atk*atkMul - tD.def*0.4) * dmgMul;
       if (_ptm && defSq.team === "ally") raw *= Math.max(0.5, 1 - _ptm.allDef);
@@ -9124,7 +9371,7 @@
       }
       // 근접전 '챙/탁' · 원거리 착탄은 가끔만 (스로틀 + 낮은 음량으로 이어폰 피로 방지)
       if(isBoulder) playSfx("siege", 0.55);
-      else if(!isRanged) { playSfx("hit", 0.5 + Math.random()*0.35); if(atkSq.type==="cav" && Math.random()<0.45) playSfx("cav", 0.32); }
+      else if(!isRanged) { playSfx("hit", 0.5 + Math.random()*0.35); if(isCavType(atkSq.type) && Math.random()<0.45) playSfx("cav", 0.32); }
       else if(!quiet && Math.random()<0.35) playSfx("hit", 0.3);
       if (!quiet || Math.random() < 0.16) spawnFloat(defSq.x, unitY(defSq)+2.6, defSq.z, `-${Math.max(1, Math.round(raw))}`, defSq.team==="enemy"?"#ffe375":"#ff8b85");
       // 불똥·먼지·불티 (근접 교전 충돌감 + 치열한 난전의 먼지 구름)
@@ -9171,7 +9418,7 @@
       // 1) 무효 목표 정리 (죽은 적·패주·다른 높이 구역의 근접 적) — 이건 즉시 해제
       for (const e of enemies) {
         const cur = e.targetEnemyId ? squads.find(s => s.id === e.targetEnemyId) : null;
-        const rangedE = e.type === "archer" || e.type === "catapult";
+        const rangedE = e.type === "archer" || e.type === "crossbow" || e.type === "catapult";
         if (!cur || cur.dead || cur.routing || (!rangedE && !sameMeleeTier(e, cur))) e.targetEnemyId = null;
       }
       // 2) 수비 AI: 성문 열기/돌격 (적 공성병기가 문 앞에 몰렸을 때)
@@ -9184,7 +9431,7 @@
           if (!aiOut && !foeInside) gate.open = false;
         } else {
           const nearFoes = squads.filter(s => s.team === "ally" && !s.dead && !s.routing && !s.onWall && (s.x - gate.x) * interiorSign() < 0 && Math.abs(s.x - gate.x) < 12 && Math.abs(s.z) < 11);
-          const defs = squads.filter(s => s.team === "enemy" && !s.dead && !s.routing && !s.onWall && (s.type === "cav" || s.type === "shield" || s.type === "spear"));
+          const defs = squads.filter(s => s.team === "enemy" && !s.dead && !s.routing && !s.onWall && (isCavType(s.type) || s.type === "shield" || s.type === "spear" || s.type === "heavy_inf"));
           if (nearFoes.length && defs.length >= 2 && Math.random() < 0.45 && aiCmdT <= 0) {
             gate.open = true; showToast("🚪 적 수비대가 성문을 열고 돌격!"); playSfx("gate", 0.5);
             const tgt = nearFoes.sort((a, b) => Math.hypot(a.x - gate.x, a.z) - Math.hypot(b.x - gate.x, b.z))[0];
@@ -9202,7 +9449,7 @@
       for (let k = 0; k < n && orders > 0; k++) {
         const e = enemies[(aiCmdIdx + k) % n];
         if (e.onWall && e.type === "archer") continue;
-        const rangedE = e.type === "archer" || e.type === "catapult";
+        const rangedE = e.type === "archer" || e.type === "crossbow" || e.type === "catapult";
         if (e.onWall && !isDefenderSide(e.team)) {
           // 성벽 위 적(공격측): 성벽 위 아군이 있으면 교전, 없으면 안쪽 지면 아군이 있을 때 계단으로 하강
           const wallFoes = allies.filter(a => a.onWall);
@@ -9240,7 +9487,7 @@
                 aiCmdLog.push({ t: Math.round(battleTime * 10) / 10, id: e.id, tgt: "advance" });
                 aiCmdIdx = (aiCmdIdx + k + 1) % n; orders--;
               }
-            } else if (e.type === "ram" || e.type === "cav") {
+            } else if (e.type === "ram" || isCavType(e.type)) {
               const gxT = wallXPos() - interiorSign() * 1.6;
               if (!e.moveOrder || Math.abs((e.targetX || 0) - gxT) > 0.6) {
                 e.targetEnemyId = null; e.moveOrder = true; e.targetX = gxT; e.targetZ = 0; e.aiOrderT = battleTime;
@@ -9273,7 +9520,7 @@
     }
 
     function survivingMen(team) {
-      const out = { spear: 0, shield: 0, archer: 0, cav: 0 };
+      const out = emptyArmy();
       for (const s of squads) if (s.team === team && !s.dead && !s.routing && out[s.type] !== undefined) out[s.type] += s.men;
       return out;
     }
@@ -9293,7 +9540,7 @@
           const dst=camp.cities.find(c=>c.id===meta.dstId);
           const remAlly=survivingMen("ally"), remEnemy=survivingMen("enemy");
           if(dst){
-            if(win) dst.army=totalTroops(remAlly)>0?remAlly:{spear:10,shield:10,archer:0,cav:0};
+            if(win) dst.army=totalTroops(remAlly)>0?remAlly:Object.assign(emptyArmy(),{spear:10,shield:10});
             else { dst.owner=meta.enemyOwner; dst.army=totalTroops(remEnemy)>0?remEnemy:scaleArmy(meta.atkArmy,0.25); dst.prodQueue=[]; dst.actedStamp=null; cleanupExtinctFactions(); }
           }
           saveCampaign();
@@ -9303,7 +9550,7 @@
           const pass=camp.passes.find(p=>p.id===meta.passId);
           const remAlly=survivingMen("ally"), remEnemy=survivingMen("enemy");
           if(pass){
-            if(win) pass.army=totalTroops(remAlly)>0?remAlly:{spear:5,shield:5,archer:0,cav:0};
+            if(win) pass.army=totalTroops(remAlly)>0?remAlly:Object.assign(emptyArmy(),{spear:5,shield:5});
             else { pass.owner=meta.enemyOwner; pass.army=totalTroops(remEnemy)>0?remEnemy:scaleArmy(meta.atkArmy,0.25); pass.actedStamp=null; }
           }
           saveCampaign();
@@ -9504,7 +9751,7 @@
       else showToast("⚔ 성문 돌격!");
       const sel = [...selectedIds].map(id => squads.find(s => s.id === id && s.team === "ally" && !s.dead && !s.routing && !s.onWall && s.type !== "ram" && s.type !== "catapult")).filter(Boolean);
       let list = sel;
-      if (!list.length) list = squads.filter(s => s.team === "ally" && !s.dead && !s.routing && !s.onWall && (s.type === "cav" || s.type === "shield" || s.type === "spear"));
+      if (!list.length) list = squads.filter(s => s.team === "ally" && !s.dead && !s.routing && !s.onWall && (isCavType(s.type) || s.type === "shield" || s.type === "spear" || s.type === "heavy_inf"));
       if (!list.length) list = squads.filter(s => s.team === "ally" && !s.dead && !s.routing && !s.onWall && s.type !== "ram" && s.type !== "catapult");
       if (!list.length) { showToast("돌격할 성 내 병력이 없습니다."); return; }
       const foes = squads.filter(s => s.team === "enemy" && !s.dead && !s.routing && !s.onWall && (s.x - gate.x) * interiorSign() < 0);
@@ -9648,7 +9895,7 @@
           if (st === "guard") {
             const ga = sq.guardAnchor || { x: sq.x, z: sq.z, onWall: !!sq.onWall };
             put(ga.x, ga.onWall ? 3.76 : terrainHeight(ga.x, ga.z) + 0.16, ga.z, guardRadiusOf(sq), 0xffa726, "guard");
-          } else if (sq.type === "archer" || sq.type === "catapult") {
+          } else if (sq.type === "archer" || sq.type === "crossbow" || sq.type === "catapult") {
             const rad = (sq.type === "archer" && sq.onWall ? UNIT_TYPES.archer.range + 2 : UNIT_TYPES[sq.type].range);
             put(sq.x, sq.onWall ? 3.76 : terrainHeight(sq.x, sq.z) + 0.16, sq.z, rad, 0x30d5ff, "range");
           }
@@ -9803,7 +10050,7 @@
               gate.hp = Math.max(0, gate.hp - gd);
               playSfx(sq.type === "ram" ? "gate" : "siege", 0.75);
               spawnFloat(gate.x, 3.5, 0, `성문 -${Math.round(gd)}`, "#ffdf88");
-              if (sq.type === "cav" && Math.random() < 0.4) playSfx("cav", 0.3);
+              if (isCavType(sq.type) && Math.random() < 0.4) playSfx("cav", sq.type === "heavy_cav" ? 0.38 : 0.3);
               // ★ v1.2 성문 강타 충격: 화면 흔들림 + 먼지·파편
               addShake(sq.type === "ram" ? 0.22 : sq.type === "catapult" ? 0.16 : 0.09, 0.24);
               spawnDust(gate.x - interiorSign() * 0.7, 1.5, (Math.random() - 0.5) * 1.8, sq.type === "ram" ? 3 : 1, 0.7);
@@ -9863,7 +10110,7 @@
 
           if (sq.moveOrder) {
             const dx = sq.targetX - sq.x, dz = sq.targetZ - sq.z, d = Math.hypot(dx, dz);
-            if (d > 0.35) { const spd = t.speed * groundSpeedMul(sq); tryMove(sq.x + (dx / d) * spd * dt, sq.z + (dz / d) * spd * dt, dt); sq.moving = true; if (sq.type === "cav" && Math.random() < 0.07) playSfx("cav", 0.22); continue; }
+            if (d > 0.35) { const spd = t.speed * groundSpeedMul(sq); tryMove(sq.x + (dx / d) * spd * dt, sq.z + (dz / d) * spd * dt, dt); sq.moving = true; if (isCavType(sq.type) && Math.random() < 0.07) playSfx("cav", sq.type === "heavy_cav" ? 0.3 : 0.22); continue; }
             else sq.moveOrder = false;
           }
           // ★ v1.9.1 성문 집중 타겟팅: 명시적으로 성문을 노리는 아군 부대
@@ -9892,7 +10139,7 @@
             } else sq.targetGate = false;
           }
           // ★ v1.2 교전 규칙: 근접 병종은 같은 높이 구역(성벽 위/성 안/성 밖)의 적만 상대한다 — 원거리(궁·투석기)만 고저차 사격
-          const isRangedSq = sq.type === "archer" || sq.type === "catapult";
+          const isRangedSq = sq.type === "archer" || sq.type === "crossbow" || sq.type === "catapult";
           const validFoe = (s2) => s2 && !s2.dead && !s2.routing && s2.id !== sq.id;
           // ★ v1.3 3단계 전술 태세 — 플레이어 부대가 명령 없이 뛰어나가지 않도록 기본은 '고수'
           if (sq.team === "ally" && !isDefenderAI(sq) && !sq.routing && !sq.desc && !(sq.climbP > 0 && sq.climbP < 1)) {
@@ -9967,15 +10214,18 @@
           if (tgt) {
             const d = Math.hypot(tgt.x - sq.x, tgt.z - sq.z);
             // ★ v1.1 교전 간격(스탠드오프): 근접 부대는 대형 앞뒤 간격만큼 떨어져 서서 실루엣이 겹치지 않게 싸운다
-            const standOff = (sq.type === "archer" || sq.type === "catapult") ? 0 : 1.35;
+            const standOff = (sq.type === "archer" || sq.type === "crossbow" || sq.type === "catapult") ? 0 : 1.35;
             let effR = (sq.type === "archer" && sq.onWall ? t.range + 2 : t.range) + standOff;
-            const Tpr = curTerrain(); if (Tpr && Tpr.archerHighBonus && sq.type === "archer" && !sq.onWall && !sq.desc && terrainHeight(sq.x, sq.z) > 1.5) effR += 2.6;
+            const Tpr = curTerrain(); if (Tpr && Tpr.archerHighBonus && (sq.type === "archer" || sq.type === "crossbow") && !sq.onWall && !sq.desc && terrainHeight(sq.x, sq.z) > 1.5) effR += (sq.type === "crossbow" ? 2.0 : 2.6);
             if (d <= effR) {
               if (sq.cd <= 0) {
                 sq.cd = t.cooldown;
                 if (sq.type === "archer") {
                   launchArrowVolley(sq, tgt); sq.animFire = 0.55; sq.atkT = 0.55;
                   if (Math.random() < 0.65) playSfx("arrow", 0.72);
+                } else if (sq.type === "crossbow") {
+                  launchBoltVolley(sq, tgt); sq.animFire = 0.62; sq.atkT = 0.62;   // ★ v1.9.5 쇠뇌 볼트 일제사
+                  if (Math.random() < 0.7) playSfx("arrow", 0.6);
                 } else if (sq.type === "catapult") {
                   sq.animFire = 0.45;
                   const pm = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), new THREE.MeshBasicMaterial({ color: 0x6e6559 }));
@@ -9993,7 +10243,7 @@
               } else if (!sq.onWall) {
                 const spd = t.speed * groundSpeedMul(sq), ang = Math.atan2(tgt.z - sq.z, tgt.x - sq.x);
                 tryMove(sq.x + Math.cos(ang) * spd * dt, sq.z + Math.sin(ang) * spd * dt, dt); sq.moving = true;
-                if (sq.type === "cav" && Math.random() < 0.07) playSfx("cav", 0.24);
+                if (isCavType(sq.type) && Math.random() < 0.07) playSfx("cav", sq.type === "heavy_cav" ? 0.32 : 0.24);
               }
             }
           } else if (!isRangedSq && isSiege() && !sq.onWall && !sq.desc && !(sq.climbP > 0 && sq.climbP < 1) && zoneOf(sq) === 0 && !isDefenderSide(sq.team) && !sq.moveOrder && sq.team === "ally" && stanceOfSq(sq) === "free") {
@@ -10009,7 +10259,7 @@
                 else { sq.moveOrder = true; sq.targetX = wxF2 - sgF2 * 4.2; sq.targetZ = lzF2; }
               }
             }
-            else if ((sq.type === "ram" || sq.type === "cav") && !groundFoe) { sq.targetEnemyId = null; sq.moveOrder = true; sq.targetX = wallXPos() - interiorSign() * 1.6; sq.targetZ = 0; }
+            else if ((sq.type === "ram" || isCavType(sq.type)) && !groundFoe) { sq.targetEnemyId = null; sq.moveOrder = true; sq.targetX = wallXPos() - interiorSign() * 1.6; sq.targetZ = 0; }
           }
         }
         // ★ v1.2 기병 돌격 감지: 프레임당 실제 이동 속도로 돌진 지속 시간 누적 + 돌진 흙먼지
@@ -10018,7 +10268,7 @@
           const pdx = sq.x - (sq.px === undefined ? sq.x : sq.px), pdz = sq.z - (sq.pz === undefined ? sq.z : sq.pz);
           sq.px = sq.x; sq.pz = sq.z;
           squadMoveFx(sq, pdx, pdz, dt);   // ★ v1.9 기병·보병 이동 먼지 + 도하·여울 물보라
-          if (sq.type !== "cav" || sq.routing || sq.onWall || sq.desc) { sq.chargeRun = 0; continue; }
+          if (!isCavType(sq.type) || sq.routing || sq.onWall || sq.desc) { sq.chargeRun = 0; continue; }
           if ((sq.chargeCd || 0) > 0) sq.chargeCd = Math.max(0, sq.chargeCd - dt);
           const spdC = dt > 0 ? Math.hypot(pdx, pdz) / dt : 0;
           if (spdC > 2.5) {
@@ -10172,14 +10422,17 @@
         sq.atkT = Math.max(0, (sq.atkT || 0) - rawDt); sq.hitT = Math.max(0, (sq.hitT || 0) - rawDt); sq.hitFlashT = Math.max(0, (sq.hitFlashT || 0) - rawDt);
         if (sq._atkHold > 0) sq.atkT = sq._atkHold;   // ★ v1.9.4 검증용 공격 자세 고정(?debug 훅 setSoldierAtkT(id,v,true)에서만 설정)
         // ★ v1.1 병종별 전투 모션: 창 찌르기 · 방패 치기/검 휘두르기 · 기병 돌격 찌르기 · 궁병 활 당기기/놓기 + 피격 노크백
-        const isArch = sq.type === "archer", isCav = sq.type === "cav", isSpear = sq.type === "spear";
-        const ATK = isArch ? 0.55 : 0.42;
+        const isArch = sq.type === "archer", isCb = sq.type === "crossbow", isCav = isCavType(sq.type), isSpear = sq.type === "spear" || sq.type === "heavy_inf";
+        const ATK = isCb ? 0.62 : (isArch ? 0.55 : 0.42);
         let lunge = 0, lean = 0, recoil = 0, yaw = 0, hop = 0;
         if (sq.atkT > 0) {
           const p = 1 - sq.atkT / ATK;
           if (isArch) {
             if (p < 0.55) { const k = p / 0.55; lean = -0.26 * k; lunge = -0.05 * k; }
             else { const k = (p - 0.55) / 0.45, sn = Math.sin(k * Math.PI); lean = 0.17 * sn - 0.10 * (1 - k); lunge = 0.12 * sn; }
+          } else if (isCb) {
+            const sn = Math.sin(Math.min(1, p) * Math.PI);   // ★ v1.9.5 쇠뇌: 견착 후 방아쇠 반동(뒤로 살짝 젖힘)
+            lean = -0.09 * sn; lunge = -0.06 * sn;
           } else if (isCav) {
             const sn = Math.sin(p * Math.PI); lunge = 0.66 * sn; lean = 0.22 * sn; hop = 0.05 * sn;
           } else if (isSpear) {
@@ -10930,7 +11183,7 @@
           const att = zoomAtt * (0.16 + 0.84 * distAtt * distAtt);
           if (att < 0.02) continue;
           const t = UNIT_TYPES[sq.type] || {};
-          if (sq.type === "cav") { cav += att * clamp((sq.men || 10) / 20, 0.35, 1.4); }
+          if (isCavType(sq.type)) { cav += att * clamp((sq.men || 10) / (sq.type === "heavy_cav" ? 16 : 20), 0.35, 1.4) * (sq.type === "heavy_cav" ? 1.15 : 1); }
           else if (sq.type === "ram" || sq.type === "catapult") { siege += att; }
           else { const w = att * clamp((sq.men || 10) / 30, 0.4, 1.3); inf += w; infSpeedW += (t.speed || 1.8) * w; infW += w; }
         }
@@ -11041,7 +11294,7 @@
         height(x, z) { return Math.sin(x * 0.08) * Math.cos(z * 0.08) * 0.2 + Math.sin(x * 0.19 + z * 0.13) * 0.07; },
         colorAt(x, z, h) { return h > 0.22 ? 0x8b8962 : (h < -0.12 ? 0x7f7f58 : 0x98956c); },
         showWater: false, bridges: [],
-        speedMul(sq) { return sq.type === "cav" ? 1.14 : 1; },
+        speedMul(sq) { return isCavType(sq.type) ? (sq.type === "heavy_cav" ? 1.09 : 1.14) : 1; },
         decor(worldGroup, gh, DI) {
           const grassMat = grassClumpMat(0.95);   // ★ v1.9.4 풀잎 클럼프
           const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e1c18, flatShading: true, roughness: 1.0 });
@@ -11081,7 +11334,7 @@
         height(x, z) { const sz = Math.abs(z); let h = sz > 4.6 ? Math.min(4.6, Math.pow((sz - 4.6) / 8.5, 1.25) * 5.2) : 0; h += Math.exp(-((x + 13) ** 2 + (z + 9) ** 2) / 58) * 0.3 + Math.sin(x * 0.13) * Math.cos(z * 0.17) * 0.16; return h; },
         colorAt(x, z, h) { return h > 3.4 ? 0x7c786c : h > 2.6 ? 0x5a6444 : h > 1.1 ? 0x696f4e : 0x8b8a63; },
         showWater: false, bridges: [], archerHighBonus: true,
-        speedMul(sq) { return terrainHeight(sq.x, sq.z) > 2.2 && sq.type === "cav" ? 0.72 : 1; },
+        speedMul(sq) { return terrainHeight(sq.x, sq.z) > 2.2 && isCavType(sq.type) ? (sq.type === "heavy_cav" ? 0.78 : 0.72) : 1; },
         decor(worldGroup, gh, DI) {
           v171TreeGeos();
           const fm = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1.0 });
@@ -11115,7 +11368,7 @@
         colorAt(x, z, h) { return h < -0.35 ? 0x646848 : h < 0.02 ? 0x737954 : 0x81835f; },
         showWater: true, waterY: -0.55, bridges: [],
         isWater() { return false; },
-        speedMul(sq) { if (sq.type === "ram" || sq.type === "catapult") return 1; const p = this.poolAt(sq.x, sq.z); if (p > 0.25) return sq.type === "archer" ? 0.78 : 0.55; return 1; },
+        speedMul(sq) { if (sq.type === "ram" || sq.type === "catapult") return 1; const p = this.poolAt(sq.x, sq.z); if (p > 0.25) return isRangedType(sq.type) ? 0.78 : (sq.type === "heavy_inf" ? 0.72 : (sq.type === "heavy_cav" ? 0.62 : 0.55)); return 1; },
         decor(worldGroup, gh, DI) {
           const reedMat = new THREE.MeshStandardMaterial({ color: 0x15160f, flatShading: true });
           const tipMat = new THREE.MeshStandardMaterial({ color: 0x1d1a12, flatShading: true });
@@ -11807,7 +12060,7 @@
         speedMul(sq, bx, bz, h) {
           const rx = bx * hwangSide();
           const hh = (h === undefined ? this.height(bx, bz) : h);
-          if (hh > 2.2 && rx > 8) return sq.type === "cav" ? 0.84 : (sq.type === "ram" || sq.type === "catapult" ? 0.78 : 0.92);   // 능선 경사 감속
+          if (hh > 2.2 && rx > 8) return isCavType(sq.type) ? (sq.type === "heavy_cav" ? 0.80 : 0.84) : (sq.type === "ram" || sq.type === "catapult" ? 0.78 : (sq.type === "heavy_inf" ? 0.86 : 0.92));   // 능선 경사 감속
           return 1;
         },
         decor(worldGroup, gh, DI) {
@@ -11897,8 +12150,8 @@
         speedMul(sq, bx, bz, h) {
           if (this.isWater(bx, bz)) return 0.62;
           const hh = (h === undefined ? this.height(bx, bz) : h);
-          if (hh > 1.6) return sq.type === "cav" ? 0.80 : 0.92;      // 현무암 바위 언덕
-          return sq.type === "cav" ? 1.12 : 1;                        // 트인 중앙 들판 — 기병 돌격 가속
+          if (hh > 1.6) return isCavType(sq.type) ? (sq.type === "heavy_cav" ? 0.76 : 0.80) : (sq.type === "heavy_inf" ? 0.84 : 0.92);      // 현무암 바위 언덕
+          return isCavType(sq.type) ? (sq.type === "heavy_cav" ? 1.06 : 1.12) : 1;                        // 트인 중앙 들판 — 기병 돌격 가속
         },
         decor(worldGroup, gh, DI) {
           v171TreeGeos(); v19TreeGeos();
@@ -11956,11 +12209,11 @@
     function scPass(id) { return camp.passes.find(p => p.id === id); }
     function scArmyAdd(id, a) { const c = scCity(id); if (c) for (const k of ARMY_KINDS) c.army[k] += (a[k] || 0); }
     function scArmyScale(id, r) { const c = scCity(id); if (c) for (const k of ARMY_KINDS) c.army[k] = Math.round(c.army[k] * r); }
-    function scTake(id, r) { const c = scCity(id); const out = { spear: 0, shield: 0, archer: 0, cav: 0 }; if (!c) return out; for (const k of ARMY_KINDS) { out[k] = Math.floor(c.army[k] * r); c.army[k] -= out[k]; } return out; }
-    function scCapture(id, owner, army) { const c = scCity(id); if (!c) return; c.owner = owner; c.army = Object.assign({ spear: 0, shield: 0, archer: 0, cav: 0 }, army || {}); }
+    function scTake(id, r) { const c = scCity(id); const out = emptyArmy(); if (!c) return out; for (const k of ARMY_KINDS) { out[k] = Math.floor((c.army[k] || 0) * r); c.army[k] -= out[k]; } return out; }
+    function scCapture(id, owner, army) { const c = scCity(id); if (!c) return; c.owner = owner; c.army = normArmy(Object.assign(emptyArmy(), army || {})); }
     function scLog(t) { diploLog(`${yearLabel(camp.year)} ${SEASONS[camp.seasonIdx]} · ${t}`); }
-    function scEnemySpec(army, n) { const sp = splitArmyToSpec(army || {}, n || 8); if (!sp.length) return [{ t: "spear", m: 20 }, { t: "shield", m: 20 }, { t: "archer", m: 15 }]; return sp; }
-    function scAllySpec(army, fallback) { const sp = splitArmyToSpec(army || {}, 8); if (!sp.length) return fallback || [{ t: "shield", m: 25 }, { t: "spear", m: 25 }, { t: "archer", m: 20 }]; return sp; }
+    function scEnemySpec(army, n) { const sp = splitArmyToSpec(army || {}, n || 16); if (!sp.length) return [{ t: "spear", m: 20 }, { t: "shield", m: 20 }, { t: "archer", m: 15 }]; return sp; }
+    function scAllySpec(army, fallback) { const sp = splitArmyToSpec(army || {}, 16); if (!sp.length) return fallback || [{ t: "shield", m: 25 }, { t: "spear", m: 25 }, { t: "archer", m: 20 }]; return sp; }
 
     const SCENARIOS = {
       goguryeo: {
@@ -12034,7 +12287,7 @@
                     camp.marching = camp.marching.filter(x => x.id !== ctx.marchId);
                     const tc = scCity(ctx.target);
                     if (tc.owner === "goguryeo" && ctx.target !== "guknae") { const g = scCity("guknae"); ARMY_KINDS.forEach(k => { g.army[k] += tc.army[k]; tc.army[k] = 0; }); }
-                    if (ctx.target !== "guknae") { tc.owner = "tang"; tc.army = { spear: 50, shield: 40, archer: 25, cav: 20 }; }
+                    if (ctx.target !== "guknae") { tc.owner = "tang"; tc.army = normArmy({ spear: 50, shield: 40, archer: 25, cav: 20 }); }
                     return "국내성 방어선 재편.";
                   } }
               ] }; }
@@ -12075,7 +12328,7 @@
         desc: "의자왕의 백제가 남진의 칼끝을 세웠습니다. 윤충의 대야성 공략이 시작되고, 고구려·왜와 손을 잡아 신라·당을 견제합니다.",
         tips: "642년 여름 <b>대야성 공략전</b>, 겨울 <b>김춘추의 고구려 방문</b>, 645년 <b>안시성</b>, 660년 <b>황산벌</b>, 663년 <b>백강 전투</b>가 기다립니다. 사건 결과 화면의 <b>⏩ 세월 보내기</b>를 활용하세요.",
         setup() {
-          const th = scPass("tanhyeon"); th.owner = "baekje"; th.army = { spear: 30, shield: 25, archer: 12, cav: 8 };
+          const th = scPass("tanhyeon"); th.owner = "baekje"; th.army = normArmy({ spear: 30, shield: 25, archer: 12, cav: 8 });
           scArmyAdd("sabi", { spear: 20, shield: 10, archer: 5, cav: 5 });
           scArmyAdd("ungjin", { spear: 10, shield: 10, archer: 5, cav: 0 });
           setRelation("baekje", "silla", "war"); setRelation("baekje", "goguryeo", "friendly"); setRelation("baekje", "wa", "friendly");
@@ -12089,11 +12342,11 @@
               { label: "① ⚔ 대야성 공성전 직접 지휘 (3D)", res: "충차·사다리로 대야성 성벽을 넘으세요!", log: "대야성 공략",
                 launch() { const src = scCity("sabi"), dst = scCity("daeya"); const army = scTake("sabi", 0.6); if (!totalTroops(army)) { army.spear = 40; army.shield = 30; }
                   return { meta: { fromMap: true, srcId: "sabi", dstId: "daeya", atkArmy: army, siegeGear: "ram", kind: "siege" },
-                    battle: { id: "sc_daeya", title: "642년 대야성 공략전", year: "642년", faction: "baekje", enemy: dst.owner, mode: "siege", siegeSide: "attack", siegeGear: "ram", wallLv: dst.wall, allySpec: splitArmyToSpec(army, 7).concat([{ t: "ram", m: 1 }, { t: "catapult", m: 1 }]), enemySpec: scEnemySpec(dst.army) } }; } },
+                    battle: { id: "sc_daeya", title: "642년 대야성 공략전", year: "642년", faction: "baekje", enemy: dst.owner, mode: "siege", siegeSide: "attack", siegeGear: "ram", wallLv: dst.wall, allySpec: splitArmyToSpec(army, 14).concat([{ t: "ram", m: 1 }, { t: "catapult", m: 1 }]), enemySpec: scEnemySpec(dst.army) } }; } },
               { label: "⚡ 빠른 전투로 즉시 결산", res: "대야성 공방을 즉시 결산합니다.", log: "대야성 빠른 결산",
                 apply() { const src = scCity("sabi"), dst = scCity("daeya"); const army = scTake("sabi", 0.6); camp.foughtThisSeason = true; const res = autoResolve(army, dst.army, 1 + 0.22 * dst.wall); if (res.atkWins) { dst.owner = "baekje"; dst.army = res.atkRem; scLog("백제, 대야성 함락!"); camp.order = Math.min(100, camp.order + 6); return "💥 대야성 함락! 민심 +6"; } dst.army = res.defRem; scLog("대야성 공략 실패"); return "후퇴… 대야성 방어군이 버텼습니다."; } },
               { label: "② 공세를 늦추고 탄현에 병력 주둔", res: "탄현에 군사를 주둔시켜 신라의 길목을 틀어막았습니다.",
-                apply() { const ps = scPass("tanhyeon"); if (ps) { ps.owner = "baekje"; ps.army = { spear: 30, shield: 20, archer: 12, cav: 8 }; } scArmyScale("sabi", 0.85); return "탄현 주둔 완료."; } }
+                apply() { const ps = scPass("tanhyeon"); if (ps) { ps.owner = "baekje"; ps.army = normArmy({ spear: 30, shield: 20, archer: 12, cav: 8 }); } scArmyScale("sabi", 0.85); return "탄현 주둔 완료."; } }
             ] }; }
           },
           { id: "bk_chunchu", y: 642, s: 3, title: "김춘추의 고구려 방문",
@@ -12135,7 +12388,7 @@
               { label: "⚡ 빠른 전투로 즉시 결산", res: "황산벌의 승부를 즉시 결산합니다.", log: "황산벌 빠른 결산",
                 apply() { camp.marching = camp.marching.filter(x => x.id !== ctx.marchId); camp.foughtThisSeason = true; const dst = scCity("sabi"); const res = autoResolve(ctx.atk, dst.army, 1 + 0.22 * dst.wall); if (res.atkWins) { dst.owner = "silla"; dst.army = res.atkRem; scLog("사비성 함락… 백제의 수도가 무너졌습니다."); return "💥 사비성이 함락되었습니다…"; } dst.army = res.defRem; camp.order = Math.min(100, camp.order + 8); scLog("황산벌 방어 성공!"); return "🛡 황산벌 방어 성공! 민심 +8"; } },
               { label: "② 사비를 버리고 웅진·주류로 후퇴", res: "수도를 버리고 남쪽 거점으로 철수했습니다. 사비성이 함락됩니다.", log: "사비 후퇴",
-                apply() { camp.marching = camp.marching.filter(x => x.id !== ctx.marchId); const dst = scCity("sabi"), jr = scCity("juryu"); ARMY_KINDS.forEach(k => { const mv = Math.floor(dst.army[k] * 0.6); dst.army[k] -= mv; jr.army[k] += mv; }); dst.owner = "silla"; dst.army = { spear: 30, shield: 25, archer: 15, cav: 10 }; scLog("사비성 함락, 백제 남부로 후퇴"); return "사비성 함락 · 주류성으로 병력 이동."; } }
+                apply() { camp.marching = camp.marching.filter(x => x.id !== ctx.marchId); const dst = scCity("sabi"), jr = scCity("juryu"); ARMY_KINDS.forEach(k => { const mv = Math.floor(dst.army[k] * 0.6); dst.army[k] -= mv; jr.army[k] += mv; }); dst.owner = "silla"; dst.army = normArmy({ spear: 30, shield: 25, archer: 15, cav: 10 }); scLog("사비성 함락, 백제 남부로 후퇴"); return "사비성 함락 · 주류성으로 병력 이동."; } }
             ] }; }
           },
           { id: "bk_baekgang", y: 663, s: 1, title: "663년 백강 전투",
@@ -12147,7 +12400,7 @@
                   return { meta: { fromMap: true, defense: true, dstId: pt ? pt.id : "juryu", enemyOwner: "tang", atkArmy: { spear: 50, shield: 45, archer: 35, cav: 30 } },
                     battle: { id: "sc_baekgang", title: "663년 백강 전투", year: "663년", faction: "baekje", enemy: "tang", mode: "field", allySpec: scAllySpec(allyArmy), enemySpec: [{ t: "shield", m: 30 }, { t: "spear", m: 20 }, { t: "archer", m: 20 }, { t: "cav", m: 20 }] } }; } },
               { label: "⚡ 빠른 전투로 즉시 결산", res: "백강의 승부를 즉시 결산합니다.", log: "백강 빠른 결산",
-                apply() { camp.foughtThisSeason = true; const ally = camp.cities.filter(c => c.owner === "baekje").reduce((acc, c) => { ARMY_KINDS.forEach(k => acc[k] += Math.floor(c.army[k] * 0.8)); return acc; }, { spear: 0, shield: 0, archer: 0, cav: 0 }); const res = autoResolve(ally, { spear: 50, shield: 45, archer: 35, cav: 30 }, 1.0); if (res.atkWins) { camp.gold += 180; camp.order = Math.min(100, camp.order + 8); scLog("백강 전투 승리! 백제 부흥군의 기세가 오릅니다."); return "🎉 백강 전투 승리! 금 +180 · 민심 +8"; } scLog("백강 전투 패배…"); return "💥 백강에서 패했습니다."; } }
+                apply() { camp.foughtThisSeason = true; const ally = camp.cities.filter(c => c.owner === "baekje").reduce((acc, c) => { ARMY_KINDS.forEach(k => acc[k] += Math.floor(c.army[k] * 0.8)); return acc; }, emptyArmy()); const res = autoResolve(ally, { spear: 50, shield: 45, archer: 35, cav: 30 }, 1.0); if (res.atkWins) { camp.gold += 180; camp.order = Math.min(100, camp.order + 8); scLog("백강 전투 승리! 백제 부흥군의 기세가 오릅니다."); return "🎉 백강 전투 승리! 금 +180 · 민심 +8"; } scLog("백강 전투 패배…"); return "💥 백강에서 패했습니다."; } }
             ] }; }
           }
         ]
@@ -12158,7 +12411,7 @@
         desc: "대야성이 백제의 칼날 앞에 섰고, 고구려는 죽령 이북을 요구합니다. 김춘추의 외교와 김유신의 칼로 나당동맹의 길을 열어야 합니다.",
         tips: "642년 여름 <b>대야성 위기</b>, 가을 <b>김춘추의 고구려 방문</b>, 645년 <b>안시성</b>, 648년 <b>나당동맹</b>, 660년 <b>황산벌</b>, 675년 <b>매소성</b>이 이어집니다. 사건 결과 화면의 <b>⏩ 세월 보내기</b>를 활용하세요.",
         setup() {
-          const th = scPass("tanhyeon"); th.owner = "baekje"; th.army = { spear: 25, shield: 20, archer: 10, cav: 5 };
+          const th = scPass("tanhyeon"); th.owner = "baekje"; th.army = normArmy({ spear: 25, shield: 20, archer: 10, cav: 5 });
           scArmyAdd("daeya", { spear: 10, shield: 10, archer: 5 });
           scArmyAdd("wolseong", { spear: 5, shield: 5, archer: 5, cav: 5 });
           setRelation("silla", "baekje", "war"); setRelation("silla", "tang", "friendly"); setRelation("silla", "goguryeo", "hostile"); setRelation("goguryeo", "baekje", "friendly");
@@ -12177,7 +12430,7 @@
               { label: "⚡ 빠른 전투로 즉시 결산", res: "대야성 공방을 즉시 결산합니다.", log: "대야성 빠른 결산",
                 apply() { scArmyAdd("daeya", { spear: 20, shield: 20, archer: 15, cav: 10 }); const dst = scCity("daeya"); camp.foughtThisSeason = true; const res = autoResolve({ spear: 55, shield: 45, archer: 35, cav: 20 }, dst.army, 1 + 0.22 * dst.wall); if (res.atkWins) { dst.owner = "baekje"; dst.army = res.atkRem; scLog("대야성 함락…"); return "💥 대야성이 백제에 함락되었습니다."; } dst.army = res.defRem; camp.order = Math.min(100, camp.order + 8); scLog("대야성 방어 성공!"); return "🛡 대야성 방어 성공! 민심 +8"; } },
               { label: "② 대야성을 포기하고 죽령 방어선으로 철수", res: "대야성 병력을 상주로 뽑아 죽령을 지켰습니다. 대야성은 백제에 넘어갑니다.", log: "대야성 철수",
-                apply() { const dst = scCity("daeya"), sj = scCity("sangju"); ARMY_KINDS.forEach(k => { const mv = Math.floor(dst.army[k] * 0.7); dst.army[k] -= mv; sj.army[k] += mv; }); dst.owner = "baekje"; dst.army = { spear: 25, shield: 20, archer: 10, cav: 5 }; scLog("대야성 함락, 신라군 상주로 철수"); return "상주 병력 증강."; } }
+                apply() { const dst = scCity("daeya"), sj = scCity("sangju"); ARMY_KINDS.forEach(k => { const mv = Math.floor(dst.army[k] * 0.7); dst.army[k] -= mv; sj.army[k] += mv; }); dst.owner = "baekje"; dst.army = normArmy({ spear: 25, shield: 20, archer: 10, cav: 5 }); scLog("대야성 함락, 신라군 상주로 철수"); return "상주 병력 증강."; } }
             ] }; }
           },
           { id: "si_chunchu", y: 642, s: 2, title: "김춘추의 고구려 방문",
@@ -12537,7 +12790,7 @@
         const gained = [];
         if (canWhole) {
           for (const c of camp.cities.filter(c => c.owner === f)) { c.owner = camp.faction; c.prodQueue = []; gained.push(c.name); }
-          for (const ps of camp.passes) if (ps.owner === f) { ps.owner = camp.faction; ps.army = { spear: 0, shield: 0, archer: 0, cav: 0 }; }
+          for (const ps of camp.passes) if (ps.owner === f) { ps.owner = camp.faction; ps.army = emptyArmy(); }
           setRelation(camp.faction, f, "neutral");
           diploLog(`${stamp} · 🏳 ${fname}, 국토 전체 항복 — ${gained.join("·")} 무혈 접수!`);
         } else {
@@ -13135,7 +13388,7 @@
         forceRedraw() { ensureMapCanvasFrame(); drawMap(); return true; },
         addMarch(owner, fromId, toId, n, turnsLeft, gear, totalTurns, opts) {
           if (!camp) return null; camp.marchSeq = (camp.marchSeq || 0) + 1;
-          const army = (opts && opts.army) ? Object.assign({ spear: 0, shield: 0, archer: 0, cav: 0 }, opts.army) : { spear: Math.round((n || 50) * 0.4), shield: Math.round((n || 50) * 0.3), archer: Math.round((n || 50) * 0.2), cav: Math.round((n || 50) * 0.1) };
+          const army = (opts && opts.army) ? normArmy(Object.assign(emptyArmy(), opts.army)) : Object.assign(emptyArmy(), { spear: Math.round((n || 50) * 0.4), shield: Math.round((n || 50) * 0.3), archer: Math.round((n || 50) * 0.2), cav: Math.round((n || 50) * 0.1) });
           const tl = turnsLeft || 0, tt = totalTurns === undefined ? Math.max(1, tl) : totalTurns;
           const obj = { id: "m" + camp.marchSeq, fromId, toId, owner, army, siegeGear: gear || "ram", turnsLeft: tl, ready: tl <= 0 };
           if (tt !== null) obj.totalTurns = tt;
@@ -13157,7 +13410,7 @@
         prodOrder(id, type, free) { if (!camp) return null; const c = camp.cities.find(x => x.id === id); const res = queueOrder(c, type, { free: !!free }); if (res.ok) { saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); } return res.ok ? { ok: true, cost: res.cost, gold: Math.floor(camp.gold) } : res; },
         prodCancel(id, idx) { if (!camp) return null; const c = camp.cities.find(x => x.id === id); const res = queueCancel(c, idx); if (res.ok) { saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); } return res.ok ? { ok: true, refund: res.refund, gold: Math.floor(camp.gold) } : res; },
         openRecruit(id) { if (!camp) return false; const c = camp.cities.find(x => x.id === id); if (!c) return false; openRecruitModal(c); return true; },
-        prodInfo() { if (!camp) return null; return { max: PROD_QUEUE_MAX, turns: PROD_TURNS, cost: PROD_COST, effMax: prodQueueMax(), effBatch: prodBatch(), effTurns: { spear: prodTurns("spear"), shield: prodTurns("shield"), archer: prodTurns("archer"), cav: prodTurns("cav") }, effCost: { spear: prodCost("spear"), shield: prodCost("shield"), archer: prodCost("archer"), cav: prodCost("cav") }, queueTotal: camp.cities.reduce((a, c) => a + (c.prodQueue || []).length, 0), aiQueues: camp.cities.filter(c => c.owner !== camp.faction && (c.prodQueue || []).length).length }; },
+        prodInfo() { if (!camp) return null; const et = {}, ec = {}, eb = {}; for (const k of ARMY_KINDS) { et[k] = prodTurns(k); ec[k] = prodCost(k); eb[k] = prodBatch(k); } return { max: PROD_QUEUE_MAX, turns: PROD_TURNS, cost: PROD_COST, caps: UNIT_CAP, effMax: prodQueueMax(), effBatch: prodBatch(), effTurns: et, effCost: ec, effBatchBy: eb, queueTotal: camp.cities.reduce((a, c) => a + (c.prodQueue || []).length, 0), aiQueues: camp.cities.filter(c => c.owner !== camp.faction && (c.prodQueue || []).length).length }; },
         resolveQuick(atk, def, opts) { const bd = resolveQuickBattle(atk, def, opts); return { atkWins: bd.atkWins, atkRem: bd.atkRem, defRem: bd.defRem, atkLeft: bd.atkLeft, defLeft: bd.defLeft, q: bd.q, keep: bd.keep, atkStart: bd.atkStart, defStart: bd.defStart, breakdown: bd.breakdown }; },
         quickSim(atk, def, opts, trials) {
           const T = trials || 200; let aw = 0, aLoss = 0, dLoss = 0, aLeft = 0, dLeft = 0, aStart = 0, dStart = 0;
@@ -13246,9 +13499,9 @@
         setRelationWith(f, rel) { if (camp) setRelation(camp.faction, f, rel); return getRelation(camp.faction, f); },
         marchTurns(fromId, toId, gear) { const a = camp.cities.find(c => c.id === fromId), b = camp.cities.find(c => c.id === toId); return a && b ? marchTurnsFor(a, b, { gear }) : null; },
         cityActed() { const st = seasonStamp(); const o = {}; for (const c of camp.cities) if (c.owner === camp.faction) o[c.id] = c.actedStamp === st; return { seasonStamp: st, cities: o, passes: camp.passes.filter(p => p.owner === camp.faction).map(p => ({ id: p.id, acted: p.actedStamp === st })) }; },
-        setCityArmy(id, n) { const c = camp.cities.find(x => x.id === id); if (!c) return false; const q = Math.floor((n || 0) / 4); ARMY_KINDS.forEach(k => c.army[k] = q); c.army.spear += (n || 0) - q * 4; saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); return totalTroops(c.army); },
+        setCityArmy(id, n) { const c = camp.cities.find(x => x.id === id); if (!c) return false; const D = ARMY_KINDS.length, q = Math.floor((n || 0) / D); ARMY_KINDS.forEach(k => c.army[k] = q); c.army.spear += (n || 0) - q * D; saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); return totalTroops(c.army); },
         setCityOwner(id, owner) { const c = camp.cities.find(x => x.id === id); if (!c) return false; c.owner = owner; c.prodQueue = []; c.actedStamp = null; cleanupExtinctFactions(); saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); return c.owner; },
-        setPass(pid, owner, n) { const ps = camp.passes.find(x => x.id === pid); if (!ps) return false; ps.owner = owner; const q = Math.floor((n || 0) / 4); ARMY_KINDS.forEach(k => ps.army[k] = q); ps.army.spear += (n || 0) - q * 4; ps.actedStamp = null; saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); return { owner: ps.owner, army: totalTroops(ps.army) }; },
+        setPass(pid, owner, n) { const ps = camp.passes.find(x => x.id === pid); if (!ps) return false; ps.owner = owner; const D = ARMY_KINDS.length, q = Math.floor((n || 0) / D); ARMY_KINDS.forEach(k => ps.army[k] = q); ps.army.spear += (n || 0) - q * D; ps.actedStamp = null; saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); return { owner: ps.owner, army: totalTroops(ps.army) }; },
         openPass(fromCityId, passId) { const c = camp.cities.find(x => x.id === fromCityId), p = camp.passes.find(x => x.id === passId); if (!c || !p) return null; closeModal(); openPassModal(c, p); return { open: document.getElementById("modalOverlay").classList.contains("open") }; },
         openPassSortie(passId) { const p = camp.passes.find(x => x.id === passId); if (!p) return null; closeModal(); openPassSortieModal(p); return { open: document.getElementById("modalOverlay").classList.contains("open"), text: document.getElementById("modalOverlay").classList.contains("open") ? document.getElementById("modalCard").textContent.replace(/\s+/g, " ").trim().slice(0, 120) : "" }; },
         openMarch(fromId, toId) { if (!camp) return null; const a = camp.cities.find(c => c.id === fromId), b = camp.cities.find(c => c.id === toId); if (!a || !b) return { ok: false }; closeModal(); openMarchModal(a, b); const open = document.getElementById("modalOverlay").classList.contains("open"); const mc = document.getElementById("modalCard"); return { open, text: open && mc ? mc.textContent.replace(/\s+/g, " ").trim().slice(0, 360) : "", go: open && mc && mc.querySelector("#mGo") ? mc.querySelector("#mGo").textContent.trim() : null }; },
@@ -13280,7 +13533,7 @@
           const res = startInterceptBattle(marchId, cityId, army);
           return { ok: res.ok, msg: res.msg || null, terrain: activeBattle ? (activeBattle.terrain ? activeBattle.terrain.id : null) : null, mode: activeBattle ? activeBattle.mode : null, isSiege: isSiege(), title: activeBattle ? activeBattle.title : null, meta: activeBattleMeta ? { intercept: !!activeBattleMeta.intercept, marchId: activeBattleMeta.marchId, srcId: activeBattleMeta.srcId, dstId: activeBattleMeta.dstId, enemyOwner: activeBattleMeta.enemyOwner } : null, appMode, allySquads: squads.filter(s => s.team === "ally").length, enemySquads: squads.filter(s => s.team === "enemy").length, terrainBadge: (document.getElementById("terrainBadge") || {}).textContent || "", gate: !!gate };
         },
-        cityArmy(id) { const c = camp && camp.cities.find(x => x.id === id); return c ? { spear: c.army.spear, shield: c.army.shield, archer: c.army.archer, cav: c.army.cav, total: totalTroops(c.army), acted: c.actedStamp === seasonStamp(), actedStamp: c.actedStamp } : null; },
+        cityArmy(id) { const c = camp && camp.cities.find(x => x.id === id); if (!c) return null; const o = { total: totalTroops(c.army), acted: c.actedStamp === seasonStamp(), actedStamp: c.actedStamp }; for (const k of ARMY_KINDS) o[k] = c.army[k] || 0; return o; },
         diploLogTail(n) { return camp ? (camp.diploLog || []).slice(-(n || 5)) : []; },
         alertInfo() { return lastMapAlerts.map(a => ({ cityId: a.cityId, kind: a.kind, text: a.text })); },
         cityPanelInfo() { const p = document.getElementById("cityPanel"); if (!p) return null; const b = p.getBoundingClientRect(); return { hidden: p.classList.contains("hidden"), x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), scrollH: p.scrollHeight, clientH: p.clientHeight, alert: (p.querySelector(".cp-alert") || {}).textContent || "", hasIntercept: !!p.querySelector("#cpIntercept"), text: p.textContent.replace(/\s+/g, " ").trim().slice(0, 260) }; },
@@ -13540,10 +13793,29 @@
         bgmAudioState() { return { ctx: audioCtx ? audioCtx.state : null, sfxOn: settings.sfxOn, sfxVol: settings.sfxVol, bgmOn: settings.bgmOn, bgmVol: settings.bgmVol, appMode, bgmMode: BGM.mode, engine: BGM.engine }; },
         marchInfo() { return MARCH.info(); },
         marchReset() { return MARCH.reset(); },
+        // ★ v1.9.5 검증 훅: 병종별 비대칭 정원(cap) · 생산 단가/턴/주문 규모 · 분할 결과 · 활/쇠뇌 팔다리 지오메트리 바운딩
+        unitCaps() { return { caps: Object.assign({}, UNIT_CAP), kinds: ARMY_KINDS.slice(), names: ARMY_KINDS.reduce((o, k) => { o[k] = UNIT_TYPES[k].name; return o; }, {}), prod: ARMY_KINDS.reduce((o, k) => { o[k] = { cost: prodCost(k), turns: prodTurns(k), batch: prodBatch(k), cap: unitCap(k), defSize: UNIT_TYPES[k].defSize }; return o; }, {}) }; },
+        splitInfo(army, n) { const sp = splitArmyToSpec(army || {}, n === undefined ? 16 : n); return { count: sp.length, spec: sp, total: sp.reduce((a, x) => a + x.m, 0), overCap: sp.filter(x => x.m > unitCap(x.t)).length }; },
+        limbBox(typeKey, pose) {
+          const poseN = pose === undefined ? 0 : pose;
+          const sq = squads.find(q => q.type === typeKey && !q.dead && q.soldiers.some(m => m.userData && m.userData.pose === poseN)) || squads.find(q => q.type === typeKey && !q.dead);
+          let key = null, lb = null;
+          if (sq) { const m = sq.soldiers.find(x => x.userData && x.userData.pose === poseN) || sq.soldiers[0]; key = m && m.userData ? m.userData.limbKey : null; lb = key ? SLIMBS[key] : null; }
+          const boxOf = (g) => { if (!g) return null; g.computeBoundingBox(); const b = g.boundingBox; return { min: [b.min.x, b.min.y, b.min.z].map(v => Math.round(v * 1000) / 1000), max: [b.max.x, b.max.y, b.max.z].map(v => Math.round(v * 1000) / 1000) }; };
+          return { type: typeKey, pose: poseN, key, armL: lb ? boxOf(lb.armL) : null, armR: lb ? boxOf(lb.armR) : null, leg: lb ? boxOf(lb.leg) : null, limbKeys: Object.keys(SLIMBS).filter(k => k.indexOf(typeKey + "|") === 0).length };
+        },
+        bowSpec() {
+          const R = 0.155, ARC = 2.75, YAW = -0.24, TIPZ = R * Math.cos(ARC / 2) - R, TIPY = R * Math.sin(ARC / 2);
+          const H0 = [-0.195, 0.430, 0.105], H1 = [-0.115, 0.565, 0.275], N1 = [0.055, 0.585, 0.105];
+          return { radius: R, arcDeg: Math.round(ARC * 180 / Math.PI * 10) / 10, yaw: YAW, tipZrel: Math.round(TIPZ * 1000) / 1000, tipYrel: Math.round(TIPY * 1000) / 1000,
+            pose0: { hand: H0, bellyZ: H0[2], stringTipZ: Math.round((H0[2] + TIPZ * Math.cos(YAW)) * 1000) / 1000, stringBehindHand: TIPZ * Math.cos(YAW) < 0 },
+            pose1: { hand: H1, nock: N1, bellyZ: H1[2], stringTipZ: Math.round((H1[2] + TIPZ * Math.cos(YAW)) * 1000) / 1000, drawDz: Math.round((N1[2] - (H1[2] + TIPZ * Math.cos(YAW))) * 1000) / 1000 } };
+        },
+        squadTypes() { return squads.filter(q => !q.dead).map(q => ({ id: q.id, team: q.team, type: q.type, men: q.men, maxMen: q.maxMen, cap: unitCap(q.type), limbs: q.limbs ? q.limbs.length : 0, hasLegs: !!(q.soldiers[0] && q.soldiers[0].userData && q.soldiers[0].userData.legs) })); },
         limbInfo() {
           const out = [];
           for (const sq of squads) {
-            if (sq.dead || sq.type === "cav" || sq.type === "ram" || sq.type === "catapult") continue;
+            if (sq.dead || isCavType(sq.type) || sq.type === "ram" || sq.type === "catapult") continue;
             const sets = (sq.limbs || []).map(ls => {
               let legTris = 0, armLTris = 0, armRTris = 0;
               const cnt = (g) => g && g.attributes && g.attributes.position ? Math.round(g.attributes.position.count / 3) : 0;
