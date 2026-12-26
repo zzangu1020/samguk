@@ -10723,21 +10723,21 @@
       return { setMode, refresh, onHidden, stop, get mode() { return mode; }, get active() { return active; }, get timer() { return !!timer; } };
     })();
 
-    // ================= ★ v1.9.4: 웅장한 사극풍 오케스트라 BGM — MP3 4트랙(인트로·캠페인·야전·공성) + 크로스페이드 + 절차적 폴백 =================
-    //  · intro → assets/bgm_intro.mp3    타이틀·모드 선택 인트로 화면 (잔잔한 도입 → 웅장한 클라이맥스)
-    //  · map   → assets/bgm_campaign.mp3 캠페인 전략 지도
-    //  · field → assets/bgm_intro.mp3    야전 전투 (인트로 메인 테마 공유 — 역사 야전 살수·백강·황산벌·매소성 포함)
-    //  · siege → assets/bgm_siege.mp3    공성전 (역사 공성 — 안시성·대야성 포함)
+    // ================= ★ v1.9.4: 웅장한 사극풍 오케스트라 BGM — MP3 3트랙(캠페인·야전·공성) + 크로스페이드 + 절차적 폴백 =================
+    //  최종 확정 매핑(2026-12-26):
+    //   · intro(타이틀·모드 선택) + map(전략 지도·캠페인) → assets/bgm_campaign.mp3 (90초, 같은 트랙을 끊김 없이 이어 재생)
+    //   · field(야전 전투 — 역사 야전 살수·백강·황산벌·매소성 포함) → assets/bgm_field.mp3 (77초, 서정적 도입→웅장한 클라이맥스)
+    //   · siege(공성·결전 — 역사 공성 안시성·대야성 포함) → assets/bgm_siege.mp3 (88초)
     //  HTMLAudioElement 4개를 지연 생성해 전환 시 0.9초 크로스페이드. 음원 로드 실패(에러·재생 불가)일 때만
     //  아래 SYNTH(v0.9~v1.9 절차적 Web Audio BGM)로 안전 폴백한다.
     //  모바일 자동재생 정책: 첫 사용자 제스처(BGM.unlock())에서 재생 시작 · 설정(bgmOn/bgmVol)·탭 숨김(onHidden)과 연동.
     function bgmModeNow() { return appMode === "battle" ? (isSiege() ? "siege" : "field") : (appMode === "map" ? "map" : "intro"); }
     const BGM = (() => {
-      // ★ v1.9.4 최종 확정: 인트로·야전 = bgm_intro.mp3(메인 테마 공유) · 전략 지도 = bgm_campaign.mp3 · 공성·결전 = bgm_siege.mp3
-      const TRACKS = { intro: "assets/bgm_intro.mp3", map: "assets/bgm_campaign.mp3", field: "assets/bgm_intro.mp3", siege: "assets/bgm_siege.mp3" };
+      // ★ 최종 확정: 인트로+전략 지도 = bgm_campaign.mp3(공유) · 야전 = bgm_field.mp3 · 공성·결전 = bgm_siege.mp3
+      const TRACKS = { intro: "assets/bgm_campaign.mp3", map: "assets/bgm_campaign.mp3", field: "assets/bgm_field.mp3", siege: "assets/bgm_siege.mp3" };
       const ALIAS = { intro: "intro", title: "intro", map: "map", campaign: "map", field: "field", battle: "field", siege: "siege" };
       const FADE_MS = 900, STEP_MS = 50;
-      const els = {}, failed = {};
+      const els = {}, failed = {}, elBySrc = {};
       let curMode = null, unlocked = false, hidden = false, fadeTimer = null, wantPlay = false;
       let switches = 0, assetPlayStarts = 0, synthStarts = 0, lastError = null, lastSwitchMode = null, lastSwitchAt = 0;
 
@@ -10748,16 +10748,17 @@
         if (failed[k]) return;
         failed[k] = true; lastError = k + ":" + why;
         const el = els[k]; if (el) { el._f = null; try { el.pause(); } catch (e) {} }
-        if (curMode === k && settings.bgmOn && !hidden && unlocked) startSynth();
+        if (curMode && TRACKS[curMode] === TRACKS[k] && settings.bgmOn && !hidden && unlocked) startSynth();
       }
       function ensureEl(k) {
-        if (els[k]) return els[k];
+        const src = TRACKS[k];
+        if (elBySrc[src]) { els[k] = elBySrc[src]; return els[k]; }   // 같은 파일을 쓰는 모드(인트로↔지도)는 같은 Audio 엘리먼트를 공유 → 끊김 없는 이어 재생
         if (failed[k]) return null;
         if (typeof Audio === "undefined") { failed[k] = true; lastError = k + ":no-Audio"; return null; }
         try {
           const a = new Audio(); a.preload = "auto"; a.loop = true; a.volume = 0;
           a.addEventListener("error", () => onAssetError(k, "error-event"));
-          a.src = TRACKS[k]; els[k] = a; return a;
+          a.src = src; elBySrc[src] = a; els[k] = a; return a;
         } catch (e) { onAssetError(k, String(e)); return null; }
       }
       function ensureFadeTimer() { if (!fadeTimer) fadeTimer = setInterval(fadeTick, STEP_MS); }
@@ -10796,7 +10797,13 @@
         if (failed[want]) { startSynth(); return; }
         const el = ensureEl(want); if (!el) { startSynth(); return; }
         stopSynth();
-        for (const k in els) { const e2 = els[k]; if (e2 && k !== want && !e2.paused) fadeTo(e2, 0, FADE_MS, true); }
+        for (const k in els) { const e2 = els[k]; if (e2 && e2 !== el && !e2.paused) fadeTo(e2, 0, FADE_MS, true); }
+        if (!el.paused && (el.volume > 0.001 || (el._f && el._f.v1 > 0))) {
+          // 이미 같은 트랙이 재생 중(인트로 → 전략 지도: bgm_campaign 공유) → 끊지 않고 볼륨만 유지/조정
+          wantPlay = false; fadeTo(el, targetVol(), 320, false);
+          switches++; lastSwitchMode = want; lastSwitchAt = nowMs();
+          return;
+        }
         wantPlay = false;
         if (el.paused) { try { el.currentTime = 0; } catch (e) {} el.volume = 0; }
         playKey(want);
@@ -10808,6 +10815,7 @@
       function startSynth() {
         if (!settings.bgmOn || hidden) return;
         for (const k in els) { const el = els[k]; if (el && !el.paused) { el._f = null; try { el.pause(); } catch (e) {} } }
+        const synthFailed = curMode && failed[curMode];
         if (!curMode) return;
         if (!ensureAudio()) return;
         const m = (curMode === "field" || curMode === "siege") ? "battle" : "map";
