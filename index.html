@@ -10170,6 +10170,7 @@
           sq.group.rotation.y += fdAng * Math.min(1, rawDt * 8);
         }
         sq.atkT = Math.max(0, (sq.atkT || 0) - rawDt); sq.hitT = Math.max(0, (sq.hitT || 0) - rawDt); sq.hitFlashT = Math.max(0, (sq.hitFlashT || 0) - rawDt);
+        if (sq._atkHold > 0) sq.atkT = sq._atkHold;   // ★ v1.9.4 검증용 공격 자세 고정(?debug 훅 setSoldierAtkT(id,v,true)에서만 설정)
         // ★ v1.1 병종별 전투 모션: 창 찌르기 · 방패 치기/검 휘두르기 · 기병 돌격 찌르기 · 궁병 활 당기기/놓기 + 피격 노크백
         const isArch = sq.type === "archer", isCav = sq.type === "cav", isSpear = sq.type === "spear";
         const ATK = isArch ? 0.55 : 0.42;
@@ -13559,7 +13560,7 @@
           }
           return { squads: out, totalSlimbs: Object.keys(SLIMBS).length, limbGeo: Object.keys(SLIMBS).slice(0, 8).map(k => ({ key: k, legTris: Math.round(SLIMBS[k].leg.attributes.position.count / 3), armLTris: Math.round(SLIMBS[k].armL.attributes.position.count / 3), armRTris: Math.round(SLIMBS[k].armR.attributes.position.count / 3) })) };
         },
-        setSoldierAtkT(id, v) { const q = squads.find(x => x.id === id); if (!q) return false; q.atkT = v === undefined ? 0.30 : v; return true; },
+        setSoldierAtkT(id, v, hold) { const q = squads.find(x => x.id === id); if (!q) return false; if (hold) { q._atkHold = v === undefined ? 0.24 : v; q.atkT = q._atkHold; } else { q._atkHold = 0; q.atkT = v === undefined ? 0.30 : v; } return { atkT: q.atkT, hold: q._atkHold || 0 }; },
         grassInfo() {
           const out = [];
           worldGroup.traverse(o => { if (o.isInstancedMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.color && o.material && o.material.side === THREE.DoubleSide) out.push({ count: o.count, tris: Math.round(o.geometry.attributes.position.count / 3), verts: o.geometry.attributes.position.count, doubleSide: true }); });
