@@ -6966,7 +6966,7 @@
       // 하천 지형: 확장 대지의 강줄기 위로 물길(반투명 물 평면)을 전장 밖까지 연장 — 기존 물 텍스처 공유(같은 물결 애니메이션)
       if (isRiverT && TEX["water"]) {
         const wMat2 = new THREE.MeshStandardMaterial({ map: TEX["water"], bumpMap: TEX["waterBump"] || null, bumpScale: 0.16, transparent: true, opacity: 0.86, roughness: 0.42, metalness: 0.06, side: THREE.DoubleSide, color: (T && T.waterTint) || 0xffffff });
-        if (T && T.id === "hist_baekgang") { wMat2.emissive = new THREE.Color(0x3a281a); wMat2.emissiveIntensity = 0.9; }   // ★ v1.9.4 확장 물길도 같은 노을 물빛
+        if (T && T.id === "hist_baekgang") { wMat2.emissive = new THREE.Color(0x241812); wMat2.emissiveIntensity = 0.36; }   // ★ v1.9.4 확장 물길도 같은 노을 물빛
         const zEnd = (rivAxisX ? outA : outB) - 1.5, halfW = rivHalfW, RG = 16;
         const wPos = [], wUv = [], wIdx = []; let vi = 0;
         // ★ v1.9.1 동서로 흐르는 강: 바깥 대지 초타원 경계 안쪽까지만 물길을 덮어 대지 밖으로 물이 새지 않게 한다
@@ -7153,7 +7153,7 @@
           const wBump = makeTex("waterBump", 512, (g, S) => drawWaterTex(g, S, true), false, 2, 1.5);
           for (const wt of [wMap, wBump]) { wt.center.set(0.5, 0.5); wt.rotation = 0.17; }
           const wMat = new THREE.MeshStandardMaterial({ map: wMap, bumpMap: wBump, bumpScale: 0.16, color: T.id === "marsh" ? 0x3a3c30 : (T.waterTint || 0xffffff), transparent: true, opacity: T.id === "marsh" ? 0.78 : 0.86, roughness: 0.42, metalness: 0.06 });
-          if (T.id === "hist_baekgang") { wMat.emissive = new THREE.Color(0x3a281a); wMat.emissiveIntensity = 0.9; }   // ★ v1.9.4 노을 물빛 자체발광(물길이 검은 띠로 죽지 않게)
+          if (T.id === "hist_baekgang") { wMat.emissive = new THREE.Color(0x241812); wMat.emissiveIntensity = 0.36; }   // ★ v1.9.4 노을 물빛 자체발광(물길이 검은 띠로 죽지 않게)
           const wgeo = new THREE.PlaneGeometry(64 * BS, 42 * BS);   // ★ v1.7.1 확장 전장 크기(±BFX·±BFZ) — 강물이 전장 끝까지 이어짐
           { const uva = wgeo.attributes.uv; for (let i = 0; i < uva.count; i++) uva.setXY(i, uva.getX(i) * BS, uva.getY(i) * BS); uva.needsUpdate = true; }
           const water = new THREE.Mesh(wgeo, wMat); water.name = "fieldWater";
